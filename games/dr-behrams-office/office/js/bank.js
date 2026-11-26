@@ -413,8 +413,8 @@ COB_BANK.push(
     v: 'A 31-year-old P1 is 6 weeks after an uncomplicated vaginal delivery and is exclusively breastfeeding. For 3 weeks she has been tearful, sleeping poorly even when the baby sleeps, and has lost interest in things she enjoys. Her Edinburgh Postnatal Depression Scale (EPDS) score is 16.',
     q: [
     ['Diagnosis', 'What is the most likely diagnosis?',
-      ['Postpartum depression (peripartum-onset major depression)', 'Postpartum blues (baby blues)', 'Postpartum psychosis with mania', 'Normal adjustment to a newborn', 'Generalized anxiety disorder'],
-      'Postpartum blues start 2\u20133 days after delivery and resolve within 2 weeks. Her symptoms have lasted more than 2 weeks, impair her functioning and include anhedonia, which is depression. Also check a TSH, since postpartum thyroiditis can mimic or worsen mood symptoms.'],
+      ['Postpartum depression', 'Postpartum blues (baby blues)', 'Postpartum psychosis with mania', 'Normal adjustment to a newborn', 'Generalized anxiety disorder'],
+      'Postpartum blues start 2\u20133 days after delivery and resolve within 2 weeks. Her symptoms have lasted more than 2 weeks, impair her functioning and include anhedonia: postpartum depression (DSM-5: major depression with peripartum onset). Also check a TSH, since postpartum thyroiditis can mimic or worsen mood symptoms.'],
     ['History', 'What is the most important question to ask next?',
       ['Thoughts of harming herself or her baby', 'Her plans for returning to work', 'Her daily caffeine and alcohol intake', 'A family history of migraines', 'Which formula brand she might switch to'],
       'Always ask directly about suicidal ideation and thoughts of harming the infant. Asking does not increase risk. Item 10 of the EPDS asks about self-harm. Psychosis or active suicidality requires emergency psychiatric care.'],
@@ -485,7 +485,7 @@ COB_BANK.push(
       ['They suit nulliparous patients and adolescents', 'They raise the long-term risk of PID', 'STI test results are needed before the placement', 'They work by causing early abortion', 'They have to be removed before an MRI'],
       'ACOG and AAP endorse LARC as first-line for adolescents and nulliparous patients. The small PID risk is limited to the first ~20 days after insertion; screening can be done the same day without delaying placement. IUDs prevent fertilization. Current IUDs are MRI-safe or MR-conditional.'],
     ['Counseling', 'Months later, after a condom breaks, she asks about emergency contraception. Her BMI is 34. Which statement is most accurate?',
-      ['Ulipristal or a copper IUD works better at her BMI', 'Any method works only within 24 hours of sex', 'Emergency contraception requires a prescription at any age', 'Ulipristal is avoided because it is an abortifacient', 'It is contraindicated with an LNG IUD in place'],
+      ['Ulipristal or a copper IUD is more reliable', 'Any method works only within 24 hours of sex', 'Emergency contraception requires a prescription at any age', 'Ulipristal is avoided because it is an abortifacient', 'It is contraindicated with an LNG IUD in place'],
       'Levonorgestrel EC appears less effective with obesity. Ulipristal (prescription) is more effective than LNG for 3\u20135 days after intercourse, and an IUD is the most effective. EC delays ovulation and does not disrupt an established pregnancy. (If she had her IUD, she would not need EC.)']
     ]}
   ]},
@@ -630,7 +630,7 @@ COB_BANK.push(
       ['HIV PrEP, given her recent bacterial STI', 'Doxy-PEP, which is recommended for cisgender women', 'Monthly prophylactic azithromycin 1 g', 'Condom counseling alone, without other prevention', 'Monthly HPV testing until negative'],
       'CDC lists a bacterial STI in the past 6 months as an indication to discuss PrEP. Doxy-PEP is currently recommended for MSM and transgender women with a recent STI; evidence in cisgender women is insufficient.'],
     ['Management', 'If she were pregnant and had chlamydia alone, what would be the correct treatment?',
-      ['Azithromycin 1 g once, plus a test of cure', 'Doxycycline for 7 days, as for nonpregnant patients', 'Levofloxacin 500 mg daily for 7 days', 'No treatment until after delivery, to limit exposure', 'Ceftriaxone 500 mg IM alone, which covers chlamydia'],
+      ['Azithromycin 1 g once, then test of cure', 'Doxycycline for 7 days, as for nonpregnant patients', 'Levofloxacin 500 mg daily for 7 days', 'No treatment until after delivery, to limit exposure', 'Ceftriaxone 500 mg IM alone, which covers chlamydia'],
       'In pregnancy, azithromycin is recommended (amoxicillin is an alternative). Doxycycline is avoided in the 2nd and 3rd trimesters. A test of cure about 4 weeks after treatment, then a retest at 3 months, helps prevent neonatal conjunctivitis and pneumonia.']
     ]},
   { n: 'Brooke Allen', a: 26, cc: 'Painless genital sore',
@@ -763,7 +763,7 @@ COB_BANK.push(
       ['More calories and less training, with team support', 'Combined oral contraceptives to restore her bone density', 'Clomiphene for 5 days to restart ovulation', 'Bisphosphonates to prevent further stress fractures', 'Hysteroscopy to look for intrauterine adhesions'],
       'Restoring energy balance is the cornerstone. COCs give monthly bleeding but do not restore bone and may mask recovery. Screen for an eating disorder. The team includes a dietitian and mental-health support.'],
     ['Management', 'After 6\u201312 months of nutritional work she is still amenorrheic, with low bone density for her age. What hormone therapy is preferred?',
-      ['Transdermal estradiol with cyclic progestin', 'Combined oral contraceptive pills', 'Low-dose testosterone gel', 'Oral bisphosphonates', 'Growth hormone injections'],
+      ['Transdermal estradiol with cyclic progestin', 'Combined oral contraceptive pills for bone protection', 'Low-dose testosterone gel daily', 'Oral bisphosphonates such as alendronate', 'Growth hormone injections nightly'],
       'Endocrine Society: if amenorrhea persists despite nutritional and behavioral change, consider short-term transdermal estradiol with cyclic progestin, which is better for bone than COCs (oral ethinyl estradiol lowers IGF-1).'],
     ['Workup', 'Which test is recommended because of her amenorrhea and stress fracture?',
       ['A DXA scan', 'A pituitary MRI', 'A hysterosalpingogram', 'A CA-125', 'A colonoscopy'],
@@ -798,7 +798,7 @@ COB_BANK.push(
       ['A renal ultrasound', 'A pituitary MRI', 'A gonadectomy', 'An echocardiogram for coarctation', 'Thyroid antibodies'],
       'M\u00fcllerian agenesis (MRKH syndrome) is associated with renal anomalies (about 30%) and skeletal anomalies. Coarctation is associated with Turner syndrome. Look for associated urinary tract anomalies.'],
     ['Management', 'What is the first-line treatment to create a functional vagina?',
-      ['Progressive self-dilation with vaginal dilators', 'Immediate vaginoplasty', 'Estrogen cream alone', 'Uterus transplantation', 'No treatment is possible'],
+      ['Self-dilation with vaginal dilators', 'Immediate surgical vaginoplasty (McIndoe)', 'Estrogen cream alone', 'Uterus transplantation', 'No treatment is possible'],
       'ACOG: vaginal dilation is first-line, with success rates above 90% in motivated patients. Surgery is for those who decline or fail dilation. Ovaries are normal, so biological children are possible through IVF with a gestational carrier.'],
     ['Management', 'Consider a different patient with 46,XY complete androgen insensitivity syndrome. What should be done about her gonads?',
       ['Gonadectomy after puberty is complete', 'Gonadectomy in infancy, at diagnosis', 'Leave the gonads in place for life', 'Start testosterone therapy at puberty', 'Removal during puberty to induce menses'],
@@ -1055,7 +1055,7 @@ COB_BANK.push(
     v: 'A 27-year-old G0 has 3 days of a painful, swollen 4-cm fluctuant mass at the 5 o\u2019clock position of the posterior right labium majus. It hurts to walk and sit.',
     q: [
     ['Diagnosis', 'What is the diagnosis?',
-      ['A Bartholin gland duct abscess', 'A Skene gland cyst', 'A Gartner duct cyst', 'Vulvar carcinoma', 'An inguinal hernia'],
+      ['A Bartholin gland duct abscess', 'A Skene gland cyst', 'A Gartner duct cyst', 'An infected epidermal inclusion cyst', 'An inguinal hernia'],
       'The Bartholin glands lie at about 4 and 8 o\u2019clock at the vestibule. Duct obstruction causes a cyst, and infection causes an abscess (usually polymicrobial, sometimes STI organisms).'],
     ['Management', 'What is the best management?',
       ['Word catheter (or marsupialization)', 'Simple incision and drainage alone', 'Antibiotics alone without drainage', 'Excision of the gland as first-line', 'Observation with sitz baths'],
