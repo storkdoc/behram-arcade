@@ -450,3 +450,24 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
 - Hooks: `VORTEX.cleanTube()` -> {laid, cuts, n, pts, hint, hintShown, last, next, left}; `setSpike` now marks spikes laid.
 - Test: tests/vortex-cleantube.test.js (desktop keyboard / mouse / gamepad, iPhone 14 + landscape touch FIRE: hint, cut by
   real input, pops, bonus amount, no AVOID SPIKES, spike-left / none-laid negatives, real spiker, run report, no console errors).
+
+## Day 30 (2026-11-26): FUSE CHAIN
+- Why: fuseballs stayed the #1 way the eval bot lost lives (Nov 25: 15 of 46; today's baseline: 20 of 52, ahead of zaps 13,
+  captures 10, shots 9). Every fuseball feature so far (rim sparks, landing flare, lock-on brackets, one hop then drop)
+  teaches only "get away". The one counter-play, shooting it in the short mid-hop window, paid 250-750 like any kill.
+- What: a fuseball YOUR shot kills mid-hop in the tube DETONATES. Everything within `CHAIN.reach` (1.6 rails: the lane it
+  was crossing and one each side) and `CHAIN.dz` (0.18) depth dies too (tankers still split), and enemy shots in the
+  blast are cleared. A fuseball caught in the blast detonates in turn (cascade, at most `CHAIN.maxGen` 4 deep). Each extra
+  kill pays its usual points plus `CHAIN.pts` (200) x its place in the chain (x1, x2, ... capped at x5). So the fuseball
+  becomes a bomb to time: let it hop next to a pack, then hit it.
+- Unchanged: rim fuseballs stay invulnerable and are never caught in a blast (arcade rule). Superzapper and AI DROID kills
+  never detonate. Rim-shot / short-circuit bonuses need a direct shot, so chain kills do not earn them.
+- Feel: a white/magenta shock ring along the rails at the blast depth (grows in 0.12 s, jittered, fades over 0.55 s), a
+  flash, shards, lightning to every victim, a shake that scales with the chain. Audio: `fuseboom` (lone pop: thump + crackle)
+  or `fusechain` (deep blast, electric tear, rising chord), with haptics. Pop 'FUSE CHAIN xN!  +P', announcer 'Chain
+  reaction!' ('... Excellent!' at 3+), MoodSticker 'big', a one-time tip, and a RUN REPORT line 'FUSE CHAINS N'.
+- Hooks: `VORTEX.fuseChain()` -> {reach, dz, per, rings, n, kills, best, pts, roots, shots, tip, last:{n, pts, gens, L}};
+  `VORTEX.grabStats()` -> {flip, settle} (eval: grabs made mid-flip vs. after settling in your lane).
+- Test: tests/vortex-fusechain.test.js (desktop 1280x800 keyboard / mouse / gamepad A; iPhone 14 portrait + landscape
+  touch FIRE): blast takes both neighbours, a flipper 3 lanes round and one deeper survive, exact payout (+1400), pop, tip,
+  enemy shot cleared, cascade, rim fuseball never caught, superzapper kill never detonates, run report, no console errors.

@@ -249,7 +249,7 @@ const HAPTIC = {   // name: [ms, strong, weak]
   die: [460, 1, 0.8], capture: [380, 0.75, 0.5], zap: [720, 0.9, 1], zap2: [260, 0.5, 0.65], zkill: [40, 0.15, 0.45],
   hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
   mineboom: [200, 0.6, 0.6], sparkboom: [260, 0.75, 0.6], shotwarn: [90, 0.3, 0.7], pack: [160, 0.3, 0.8], newenemy: [120, 0.2, 0.5], pup: [180, 0.3, 0.8],
-  jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], cleantube: [160, 0.5, 0.6]
+  jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
 };
 const Haptics = {
   on: store.get('haptics', true), src: 'kbm', pad: null, lastT: {}, log: [],
@@ -392,6 +392,8 @@ const Sound = {
       case 'stop': this.tone('triangle', 2200, 3300, 0.05, 0.05); this.noise(0.04, 0.05, 9000, 4000, 2, 'highpass'); break;   // enemy shot shot down: glassy tick
       case 'parry': this.tone('triangle', 1568, 1568, 0.12, 0.07); this.tone('triangle', 2349, 2349, 0.14, 0.06, 0.03); this.tone('sine', 3136, 4186, 0.16, 0.05, 0.06); this.noise(0.08, 0.08, 9000, 3000, 2, 'highpass'); break;   // BLOCK: bright chord
       case 'spikecut': this.tone('triangle', 2637, 1760, 0.07, 0.07); this.tone('square', 3520, 3520, 0.03, 0.03, 0.03); this.noise(0.05, 0.08, 9000, 5000, 2, 'highpass'); break;   // CLEAN TUBE: a lane's spike snapped off at the root
+      case 'fuseboom': this.noise(0.28, 0.16, 900, 120, 1.2, 'lowpass'); this.tone('sine', 140, 48, 0.3, 0.13); this.noise(0.12, 0.06, 7000, 2500, 2, 'bandpass', 0.01); break;   // FUSE CHAIN: a lone fuseball pops (thump + crackle)
+      case 'fusechain': this.noise(0.5, 0.2, 1400, 90, 1.1, 'lowpass'); this.tone('sine', 120, 36, 0.55, 0.17); this.tone('sawtooth', 1800, 160, 0.34, 0.05, 0.02); this.noise(0.3, 0.08, 9000, 3000, 2.2, 'bandpass', 0.03); [784, 988, 1175, 1568].forEach((f, i) => this.tone('triangle', f, f * 1.01, 0.12, 0.05, 0.08 + i * 0.045)); break;   // FUSE CHAIN with victims: deep blast, electric tear, rising chord
       case 'cleantube': [1047, 1319, 1568, 2093].forEach((f, i) => { this.tone('triangle', f, f, 0.16, 0.07, i * 0.06); this.tone('sine', f * 2, f * 2, 0.1, 0.03, i * 0.06 + 0.02); }); this.noise(0.4, 0.06, 12000, 6000, 1.5, 'highpass'); break;   // CLEAN TUBE bonus: bright rising arpeggio + air
       case 'rimshot': this.noise(0.09, 0.2, 3800, 2200, 1.4, 'bandpass'); this.tone('triangle', 1760, 1240, 0.05, 0.09); this.tone('sine', 210, 120, 0.12, 0.12); break;   // RIM SHOT: snare-style rim crack (stick on rim) + body thump
       case 'rimclutch': this.noise(0.12, 0.24, 4200, 2000, 1.4, 'bandpass'); this.tone('triangle', 1976, 1320, 0.06, 0.1); this.tone('sine', 180, 90, 0.18, 0.15); [988, 1319, 1976].forEach((f, i) => this.tone('square', f, f, 0.06, 0.045, 0.06 + i * 0.045)); break;   // CLUTCH RIM SHOT: harder crack + rising sting
@@ -907,7 +909,7 @@ function msg(t, dur = 2, y = 0.5, color = '#fff', size = 5) { msgs = msgs.filter
 function startGame() {
   fireLock = true;
   deathTipCount = {}; spikeGuide.tipShown = false; fuseWarnFrames = 0; fuseWarnCues = 0; fuseWarnCd = 0; grabImminentCues = 0; zapWarnCues = 0; zapWarnCd = 0; zapWarnArmed = false;
-  pups = []; power = { laser: false, droid: null, jump: false, n: 0 }; jump = { t: -1, cd: 0, n: 0, dodged: 0, lastDodge: -9 }; stopStats = { n: 0, close: 0, droid: 0, tip: false, lastPop: -9, pts: 0 }; shortStats = { n: 0, tip: false, lastPop: -9, pts: 0, charging: 0, zapping: 0 }; rimStats = { n: 0, clutch: 0, tip: false, lastPop: -9, pts: 0 }; rimFlash = null; tube = { laid: false, cuts: 0, n: 0, pts: 0, hint: false, hintShown: 0, last: null }; pupKills = 0; pupNext = randi(7, 9); seenPup = new Set(); pupStats = { dropped: 0, caught: 0, missed: 0, droidKills: 0 };
+  pups = []; power = { laser: false, droid: null, jump: false, n: 0 }; jump = { t: -1, cd: 0, n: 0, dodged: 0, lastDodge: -9 }; stopStats = { n: 0, close: 0, droid: 0, tip: false, lastPop: -9, pts: 0 }; shortStats = { n: 0, tip: false, lastPop: -9, pts: 0, charging: 0, zapping: 0 }; rimStats = { n: 0, clutch: 0, tip: false, lastPop: -9, pts: 0 }; rimFlash = null; chainStats = { n: 0, kills: 0, best: 0, pts: 0, roots: 0, shots: 0, tip: false, hint: 0, lastPop: -9, last: null }; chainRings = []; tube = { laid: false, cuts: 0, n: 0, pts: 0, hint: false, hintShown: 0, last: null }; pupKills = 0; pupNext = randi(7, 9); seenPup = new Set(); pupStats = { dropped: 0, caught: 0, missed: 0, droidKills: 0 };
   score = 0; lives = 3; nextLife = 20000; tokens = 0; bonusStats = { rounds: 0, best: 0, last: null }; seenTypes = new Set(); seenWaves = new Set(); packClears = 0; startLevel = LADDER[select.idx][0]; bonusPending = LADDER[select.idx][1];
   store.set('lastStart', select.idx); cont.used = 0; heatStats = { overheats: 0, sputter: 0, tip: false };
   Sound.play('start');
@@ -1118,7 +1120,7 @@ function runReport() {
   const ks = Object.keys(run.deaths), total = ks.reduce((a, k) => a + run.deaths[k], 0);
   let top = null; for (const k of run.order) if (!top || run.deaths[k] >= run.deaths[top]) top = k;   // ties: the most recent
   const lost = ks.sort((a, b) => run.deaths[b] - run.deaths[a]).map(k => (DEATH_SHORT[k] || k.toUpperCase()) + ' ' + run.deaths[k]).join('   ');
-  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
+  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.chains) extra.push('FUSE CHAINS ' + run.chains); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
   const bf = breakFreeStats.used - run.bf0; if (bf > 0) extra.push('BREAK-FREES ' + bf);
   return { total, last: run.last, top, from: run.from, stops: run.stops || 0, to: level, score, kills: run.kills, newBest: level > run.best0 && run.from < level,
     lines: { final: run.last && DEATH_TIPS[run.last] ? 'FINAL LIFE: ' + DEATH_TIPS[run.last][0] : '', levels: 'LEVEL ' + run.from + (level > run.from ? ' → ' + level : '') + '   SCORE ' + score,
@@ -1514,8 +1516,92 @@ function drawRimFlash() {
   ctx.lineWidth = LW(3 + 5 * k); ctx.beginPath(); seg3(a[0], a[1], 0, b[0], b[1], 0); ctx.stroke();
   ctx.restore();
 }
+/* Day 30 (2026-11-26): FUSE CHAIN. Fuseballs were again the #1 way the eval bot lost lives (20 of 52 today, 15 of 46 on
+   Nov 25), and every fuseball feature so far (rim sparks, landing flare, lock-on brackets, one hop then drop) only says
+   "get away". The one counter-play, shooting it in the short mid-hop window, paid 250-750 like any kill. Now a fuseball
+   YOUR shot kills mid-hop in the tube DETONATES: everything within CHAIN.reach lanes (the lane it was crossing and one
+   each side) and CHAIN.dz depth is destroyed too: enemies (tankers still split), and enemy shots in the blast. A
+   fuseball caught in the blast detonates in turn (a cascade, at most CHAIN.maxGen deep). Each extra kill pays its usual
+   points plus CHAIN.pts x its place in the chain (200, 400, 600, ... capped at x5). So the fuseball becomes a bomb to
+   time: let it hop beside a pack, then hit it. Rim fuseballs stay invulnerable and are never caught in a blast (arcade
+   rule), Superzapper and AI DROID kills never detonate. Visuals: a white/magenta shock ring along the rails at the
+   blast depth, lightning to every victim, a flash and shards; audio: 'fuseboom' (lone pop) / 'fusechain' (blast with
+   victims), haptics, 'FUSE CHAIN xN!  +P' pop, announcer 'Chain reaction!', one-time tip, RUN REPORT 'FUSE CHAINS'.
+   Hook: VORTEX.fuseChain(). Same shot on keyboard, mouse, touch FIRE and gamepad. */
+const CHAIN = { reach: 1.6, dz: 0.18, pts: 200, maxK: 5, maxGen: 4 };
+let chainStats = { n: 0, kills: 0, best: 0, pts: 0, roots: 0, shots: 0, tip: false, hint: 0, lastPop: -9, last: null };
+let chainRings = [], chainGen = 0, chainCur = null;
+function railDist(a, b) { let d = b - a; if (web.closed) { const n = web.n; d = ((d % n) + n) % n; if (d > n / 2) d -= n; } return Math.abs(d); }
+function chainPos(o) { return o.type === 'fuseball' ? (o.jumping ? o.rail + o.jdir * o.jt : o.rail) : o.type === 'spark' ? o.x : (o.flipping ? o.lane + 0.5 + o.dir * o.ft : o.lane + 0.5); }
+function isFuseBlast(e, byShot) {
+  if (e.type !== 'fuseball' || e.atRim || !(state === 'play' || state === 'dying')) return false;
+  if (byShot === 'chain') return chainGen > 0 && chainGen < CHAIN.maxGen;
+  return byShot === true && !(zap.active || zap.kill) && fuseOpen(e);
+}
+function fuseChain(e, c) {
+  const root = chainGen === 0;
+  if (root) { chainCur = { n: 0, pts: 0, gens: 1 }; chainStats.roots++; }
+  chainGen++; chainCur.gens = Math.max(chainCur.gens, chainGen);
+  const cf = chainPos(e), z = e.z;
+  chainRings.push({ cf, z, t: 0, dur: 0.55, gen: chainGen });
+  fx.push({ x: c[0], y: c[1], zw: c[2], t: 0, dur: 0.6, size: 0.75, rays: 16, colors: ['#ffffff', '#ff47e6', '#7df9ff'], seed: chainStats.roots * 3 + chainGen });
+  shardBurst(c, c[2], ['#ffffff', '#ff47e6', '#ffe81a'], 14, 1.15);
+  for (const es of eshots) if (!es.dead && Math.abs(es.z - z) <= CHAIN.dz && railDist(es.lane + 0.5, cf) <= CHAIN.reach) { es.dead = true; chainStats.shots++; }
+  const victims = enemies.filter(o => !o.dead && o !== e && o.spawnT >= 0.5 && !(o.type === 'fuseball' && o.atRim) && !(o.type === 'phaser' && o.ph)
+    && Math.abs(Math.max(0, o.z) - z) <= CHAIN.dz && railDist(chainPos(o), cf) <= CHAIN.reach);
+  for (const o of victims) {
+    if (o.dead) continue;
+    chainCur.n++; const k = Math.min(CHAIN.maxK, chainCur.n), pts = CHAIN.pts * k;
+    addScore(pts); chainCur.pts += pts; chainStats.kills++; chainStats.pts += pts;
+    const oc = centerOf(o); if (bolts.length < 24) bolts.push({ a: [c[0], c[1], c[2]], b: oc, t: 0, dur: 0.28 });
+    killEnemy(o, 'chain');
+  }
+  chainGen--;
+  if (!root) return;
+  const n = chainCur.n;
+  chainStats.last = { n, pts: chainCur.pts, gens: chainCur.gens, L: level };
+  if (n > 0) {
+    chainStats.n++; chainStats.best = Math.max(chainStats.best, n); run.chains = (run.chains || 0) + 1;
+    Sound.play('fusechain'); shake = Math.max(shake, Math.min(0.34, 0.12 + 0.05 * n));
+    if (T - chainStats.lastPop > 0.4) { chainStats.lastPop = T; msg('FUSE CHAIN x' + n + '!  +' + chainCur.pts, 1.2, 0.3, '#ff9af5', 2.8 + Math.min(1.2, 0.3 * n)); }
+    Voice.say('chain', n >= 3 ? 'Chain reaction! Excellent!' : 'Chain reaction!', 2);
+    window.MoodSticker && window.MoodSticker.event('big');
+  } else Sound.play('fuseboom');
+  if (!chainStats.tip) { chainStats.tip = true; msg(n > 0 ? 'FUSEBALLS BLOW UP THEIR NEIGHBOURS' : 'FUSEBALL BLAST! HIT ONE NEXT TO A CROWD', 2.4, 0.38, '#ff9af5', 1.7); }
+  chainCur = null;
+}
+// onboarding: the first time in a game a fuseball opens for a shot close to the claw WITH something beside it, say so
+function chainHint(e) {
+  if (chainStats.hint || chainStats.roots || !player.alive || state !== 'play') return;
+  if (Math.abs(laneDiff(fuseOpenLane(e), player.lane)) > 2) return;
+  const cf = chainPos(e), nb = enemies.some(o => !o.dead && o !== e && !(o.type === 'fuseball' && o.atRim) && Math.abs(Math.max(0, o.z) - e.z) <= CHAIN.dz && railDist(chainPos(o), cf) <= CHAIN.reach);
+  if (!nb) return;
+  chainStats.hint = 1; msg('SHOOT THE FUSEBALL: IT BLOWS UP ITS NEIGHBOURS', 2.4, 0.38, '#ff9af5', 1.7);
+}
+function drawChainRings() {
+  if (!chainRings.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const r of chainRings) {
+    const k = r.t / r.dur, grow = Math.min(1, r.t / 0.12), fade = 1 - k, reach = CHAIN.reach * grow, zw = r.z * LL, N = 14;
+    for (const [col, glow, w] of [['#ff47e6', '#ff47e6', 7], ['#ffffff', '#7df9ff', 2.5]]) {
+      ctx.globalAlpha = fade * (col === '#ffffff' ? 1 : 0.55); ctx.strokeStyle = col; ctx.shadowColor = glow; ctx.shadowBlur = 18 * DPR * fade;
+      ctx.lineWidth = LW(w * (0.6 + fade)); ctx.beginPath();
+      let first = true;
+      for (let i = 0; i <= N; i++) {
+        const f = r.cf - reach + 2 * reach * i / N; if (!web.closed && (f < 0 || f > web.n)) continue;
+        const q = railF(web.closed ? ((f % web.n) + web.n) % web.n : f), jit = (i % 2 ? 1 : -1) * 0.012 * fade * Math.sin(T * 60 + i + r.gen);
+        const p = proj(q[0] * (1 + jit), q[1] * (1 + jit), zw); if (!p) { first = true; continue; }
+        if (first) { ctx.moveTo(p[0], p[1]); first = false; } else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 function killEnemy(e, byShot) {
-  if (e.dead) return; e.dead = true; run.kills++;
+  if (e.dead) return;
+  const blast = isFuseBlast(e, byShot);
+  e.dead = true; run.kills++;
   const c = centerOf(e);
   const shorted = e.type === 'pulsar' && byShot === true && !(zap.active || zap.kill) && player.alive && state === 'play'
     && !e.flipping && e.lane === player.lane && e.z < SHORT.maxZ && pulseAmt > 0;
@@ -1538,6 +1624,7 @@ function killEnemy(e, byShot) {
   if (byShot && !zapped) maybeDropPup(e, c);
   if (shorted) pulsarShorted(e, c);
   if (rimHit) rimShot(e, c);
+  if (blast) fuseChain(e, c);
   if (e.pack) packKill(e, zapped);
   if (e.type === 'tanker' && byShot) { splitTanker(e); Sound.play('tanker'); } else Sound.play(zapped ? 'zkill' : 'hit');
 }
@@ -1586,14 +1673,15 @@ function drawShotCharge() {
   }
   ctx.restore();
 }
-function rimGrab(e) { if (e.type === 'pulsar') killPlayer('zap', null, e); else killPlayer('capture', e); }
+const grabStats = { flip: 0, settle: 0 };
+function rimGrab(e, how) { if (how && e.type !== 'pulsar') grabStats[how]++; if (e.type === 'pulsar') killPlayer('zap', null, e); else killPlayer('capture', e); }
 function updFlipper(e, dt) {
   const pl = player.lane;
   if (e.flipping) {
     e.ft += dt / e.flipDur;
     // a rim flipper flipping into the claw's lane pivots on the shared rail; if the claw sits on that edge
     // (sub-position facing the incoming flipper) it is grabbed as soon as the flipper swings past vertical
-    if (e.z <= 0 && player.alive && state === 'play' && e.ft >= 0.5 && wrapLane(e.lane + e.dir) === pl && player.sub === -e.dir) { rimGrab(e); return; }
+    if (e.z <= 0 && player.alive && state === 'play' && e.ft >= 0.5 && wrapLane(e.lane + e.dir) === pl && player.sub === -e.dir) { rimGrab(e, 'flip'); return; }
     if (e.z > 0) e.z = Math.max(0, e.z - (e.type === 'pulsar' ? LP.pulsarSpeed : LP.flipSpeed) * e.spMul * dt * 0.35);
     if (e.ft >= 1) { e.flipping = false; e.lane = wrapLane(e.lane + e.dir); e.ft = 0; e.landT = 0; if (e.z <= 0) e.pause = LP.rimPause; if (e.z <= 0) Sound.play('flip'); }
     return;
@@ -1616,7 +1704,7 @@ function updFlipper(e, dt) {
   if (e.lane === pl) {
     // settled in the claw's lane: short grab delay = the only window in which it can be shot
     e.landT += dt;
-    if (e.landT >= LP.grabDelay) rimGrab(e);
+    if (e.landT >= LP.grabDelay) rimGrab(e, 'settle');
     return;
   }
   e.landT = 0;
@@ -1797,7 +1885,7 @@ function updFuse(e, dt) {
   if (e.jumping) {
     const was = fuseOpen(e);
     e.jt += dt / e.jumpDur;
-    if (!was && fuseOpen(e)) { fuseLock.opens++; if (player.alive && Math.abs(laneDiff(fuseOpenLane(e), pl)) <= 1) { fuseLock.cues++; Sound.play('fuselock'); } }
+    if (!was && fuseOpen(e)) { fuseLock.opens++; if (player.alive && Math.abs(laneDiff(fuseOpenLane(e), pl)) <= 1) { fuseLock.cues++; Sound.play('fuselock'); } chainHint(e); }
     if (e.atRim && player.alive && e.jt > 0.42 && e.jt < 0.58) {
       const lane = e.jdir > 0 ? e.rail : wrapLane(e.rail - 1);
       if (lane === pl) { killPlayer('fuse', null, e); if (!player.alive) fuseDeaths.rimjump++; return; }   // count real deaths only (not jump dodges / respawn grace)
@@ -2134,6 +2222,7 @@ function update(dt) {
   // effects
   for (const f of fx) f.t += dt;
   if (rimFlash) rimFlash.t += dt;
+  if (chainRings.length) { for (const r of chainRings) r.t += dt; chainRings = chainRings.filter(r => r.t < r.dur); }
   fx = fx.filter(f => f.t < f.dur);
   for (const m of msgs) m.t += dt;
   msgs = msgs.filter(m => m.t < m.dur);
@@ -3007,6 +3096,7 @@ function drawGameScene() {
   drawShotWarn();
   drawGrabWarn();
   drawRimFlash();
+  drawChainRings();
   drawFuseWarn();
   drawBonusGates();
   drawSpikes();
@@ -3581,6 +3671,7 @@ window.VORTEX = {
   dropPup(lane, z) { pups.push({ lane: wrapLane(lane), z: z == null ? 0.5 : z, t: 0, rimT: 0, spin: 0 }); pupStats.dropped++; },
   shortCircuit: () => Object.assign({ pts: SHORT.pts, maxZ: SHORT.maxZ }, shortStats),
   cleanTube: () => ({ laid: tube.laid, cuts: tube.cuts, n: tube.n, pts: tube.pts, hint: tube.hint, hintShown: tube.hintShown, last: tube.last, next: cleanTubePts(level), left: spikes.filter(v => v > 0.02).length }),
+  fuseChain: () => Object.assign({ reach: CHAIN.reach, dz: CHAIN.dz, per: CHAIN.pts, rings: chainRings.length }, chainStats),
   rimShot: () => Object.assign({ pts: RIM.pts, clutchPts: RIM.clutchPts, clutchK: RIM.clutchK, flash: !!rimFlash }, rimStats),
   shotStop: () => Object.assign({ pts: STOP.pts, closePts: STOP.closePts, warnZ: SHOT_WARN_Z }, stopStats),
   jump: () => ({ has: power.jump, air: airborne(), h: jumpH(), cd: jump.cd, n: jump.n, dodged: jump.dodged }),
@@ -3603,6 +3694,7 @@ window.VORTEX = {
   superzap() { superzap(); },
   params: L => L ? levelParams(L) : Object.assign({}, LP),
   poolCounts: L => poolCounts(L),
+  grabStats: () => ({ ...grabStats }),
   enemyList: () => enemies.map(e => ({ id: e.id, type: e.type, lane: e.lane, z: e.z, flipping: e.flipping, ft: e.ft, dir: e.dir, landT: e.landT, atRim: e.atRim, rail: e.rail })),
   fire: () => ({ heat: player.heat, overheat: player.overheat, shots: pshots.length, cd: player.fireCd, sputter: heatStats.sputter, overheats: heatStats.overheats, tip: heatStats.tip }),
   deathKind: () => death ? death.kind : null,
