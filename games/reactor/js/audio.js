@@ -16,7 +16,7 @@ class Audio {
         const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
         this.ctx = new AC(); this.build();
       }
-      if (this.ctx.state !== 'running') this.ctx.resume();
+      if (this.ctx.state !== 'running') { const p = this.ctx.resume(); if (p && p.catch) p.catch(e => console.warn('[meltdown] audio resume failed', e && e.name)); }   // Safari can reject with InvalidStateError when no audio device is free: never an uncaught error
       // iOS: play a silent buffer inside the gesture
       const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource(); s.buffer = b; s.connect(this.ctx.destination); s.start(0);
       this.ready = true;
