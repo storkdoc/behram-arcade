@@ -28,7 +28,10 @@ export const KIDS = {
   ava:   { name: 'AVA', full: 'Ava "Hops" Patel', top: 12.65, acc: 1.9, drain: 0.95, hops: 1.0, draft: 0.8, agg: 0.6, itemLove: 0.7, kick: 140, color: '#00d2d2' },
   nico:  { name: 'NICO', full: 'Nico "Nitro" Rossi', top: 12.75, acc: 1.8, drain: 0.9, hops: 0.65, draft: 1.1, agg: 0.7, itemLove: 0.9, kick: 190, color: '#ff6a1f' },
 };
-export const DIFF = { rookie: { mul: 0.93, band: 0.6, name: 'ROOKIE' }, varsity: { mul: 0.985, band: 1.0, name: 'VARSITY' }, champion: { mul: 1.035, band: 1.25, name: 'CHAMPION' } };
+// CHAMPION mul was 1.035 (2026-11-26): with the CHAMPION rubber band and Jaxon's +1.2% / rivalry kick on top, even the game's
+// own AI brain driving Riley won ~1 race in 30 and beat Jaxon ~1 in 12. At 1.0 the CPU field equals the hero's top speed and
+// a skilled player wins ~1 in 4-5 (tests/balance.test.mjs); never using turbo still never wins.
+export const DIFF = { rookie: { mul: 0.93, band: 0.6, name: 'ROOKIE' }, varsity: { mul: 0.985, band: 1.0, name: 'VARSITY' }, champion: { mul: 1.0, band: 1.25, name: 'CHAMPION' } };
 
 export function rng(seed) { let a = seed >>> 0 || 1; return () => { a ^= a << 13; a >>>= 0; a ^= a >> 17; a ^= a << 5; a >>>= 0; return a / 4294967296; }; }
 
