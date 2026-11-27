@@ -471,3 +471,21 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
 - Test: tests/vortex-fusechain.test.js (desktop 1280x800 keyboard / mouse / gamepad A; iPhone 14 portrait + landscape
   touch FIRE): blast takes both neighbours, a flipper 3 lanes round and one deeper survive, exact payout (+1400), pop, tip,
   enemy shot cleared, cascade, rim fuseball never caught, superzapper kill never detonates, run report, no console errors.
+
+## Day 31 (2026-11-27): CHAIN SIGHT
+- Why: FUSE CHAIN (Day 30) turned a fuseball in the tube into a bomb, but the only on-screen sign was a one-time text hint,
+  and the shootable mid-hop window is ~0.26 s (in-tube hop 0.32 s x 80 %), too short to spot a crowd and line up after it
+  opens. In today's bot run (8 games from L1, bot not aiming for chains) 73 fuseballs were shot but only 14 of those
+  shots caught anything (16 kills).
+- What: every fuseball in the tube (not on the rim, fully spawned, z >= 0.04) that has enemies inside its blast (the
+  same `chainVictims()` rule `fuseChain()` uses: `CHAIN.reach` rails, `CHAIN.dz` depth) draws a BOMB SIGHT: a dashed,
+  crawling magenta arc along the rails at its depth covering the blast width, and a magenta diamond on each enemy that
+  would go up with it. When it opens for a shot (mid-hop) the arc goes solid and white-hot, the diamonds brighten and
+  'xN' is drawn beside it. You can read the board early, slide under it, and fire when it hops.
+- Pure drawing: no rule, timing, score or AI change. Input-agnostic (keyboard, mouse, touch, gamepad).
+- Hooks: `VORTEX.chainSight()` -> {frames, open, best, drawn, now:[{id, open, n, victims[]}]} (`now` is computed live);
+  `VORTEX.renderFrames()` (real rendered frames, so tests can wait on frames, not wall-clock sleeps).
+- Test: tests/vortex-chainsight.test.js (desktop keyboard / mouse / gamepad, iPhone 14 portrait + landscape touch FIRE):
+  dashed sight on a resting fuseball lists its neighbour and is drawn, magenta pixels appear with a neighbour and not without,
+  nothing once out of range, never for rim fuseballs, open sight xN=2 lists exactly the two neighbours and the real shot
+  then kills exactly those (the far and the deeper flipper survive), no console errors.

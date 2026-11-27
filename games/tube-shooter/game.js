@@ -1547,8 +1547,7 @@ function fuseChain(e, c) {
   fx.push({ x: c[0], y: c[1], zw: c[2], t: 0, dur: 0.6, size: 0.75, rays: 16, colors: ['#ffffff', '#ff47e6', '#7df9ff'], seed: chainStats.roots * 3 + chainGen });
   shardBurst(c, c[2], ['#ffffff', '#ff47e6', '#ffe81a'], 14, 1.15);
   for (const es of eshots) if (!es.dead && Math.abs(es.z - z) <= CHAIN.dz && railDist(es.lane + 0.5, cf) <= CHAIN.reach) { es.dead = true; chainStats.shots++; }
-  const victims = enemies.filter(o => !o.dead && o !== e && o.spawnT >= 0.5 && !(o.type === 'fuseball' && o.atRim) && !(o.type === 'phaser' && o.ph)
-    && Math.abs(Math.max(0, o.z) - z) <= CHAIN.dz && railDist(chainPos(o), cf) <= CHAIN.reach);
+  const victims = chainVictims(e);   // the same rule CHAIN SIGHT previews
   for (const o of victims) {
     if (o.dead) continue;
     chainCur.n++; const k = Math.min(CHAIN.maxK, chainCur.n), pts = CHAIN.pts * k;
@@ -1597,6 +1596,56 @@ function drawChainRings() {
     }
   }
   ctx.restore();
+}
+/* Day 31 (2026-11-27): CHAIN SIGHT. FUSE CHAIN (Day 30) made a fuseball in the tube a bomb, but the only sign of it was
+   a one-time text hint, and the shootable mid-hop window is ~0.26 s, too short to notice a crowd and line up. Now any
+   fuseball in the tube with enemies inside its blast (same reach/depth rule as fuseChain) shows its BOMB SIGHT: a dashed
+   magenta arc along the rails at its depth, covering CHAIN.reach each side, and a small magenta diamond on every enemy
+   that would go up with it. While it can be shot (mid-hop) the arc goes solid and bright and 'xN' is drawn beside it, so
+   the player can read the board early, slide under it and fire when it hops. Pure drawing: no rule, timing or score
+   change, and the same for keyboard, mouse, touch and gamepad. Hook: VORTEX.chainSight(). */
+const chainSight = { frames: 0, open: 0, best: 0, now: [] };
+let renderN = 0;   // real rendered frames (tests wait on it instead of wall-clock sleeps)
+function chainVictims(e) {
+  const cf = chainPos(e), z = e.z;
+  return enemies.filter(o => !o.dead && o !== e && o.spawnT >= 0.5 && !(o.type === 'fuseball' && o.atRim) && !(o.type === 'phaser' && o.ph)
+    && Math.abs(Math.max(0, o.z) - z) <= CHAIN.dz && railDist(chainPos(o), cf) <= CHAIN.reach);
+}
+function drawChainSight() {
+  chainSight.now = [];
+  if (state !== 'play' || !player.alive) return;
+  let any = false;
+  for (const e of enemies) {
+    if (e.dead || e.type !== 'fuseball' || e.atRim || e.z < 0.04 || e.spawnT < 1) continue;
+    const vs = chainVictims(e); if (!vs.length) continue;
+    const open = fuseOpen(e); chainSight.now.push({ id: e.id, n: vs.length, open, victims: vs.map(o => o.id) });
+    chainSight.best = Math.max(chainSight.best, vs.length);
+    if (!any) { any = true; chainSight.frames++; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+    if (open) chainSight.open++;
+    const cf = chainPos(e), zw = e.z * LL, N = 12, pulse = 0.5 + 0.5 * Math.sin(T * 14);
+    ctx.setLineDash(open ? [] : [LW(5), LW(5)]); ctx.lineDashOffset = -T * 40 * DPR;
+    ctx.strokeStyle = open ? '#ffffff' : '#ff47e6'; ctx.shadowColor = '#ff47e6'; ctx.shadowBlur = (open ? 16 : 8) * DPR;
+    ctx.globalAlpha = open ? 0.9 : 0.32 + 0.18 * pulse; ctx.lineWidth = LW(open ? 2.4 : 1.4); ctx.beginPath();
+    let first = true;
+    for (let i = 0; i <= N; i++) {
+      const f = cf - CHAIN.reach + 2 * CHAIN.reach * i / N; if (!web.closed && (f < 0 || f > web.n)) { first = true; continue; }
+      const q = railF(web.closed ? ((f % web.n) + web.n) % web.n : f), pp = proj(q[0], q[1], zw); if (!pp) { first = true; continue; }
+      if (first) { ctx.moveTo(pp[0], pp[1]); first = false; } else ctx.lineTo(pp[0], pp[1]);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = open ? 1 : 0.55 + 0.25 * pulse; ctx.strokeStyle = open ? '#ffffff' : '#ff9af5'; ctx.lineWidth = LW(open ? 1.8 : 1.2);
+    for (const o of vs) {
+      const c = centerOf(o), pp = proj(c[0], c[1], Math.max(0.05, c[2])); if (!pp) continue;
+      const r = Math.max(4 * DPR, laneWidthPx(wrapLane(Math.floor(chainPos(o))), Math.max(0.05, c[2])) * (open ? 0.34 : 0.28));
+      ctx.beginPath(); ctx.moveTo(pp[0], pp[1] - r); ctx.lineTo(pp[0] + r, pp[1]); ctx.lineTo(pp[0], pp[1] + r); ctx.lineTo(pp[0] - r, pp[1]); ctx.closePath(); ctx.stroke();
+    }
+    if (open) {
+      const c = centerOf(e), pp = proj(c[0], c[1], c[2]);
+      if (pp) { ctx.shadowBlur = 10 * DPR; ctx.fillStyle = '#ff9af5'; ctx.font = 'bold ' + Math.round(Math.max(11 * DPR, U * 1.9)) + 'px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('x' + vs.length, pp[0] + laneWidthPx(wrapLane(Math.floor(e.rail)), c[2]) * 0.55, pp[1]); }
+    }
+  }
+  if (any) ctx.restore();
 }
 function killEnemy(e, byShot) {
   if (e.dead) return;
@@ -3097,6 +3146,7 @@ function drawGameScene() {
   drawGrabWarn();
   drawRimFlash();
   drawChainRings();
+  drawChainSight();
   drawFuseWarn();
   drawBonusGates();
   drawSpikes();
@@ -3642,7 +3692,7 @@ function frameBody(now) {
     if (fps < 45 && SS > 1 && dt < 0.09) { slowT += dt; if (slowT > 3) { SS = Math.max(1, SS - 0.5); resize(); slowT = 0; fps = 60; } } else slowT = Math.max(0, slowT - dt * 2);
   }
   if (!paused && !window.__freeze) { let rem = dt; while (rem > 1e-6) { const h = Math.min(rem, 1 / 120); update(h); rem -= h; } }
-  render();
+  render(); renderN++;
   touchSync();
   if (DEBUG) text(Math.round(fps) + ' FPS', W - U * 2, H - U * 6, U * 1.3, '#0f0', 'right');
 }
@@ -3672,6 +3722,9 @@ window.VORTEX = {
   shortCircuit: () => Object.assign({ pts: SHORT.pts, maxZ: SHORT.maxZ }, shortStats),
   cleanTube: () => ({ laid: tube.laid, cuts: tube.cuts, n: tube.n, pts: tube.pts, hint: tube.hint, hintShown: tube.hintShown, last: tube.last, next: cleanTubePts(level), left: spikes.filter(v => v > 0.02).length }),
   fuseChain: () => Object.assign({ reach: CHAIN.reach, dz: CHAIN.dz, per: CHAIN.pts, rings: chainRings.length }, chainStats),
+  renderFrames: () => renderN,
+  chainSight: () => ({ frames: chainSight.frames, open: chainSight.open, best: chainSight.best, drawn: chainSight.now.length,
+    now: state === 'play' && player.alive ? enemies.filter(e => !e.dead && e.type === 'fuseball' && !e.atRim && e.z >= 0.04 && e.spawnT >= 1).map(e => ({ id: e.id, open: fuseOpen(e), victims: chainVictims(e).map(o => o.id) })).filter(x => x.victims.length).map(x => ({ ...x, n: x.victims.length })) : [] }),
   rimShot: () => Object.assign({ pts: RIM.pts, clutchPts: RIM.clutchPts, clutchK: RIM.clutchK, flash: !!rimFlash }, rimStats),
   shotStop: () => Object.assign({ pts: STOP.pts, closePts: STOP.closePts, warnZ: SHOT_WARN_Z }, stopStats),
   jump: () => ({ has: power.jump, air: airborne(), h: jumpH(), cd: jump.cd, n: jump.n, dodged: jump.dodged }),
