@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'jaxons-blockworld',
+    title: "JAXON'S BLOCKWORLD",
+    marquee: 'neon',
+    tagline: 'Punch trees, craft tools, survive the night, dig for diamonds and light the Beacon.',
+    description: "A blocky 3D survival-and-building adventure starring Jaxon, nine years old, in his red, white and charcoal striped shirt and red cleats. Every quest starts on a new island: rolling hills, forests, beaches, snowy peaks and winding caves. Punch trees for logs, craft planks, sticks and a Crafting Table, then work up from wooden to stone to iron pickaxes. Build a Furnace to smelt iron, gold, glass and cook food. Light the caves with torches and dig deep for five diamonds. When night falls, Grumblers shuffle out of the dark and Boomshrooms hiss and burst, so build a shelter, fight back with a sword, or craft a Bed to sleep through to morning. Pigs, sheep and chickens wander the meadows. Keep Jaxon fed with apples and cooked meat. Craft the Beacon from diamonds, glass and gold and set it under open sky to win, with a score for speed, diamonds and monsters. Creative Build mode gives you every block and lets you fly. The world, textures and creatures are all procedurally made, the music is a synthesized chiptune score, and your quest is saved on this device.",
+    controls: 'click to grab the mouse · WASD move · SPACE jump (double-tap to fly in Creative) · SHIFT sneak · CTRL or double-tap W sprint · LEFT MOUSE hold to mine, click to attack · RIGHT MOUSE place, eat, or use a Table, Furnace or Bed · 1-9 or wheel hotbar · E inventory + crafting · F camera view · P/ESC pause · M sound · N music · gamepad: sticks move/look, RT mine, LT place, A jump, X craft, Y view, LB/RB hotbar',
+    touch: 'drag the left side to walk (push to the edge to sprint) · drag the right side to look · hold still to mine, tap to place · MINE, PLACE and JUMP buttons · tap the hotbar · CRAFT opens inventory + crafting · auto-jump up single blocks · works on iPhone, iPad and the car screen',
+    thumb: 'games/jaxons-blockworld/thumb.webp',
+    added: '2026-11-28',
+    genre: 'ADVENTURE',
+    year: 'BLOCK BUILDER',
+    accent: '#5fae3a'
+  },
+  {
     slug: 'rileys-run',
     title: "RILEY'S RUN",
     marquee: 'sunset',
