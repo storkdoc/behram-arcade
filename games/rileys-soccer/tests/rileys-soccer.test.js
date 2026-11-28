@@ -29,7 +29,7 @@ const check = (ok, msg, extra) => { ok ? passes++ : fails++; console.log(ok ? ' 
     for (const q of S.players) { q.act = null; q.vx = q.vz = 0; q.celebrate = null; q.react = -1; if (!o.keep.includes(q.i)) { q.x = (q.i - 4) * 3; q.z = 14 + q.i * 0.3; q.stun = 99; } else q.stun = 0; }
     for (const k in o.pos) { const q = S.players[k]; q.x = o.pos[k][0]; q.z = o.pos[k][1]; q.face = o.pos[k][2] !== undefined ? o.pos[k][2] : Math.PI; }
     const b = S.ball; Object.assign(b, { y: 0.16, vx: 0, vy: 0, vz: 0, spin: 0, shot: null, inNet: false, owner: o.owner, last: o.owner }); const ow = S.players[o.owner]; b.x = ow.x + Math.sin(ow.face) * 0.45; b.z = ow.z + Math.cos(ow.face) * 0.45;
-    if (o.rnd !== undefined) S.rnd = () => o.rnd; RS.log = []; RS.inputOverride = {};
+    if (o.rnd !== undefined) S.rnd = () => o.rnd; S.charge = 0; S.charging = false; S.prevIn = {}; RS.log = []; RS.inputOverride = {};
   }, o);
   const setIn = (p, i) => p.evaluate(i => { RS.inputOverride = i; }, i);
 
@@ -49,7 +49,7 @@ const check = (ok, msg, extra) => { ok ? passes++ : fails++; console.log(ok ? ' 
   await stage(p, { keep: [0], pos: { 0: [0, -12.5], 4: [2.7, -22.3, 0] }, owner: 0, rnd: 0.5 });
   await p.evaluate(() => { RS.sim.jaxon.stun = 99; });
   await setIn(p, { shoot: true });
-  check(await wait(p, () => RS.sim.charge >= 0.72, null, 30000), 'shot power charges while SHOOT is held');
+  check(await wait(p, () => RS.sim.charging && RS.sim.charge >= 0.72, null, 30000), 'shot power charges while SHOOT is held');
   await setIn(p, { shoot: false, mx: -1 });
   check(await wait(p, () => RS.sim.score[0] === 1, null, 30000), 'Riley scores a goal', await p.evaluate(() => ({ s: RS.sim.score, b: RS.sim.ball, log: RS.log.slice(-8) })));
   check(await p.evaluate(() => RS.log.includes('net')), 'the net ripples');
@@ -59,7 +59,7 @@ const check = (ok, msg, extra) => { ok ? passes++ : fails++; console.log(ok ? ' 
   // --- Jaxon saves a shot hit at him
   await stage(p, { keep: [0, 4], pos: { 0: [0, -13], 4: [0, -22.2, 0] }, owner: 0, rnd: 0.5 });
   await setIn(p, { shoot: true });
-  await wait(p, () => RS.sim.charge >= 0.55, null, 30000);
+  await wait(p, () => RS.sim.charging && RS.sim.charge >= 0.55, null, 30000);
   await setIn(p, { shoot: false });
   check(await wait(p, () => RS.log.includes('save'), null, 30000), 'Jaxon blocks the shot', await p.evaluate(() => ({ s: RS.sim.score, log: RS.log.slice(-8) })));
   check(await p.evaluate(() => RS.sim.score[0] === 1), 'no goal given on the save');
@@ -123,10 +123,10 @@ const check = (ok, msg, extra) => { ok ? passes++ : fails++; console.log(ok ? ' 
   // drag the stick right using pointer events
   await ph.dispatchEvent('#stickZone', 'pointerdown', { pointerId: 7, clientX: box.x + 80, clientY: box.y + box.height - 120, isPrimary: true, pointerType: 'touch' });
   await ph.dispatchEvent('#stickZone', 'pointermove', { pointerId: 7, clientX: box.x + 160, clientY: box.y + box.height - 120, isPrimary: true, pointerType: 'touch' });
-  await ph.waitForTimeout(2500);
+  await wait(ph, x0 => RS.sim.human.x > x0 + 0.6, x0, 20000);
   const x1 = await ph.evaluate(() => RS.sim.human.x);
   await ph.dispatchEvent('#stickZone', 'pointerup', { pointerId: 7, isPrimary: true, pointerType: 'touch' });
-  check(x1 > x0 + 0.5, 'joystick moves Riley', { x0, x1 });
+  check(x1 > x0 + 0.6, 'joystick moves Riley', { x0, x1 });
   await ph.dispatchEvent('#tPass', 'pointerdown', { pointerId: 8, isPrimary: false, pointerType: 'touch' });
   await ph.waitForTimeout(400);
   check(await ph.evaluate(() => RS.log.includes('pass') || RS.log.includes('call')), 'PASS button works', await ph.evaluate(() => RS.log.slice(-5)));

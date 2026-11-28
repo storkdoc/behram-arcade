@@ -65,12 +65,12 @@ function gatherInput() {
 function setupTouch() {
   const zone = $('#stickZone'), base = $('#stickBase'), knob = $('#stickKnob'); let id = null, cx = 0, cy = 0;
   const R = () => Math.min(70, innerWidth * 0.11 + 20);
-  zone.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; zone.setPointerCapture(id); cx = e.clientX; cy = e.clientY; base.style.left = cx + 'px'; base.style.top = cy + 'px'; base.classList.add('on'); knob.style.transform = 'translate(-50%,-50%)'; touch.active = true; Audio.init(); e.preventDefault(); });
+  zone.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; try { zone.setPointerCapture(id); } catch (err) { } cx = e.clientX; cy = e.clientY; base.style.left = cx + 'px'; base.style.top = cy + 'px'; base.classList.add('on'); knob.style.transform = 'translate(-50%,-50%)'; touch.active = true; Audio.init(); e.preventDefault(); });
   zone.addEventListener('pointermove', e => { if (e.pointerId !== id) return; let dx = e.clientX - cx, dy = e.clientY - cy; const r = R(), d = Math.hypot(dx, dy); if (d > r) { dx *= r / d; dy *= r / d; } knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; touch.mx = dx / r; touch.mz = dy / r; touch.sprint = d > r * 0.92; });
   const up = e => { if (e.pointerId !== id) return; id = null; touch.mx = touch.mz = 0; touch.sprint = false; base.classList.remove('on'); };
   zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
   $$('.tbtn').forEach(b => { const k = b.dataset.k;
-    b.addEventListener('pointerdown', e => { touch[k] = true; b.classList.add('press'); b.setPointerCapture(e.pointerId); Audio.init(); if (replay) skipReplay(); e.preventDefault(); });
+    b.addEventListener('pointerdown', e => { touch[k] = true; b.classList.add('press'); try { b.setPointerCapture(e.pointerId); } catch (err) { } Audio.init(); if (replay) skipReplay(); e.preventDefault(); });
     const rel = () => { touch[k] = false; b.classList.remove('press'); }; b.addEventListener('pointerup', rel); b.addEventListener('pointercancel', rel); b.addEventListener('lostpointercapture', rel); });
   $('#replayTap').addEventListener('pointerdown', () => skipReplay());
 }

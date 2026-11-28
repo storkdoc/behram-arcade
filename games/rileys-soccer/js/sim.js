@@ -276,7 +276,7 @@ export class Match {
     const gk = p.team === 0 ? this.jaxon : this.maya;
     if (!o.bicycle && pow < 0.42 && Math.abs(gk.z - ownGoalZ(gk.team)) > 2.3 && dist < 16) { o.chip = true; aimY = 1.6; speed = 0; }
     if (armed === 'rocket') { speed = 34; aimY = 0.45 + this.rnd() * 0.9; err *= 0.35; curve = 0; }
-    if (armed === 'banana') { aimX = (gk.x > 0 ? -1 : 1) * (P.GW / 2 - 0.5); curve = -Math.sign(aimX) * -1.6; speed = Math.max(speed, 22); aimY = Math.min(aimY, 1.4); err *= 0.3; }
+    if (armed === 'banana') { aimX = (gk.x > 0 ? -1 : 1) * (P.GW / 2 - 0.5); curve = -Math.sign(aimX) * 1.5; speed = Math.max(speed, 22); aimY = Math.min(aimY, 1.4); err *= 0.3; }
     if (armed === 'bicycle') { speed = 25; aimY = 0.6 + this.rnd() * 0.9; err *= 0.4; }
     aimX += (this.rnd() * 2 - 1) * err; aimY += (this.rnd() - 0.5) * err * 0.8;
     const tx = aimX - b.x, tz = gz - b.z, dh = hyp(tx, tz) || 1;
@@ -420,7 +420,7 @@ export class Match {
     if (b.shot.beat) return; const dz = Math.abs(b.z - p.z); if (dz > 0.55) return;
     const diving = p.act && p.act.type === 'dive'; const s = b.shot;
     let hr = reach + (diving ? 0.55 : 0.1), hh = diving ? 1.75 : 2.05;
-    if (s.armed === 'rocket') hr -= 0.25; if (s.armed === 'banana') hr -= 0.1;
+    if (s.armed === 'rocket') hr -= 0.25; if (s.armed === 'banana') hr -= 0.3;
     const dx = Math.abs(b.x - p.x);
     if (dx < hr && b.y < hh + p.y) {
       // high corners and pace beat a keeper sometimes
@@ -441,7 +441,7 @@ export class Match {
     const b = this.ball; if (b.owner >= 0) { this.checkLines(); return; }
     const sub = 3, h = dt / sub;
     for (let s = 0; s < sub; s++) {
-      b.vx += b.spin * (-b.vz) * h; b.vz += b.spin * b.vx * h; b.spin *= 1 - h * 0.5;
+      b.vx += b.spin * (-b.vz) * h; b.vz += b.spin * b.vx * h; b.spin *= 1 - h * 0.15;
       if (b.y > P.R + 0.001 || b.vy > 0) b.vy -= G * h;
       b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h;
       if (b.y < P.R) { b.y = P.R; if (b.vy < -1.2) { b.vy = -b.vy * 0.52; this.ev('bounce', { v: -b.vy }); } else b.vy = 0; b.vx *= 0.97; b.vz *= 0.97; b.spin *= 0.6; }
