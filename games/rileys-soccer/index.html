@@ -99,6 +99,7 @@
   #pens { position: absolute; top: calc(var(--sat) + 5.4em); left: 50%; transform: translateX(-50%); display: none; gap: 1.2em; font-weight: 900; font-size: .8em; }
   #pens.on { display: flex; } #pens div { display: flex; gap: .3em; align-items: center; background: rgba(0,0,0,.5); padding: .3em .6em; border-radius: 10px; }
   #pens i { width: .9em; height: .9em; border-radius: 50%; background: rgba(255,255,255,.25); display: inline-block; } #pens i.g { background: #4dff7a; } #pens i.x { background: #e3202a; }
+  @media (max-width: 640px) { #bug .nm { display: none; } #itemSlot { top: calc(var(--sat) + 64px); min-width: 8em; } #roundTag { top: calc(var(--sat) + 3.6em); } }
   /* replay */
   .lb { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 7; transition: height .35s; pointer-events: none; } #lbT { top: 0; } #lbB { bottom: 0; }
   .replaying .lb { height: 11vh; }
@@ -141,7 +142,7 @@
 </style>
 </head>
 <body>
-<script>window.MOOD_STICKER_CONFIG = { corner: (matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) ? "tl" : "bl" };</script>
+<script>window.MOOD_STICKER_CONFIG = { corner: "bl" };</script>
 <script src="../../assets/js/mood-sticker.js"></script>
 <canvas id="gl"></canvas>
 <a id="home" href="../../">◀ ARCADE</a>
@@ -189,7 +190,7 @@
 </div></section>
 
 <div id="hud">
-  <div id="bug"><div class="tm t0"><span class="face" style="background-image:url(img/riley-face.webp)"></span>PINK COMETS</div><div class="sc" id="sc0">0</div><div class="clk" id="clock">2:30</div><div class="sc" id="sc1">0</div><div class="tm t1">RED ROCKETS<span class="face" style="background-image:url(img/jaxon-face.webp)"></span></div></div>
+  <div id="bug"><div class="tm t0"><span class="face" style="background-image:url(img/riley-face.webp)"></span><span class="nm">PINK COMETS</span></div><div class="sc" id="sc0">0</div><div class="clk" id="clock">2:30</div><div class="sc" id="sc1">0</div><div class="tm t1"><span class="nm">RED ROCKETS</span><span class="face" style="background-image:url(img/jaxon-face.webp)"></span></div></div>
   <div id="roundTag"></div>
   <div id="pens"><div>RILEY <span id="pen0"></span></div><div>NICO <span id="pen1"></span></div></div>
   <div id="itemSlot"><b>NO ITEM</b><small>grab a ? orb</small><div id="star"><div id="starFill"></div></div></div>

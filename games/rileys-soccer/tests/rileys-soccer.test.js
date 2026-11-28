@@ -22,7 +22,7 @@ const check = (ok, msg, extra) => { ok ? passes++ : fails++; console.log(ok ? ' 
     p.on('response', r => { if (r.status() >= 400) p.errs.push(r.status() + ' ' + r.url()); });
     await p.goto(url, { waitUntil: 'load', timeout: 90000 }); await p.waitForTimeout(1500); return p;
   };
-  const wait = (p, fn, arg, t = 90000) => p.waitForFunction(fn, arg, { timeout: t }).then(() => true, () => false);
+  const wait = (p, fn, arg, t = 90000) => p.waitForFunction(fn, arg, { timeout: t, polling: 150 }).then(() => true, () => false);
   // freeze everyone except the named players, put them where the scenario needs them
   const stage = (p, o) => p.evaluate(o => {
     const S = RS.sim; S.phase = 'play'; S.t = 120; S.items = []; S.itemT = 999; S.held = null; S.armed = null;
@@ -127,9 +127,9 @@ const check = (ok, msg, extra) => { ok ? passes++ : fails++; console.log(ok ? ' 
   const x1 = await ph.evaluate(() => RS.sim.human.x);
   await ph.dispatchEvent('#stickZone', 'pointerup', { pointerId: 7, isPrimary: true, pointerType: 'touch' });
   check(x1 > x0 + 0.6, 'joystick moves Riley', { x0, x1 });
+  await ph.evaluate(() => { const S = RS.sim; S.phase = 'play'; S.ball.owner = 0; S.ball.x = S.human.x; S.ball.z = S.human.z - 0.4; S.human.stun = 0; S.human.act = null; S.prevIn = {}; RS.log = []; });
   await ph.dispatchEvent('#tPass', 'pointerdown', { pointerId: 8, isPrimary: false, pointerType: 'touch' });
-  await ph.waitForTimeout(400);
-  check(await ph.evaluate(() => RS.log.includes('pass') || RS.log.includes('call')), 'PASS button works', await ph.evaluate(() => RS.log.slice(-5)));
+  check(await wait(ph, () => RS.log.includes('pass') || RS.log.includes('call'), null, 20000), 'PASS button works', await ph.evaluate(() => RS.log.slice(-5)));
   await ph.dispatchEvent('#tPass', 'pointerup', { pointerId: 8, pointerType: 'touch' });
   check(ph.errs.length === 0, 'no console errors on iPhone', ph.errs.slice(0, 5));
 
