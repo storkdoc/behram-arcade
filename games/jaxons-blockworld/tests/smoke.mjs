@@ -1,0 +1,23 @@
+// Headless smoke test: node tests/smoke.mjs [baseUrl]
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const base = process.argv[2] || 'http://127.0.0.1:8765';
+const shot = process.env.SHOT;
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', e => errors.push('PAGEERROR ' + e.message));
+await page.goto(base + '/games/jaxons-blockworld/', { waitUntil: 'load' });
+await page.waitForTimeout(500);
+const t0 = Date.now();
+await page.evaluate(() => JB.start('quest', { seed: 12345, diff: 1 }));
+await page.waitForFunction(() => JB.ready, null, { timeout: 120000 });
+console.log('load ms', Date.now() - t0);
+await page.waitForTimeout(3000);
+const info = await page.evaluate(() => ({ fps: JB.stats.fps, diamonds: JB.world.stats.diamonds, pos: JB.player.pos.toArray(), mobs: JB.mobs().length, tris: JB.renderer.info.render.triangles, calls: JB.renderer.info.render.calls }));
+console.log(JSON.stringify(info));
+if (shot) await page.screenshot({ path: shot });
+console.log('errors', errors.length, errors.slice(0, 10));
+await browser.close();

@@ -22,7 +22,7 @@ MS.game && MS.game("Jaxon's Blockworld");
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 1.75));
 renderer.autoClear = false;
-const scene = new THREE.Scene();
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x9ccfff, 60, 118);
 const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 420);
 const hudScene = new THREE.Scene(); const hudCam = new THREE.PerspectiveCamera(70, 1, 0.01, 10);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); hudCam.aspect = w / h; hudCam.updateProjectionMatrix(); }
@@ -61,16 +61,16 @@ const crackMat = new THREE.MeshBasicMaterial({ map: mats.tex, transparent: true,
 const crackGeo = new THREE.BoxGeometry(1.002, 1.002, 1.002); const crack = new THREE.Mesh(crackGeo, crackMat); crack.visible = false; scene.add(crack);
 function setCrackStage(s) { const t = 80 + s, uv = crackGeo.attributes.uv, base = crackGeo.userData.base || (crackGeo.userData.base = Float32Array.from(uv.array)); for (let i = 0; i < uv.count; i++) { uv.setXY(i, ((t % 16) + base[i * 2]) / 16, 1 - (((t / 16) | 0) + 1 - base[i * 2 + 1]) / 16); } uv.needsUpdate = true; }
 // beacon beam
-const beamMat = new THREE.MeshBasicMaterial({ color: 0x8ffcf6, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
-const beam = new THREE.Group(); { const a = new THREE.Mesh(new THREE.BoxGeometry(0.5, 260, 0.5), beamMat); a.position.y = 130; const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 260, 0.9), new THREE.MeshBasicMaterial({ color: 0x3fd8e0, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false })); b.position.y = 130; beam.add(a, b); }
+const beamMat = new THREE.MeshBasicMaterial({ color: 0x8ffcf6, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+const beam = new THREE.Group(); { const a = new THREE.Mesh(new THREE.BoxGeometry(0.5, 260, 0.5), beamMat); a.position.y = 130; const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 260, 0.9), new THREE.MeshBasicMaterial({ color: 0x3fd8e0, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); b.position.y = 130; beam.add(a, b); }
 beam.visible = false; scene.add(beam);
 
 /* ------------------------------ first-person hand ------------------------------ */
 const handRoot = new THREE.Group(); hudScene.add(handRoot);
 const jaxProto = makeModel('jaxon');
 const handArm = jaxProto.parts.armR.children[0].clone(); handArm.material = jaxProto.mat.clone();
-handArm.position.set(0, 0, 0); handArm.scale.setScalar(1.3); handArm.rotation.set(-1.25, 0.15, 0.12);
-const handPivot = new THREE.Group(); handPivot.add(handArm); handPivot.position.set(0.42, -0.45, -0.55); handRoot.add(handPivot);
+handArm.position.set(0, 0, 0); handArm.scale.setScalar(0.85); handArm.rotation.set(-1.2, 0.25, 0.1);
+const handPivot = new THREE.Group(); handPivot.add(handArm); handPivot.position.set(0.5, -0.5, -0.75); handRoot.add(handPivot);
 let heldMesh = null, heldId = -1;
 const heldMat = new THREE.MeshBasicMaterial({ map: mats.tex, alphaTest: 0.5, side: THREE.DoubleSide });
 
@@ -796,12 +796,12 @@ function updateDrops(dt) {
   for (let i = drops.list.length - 1; i >= 0; i--) {
     const d = drops.list[i]; d.age += dt;
     const dx = player.pos.x - d.pos.x, dy = player.pos.y + 0.8 - d.pos.y, dz = player.pos.z - d.pos.z, dist = Math.hypot(dx, dy, dz);
-    if (d.age > 0.4 && dist < 2.4) { d.vel.x += dx / dist * 30 * dt; d.vel.y += dy / dist * 30 * dt; d.vel.z += dz / dist * 30 * dt; }
+    if (d.age > 0.4 && dist < 3) { d.vel.x += dx / dist * 30 * dt; d.vel.y += dy / dist * 30 * dt; d.vel.z += dz / dist * 30 * dt; }
     else { d.vel.y -= 20 * dt; d.vel.x *= Math.pow(0.1, dt); d.vel.z *= Math.pow(0.1, dt); }
-    if (d.age > 0.4 && dist < 2.4) { d.pos.addScaledVector(d.vel, dt); } else moveBody(world, d, dt);
+    if (d.age > 0.4 && dist < 3) { d.pos.addScaledVector(d.vel, dt); } else moveBody(world, d, dt);
     d.mesh.rotation.y += dt * 2; d.mesh.position.y = d.pos.y; 
     const L = lightAt(d.pos.x, d.pos.y + 0.2, d.pos.z); d.mesh.material.color.setRGB(L, L, L);
-    if (d.age > 0.4 && dist < 0.9) { const got = give(d.id, d.n); if (got) { Audio.pickup(); scene.remove(d.mesh); d.mesh.material.dispose(); drops.list.splice(i, 1); if (d.id === I.APPLE && !G._appleTip) { G._appleTip = 1; tip('An apple! Select it and press PLACE (right-click) to eat.', 4); } } }
+    if (d.age > 0.4 && dist < 1.1) { const got = give(d.id, d.n); if (got) { Audio.pickup(); scene.remove(d.mesh); d.mesh.material.dispose(); drops.list.splice(i, 1); if (d.id === I.APPLE && !G._appleTip) { G._appleTip = 1; tip('An apple! Select it and press PLACE (right-click) to eat.', 4); } } }
     else if (d.age > 300) { scene.remove(d.mesh); drops.list.splice(i, 1); }
   }
 }
@@ -812,7 +812,7 @@ const SKY = { dayTop: C('#4f9cff'), dayHor: C('#bfe0ff'), setTop: C('#3a4f9a'), 
 const tc1 = new THREE.Color(), tc2 = new THREE.Color();
 function updateSky() {
   const t = G.time, ang = t * Math.PI * 2; const s = Math.sin(ang); // >0 day
-  const dayK = clamp((s + 0.12) / 0.3, 0, 1); dayLight = 0.2 + 0.8 * dayK;
+  const dayK = clamp((s + 0.12) / 0.3, 0, 1); dayLight = 0.27 + 0.73 * dayK;
   const sunset = clamp(1 - Math.abs(s) / 0.28, 0, 1) * (Math.cos(ang) > -2 ? 1 : 0);
   tc1.copy(SKY.nightTop).lerp(SKY.dayTop, dayK); tc2.copy(SKY.nightHor).lerp(SKY.dayHor, dayK); tc2.lerp(SKY.setHor, sunset * 0.75); tc1.lerp(SKY.setTop, sunset * 0.35);
   // underwater / cave fog
@@ -821,7 +821,7 @@ function updateSky() {
   const sd = new THREE.Vector3(Math.cos(ang), Math.sin(ang), 0.25).normalize(); skyMat.uniforms.sunDir.value.copy(sd); skyMat.uniforms.glow.value.setRGB(1, 0.55, 0.2).multiplyScalar(sunset * 0.8);
   U.uDay.value = dayLight; U.uSkyTint.value.setRGB(1, 1, 1).lerp(new THREE.Color(0.55, 0.65, 1.0), 1 - dayK).lerp(new THREE.Color(1.0, 0.8, 0.65), sunset * 0.5);
   U.uFogColor.value.copy(headW ? new THREE.Color(0.08, 0.2, 0.5) : tc2);
-  U.uFogNear.value = headW ? 2 : 60; U.uFogFar.value = headW ? 18 : 118;
+  U.uFogNear.value = headW ? 2 : 60; U.uFogFar.value = headW ? 18 : 118; scene.fog.color.copy(U.uFogColor.value); scene.fog.near = U.uFogNear.value; scene.fog.far = U.uFogFar.value;
   U.uFlick.value = 0.96 + Math.sin(performance.now() * 0.011) * 0.025 + Math.sin(performance.now() * 0.027) * 0.02;
   sky.position.copy(camera.position); stars.position.copy(camera.position); stars.material.opacity = clamp(1 - dayK * 1.6, 0, 1);
   sun.position.copy(camera.position).addScaledVector(sd, 300); sun.lookAt(camera.position); moon.position.copy(camera.position).addScaledVector(sd, -300); moon.lookAt(camera.position);
@@ -860,7 +860,7 @@ function updateCamera(dt) {
   }
   player.swing = Math.max(0, player.swing - dt * 4);
   const sw = Math.sin(player.swing * Math.PI);
-  handPivot.position.set(0.42 + bobX * 2 - sw * 0.12, -0.45 - bobY * 1.5 - sw * 0.1 + (player.eatT > 0 ? 0.1 : 0), -0.55 - sw * 0.15);
+  handPivot.position.set(0.5 + bobX * 2 - sw * 0.12, -0.5 - bobY * 1.5 - sw * 0.1, -0.75 - sw * 0.15);
   handPivot.rotation.set(-sw * 0.9, sw * 0.4, sw * 0.2);
   const L = lightAt(player.pos.x, player.pos.y + 1.5, player.pos.z); handArm.material.color.setRGB(L, L, L); heldMat.color.setRGB(L, L, L);
   camera.updateMatrixWorld();
@@ -906,6 +906,6 @@ window.JB = {
   get G() { return G; }, get world() { return world; }, player, stats, B, I, RECIPES, start: startGame, ready: false,
   give: (id, n) => give(id, n, true), craft: (out) => { const r = RECIPES.find(r => r.out === out); return r ? doCraft(r) : false; },
   breakAt: (x, y, z) => breakBlock(x, y, z), place: useOrPlace, setTime: t => { G.time = t; }, look: (yaw, pitch) => { player.yaw = yaw; player.pitch = pitch; },
-  target: () => target, input, countOf: id => countOf(id), questCheck, mobs: () => G.mobs, addMob: (t, x, y, z) => addMob(t, x, y, z), win, renderer,
+  target: () => target, mine: () => mineState, drops: () => drops.list.map(d => [d.id, d.pos.toArray().map(v => +v.toFixed(2)), +d.age.toFixed(1)]), input, countOf: id => countOf(id), questCheck, mobs: () => G.mobs, addMob: (t, x, y, z) => addMob(t, x, y, z), win, renderer,
   stationNear, saveGame, loadSave, openCraft, closeCraft, hurtMob, explode,
 };

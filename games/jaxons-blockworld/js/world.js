@@ -36,8 +36,8 @@ export class World {
       const dist = Math.sqrt(dx * dx + dz * dz) * 0.7 + Math.max(Math.abs(dx), Math.abs(dz)) * 0.3 + wob;
       const fall = Math.min(1, Math.max(0, (dist - 0.68) / 0.26));
       const base = n1.fbm2(x / 85, z / 85, 4);
-      const ridge = Math.max(0, n2.fbm2(x / 70 + 40, z / 70 - 30, 3) - 0.08);
-      let h = 29 + base * 9 + ridge * ridge * 70 + n3.n2(x / 18, z / 18) * 1.5;
+      const ridge = Math.max(0, n2.fbm2(x / 90 + 40, z / 90 - 30, 3) - 0.1);
+      let h = 29 + base * 9 + ridge * ridge * 55 + n3.n2(x / 24, z / 24) * 0.8;
       h = h * (1 - fall * fall * (3 - 2 * fall)) + 15 * (fall * fall * (3 - 2 * fall));
       h = Math.max(3, Math.min(SY - 6, Math.round(h))); H[z * SX + x] = h;
       const beach = h <= SEA + 1 + (n3.n2(x / 9, z / 9) > 0.3 ? 1 : 0);
@@ -81,7 +81,7 @@ export class World {
     };
     vein(B.GRAVEL, 90, [8, 16], 4, 50); vein(B.DIRT, 70, [8, 14], 10, 50);
     vein(B.COAL_ORE, 300, [5, 10], 6, 54); vein(B.IRON_ORE, 190, [4, 8], 3, 42); vein(B.GOLD_ORE, 70, [3, 6], 2, 24);
-    this.stats.diamonds = vein(B.DIAMOND_ORE, 70, [2, 5], 2, 15);
+    this.stats.diamonds = vein(B.DIAMOND_ORE, 48, [2, 4], 2, 15);
     // make sure caves show off ore: line some cave walls with coal / iron near the top layers
     // trees, flowers, grass
     const forest = new Simplex(s + 21);
