@@ -72,6 +72,7 @@ export const Audio = (() => {
   function stopMusic() { musicOn = false; clearInterval(timer); timer = null; }
   function setMood(m) { mood = m; }
   function setIntensity(v) { intensity = v; }
+  function musicVol(v) { if (musicBus) musicBus.gain.setTargetAtTime(0.42 * v, T(), 0.4); }
   function crowd(level) { if (!ctx) return; crowdGain.gain.setTargetAtTime(level * 0.35, T(), 0.3); }
   const S = {
     kick(pw = 0.6) { const t = T(); osc('sine', 150 + pw * 60, t, 0.09, 0.5 + pw * 0.4, sfxBus, 45); noise(t, 0.05, 0.35 + pw * 0.4, 'bandpass', 1400, sfxBus, 1.5, 500); if (pw > 0.75) noise(t + 0.02, 0.5, 0.18, 'bandpass', 700, sfxBus, 0.8, 3200); },
@@ -129,5 +130,5 @@ export const Audio = (() => {
   };
   function play(name, ...a) { if (!ctx || muted) return; try { S[name] && S[name](...a); } catch (e) { } }
   function setMuted(m) { muted = m; localStorage.setItem('rs.muted', m ? '1' : '0'); if (master) master.gain.setTargetAtTime(m ? 0 : 0.8, T(), 0.05); }
-  return { init, play, startMusic, stopMusic, setMood, setIntensity, crowd, setMuted, get muted() { return muted; }, get ctx() { return ctx; } };
+  return { init, play, musicVol, startMusic, stopMusic, setMood, setIntensity, crowd, setMuted, get muted() { return muted; }, get ctx() { return ctx; } };
 })();

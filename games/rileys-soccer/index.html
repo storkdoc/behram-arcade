@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b0f3a">
+<meta name="description" content="Riley's Soccer: a 3D soccer game. Riley is the striker for the Pink Comets. Her twin Jaxon keeps goal for the Red Rockets. Dribble, skill moves, curling shots, power-ups, instant replays and medals.">
+<title>Riley's Soccer</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="img/cover.webp" as="image">
+<style>
+  :root { --pink: #ff2fa0; --gold: #ffd23a; --navy: #1b1f5e; --cyan: #3cf0ff; --red: #e3202a; --ui: -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fs: clamp(13px, 1.6vmin + 6px, 20px); --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); --sal: env(safe-area-inset-left); --sar: env(safe-area-inset-right); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #12082a; overflow: hidden; touch-action: none; overscroll-behavior: none; font-family: var(--ui); color: #fff;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; font-size: var(--fs); }
+  body { position: fixed; inset: 0; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .scr { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px); overflow-y: auto; touch-action: pan-y; }
+  .scr.on { display: flex; }
+  .dim { background: radial-gradient(ellipse at center, rgba(20,8,50,.55), rgba(10,4,30,.9)); }
+  h1, h2, h3 { margin: 0; font-weight: 900; letter-spacing: .02em; }
+  .logo { font-family: "Arial Black", Impact, var(--ui); font-size: clamp(34px, 7vmin, 78px); line-height: .9; font-style: italic; text-transform: uppercase;
+    background: linear-gradient(180deg, #fff 0%, #ffe56b 40%, #ff8a1f 70%, #ff2fa0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #3a0a4a) drop-shadow(0 8px 18px rgba(255,47,160,.5)); }
+  .logo small { display: block; font-size: .3em; letter-spacing: .25em; font-style: normal; color: #fff; -webkit-text-fill-color: #fff; filter: none; text-shadow: 0 2px 0 #3a0a4a; margin-top: .45em; }
+  .btn { appearance: none; border: 0; cursor: pointer; font: 900 1em var(--ui); letter-spacing: .06em; color: #fff; padding: .85em 1.3em; border-radius: 14px; text-transform: uppercase;
+    background: linear-gradient(180deg, #ff5fbf, #d4127a); box-shadow: 0 5px 0 #7a0a48, 0 10px 24px rgba(255,47,160,.35); transition: transform .08s; touch-action: manipulation; min-height: 48px; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a0a48; }
+  .btn.alt { background: linear-gradient(180deg, #4b6cff, #2633b8); box-shadow: 0 5px 0 #141a6a, 0 10px 24px rgba(60,90,255,.3); }
+  .btn.gold { background: linear-gradient(180deg, #ffe56b, #f0a800); color: #3a2200; box-shadow: 0 5px 0 #8a5a00, 0 10px 24px rgba(255,200,40,.35); }
+  .btn.ghost { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .row { display: flex; gap: .7em; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .chip { display: inline-flex; gap: .3em; background: rgba(0,0,0,.35); border-radius: 999px; padding: .25em; }
+  .chip button { appearance: none; border: 0; background: transparent; color: #cfd3ff; font: 800 .8em var(--ui); padding: .55em .85em; border-radius: 999px; cursor: pointer; letter-spacing: .05em; min-height: 38px; }
+  .chip button.on { background: var(--gold); color: #3a2200; }
+  #title .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(14px, 3vw, 40px); align-items: center; max-width: 1100px; width: 100%; }
+  #title .art { position: relative; aspect-ratio: 3/4; max-height: 82vh; justify-self: end; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 4px rgba(255,255,255,.15), 0 20px 60px rgba(0,0,0,.6), 0 0 80px rgba(255,47,160,.35); }
+  #title .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #title .menu { display: flex; flex-direction: column; gap: .8em; align-items: flex-start; }
+  #title .menu .btn { width: min(380px, 100%); font-size: 1.02em; }
+  .tagline { color: #ffd9f0; font-weight: 700; max-width: 30em; line-height: 1.35; margin: .2em 0 .3em; }
+  .settings { display: flex; flex-direction: column; gap: .45em; margin-top: .2em; }
+  .settings label { font: 800 .7em var(--ui); letter-spacing: .14em; color: #b9b2ff; }
+  #medalCount { display: flex; gap: .8em; font-weight: 900; font-size: .95em; }
+  #home { position: fixed; top: calc(var(--sat) + 8px); left: calc(var(--sal) + 10px); z-index: 30; color: #e8e2ff; font: 800 13px var(--ui); letter-spacing: 1px; text-decoration: none; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.45); }
+  .playing #home { display: none; }
+  @media (max-aspect-ratio: 1/1) {
+    #title .wrap { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; }
+    #title .art { justify-self: center; max-height: 36vh; width: auto; height: 36vh; }
+    #title .menu { align-items: center; }
+  }
+  .panel { width: min(760px, 100%); background: rgba(20,10,50,.82); border-radius: 22px; padding: 1.4em; box-shadow: 0 0 0 3px rgba(255,255,255,.12), 0 20px 60px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: .9em; }
+  .panel h2 { font-size: 1.6em; color: var(--gold); font-style: italic; }
+  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7em; }
+  .how div { background: rgba(255,255,255,.07); border-radius: 14px; padding: .8em; line-height: 1.35; font-size: .9em; }
+  .how b { color: #ff7cc4; display: block; margin-bottom: .25em; letter-spacing: .04em; }
+  .mrow { display: grid; grid-template-columns: 2.2em 1fr; gap: .1em .6em; align-items: center; background: rgba(255,255,255,.07); border-radius: 12px; padding: .5em .7em; }
+  .mrow i { font-style: normal; font-size: 1.6em; grid-row: span 2; } .mrow span { color: #cfc8ff; font-size: .8em; }
+  #medalList { display: flex; flex-direction: column; gap: .45em; max-height: 55vh; overflow-y: auto; }
+  /* HUD */
+  #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; }
+  #hud.on { display: block; }
+  #bug { position: absolute; top: calc(var(--sat) + 8px); left: 50%; transform: translateX(-50%); display: flex; align-items: stretch; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.45); font-weight: 900; }
+  #bug .tm { padding: .45em .7em; display: flex; align-items: center; gap: .45em; font-size: .85em; letter-spacing: .06em; }
+  #bug .t0 { background: linear-gradient(180deg, #ff5fbf, #c80f70); } #bug .t1 { background: linear-gradient(180deg, #f0373f, #a3121b); }
+  #bug .face { width: 1.9em; height: 1.9em; border-radius: 50%; background-size: cover; border: 2px solid #fff; }
+  #bug .sc { background: #0d0b24; padding: .3em .7em; font-size: 1.5em; min-width: 1.7em; text-align: center; font-variant-numeric: tabular-nums; }
+  #bug .clk { background: #fff; color: #1b0f3a; padding: .3em .6em; display: flex; align-items: center; font-size: 1.05em; font-variant-numeric: tabular-nums; }
+  #clock.low { color: #e3202a; }
+  #roundTag { position: absolute; top: calc(var(--sat) + 3.9em); left: 50%; transform: translateX(-50%); font: 800 .7em var(--ui); letter-spacing: .16em; color: #ffe; text-shadow: 0 2px 4px #000; white-space: nowrap; }
+  #itemSlot { position: absolute; top: calc(var(--sat) + 8px); right: calc(var(--sar) + 10px); background: rgba(10,6,30,.7); border-radius: 14px; padding: .45em .7em; min-width: 9.5em; border: 2px solid #444; --c: #666; }
+  #itemSlot.on { border-color: var(--c); box-shadow: 0 0 18px var(--c); } #itemSlot.armed { animation: pulse .5s infinite alternate; }
+  #itemSlot b { display: block; font-size: .85em; color: var(--c); letter-spacing: .05em; } #itemSlot small { font-size: .65em; color: #ccc; letter-spacing: .08em; }
+  #star { margin-top: .35em; height: 7px; background: rgba(255,255,255,.15); border-radius: 9px; overflow: hidden; } #starFill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd23a, #ff2fa0); transition: width .2s; }
+  @keyframes pulse { from { box-shadow: 0 0 6px var(--c); } to { box-shadow: 0 0 26px var(--c); } }
+  #topBtns { position: absolute; top: calc(var(--sat) + 8px); left: calc(var(--sal) + 10px); display: flex; gap: 6px; pointer-events: auto; }
+  #topBtns button { appearance: none; border: 0; background: rgba(0,0,0,.5); color: #fff; font-size: 18px; width: 42px; height: 42px; border-radius: 12px; cursor: pointer; }
+  #banner { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%) scale(.6); opacity: 0; text-align: center; pointer-events: none; transition: none; }
+  #banner.on { animation: bannerIn .45s cubic-bezier(.2,1.6,.4,1) forwards; }
+  #banner b { display: block; font: italic 900 clamp(34px, 9vmin, 104px) "Arial Black", Impact, var(--ui); background: linear-gradient(180deg, #fff, #ffe56b 45%, #ff2fa0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 0 #3a0a4a) drop-shadow(0 0 30px rgba(255,47,160,.7)); white-space: nowrap; }
+  #banner.bad b { background: linear-gradient(180deg, #fff, #ff8a80 50%, #c4121c); -webkit-background-clip: text; background-clip: text; }
+  #banner small { font-weight: 900; letter-spacing: .2em; font-size: 1em; text-shadow: 0 2px 6px #000; }
+  #banner.goal b { animation: shake .12s 6; }
+  @keyframes bannerIn { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  @keyframes shake { 0%,100% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-4px, 2px) rotate(-1.5deg); } 75% { transform: translate(4px, -2px) rotate(1.5deg); } }
+  #callout { position: absolute; left: 50%; top: 20%; transform: translate(-50%, 0) scale(.5); opacity: 0; font: italic 900 clamp(20px, 4.6vmin, 46px) "Arial Black", Impact, var(--ui); text-shadow: 0 3px 0 #1b0f3a, 0 0 18px rgba(0,0,0,.6); white-space: nowrap; }
+  #callout.pop { animation: pop 1.4s ease-out forwards; }
+  @keyframes pop { 0% { transform: translate(-50%, 0) scale(.5); opacity: 0; } 12% { transform: translate(-50%, 0) scale(1.15); opacity: 1; } 22% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -30px) scale(1); opacity: 0; } }
+  #bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+  .bubble { position: absolute; left: 0; top: 0; background: #fff; color: #1b0f3a; font-weight: 900; font-size: .85em; padding: .45em .7em; border-radius: 14px; white-space: nowrap; display: none; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .bubble.on { display: block; } .bubble.jx { background: #ffe3e3; } .bubble.jx::after { border-top-color: #ffe3e3; } .bubble.ry { background: #ffe0f2; } .bubble.ry::after { border-top-color: #ffe0f2; }
+  #pens { position: absolute; top: calc(var(--sat) + 5.4em); left: 50%; transform: translateX(-50%); display: none; gap: 1.2em; font-weight: 900; font-size: .8em; }
+  #pens.on { display: flex; } #pens div { display: flex; gap: .3em; align-items: center; background: rgba(0,0,0,.5); padding: .3em .6em; border-radius: 10px; }
+  #pens i { width: .9em; height: .9em; border-radius: 50%; background: rgba(255,255,255,.25); display: inline-block; } #pens i.g { background: #4dff7a; } #pens i.x { background: #e3202a; }
+  /* replay */
+  .lb { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 7; transition: height .35s; pointer-events: none; } #lbT { top: 0; } #lbB { bottom: 0; }
+  .replaying .lb { height: 11vh; }
+  #replayTag { position: fixed; z-index: 8; top: 3vh; left: calc(var(--sal) + 20px); font: italic 900 1.4em "Arial Black", var(--ui); color: #ff4fb0; letter-spacing: .1em; display: none; }
+  #replayTag::before { content: '●'; color: #e3202a; margin-right: .4em; animation: blink 1s infinite; }
+  #replayTap { position: fixed; inset: 0; z-index: 8; display: none; } #replayHint { position: fixed; z-index: 8; bottom: 4vh; right: 20px; font-weight: 800; font-size: .8em; color: #ccc; display: none; letter-spacing: .1em; }
+  .replaying #replayTag, .replaying #replayTap, .replaying #replayHint { display: block; }
+  @keyframes blink { 50% { opacity: .2; } }
+  /* touch controls */
+  #touch { position: fixed; inset: 0; z-index: 6; display: none; pointer-events: none; }
+  #touch.on { display: block; }
+  #stickZone { position: absolute; left: 0; bottom: 0; width: 50%; height: 62%; pointer-events: auto; touch-action: none; }
+  #stickBase { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; background: rgba(255,255,255,.1); border: 3px solid rgba(255,255,255,.35); display: none; left: 18%; top: 75%; }
+  #stickBase.on { display: block; } #stickKnob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9ad6, #d4127a); transform: translate(-50%,-50%); box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  #stickHint { position: absolute; left: calc(var(--sal) + 18px); bottom: calc(var(--sab) + 18px); font-weight: 800; font-size: .7em; letter-spacing: .1em; color: rgba(255,255,255,.55); }
+  #btns { position: absolute; right: calc(var(--sar) + 12px); bottom: calc(var(--sab) + 14px); width: 230px; height: 220px; pointer-events: none; }
+  .tbtn { position: absolute; pointer-events: auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; letter-spacing: .05em; color: #fff; touch-action: none; box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.5); }
+  .tbtn b { font-size: .78em; } .tbtn.press { transform: translateY(3px) scale(.96); filter: brightness(1.25); }
+  #tShoot { width: 104px; height: 104px; right: 0; bottom: 0; background: radial-gradient(circle at 35% 30%, #ff8acb, #d4127a); } #tShoot b { font-size: 1em; }
+  #tPass { width: 74px; height: 74px; right: 114px; bottom: 6px; background: radial-gradient(circle at 35% 30%, #7fa0ff, #2633b8); }
+  #tSkill { width: 74px; height: 74px; right: 20px; bottom: 116px; background: radial-gradient(circle at 35% 30%, #c7a0ff, #6a2bd1); }
+  #tItem { width: 62px; height: 62px; right: 112px; bottom: 98px; background: radial-gradient(circle at 35% 30%, #777, #333); opacity: .6; }
+  #tItem.ready { background: radial-gradient(circle at 35% 30%, #ffe56b, #f0a800); color: #3a2200; opacity: 1; animation: pulse .5s infinite alternate; --c: #ffd23a; }
+  @media (max-height: 500px) { #btns { transform: scale(.82); transform-origin: right bottom; } }
+  /* result */
+  #result .panel { align-items: center; text-align: center; background: rgba(20,10,50,.7); }
+  .medal { width: 9em; height: 9em; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; font-size: 1.1em; margin-top: 2.6em; animation: medalIn 1s cubic-bezier(.2,1.5,.4,1) both, spin 6s 1s linear infinite; }
+  .medal::before { content: ''; position: absolute; top: -3.2em; left: 50%; width: 2.6em; height: 3.6em; margin-left: -1.3em; background: linear-gradient(90deg, #ff2fa0 0 33%, #fff 33% 66%, #ff2fa0 66%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); z-index: -1; }
+  .medal span { font: 900 4.4em "Arial Black", var(--ui); color: rgba(255,255,255,.85); text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .medal.gold { background: radial-gradient(circle at 35% 30%, #fff6b0, #ffd23a 40%, #b47a00); box-shadow: 0 0 0 6px #e8b400, 0 0 60px rgba(255,210,58,.8); }
+  .medal.silver { background: radial-gradient(circle at 35% 30%, #fff, #c9d1dc 45%, #7d8794); box-shadow: 0 0 0 6px #aab3c0, 0 0 50px rgba(220,230,255,.6); }
+  .medal.bronze { background: radial-gradient(circle at 35% 30%, #ffd9b0, #d08a4a 45%, #7a4416); box-shadow: 0 0 0 6px #b06a30, 0 0 50px rgba(220,140,70,.6); }
+  .medal.trophy { background: radial-gradient(circle at 35% 30%, #fff6b0, #ffd23a 40%, #b47a00); box-shadow: 0 0 0 6px #e8b400, 0 0 80px rgba(255,210,58,.95); } .medal.trophy span { font-size: 4.4em; }
+  .medal.none { display: none; }
+  @keyframes medalIn { from { transform: translateY(-120px) scale(.3) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes spin { 0% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+  #result h2 { font: italic 900 clamp(26px, 6vmin, 56px) "Arial Black", var(--ui); color: var(--gold); text-shadow: 0 4px 0 #3a0a4a; }
+  #result .score { font-weight: 900; letter-spacing: .05em; }
+  #result .stats { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; font-size: .8em; } #result .stats span { background: rgba(255,255,255,.1); padding: .35em .7em; border-radius: 999px; }
+</style>
+</head>
+<body>
+<script>window.MOOD_STICKER_CONFIG = { corner: (matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) ? "tl" : "bl" };</script>
+<script src="../../assets/js/mood-sticker.js"></script>
+<canvas id="gl"></canvas>
+<a id="home" href="../../">◀ ARCADE</a>
+
+<section id="title" class="scr dim">
+  <div class="wrap">
+    <div class="art"><img src="img/cover.webp" alt="Riley strikes the pink ball as Jaxon dives"></div>
+    <div class="menu">
+      <h1 class="logo">Riley's Soccer<small>STRIKER OF THE PINK COMETS</small></h1>
+      <p class="tagline">Riley is the striker. Her twin Jaxon is in goal. Dribble, fake him out, bend it, and win the Twin Cup.</p>
+      <button class="btn gold" id="cupBtn">Play the Twin Cup</button>
+      <button class="btn" id="quickBtn">Quick Match</button>
+      <div class="row" style="justify-content:flex-start"><button class="btn alt" id="howBtn">How to Play</button><button class="btn ghost" id="medalsBtn">Medal Case</button><button class="btn ghost muteBtn" aria-label="Sound">🔊</button></div>
+      <div id="medalCount"></div>
+      <div class="settings">
+        <label>QUICK MATCH LEVEL</label><div class="chip" id="diffChip"><button data-v="easy">ROOKIE</button><button data-v="medium">PRO</button><button data-v="hard">LEGEND</button></div>
+        <label>MATCH LENGTH</label><div class="chip" id="lenChip"><button data-v="90">1:30</button><button data-v="150">2:30</button><button data-v="240">4:00</button></div>
+        <label>GRAPHICS</label><div class="chip" id="qualChip"><button data-v="auto">AUTO</button><button data-v="high">HIGH</button><button data-v="med">MEDIUM</button><button data-v="low">LOW</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="scr dim"><div class="panel">
+  <h2>How to Play</h2>
+  <div class="how">
+    <div><b>MOVE &amp; SPRINT</b>Arrows / WASD, hold SHIFT to sprint. On a touchscreen, drag anywhere on the left half. Push the stick all the way to sprint.</div>
+    <div><b>SHOOT</b>Hold SPACE / SHOOT to power up and let go to strike. Let go in the green zone for a Perfect Strike. Too long and it flies over the bar. Hold left or right as you let go to pick a corner and curl it in.</div>
+    <div><b>BEAT JAXON</b>Jaxon reads where you face while you wind up. Do a skill move just before you shoot to wrong-foot him. When he rushes out, tap SHOOT lightly to chip him.</div>
+    <div><b>SKILL MOVES</b>Q / SKILL with a direction does a stepover or a cut. Defenders who lunge get fooled. SKILL with no direction does a rainbow flick over them.</div>
+    <div><b>PASS &amp; ONE-TWO</b>E / PASS passes to Ava, Sofia or Maya. Keep running and they pass it straight back. Without the ball, PASS calls for it. In the box, a cross can set up a header, volley or bicycle kick.</div>
+    <div><b>DEFEND</b>When the Red Rockets have the ball, SHOOT becomes TACKLE: Riley slides in. Time it right.</div>
+    <div><b>POWER-UPS</b>Run through the ? orbs. Skill moves and goals fill the Star meter for a free one. Press R / ITEM to use it. 🚀 Rocket Shot · ↪ Banana Kick · ⚡ Speed Burst · ↺ Bicycle Kick.</div>
+    <div><b>THE TWIN CUP</b>Win the Group Stage for bronze, the Semifinal for silver and the Final for gold and the Twin Cup trophy. Draws go to golden goal, then penalties. P / ESC pauses and M mutes. Gamepads work too.</div>
+  </div>
+  <div class="row"><button class="btn backBtn">Back</button></div>
+</div></section>
+
+<section id="medals" class="scr dim"><div class="panel"><h2>Medal Case</h2><div id="medalList"></div><div class="row"><button class="btn backBtn">Back</button></div></div></section>
+<section id="pause" class="scr dim"><div class="panel" style="align-items:center;width:min(420px,100%)"><h2>Paused</h2><div class="row"><button class="btn gold" id="resumeBtn">Resume</button><button class="btn ghost" id="quitBtn">Quit to Menu</button><button class="btn ghost muteBtn">🔊</button></div></div></section>
+<section id="result" class="scr"><div class="panel">
+  <div class="medal none"><span>★</span></div>
+  <h2>GOLD MEDAL!</h2><div class="score"></div><div class="stats"></div>
+  <div class="row"><button class="btn gold" id="nextBtn">Next</button><button class="btn ghost" id="menuBtn">Menu</button></div>
+</div></section>
+
+<div id="hud">
+  <div id="bug"><div class="tm t0"><span class="face" style="background-image:url(img/riley-face.webp)"></span>PINK COMETS</div><div class="sc" id="sc0">0</div><div class="clk" id="clock">2:30</div><div class="sc" id="sc1">0</div><div class="tm t1">RED ROCKETS<span class="face" style="background-image:url(img/jaxon-face.webp)"></span></div></div>
+  <div id="roundTag"></div>
+  <div id="pens"><div>RILEY <span id="pen0"></span></div><div>NICO <span id="pen1"></span></div></div>
+  <div id="itemSlot"><b>NO ITEM</b><small>grab a ? orb</small><div id="star"><div id="starFill"></div></div></div>
+  <div id="topBtns"><button id="pauseBtn" aria-label="Pause">⏸</button><button class="muteBtn" aria-label="Sound">🔊</button></div>
+  <div id="banner"><b>GOAL!</b><small></small></div>
+  <div id="callout"></div>
+</div>
+<div id="bubbles"></div>
+<div class="lb" id="lbT"></div><div class="lb" id="lbB"></div><div id="replayTag">REPLAY</div><div id="replayTap"></div><div id="replayHint">TAP OR PRESS SPACE TO SKIP</div>
+<div id="touch">
+  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div><div id="stickHint">DRAG TO RUN</div></div>
+  <div id="btns">
+    <div class="tbtn" id="tShoot" data-k="shoot"><b>SHOOT</b></div>
+    <div class="tbtn" id="tPass" data-k="pass"><b>PASS</b></div>
+    <div class="tbtn" id="tSkill" data-k="skill"><b>SKILL</b></div>
+    <div class="tbtn" id="tItem" data-k="item"><b>ITEM</b></div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
