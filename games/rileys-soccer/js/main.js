@@ -52,6 +52,7 @@ function readPad() {
   if (replay && (pad.shoot || pad.pass)) skipReplay();
 }
 function gatherInput() {
+  if (RS.inputOverride) return Object.assign({ mx: 0, mz: 0, sprint: false, shoot: false, pass: false, skill: false, item: false }, RS.inputOverride);
   readPad();
   let mx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
   let mz = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
@@ -156,6 +157,7 @@ function lerpView(a, b, k) {
 /* ---------------- events -> sound, fx, words ---------------- */
 function handleEvents() {
   const evs = sim.events.splice(0);
+  RS.log = RS.log || []; for (const e of evs) { RS.log.push(e.type); } if (RS.log.length > 800) RS.log.splice(0, 300);
   for (const e of evs) {
     const p = e.p !== undefined ? sim.players[e.p] : null;
     switch (e.type) {
@@ -245,7 +247,7 @@ function startReplay() {
 function skipReplay() { if (!replay) return; replay = null; document.body.classList.remove('replaying'); finishGoal(); }
 function finishGoal() { replay = null; document.body.classList.remove('replaying'); seq = null; for (const p of sim.players) p.celebrate = null; sim.afterGoal(); Audio.crowd(0.5); }
 function replayView(dt) {
-  replay.t += dt * replay.speed; const f = replay.frames; if (replay.t >= replay.t1) { skipReplay(); return null; }
+  replay.t += dt * replay.speed * Math.max(1, RS.speed); const f = replay.frames; if (replay.t >= replay.t1) { skipReplay(); return null; }
   let i = 0; while (i < f.length - 2 && f[i + 1].c < replay.t) i++;
   const a = f[i], b = f[i + 1], k = Math.max(0, Math.min(1, (replay.t - a.c) / ((b.c - a.c) || 1)));
   const v = lerpView(a.v, b.v, k); v.phaseR = (replay.t - f[0].c) / (replay.t1 - f[0].c); return v;
@@ -282,7 +284,7 @@ function frame(now) {
     if (!paused) {
       sim.input = RS.auto ? sim.input : gatherInput(); sim.auto = RS.auto;
       let ts = RS.speed;
-      if (seq) { seq.t += rdt; if (seq.stage === 'slowmo') { ts *= seq.t < 1.1 ? 0.25 : 0.6; if (seq.t > 1.7) startCelebration(); } else if (seq.stage === 'celebrate') { celebrateTick(); if (seq.t > (seq.mine ? 3.4 : 2.2)) { if (seq.mine && !RS.noReplay) startReplay(); else finishGoal(); } } }
+      if (seq) { seq.t += rdt * Math.max(1, RS.speed); if (seq.stage === 'slowmo') { ts *= seq.t < 1.1 ? 0.25 : 0.6; if (seq.t > 1.7) startCelebration(); } else if (seq.stage === 'celebrate') { celebrateTick(); if (seq.t > (seq.mine ? 3.4 : 2.2)) { if (seq.mine && !RS.noReplay) startReplay(); else finishGoal(); } } }
       if (!replay) { acc += rdt * ts; let n = 0; while (acc >= 1 / 60 && n < 12 * Math.max(1, RS.speed)) { sim.step(1 / 60); acc -= 1 / 60; n++; } if (n > 0) handleEvents(); }
       if (!replay && sim && (sim.phase === 'play' || sim.phase === 'goal' || sim.phase === 'kickoff' || sim.phase === 'dead')) { const lv = liveView(); const lb = replayBuf[replayBuf.length - 1]; if (!lb || sim.clock - lb.c > 1 / 40) { replayBuf.push({ c: sim.clock, v: JSON.parse(JSON.stringify({ players: lv.players, ball: lv.ball, trail: lv.trail })) }); if (replayBuf.length > 300) replayBuf.shift(); } }
       if (bannerT > 0) { bannerT -= rdt; if (bannerT <= 0) $('#banner').classList.remove('on'); }

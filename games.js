@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'rileys-soccer',
+    title: "RILEY'S SOCCER",
+    marquee: 'sunset',
+    tagline: 'Riley is the striker. Jaxon is in goal. Bend it past your twin and win the Twin Cup.',
+    description: "A 3D soccer game starring Riley, nine years old and the super-fast striker of the Pink Comets, in her magenta star jersey and pink cleats. Her twin brother Jaxon keeps goal for the Red Rockets, and he reads where she is aiming while she winds up. Dribble past defenders, and use stepovers, cuts and rainbow flicks to make them lunge the wrong way. Pass to Ava, Sofia and Maya and they play it straight back for a one-two. Hold SHOOT to power up: let go in the green for a Perfect Strike, hold a direction to curl it into a corner, or chip Jaxon when he rushes out. A skill move just before the shot wrong-foots him. Crosses into the box set up headers, volleys and bicycle kicks. Power-ups come from the ? orbs and the Star meter: Rocket Shot, Banana Kick, Speed Burst and Bicycle Kick. Goals get slow motion, a camera punch, a rippling net, confetti, fireworks under the lights, a roaring crowd, a celebration (knee slide, backflip, airplane run) and an instant replay. The crowd does the wave, cheers, groans and chants. Play the Twin Cup: the Group Stage for bronze, the Semifinal for silver and the Final under the floodlights for gold and the trophy. Draws go to golden goal, then a penalty shootout against Jaxon. Medals and trophies are kept on this device. The kids, stadium and crowd are live 3D, and the music and sound are synthesized.",
+    controls: 'arrows / WASD run · SHIFT sprint · SPACE hold to power a shot, release to strike (hold ← → to pick a corner and curl it) · SPACE without the ball = slide tackle · E pass (or call for it) · Q skill move (with a direction = stepover, none = rainbow flick) · R use power-up · P/ESC pause · M mute · gamepad: stick run, A shoot, X pass, B skill, Y item, RT sprint',
+    touch: 'drag on the left half to run (push all the way to sprint) · hold SHOOT and let go to strike · PASS · SKILL · ITEM · portrait and landscape on iPhone, iPad and the car screen',
+    thumb: 'games/rileys-soccer/thumb.webp',
+    added: '2026-11-28',
+    genre: 'SPORTS',
+    year: 'SOCCER',
+    accent: '#ff2fa0'
+  },
+  {
     slug: 'jaxons-blockworld',
     title: "JAXON'S BLOCKWORLD",
     marquee: 'neon',

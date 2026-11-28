@@ -24,7 +24,7 @@ Object.assign(LOOKS.nico,  { jersey: 'solid', c1: '#d71f2b', c2: '#f4f4f4', shor
 export const THEMES = {
   day:    { top: '#2f7bff', mid: '#7fbfff', bot: '#d9f0ff', sun: 2.6, sunCol: '#fff4e0', hemi: 1.0, fog: '#bcdcff', exp: 1.0, flood: 0.0, stars: false, sunPos: [18, 30, 10] },
   sunset: { top: '#2a1b5e', mid: '#ff6f61', bot: '#ffd29a', sun: 2.0, sunCol: '#ffb070', hemi: 0.75, fog: '#e58a72', exp: 1.05, flood: 0.5, stars: false, sunPos: [-25, 12, -30] },
-  night:  { top: '#02040f', mid: '#0b1640', bot: '#24346e', sun: 1.7, sunCol: '#dfe8ff', hemi: 0.55, fog: '#0d1534', exp: 1.1, flood: 1.0, stars: true, sunPos: [10, 32, 14] },
+  night:  { top: '#02040f', mid: '#0b1640', bot: '#24346e', sun: 1.5, sunCol: '#dfe8ff', hemi: 0.45, fog: '#0d1534', exp: 0.95, flood: 1.0, stars: true, sunPos: [10, 32, 14] },
 };
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -47,7 +47,7 @@ function ballMaterial() {
         vec3 col = i1 < 12 ? blk : pink;
         float seam = smoothstep(0.0, 0.018, d1 - d2);
         col = mix(vec3(0.25, 0.02, 0.12), col, seam);
-        float sheen = pow(max(0.0, n.y), 6.0) * 0.08; diffuseColor.rgb = col + sheen; }`);
+        float sheen = 0.0; diffuseColor.rgb = col + sheen; }`);
   };
   return m;
 }
@@ -71,7 +71,7 @@ export class World {
     this.sun.shadow.mapSize.set(q === 'high' ? 2048 : 1024, q === 'high' ? 2048 : 1024);
     this.composer = null;
     if (q === 'high') {
-      try { const c = new EffectComposer(r); c.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.5, 0.86); c.addPass(this.bloom); c.addPass(new OutputPass()); this.composer = c; } catch (e) { this.composer = null; }
+      try { const c = new EffectComposer(r); c.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0.45, 0.92); c.addPass(this.bloom); c.addPass(new OutputPass()); this.composer = c; } catch (e) { this.composer = null; }
     }
     this.resize();
   }
@@ -216,7 +216,7 @@ export class World {
     }
   }
   buildBall() {
-    const b = this.ballM = new THREE.Mesh(new THREE.IcosahedronGeometry(P.R * 1.05, 5), ballMaterial()); b.castShadow = true; this.scene.add(b);
+    this.BV = P.R * 1.75; const b = this.ballM = new THREE.Mesh(new THREE.IcosahedronGeometry(this.BV, 5), ballMaterial()); b.castShadow = true; this.scene.add(b);
     const sh = this.ballSh = new THREE.Mesh(new THREE.CircleGeometry(0.22, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false })); sh.position.y = 0.015; this.scene.add(sh);
     this.lastBall = new THREE.Vector3();
     // trail
@@ -262,8 +262,8 @@ export class World {
     this.skyU.top.value.set(T.top); this.skyU.mid.value.set(T.mid); this.skyU.bot.value.set(T.bot);
     this.sun.intensity = T.sun; this.sun.color.set(T.sunCol); this.sun.position.set(...T.sunPos); this.hemi.intensity = T.hemi;
     this.scene.fog = new THREE.Fog(T.fog, 90, 320); this.renderer.toneMappingExposure = T.exp; this.stars.visible = T.stars;
-    this.floodL.intensity = T.flood * 260; this.lamps.forEach(l => { l.visible = T.flood > 0.2; l.material.opacity = T.flood; });
-    if (this.bloom) this.bloom.strength = name === 'night' ? 0.75 : name === 'sunset' ? 0.55 : 0.35;
+    this.floodL.intensity = T.flood * 90; this.lamps.forEach(l => { l.visible = T.flood > 0.2; l.material.opacity = T.flood; });
+    if (this.bloom) this.bloom.strength = name === 'night' ? 0.5 : name === 'sunset' ? 0.4 : 0.25;
   }
   // ---------- fx ----------
   confetti(x, y, z, n = 250, spread = 6) {
@@ -293,8 +293,8 @@ export class World {
     // ball
     if (view) {
       const b = view.ball, bm = this.ballM; const dx = b.x - bm.position.x, dz = b.z - bm.position.z, d = Math.hypot(dx, dz);
-      if (d > 0.0001 && d < 3) { this.tmpV.set(dz, 0, -dx).normalize(); const q = new THREE.Quaternion().setFromAxisAngle(this.tmpV, d / P.R); bm.quaternion.premultiply(q); }
-      bm.position.set(b.x, b.y, b.z); this.ballSh.position.set(b.x, 0.015, b.z); const hs = Math.max(0.3, 1 - b.y * 0.25); this.ballSh.scale.set(hs, hs, hs); this.ballSh.material.opacity = 0.35 * hs;
+      if (d > 0.0001 && d < 3) { this.tmpV.set(dz, 0, -dx).normalize(); const q = new THREE.Quaternion().setFromAxisAngle(this.tmpV, d / this.BV); bm.quaternion.premultiply(q); }
+      bm.position.set(b.x, b.y + this.BV - P.R, b.z); this.ballSh.position.set(b.x, 0.015, b.z); const hs = Math.max(0.3, 1 - b.y * 0.25); this.ballSh.scale.set(hs, hs, hs); this.ballSh.material.opacity = 0.35 * hs;
       // trail
       const spd = d / Math.max(dt, 1e-3); this.trailPts.unshift([b.x, b.y, b.z, spd]); if (this.trailPts.length > this.trail.length) this.trailPts.pop();
       if (view.trail) this.trailCol.set(view.trail);
@@ -324,8 +324,9 @@ export class World {
     const cam = this.cam, b = view ? view.ball : { x: 0, y: 0, z: 0 }; const mode = c.mode || 'play';
     let px, py, pz, lx, ly, lz, k = Math.min(1, dt * (c.snap ? 60 : 3.2)), fov = this.baseFov;
     if (mode === 'play') {
-      const por = this.portrait; const H = por ? 15 : 10.5, D = por ? 13 : 12.5;
-      lx = b.x * 0.75; lz = b.z - 5 + Math.max(0, Math.min(1, (b.z - 5) / 18)) * 4; ly = 0.5;
+      const por = this.portrait, f = Math.max(0, Math.min(1, (b.z - 3) / 14)); // ball deep in Riley's own half: rise up so Maya's goal stays in view
+      const H = (por ? 15 : 10.5) + f * 7, D = (por ? 13 : 12.5) - f * 3.5;
+      lx = b.x * 0.75; lz = b.z - 5 + f * 6.5; ly = 0.5;
       px = lx * 0.85; py = H; pz = Math.min(lz + D, P.HL + 14);
     } else if (mode === 'menu') { const a = this.t * 0.08; px = Math.sin(a) * 34; pz = Math.cos(a) * 40; py = 16 + Math.sin(this.t * 0.2) * 4; lx = 0; ly = 0; lz = 0; k = 1; }
     else if (mode === 'replay') { // low behind-the-goal tracking shot, then a side angle
