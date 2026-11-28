@@ -572,7 +572,8 @@ function die(why) {
   addScore(-250); MS.event && MS.event('lose');
 }
 function respawn() {
-  const p = G.bed && SOLID[world.get(Math.floor(G.bed[0]), Math.floor(G.bed[1] - 1), Math.floor(G.bed[2]))] !== undefined ? G.bed : [G.spawn.x, G.spawn.y, G.spawn.z];
+  const bedOk = G.bed && world.get(Math.floor(G.bed[0]), Math.floor(G.bed[1] - 1), Math.floor(G.bed[2])) === B.BED; if (G.bed && !bedOk) { G.bed = null; tip('Your bed is gone, so you woke up at the start.', 4); }
+  const p = bedOk ? G.bed : [G.spawn.x, G.spawn.y, G.spawn.z];
   player.pos.set(p[0], p[1] + 0.01, p[2]); player.vel.set(0, 0, 0); player.hp = 20; player.food = Math.max(player.food, 14); player.air = 10; player.fallY = null;
   for (const m of [...G.mobs]) if (m.T.hostile && m.pos.distanceTo(player.pos) < 20) removeMob(m);
   G.paused = false; show(null); requestLock();
@@ -855,7 +856,7 @@ function updateCamera(dt) {
   const s = held(); const hid = s ? s.id : 0;
   if (hid !== heldId) {
     heldId = hid; if (heldMesh) { handPivot.remove(heldMesh); heldMesh = null; }
-    if (hid) { heldMesh = new THREE.Mesh(drops.geo(hid), heldMat); const blk = isBlock(hid) && (BLOCKS[hid].shape === 'cube' || BLOCKS[hid].shape === 'bed'); if (blk) { heldMesh.scale.setScalar(1.25); heldMesh.position.set(-0.05, 0.12, -0.1); heldMesh.rotation.set(0.2, 0.6, 0); } else { heldMesh.scale.setScalar(1.3); heldMesh.position.set(-0.02, 0.2, -0.12); heldMesh.rotation.set(0, Math.PI / 2 + 0.25, 0.6); } handPivot.add(heldMesh); }
+    if (hid) { heldMesh = new THREE.Mesh(drops.geo(hid), heldMat); const blk = isBlock(hid) && (BLOCKS[hid].shape === 'cube' || BLOCKS[hid].shape === 'bed'); if (blk) { heldMesh.scale.setScalar(0.95); heldMesh.position.set(-0.05, 0.12, -0.1); heldMesh.rotation.set(0.2, 0.6, 0); } else { heldMesh.scale.setScalar(1.3); heldMesh.position.set(-0.02, 0.2, -0.12); heldMesh.rotation.set(0, Math.PI / 2 + 0.25, 0.6); } handPivot.add(heldMesh); }
     handArm.visible = true;
   }
   player.swing = Math.max(0, player.swing - dt * 4);

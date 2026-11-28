@@ -106,6 +106,13 @@ ok(await W(() => JB.player.food) > 8, 'ate an apple');
 // save + continue
 await W(() => JB.saveGame());
 ok(await W(() => !!JB.loadSave('quest')), 'game saved for continue');
+const before = await W(() => ({ n: JB.G.inv.filter(Boolean).length, edits: JB.world.edits.size, seed: JB.G.seed }));
+await page.reload(); await page.waitForTimeout(500);
+ok(await W(() => !document.getElementById('bCont').classList.contains('hide')), 'CONTINUE QUEST offered on the title');
+await page.click('#bCont');
+await page.waitForFunction(() => JB.ready, null, { timeout: 120000 });
+const after = await W(() => ({ n: JB.G.inv.filter(Boolean).length, edits: JB.world.edits.size, seed: JB.G.seed }));
+ok(after.n === before.n && after.seed === before.seed && after.edits === before.edits, 'continue restores world edits + inventory ' + JSON.stringify([before, after]));
 // fps sample
 await page.waitForTimeout(2000);
 console.log('fps (swiftshader)', await W(() => JB.stats.fps.toFixed(1)));

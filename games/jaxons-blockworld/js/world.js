@@ -347,7 +347,7 @@ void main(){
 }`;
 export function makeMaterials(atlasCanvas) {
   const tex = new THREE.CanvasTexture(atlasCanvas); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.colorSpace = THREE.SRGBColorSpace;
-  const common = { uDay: { value: 1 }, uSkyTint: { value: new THREE.Color(1, 1, 1) }, uFlick: { value: 1 }, uFogNear: { value: 40 }, uFogFar: { value: 90 }, uFogColor: { value: new THREE.Color(0.6, 0.8, 1) }, uTime: { value: 0 }, uMinL: { value: 0.045 } };
+  const common = { uDay: { value: 1 }, uSkyTint: { value: new THREE.Color(1, 1, 1) }, uFlick: { value: 1 }, uFogNear: { value: 40 }, uFogFar: { value: 90 }, uFogColor: { value: new THREE.Color(0.6, 0.8, 1) }, uTime: { value: 0 }, uMinL: { value: 0.06 } };
   const o = new THREE.ShaderMaterial({ uniforms: Object.assign({ map: { value: tex } }, common), vertexShader: VS, fragmentShader: FS_O });
   const w = new THREE.ShaderMaterial({ uniforms: common, vertexShader: VS, fragmentShader: FS_W, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   return { o, w, tex, uniforms: common };
