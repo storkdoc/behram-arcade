@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a2a12">
+<meta name="description" content="Jaxon's Blockworld: a blocky 3D survival-and-building adventure starring Jaxon. Mine, craft, survive the night, dig for diamonds and light the Beacon.">
+<title>Jaxon's Blockworld</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="img/cover.webp" as="image">
+<style>
+  :root { --ui: "Trebuchet MS", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --pix: "Courier New", ui-monospace, monospace;
+    --fs: clamp(12px, 1.5vmin + 6px, 19px); --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); --sal: env(safe-area-inset-left); --sar: env(safe-area-inset-right);
+    --grass: #5fae3a; --dirt: #8b5a2b; --gold: #ffd83a; --dia: #5ff2ec; --red: #d71f2b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0d140a; overflow: hidden; touch-action: none; overscroll-behavior: none; font-family: var(--ui); color: #fff; font-size: var(--fs);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  body { position: fixed; inset: 0; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .scr { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px); overflow-y: auto; touch-action: pan-y; }
+  .scr.on { display: flex; }
+  .dim { background: rgba(8, 12, 6, .72); }
+  .panel { background: #c6c6c6; color: #3a3a3a; border: 4px solid #fff; border-right-color: #555; border-bottom-color: #555; box-shadow: 0 0 0 4px #000, 0 16px 50px rgba(0,0,0,.6); padding: 14px; max-width: 100%; }
+  .panel h2 { font-family: var(--pix); font-weight: 900; margin: 0 0 10px; color: #3a3a3a; letter-spacing: .04em; }
+  .btn { appearance: none; cursor: pointer; font: 800 1em var(--pix); color: #fff; letter-spacing: .04em; padding: .7em 1.2em; min-height: 46px; text-shadow: 2px 2px 0 #333; touch-action: manipulation;
+    background: linear-gradient(#8f8f8f, #6f6f6f); border: 3px solid #000; box-shadow: inset 3px 3px 0 #b8b8b8, inset -3px -3px 0 #4a4a4a; }
+  .btn:hover, .btn:focus-visible { background: linear-gradient(#8a9ad8, #6474b8); outline: none; box-shadow: inset 3px 3px 0 #b8c4ff, inset -3px -3px 0 #3c4a88; }
+  .btn:active { transform: translateY(2px); }
+  .btn.green { background: linear-gradient(#6cc04a, #3f8f2a); box-shadow: inset 3px 3px 0 #9fe07a, inset -3px -3px 0 #2a6a1a; }
+  .btn.gold { background: linear-gradient(#ffd83a, #d8a000); color: #3a2200; text-shadow: none; box-shadow: inset 3px 3px 0 #fff0a0, inset -3px -3px 0 #8a6000; }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .row { display: flex; gap: .6em; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .chip { display: inline-flex; gap: 4px; }
+  .chip button { appearance: none; font: 800 .85em var(--pix); color: #ddd; background: #333; border: 2px solid #000; padding: .45em .75em; cursor: pointer; min-height: 38px; }
+  .chip button.on { background: var(--gold); color: #3a2200; }
+  /* title */
+  #title { background: #0d140a center/cover no-repeat; }
+  #title::before { content: ""; position: absolute; inset: 0; background: url(img/cover.webp) center/cover no-repeat; filter: saturate(1.1); }
+  #title::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,10,4,.86) 0%, rgba(5,10,4,.55) 42%, rgba(5,10,4,0) 70%); }
+  #title .menu { position: relative; z-index: 2; width: min(1100px, 100%); display: flex; flex-direction: column; gap: .75em; align-items: flex-start; }
+  .logo { font-family: "Arial Black", Impact, var(--ui); font-size: clamp(30px, 7.4vmin, 84px); line-height: .92; text-transform: uppercase; letter-spacing: .01em;
+    color: #fff; text-shadow: 3px 3px 0 #3f8f2a, 6px 6px 0 #2a6a1a, 9px 9px 0 #5a3a1a, 12px 12px 18px rgba(0,0,0,.6); margin: 0; }
+  .logo span { color: var(--dia); text-shadow: 3px 3px 0 #1a8f98, 6px 6px 0 #0e5a60, 9px 9px 0 #5a3a1a, 12px 12px 18px rgba(0,0,0,.6); }
+  .tagline { font-weight: 700; color: #e8ffd8; max-width: 28em; line-height: 1.35; text-shadow: 0 2px 4px #000; }
+  #title .menu .btn { width: min(340px, 100%); font-size: 1.05em; }
+  .lab { font: 800 .72em var(--pix); letter-spacing: .14em; color: #c8f0b0; text-shadow: 0 1px 2px #000; }
+  #home { position: fixed; top: calc(var(--sat) + 8px); left: calc(var(--sal) + 10px); z-index: 40; color: #fff; font: 800 13px var(--pix); text-decoration: none; padding: 8px 12px; background: rgba(0,0,0,.5); border: 2px solid #000; }
+  .playing #home { display: none; }
+  @media (max-aspect-ratio: 1/1) { #title::after { background: linear-gradient(0deg, rgba(5,10,4,.92) 0%, rgba(5,10,4,.6) 55%, rgba(5,10,4,.1) 100%); } #title .menu { align-items: center; text-align: center; justify-content: flex-end; height: 100%; } }
+  /* loading */
+  #loading .bar { width: min(420px, 80vw); height: 22px; border: 3px solid #000; background: #333; box-shadow: inset 2px 2px 0 #222; }
+  #loading .bar i { display: block; height: 100%; width: 0; background: linear-gradient(#7fd85a, #3f8f2a); }
+  #loading p { font-family: var(--pix); font-weight: 800; text-shadow: 2px 2px 0 #000; }
+  /* HUD */
+  #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; }
+  .playing #hud { display: block; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; mix-blend-mode: difference; }
+  #cross::before, #cross::after { content: ""; position: absolute; background: #fff; }
+  #cross::before { left: 10px; top: 0; width: 2px; height: 22px; } #cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
+  #hotbar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--sab) + 8px); display: flex; background: rgba(0,0,0,.45); border: 3px solid #000; pointer-events: auto; }
+  .slot { position: relative; width: clamp(38px, 6.4vmin, 58px); height: clamp(38px, 6.4vmin, 58px); border: 2px solid #8b8b8b; border-right-color: #fff; border-bottom-color: #fff; background: rgba(139,139,139,.55); display: flex; align-items: center; justify-content: center; }
+  #hotbar .slot { background: rgba(60,60,60,.5); border: 2px solid #777; }
+  #hotbar .slot.sel { border: 3px solid #fff; box-shadow: 0 0 0 2px #000, 0 0 12px rgba(255,255,255,.6); z-index: 2; }
+  .slot img { width: 82%; height: 82%; image-rendering: pixelated; pointer-events: none; }
+  .slot b { position: absolute; right: 2px; bottom: 0; font: 900 .82em var(--pix); color: #fff; text-shadow: 2px 2px 0 #3a3a3a; pointer-events: none; }
+  #bars { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--sab) + 8px + clamp(38px, 6.4vmin, 58px) + 12px); width: calc(9 * clamp(38px, 6.4vmin, 58px) + 6px); display: flex; justify-content: space-between; align-items: flex-end; }
+  .icons { display: flex; gap: 1px; } .icons img { width: clamp(13px, 2.2vmin, 20px); image-rendering: pixelated; }
+  #air { position: absolute; right: 0; bottom: calc(clamp(13px, 2.2vmin, 20px) + 4px); }
+  #held { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--sab) + clamp(38px, 6.4vmin, 58px) + 52px); font: 800 .95em var(--pix); text-shadow: 2px 2px 0 #000; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  #quest { position: absolute; left: calc(var(--sal) + 10px); top: calc(var(--sat) + 10px); max-width: min(42vw, 360px); background: rgba(0,0,0,.5); border: 2px solid rgba(0,0,0,.8); padding: 8px 10px; font-weight: 700; line-height: 1.25; }
+  #quest .qh { font: 900 .72em var(--pix); letter-spacing: .14em; color: var(--gold); }
+  #quest .qt { font-size: .95em; margin-top: 3px; } #quest .qp { font: 800 .8em var(--pix); color: var(--dia); margin-top: 3px; }
+  #quest .qs { display: flex; gap: 3px; margin-top: 6px; } #quest .qs i { flex: 1; height: 5px; background: #333; } #quest .qs i.d { background: #7fd85a; } #quest .qs i.c { background: var(--gold); }
+  #topr { position: absolute; right: calc(var(--sar) + 10px); top: calc(var(--sat) + 10px); text-align: right; font: 900 .95em var(--pix); text-shadow: 2px 2px 0 #000; }
+  #score { font-size: 1.35em; color: var(--gold); } #clock { margin-top: 2px; } #gems { margin-top: 2px; color: var(--dia); }
+  #toasts { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .toast { font: 900 1.05em var(--pix); text-shadow: 2px 2px 0 #000, 0 0 12px rgba(0,0,0,.6); animation: tst 2.4s forwards; white-space: nowrap; }
+  .toast.big { font-size: 1.8em; color: var(--gold); } .toast.dia { color: var(--dia); font-size: 1.4em; }
+  @keyframes tst { 0% { opacity: 0; transform: translateY(14px) scale(.8); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+  #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(200,0,0,.55)); opacity: 0; transition: opacity .25s; }
+  #uw { position: absolute; inset: 0; background: rgba(20,60,160,.38); display: none; }
+  #fade { position: fixed; inset: 0; z-index: 15; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s; }
+  #sense { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); font: 900 .8em var(--pix); color: var(--dia); text-shadow: 0 0 8px var(--dia); opacity: 0; }
+  #tip { position: absolute; left: 50%; bottom: calc(var(--sab) + clamp(38px, 6.4vmin, 58px) + 80px); transform: translateX(-50%); font: 800 .9em var(--pix); background: rgba(0,0,0,.55); padding: 6px 10px; max-width: 80vw; text-align: center; opacity: 0; transition: opacity .4s; }
+  /* touch */
+  #touch { position: fixed; inset: 0; z-index: 6; display: none; }
+  .playing.touch #touch { display: block; }
+  #stick { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; background: rgba(255,255,255,.12); border: 3px solid rgba(255,255,255,.35); display: none; pointer-events: none; }
+  #stick i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid rgba(0,0,0,.3); }
+  #stickHint { position: absolute; left: calc(var(--sal) + 34px); bottom: calc(var(--sab) + 40px); width: 120px; height: 120px; border-radius: 50%; border: 3px dashed rgba(255,255,255,.25); pointer-events: none; }
+  .tb { position: absolute; width: 74px; height: 74px; border: 3px solid rgba(0,0,0,.55); background: rgba(255,255,255,.2); color: #fff; font: 900 12px var(--pix); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-shadow: 1px 1px 0 #000; touch-action: none; }
+  .tb.on { background: rgba(255,216,58,.55); }
+  .tb svg { width: 30px; height: 30px; }
+  #tJump { right: calc(var(--sar) + 22px); bottom: calc(var(--sab) + 30px); width: 86px; height: 86px; border-radius: 50%; }
+  #tMine { right: calc(var(--sar) + 118px); bottom: calc(var(--sab) + 20px); border-radius: 18px; }
+  #tPlace { right: calc(var(--sar) + 30px); bottom: calc(var(--sab) + 128px); border-radius: 18px; }
+  #tCraft { right: calc(var(--sar) + 118px); bottom: calc(var(--sab) + 108px); width: 58px; height: 58px; border-radius: 14px; }
+  #tView { right: calc(var(--sar) + 186px); bottom: calc(var(--sab) + 108px); width: 58px; height: 58px; border-radius: 14px; }
+  #tDown { right: calc(var(--sar) + 22px); bottom: calc(var(--sab) + 214px); width: 58px; height: 58px; border-radius: 14px; }
+  #tPause { right: calc(var(--sar) + 10px); top: calc(var(--sat) + 74px); width: 46px; height: 46px; border-radius: 10px; }
+  /* craft / inventory */
+  #craft .panel { display: grid; grid-template-columns: auto minmax(260px, 420px); gap: 14px; max-height: calc(100vh - 30px); }
+  #craft .inv { display: grid; grid-template-columns: repeat(9, auto); gap: 0; align-content: start; }
+  #craft .inv .slot { cursor: pointer; } #craft .inv .slot.pick { outline: 3px solid var(--gold); outline-offset: -3px; z-index: 2; }
+  #craft .inv .hb { margin-top: 8px; }
+  #craft .rlist { overflow-y: auto; max-height: calc(100vh - 140px); display: flex; flex-direction: column; gap: 5px; padding-right: 4px; touch-action: pan-y; }
+  .rec { display: flex; align-items: center; gap: 8px; background: #8b8b8b; border: 2px solid #555; padding: 4px 6px; color: #fff; font: 700 .85em var(--ui); }
+  .rec.ok { background: #6a8f5a; } .rec.star { box-shadow: 0 0 0 3px var(--gold); } .rec.far { opacity: .55; }
+  .rec .ic { position: relative; width: 34px; height: 34px; flex: none; } .rec .ic img { width: 100%; height: 100%; image-rendering: pixelated; } .rec .ic b { position: absolute; right: -2px; bottom: -3px; font: 900 11px var(--pix); text-shadow: 1px 1px 0 #000; }
+  .rec .nm { flex: 1; min-width: 0; } .rec .nm small { display: block; font: 700 .8em var(--pix); color: #e8e8e8; } .rec .nm small i { font-style: normal; color: #ffb0b0; }
+  .rec .btn { min-height: 36px; padding: .3em .7em; font-size: .85em; }
+  .station { font: 900 .7em var(--pix); padding: 2px 5px; background: #333; color: #fff; }
+  .station.ok { background: #3f8f2a; }
+  #craftHint { font: 700 .82em var(--ui); color: #444; margin: 0 0 8px; max-width: 420px; }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) { #craft .panel { grid-template-columns: 1fr; overflow-y: auto; } #craft .inv .slot { width: 36px; height: 36px; } }
+  .help { max-width: 760px; color: #333; line-height: 1.45; font-size: .92em; } .help h3 { margin: .7em 0 .2em; font-family: var(--pix); } .help kbd { background: #eee; border: 1px solid #888; padding: 0 4px; font-family: var(--pix); }
+  .big { font: 900 clamp(26px, 6vmin, 56px) var(--pix); text-shadow: 3px 3px 0 #000; margin: 0; text-align: center; }
+  .stats { font: 800 1em var(--pix); line-height: 1.6; min-width: min(420px, 90vw); }
+  .stats div { display: flex; justify-content: space-between; gap: 2em; border-bottom: 1px dashed #888; }
+  .medal { font-size: 64px; line-height: 1; text-align: center; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
+  .hide { display: none !important; }
+</style>
+<script>window.MOOD_STICKER_CONFIG = { corner: (matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) ? "tl" : "bl" };</script>
+<script src="../../assets/js/mood-sticker.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<a id="home" href="../../">◀ ARCADE</a>
+<div id="hud">
+  <div id="uw"></div><div id="vig"></div>
+  <div id="cross"></div>
+  <div id="sense">◆ DIAMONDS NEARBY ◆</div>
+  <div id="quest"><div class="qh">QUEST</div><div class="qt" id="qText"></div><div class="qp" id="qProg"></div><div class="qs" id="qSteps"></div></div>
+  <div id="topr"><div id="score">0</div><div id="clock">DAY 1</div><div id="gems"></div></div>
+  <div id="toasts"></div>
+  <div id="tip"></div>
+  <div id="held"></div>
+  <div id="bars"><div class="icons" id="hearts"></div><div class="icons" id="air"></div><div class="icons" id="food"></div></div>
+  <div id="hotbar"></div>
+</div>
+<div id="fade"></div>
+<div id="touch">
+  <div id="stickHint"></div><div id="stick"><i></i></div>
+  <div class="tb" id="tJump"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4v8H9v-8H5z" fill="#fff"/></svg>JUMP</div>
+  <div class="tb" id="tMine"><svg viewBox="0 0 24 24"><path d="M3 6c5-4 13-4 18 0l-2 1c-2-1.5-4-2-6-2l-8 14-2-1 7-13c-2 0-4 .5-5 2z" fill="#fff"/></svg>MINE</div>
+  <div class="tb" id="tPlace"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z M12 4.3L5.5 8 12 11.7 18.5 8z" fill="#fff"/></svg>PLACE</div>
+  <div class="tb" id="tCraft"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z M5 5v6h6V5z M13 5v6h6V5z M5 13v6h6v-6z M13 13v6h6v-6z" fill="#fff"/></svg>CRAFT</div>
+  <div class="tb" id="tView"><svg viewBox="0 0 24 24"><path d="M12 5c5 0 9 4 10 7-1 3-5 7-10 7S3 15 2 12c1-3 5-7 10-7zm0 3a4 4 0 100 8 4 4 0 000-8z" fill="#fff"/></svg>VIEW</div>
+  <div class="tb hide" id="tDown"><svg viewBox="0 0 24 24"><path d="M12 20l-7-8h4V4h6v8h4z" fill="#fff"/></svg>DOWN</div>
+  <div class="tb" id="tPause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff"/></svg></div>
+</div>
+
+<section class="scr on" id="title">
+  <div class="menu">
+    <h1 class="logo">Jaxon's<br><span>Blockworld</span></h1>
+    <div class="tagline">Punch trees. Craft tools. Survive the night. Dig deep for five diamonds and light the Beacon!</div>
+    <div class="lab">DIFFICULTY</div>
+    <div class="chip" id="diffChip"><button data-d="0">EASY</button><button data-d="1" class="on">NORMAL</button><button data-d="2">HARD</button></div>
+    <button class="btn green" id="bQuest">▶ NEW QUEST</button>
+    <button class="btn hide" id="bCont">CONTINUE QUEST</button>
+    <button class="btn" id="bCreative">CREATIVE BUILD</button>
+    <button class="btn" id="bHelp">HOW TO PLAY</button>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="bSnd">SOUND: ON</button><button class="btn" id="bMus">MUSIC: ON</button></div>
+    <div class="lab" id="best"></div>
+  </div>
+</section>
+<section class="scr dim" id="loading"><div style="display:flex;flex-direction:column;align-items:center;gap:14px"><p id="loadTxt">GENERATING WORLD…</p><div class="bar"><i id="loadBar"></i></div><p id="loadTip" style="font-size:.85em;opacity:.85;max-width:80vw;text-align:center"></p></div></section>
+<section class="scr dim" id="craft"><div class="panel"><div><h2 id="invTitle">INVENTORY</h2><p id="craftHint"></p><div class="inv" id="invGrid"></div></div><div><h2 id="rTitle">CRAFTING</h2><div class="rlist" id="rList"></div><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn green" id="bCraftClose">DONE</button></div></div></div></section>
+<section class="scr dim" id="pause"><div class="panel" style="text-align:center"><h2>PAUSED</h2><div style="display:flex;flex-direction:column;gap:10px;min-width:260px">
+  <button class="btn green" id="bResume">RESUME</button><button class="btn" id="bPHelp">HOW TO PLAY</button>
+  <div class="row"><button class="btn" id="bPSnd">SOUND</button><button class="btn" id="bPMus">MUSIC</button></div>
+  <div class="lab" style="color:#333;text-shadow:none">LOOK SENSITIVITY</div><input type="range" id="sens" min="0.3" max="2.5" step="0.1" value="1">
+  <button class="btn" id="bSaveQuit">SAVE &amp; QUIT TO TITLE</button></div></div></section>
+<section class="scr dim" id="dead"><div style="display:flex;flex-direction:column;gap:16px;align-items:center"><p class="big" style="color:#ff6a6a">JAXON GOT BONKED!</p><p id="deadWhy" style="font-family:var(--pix);font-weight:800"></p><button class="btn green" id="bRespawn">RESPAWN</button></div></section>
+<section class="scr dim" id="win"><div class="panel" style="text-align:center"><div class="medal" id="medal">🏆</div><p class="big" style="color:#ffd83a">BEACON LIT!</p><p style="font-weight:800;margin:.4em 0 1em">Jaxon conquered the Blockworld!</p><div class="stats" id="winStats"></div><div class="row" style="margin-top:14px"><button class="btn gold" id="bKeep">KEEP BUILDING</button><button class="btn green" id="bAgain">NEW WORLD</button><button class="btn" id="bWinTitle">TITLE</button></div></div></section>
+<section class="scr dim" id="help"><div class="panel help"><h2>HOW TO PLAY</h2>
+  <p><b>The quest:</b> collect logs, craft planks, a Crafting Table and tools, mine stone, build a Furnace, smelt iron, make an Iron Pickaxe, then dig deep (below layer 15) for <b>5 Diamonds</b>. Smelt sand into Glass and gold ore into Gold Ingots, craft the <b>Beacon</b> at a Crafting Table and place it under open sky to win. The faster you finish, the bigger the score.</p>
+  <h3>Keyboard + mouse</h3><p>Click the world to grab the mouse. <kbd>W A S D</kbd> move · <kbd>Space</kbd> jump (double-tap to fly in Creative) · <kbd>Shift</kbd> sneak / fly down · <kbd>Ctrl</kbd> or double-tap <kbd>W</kbd> sprint · <b>Left mouse</b> hold to mine, click to attack · <b>Right mouse</b> place a block, eat food, use a Table/Furnace/Bed · <kbd>1–9</kbd> or wheel pick hotbar · <kbd>E</kbd> inventory + crafting · <kbd>F</kbd> or <kbd>V</kbd> camera view · <kbd>P</kbd>/<kbd>Esc</kbd> pause · <kbd>M</kbd> sound · <kbd>N</kbd> music</p>
+  <h3>Touch (phone, tablet, car)</h3><p>Drag on the left half to walk (push to the edge to sprint) · drag on the right half to look · <b>hold</b> still on the right to mine, <b>tap</b> to place or use · or use the MINE / PLACE / JUMP buttons · tap the hotbar to choose · CRAFT opens inventory · VIEW switches camera. Walking into a single block steps up automatically.</p>
+  <h3>Gamepad</h3><p>Left stick move · right stick look · RT mine/attack · LT place/use · A jump · B sneak · X craft · Y view · LB/RB hotbar · Start pause</p>
+  <h3>Survival tips</h3><p>Grumblers and Boomshrooms come out in the dark. Torches keep them away and light the caves. Boomshrooms hiss before they burst, so back off fast! Eat apples from leaves or cooked meat to stay full; a full belly heals you. Craft a Bed from 3 Wool + 3 Planks and use it at night to skip to morning. Once you hold an Iron Pickaxe, a chime tells you when diamonds are close.</p>
+  <div class="row"><button class="btn green" id="bHelpClose">GOT IT</button></div></div></section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
