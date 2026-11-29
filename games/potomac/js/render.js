@@ -5,6 +5,7 @@
 import * as THREE from '../vendor/three/three.module.min.js';
 import { W, H, roadWidth, wayName, fromLL, landAt } from './data.js';
 import { hash2, rng, clamp } from './util.js';
+import { addRiverLandmarks } from './landmarks.js';
 
 export const Q = {
   low: { dpr: 0.8, radius: 2300, treeR: 800, treeD: 0.08, shadow: 0, bloom: false, signs: 10, aa: false, near: 1600 },
@@ -20,6 +21,9 @@ export const LANDMARKS = [
   { id: 'capi', name: 'United States Capitol', lat: 38.88990, lon: -77.00910, r: 125 },
   { id: 'whho', name: 'The White House', lat: 38.89768, lon: -77.03655, r: 45 },
   { id: 'cjbr', name: 'Cabin John Bridge (Union Arch)', lat: 38.97185, lon: -77.14905, r: 0 },
+  { id: 'smca', name: 'Smithsonian Castle', lat: 38.88811, lon: -77.02675, r: 75 },
+  { id: 'kenc', name: 'Kennedy Center', lat: 38.89603, lon: -77.05582, r: 110 },
+  { id: 'gftv', name: 'Great Falls Tavern', lat: 39.00019, lon: -77.24799, r: 35 },
 ];
 LANDMARKS.forEach(l => { l.x = (l.lon + 77.208) * 86623; l.z = -(l.lat - 39.018) * 111016; }); // same projection as data/meta.json, available before load
 const T = () => W.tile;
@@ -125,7 +129,7 @@ export class World3D {
           // white water and shore foam
           float fn = wn(q*1.3)*0.6 + wn(q*4.1 + 3.0)*0.4;
           float rapids = smoothstep(0.3, 0.95, vFoam) * smoothstep(0.45, 0.8, fn + vFoam*0.25);
-          float sfoam = (1.0 - smoothstep(0.0, 0.18, shore)) * smoothstep(0.45, 0.75, wn(p*0.9 + fl*uTime*0.3) + 0.25*sin(uTime*1.5 + shore*40.0));
+          float sfoam = (1.0 - smoothstep(0.0, 0.05, shore)) * 0.45 * smoothstep(0.55, 0.8, wn(p*0.9 + fl*uTime*0.3) + 0.2*sin(uTime*1.5 + vWP.x*0.05));
           float foam = clamp(max(rapids, sfoam*0.7), 0.0, 1.0);
           col = mix(col, vec3(0.86,0.9,0.9)*(0.3+0.7*day), foam);
           gl_FragColor = vec4(col, mix(0.82, 0.97, max(fr, foam)));
@@ -482,6 +486,7 @@ export class World3D {
     { const o = new THREE.Group(); o.add(box(51, 21, 26, marble, 0, 10.5)); o.add(box(51, 1.5, 26, stone, 0, 21.5)); const np = colonnadeLine(16, 4, 0.7, 15, marble); np.position.set(0, 3, -16); o.add(np); o.add(box(18, 3, 7, marble, 0, 19.5)).position.z = -16; const sp = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 18, 24, 1, false, 0, Math.PI), marble); sp.position.set(0, 9, 13); sp.rotation.y = Math.PI / 2; o.add(sp); o.add(box(36, 11, 12, marble, -40, 5.5)); o.add(box(36, 11, 12, marble, 40, 5.5)); at('whho', o, 0); }
     // Cabin John Bridge (Union Arch, 1864): 67 m stone arch under MacArthur Blvd
     { const o = new THREE.Group(); const l = LANDMARKS.find(a => a.id === 'cjbr'); const sh = new THREE.Shape(); sh.moveTo(-45, -30); sh.lineTo(45, -30); sh.lineTo(45, 0); sh.lineTo(-45, 0); sh.lineTo(-45, -30); const hole = new THREE.Path(); hole.moveTo(-33.5, -30); hole.absarc(0, -30 - 0, 33.5, Math.PI, 0, true); hole.lineTo(-33.5, -30); sh.holes.push(hole); const ge = new THREE.ExtrudeGeometry(sh, { depth: 7, bevelEnabled: false }).translate(0, 0, -3.5); const m = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ color: 0xa79b86, roughness: 0.95 })); o.add(m); o.position.set(l.x, H(l.x, l.z) + 0.6, l.z); g.add(o); l.obj = o; this.cjb = o; }
+    try { const sm = LANDMARKS.find(l => l.id === 'smca'), kc = LANDMARKS.find(l => l.id === 'kenc'), gf = LANDMARKS.find(l => l.id === 'gftv'); this.river = addRiverLandmarks(g, this.waterMat, { castle: sm, kc, tavern: { x: -3478, z: 1973 } }); } catch (e) { console.warn('landmarks', e); }
   }
   placeCabinJohn(nr) { if (this.cjb && nr) { this.cjb.position.y = nr.y - 0.2; this.cjb.rotation.y = -Math.atan2(nr.dz, nr.dx); } }
 }
