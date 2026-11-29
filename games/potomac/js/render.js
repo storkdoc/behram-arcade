@@ -151,16 +151,21 @@ export class World3D {
         { float hw = vRd.x, lanes = vRd.y, one = vRd.z, cls = vRd.w; float x = vUv2.x*hw; float s = vUv2.y;
           float n = rn(vWP.xz*0.7)*0.5 + rn(vWP.xz*3.0)*0.3 + rh(floor(vWP.xz*12.0))*0.2;
           vec3 col = vec3(0.2,0.195,0.185)*(0.8+n*0.4); if (cls > 6.5) col = mix(col, vec3(0.33,0.32,0.31), 0.5);
-          float fade = smoothstep(hw+1.0, hw+5.0, vEnd); float m = 0.0; vec3 mc = vec3(0.95);
           float ax = abs(x);
+          // weathering: tar-sealed repair patches, fine cracks, polished wheel tracks, grime at the kerb
+          float pt = rn(vWP.xz*0.06 + 7.0); col = mix(col, vec3(0.13,0.13,0.135), smoothstep(0.7, 0.74, pt)*0.8);
+          float cr = rn(vWP.xz*0.45); col *= 1.0 - smoothstep(0.012, 0.0, abs(cr - 0.5))*0.45*step(0.4, rn(vWP.xz*0.11));
+          { float lwid = 3.4; float lc = fract((ax - 0.2)/lwid) * lwid - lwid*0.5; float tr = smoothstep(0.45, 0.1, abs(abs(lc) - 0.85)); col *= 1.0 - tr*0.09; col += tr*0.012; }
+          col *= 1.0 - smoothstep(hw - 1.0, hw, ax)*0.25;
+          float fade = smoothstep(hw+1.0, hw+5.0, vEnd); float m = 0.0; vec3 mc = vec3(0.8,0.8,0.76);
           if (cls < 6.5 || lanes > 1.5) {
-            if (one < 0.5 && lanes >= 2.0 && cls < 5.5) { float y = smoothstep(0.08,0.0,abs(ax-0.18)); if (y > 0.0) { m = y; mc = vec3(0.95,0.75,0.12); } }
-            else if (one < 0.5 && lanes >= 2.0 && cls < 6.5) { float y = smoothstep(0.08,0.0,ax)*step(0.5,fract(s/9.0)); if (y > 0.0) { m = y*0.8; mc = vec3(0.95,0.75,0.12); } }
+            if (one < 0.5 && lanes >= 2.0 && cls < 5.5) { float y = smoothstep(0.08,0.0,abs(ax-0.18)); if (y > 0.0) { m = y; mc = vec3(0.76,0.58,0.16); } }
+            else if (one < 0.5 && lanes >= 2.0 && cls < 6.5) { float y = smoothstep(0.08,0.0,ax)*step(0.5,fract(s/9.0)); if (y > 0.0) { m = y*0.8; mc = vec3(0.76,0.58,0.16); } }
             float per = one > 0.5 ? lanes : max(1.0, floor(lanes/2.0));
             if (per > 1.0) { float lw = (hw-0.6)*(one>0.5?2.0:1.0)/per; float px = one>0.5 ? x+hw-0.6 : ax-0.3; float k = fract(px/lw); float dd = min(k,1.0-k)*lw; if (px > lw*0.5 && px < lw*(per-0.5)) m = max(m, smoothstep(0.09,0.0,dd)*step(0.62,fract(s/12.0))); }
             if (cls < 3.5) m = max(m, smoothstep(0.08,0.0,abs(ax-(hw-0.45))));
           }
-          col = mix(col, mc*(0.85+n*0.15), m*fade*(0.8+0.2*n));
+          float wear = smoothstep(0.2, 0.62, rn(vWP.xz*1.9) + rn(vWP.xz*0.3)*0.4); col = mix(col, mc*(0.85+n*0.15), m*fade*(0.55+0.3*wear));
           col *= 1.0 - uWet*0.35;
           diffuseColor.rgb = col; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.25, uWet);');
     };
@@ -462,17 +467,17 @@ export class World3D {
           for (let dj = -rr; dj <= rr; dj++) for (let di = -rr; di <= rr; di++) { const u = ci + di, v = cj + dj; if (u < 0 || v < 0 || u > 249 || v > 249) continue; const cx = u * 4 + 2 - x, cz = v * 4 + 2 - z; if (cx * cx + cz * cz < (hw + 2) * (hw + 2)) fineRoad[v * 250 + u] = 1; } } }
     }
     for (let gz = 0; gz < 100; gz++) for (let gx = 0; gx < 100; gx++) {
-      const x = ox + gx * 10 + r() * 10, z = oz + gz * 10 + r() * 10; const lc = landAt(x, z); const wood = lc === 5 || lc === 0 || lc === 15 ? (x < 6500 && z > -5200 ? 3.2 : x < 9500 ? 1.7 : 1.0) : 1; const p = D[lc] * (this.qn === 'low' ? 1 + (wood - 1) * 0.35 : wood) * dens / 0.34;
+      const x = ox + gx * 10 + r() * 10, z = oz + gz * 10 + r() * 10; const lc = landAt(x, z); const wood = lc === 5 || lc === 0 || lc === 15 ? (x < 6500 && z > -5200 ? 2.4 : x < 9500 ? 1.5 : 1.0) : 1; const p = D[lc] * (this.qn === 'low' ? 1 + (wood - 1) * 0.35 : wood) * dens / 0.34;
       if (r() > p) continue; const fi = Math.min(249, Math.floor((x - ox) / 4)) + Math.min(249, Math.floor((z - oz) / 4)) * 250; if (t.occ && t.occ[fi]) continue; if (roadMaskAt(this.roadMask, x, z) && fineRoad[fi]) continue;
       let kind = lc === 2 || lc === 10 ? (r() < 0.12 ? 1 : r() < 0.2 ? 2 : 0) : (r() < 0.08 ? 1 : r() < 0.35 ? 2 : 0); if (kind === 0 && r() < (this.season.k >= 1 ? 0.33 : 0.05)) kind = 3;
       lists[kind].push([x, H(x, z) - 0.3, z, 0.7 + r() * 0.65, r() * 6.28, r()]);
     }
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
     lists.forEach((L, kind) => {
-      if (!L.length) return; const m = new THREE.InstancedMesh((level === 2 ? this.treeGeo : this.treeGeoFar)[kind], this.treeMat, L.length); m.customDepthMaterial = this.treeDepth;
+      if (!L.length) return; const near = level === 2 && this.qn === 'high'; const m = new THREE.InstancedMesh((near ? this.treeGeo : this.treeGeoFar)[kind], this.treeMat, L.length); m.customDepthMaterial = this.treeDepth;
       const cols = this.season.cols;
       L.forEach((p, i) => { q.setFromAxisAngle(up, p[4]); M.compose(new THREE.Vector3(p[0] - ox, p[1], p[2] - oz), q, new THREE.Vector3(p[3], p[3] * (0.85 + p[5] * 0.4), p[3])); m.setMatrixAt(i, M); c.set(kind === 1 ? '#5f7a52' : kind === 3 ? '#b9a48c' : cols[Math.floor(p[5] * cols.length)]); if (kind !== 1) c.multiplyScalar(0.9 + p[3] * 0.15); m.setColorAt(i, c); });
-      m.position.set(ox, 0, oz); m.castShadow = level === 2; m.receiveShadow = false; this.scene.add(m); t.trees.push(m);
+      m.position.set(ox, 0, oz); m.castShadow = near; m.receiveShadow = false; this.scene.add(m); t.trees.push(m);
     });
   }
   // ---------- hand-built landmarks ----------
