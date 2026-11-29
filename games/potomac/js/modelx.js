@@ -320,6 +320,13 @@ export function makeModelX(paint = 'light', hq = true) {
     const gl = new THREE.Mesh(new THREE.CircleGeometry(0.08, 18).scale(1, 0.48, 1), black); gl.rotation.y = -Math.PI / 2; gl.position.set(0.93, 1.125, s * 1.035); car.add(gl);
   }
   // projector lenses and a high-mounted brake light (lamp graphics themselves are drawn by the body shader)
+  // headlamp light-guide strips: thin emissive tubes laid on the body along the lower edge of each swept lamp, found by plan angle like the shader graphic
+  { const pa = parts.body.attributes.position, na = parts.body.attributes.normal;
+    for (const sd of [1, -1]) { const pts = [];
+      for (let i = 0; i <= 14; i++) { const ph = 0.46 + i * (1.26 - 0.46) / 14, k = (ph - 0.42) / 0.88, yl = 0.74 + 0.03 * k * k + 0.006; let best = -1, bd = 1e9;
+        for (let j = 0; j < pa.count; j++) { const x = pa.getX(j), z = pa.getZ(j) * sd; if (x < 1.88 || z < 0) continue; const d = Math.abs(Math.atan2(z, Math.max(x - 1.75, 1e-3)) - ph) * 1.2 + Math.abs(pa.getY(j) - yl); if (d < bd) { bd = d; best = j; } }
+        if (best >= 0) pts.push(new THREE.Vector3(pa.getX(best) + na.getX(best) * 0.004, yl, pa.getZ(best) + na.getZ(best) * 0.004)); }
+      if (pts.length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.0055, 5, false), hl); m.name = 'drl' + sd; car.add(m); } } }
   { const g = new THREE.BoxGeometry(0.012, 0.012, 0.36); const cm = new THREE.Mesh(g, tl); cm.position.set(-2.43, topProfile(-2.43) - 0.02, 0); car.add(cm); }
   car.userData.wheels = [];
   const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2 });

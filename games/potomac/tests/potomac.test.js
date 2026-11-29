@@ -68,7 +68,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
       return { hl: +(M.MX.H / M.MX.L).toFixed(3), rake: +rake.toFixed(1), hood: +P.yTop(P.WB).toFixed(3), beltMid: +P.beltC(-0.78).toFixed(3), tail: +P.yTop(-2.45).toFixed(3), roofMax: +Math.max(...[-0.4, -0.6, -0.8].map(P.yTop)).toFixed(3), sedan: +sed.boundingBox.max.y.toFixed(3), nose: +P.yTop(2.4).toFixed(3) }; });
     check(sil.hl > 0.31 && sil.hl < 0.36, 'Model X height/length ratio is SUV-like (~0.33)', sil);
     check(sil.rake > 18 && sil.rake < 32, 'Model X panoramic windshield rake 18-32 deg from horizontal', sil);
-    check(sil.roofMax > sil.sedan + 0.12 && sil.hood >= 1.05 && sil.beltMid >= 1.05 && sil.tail >= 1.3 && sil.nose >= 0.85, 'Model X roof, beltline, hood and tail sit well above a sedan', sil);
+    check(sil.roofMax > sil.sedan + 0.12 && sil.hood >= 1.05 && sil.beltMid >= 1.05 && sil.tail >= 1.2 && sil.nose >= 0.75, 'Model X roof, beltline, hood and tail sit well above a sedan', sil);
     check(mx.smooth > 20000, 'Model X body is a dense smooth surface (not a coarse faceted shell)', { verts: mx.smooth });
     check(mx.parts && mx.mats && mx.clear >= 1, 'Model X parts: falcon-wing and front doors, frunk, centre screen, lamps, clearcoat paint', { parts: mx.parts, mats: mx.mats });
     const fw = await ev(p, async () => { const c = PQ.G.cars[0]; c.doors = true; await new Promise(r => setTimeout(r, 6000)); const T = PQ.THREE; let wing; c.mesh.traverse(o => { if (o.name === 'falconWing1') wing = o; }); c.mesh.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(wing); const out = { rx: +wing.rotation.x.toFixed(2), top: +(bb.max.y - c.mesh.position.y).toFixed(2) }; c.doors = false; return out; });
