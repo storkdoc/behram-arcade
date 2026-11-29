@@ -5,7 +5,7 @@
    No logos or trademarks. x forward, y up, z right; origin on the ground between the axles' midpoint. */
 import * as THREE from '../vendor/three/three.module.min.js';
 
-export const MX = { L: 5.05, W: 2.0, Wm: 2.27, H: 1.68, WB: 2.96, FA: 1.535, RA: -1.425, TR: 0.375 };
+export const MX = { L: 5.05, W: 2.0, Wm: 2.27, H: 1.68, WB: 2.96, FA: 1.535, RA: -1.425, TR: 0.385 };
 export const PAINTS = { light: { name: 'Light Grey', hex: '#b4b8bc', wheel: 0xc8ccd0, inch: 20 }, dark: { name: 'Dark Grey', hex: '#3e4145', wheel: 0x2e3135, inch: 22 } };
 
 // Catmull-Rom through a [x, v] table sorted by descending x
@@ -16,44 +16,58 @@ function curve(t) {
     const u2 = u * u, u3 = u2 * u; return 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3); };
 }
 const HL = 2.525;
-const yTop = curve([[2.525, 0.6], [2.515, 0.7], [2.49, 0.78], [2.44, 0.845], [2.3, 0.905], [2.0, 0.955], [1.6, 0.995], [1.3, 1.015], [1.12, 1.07], [0.8, 1.23], [0.4, 1.44], [0.0, 1.585], [-0.4, 1.655], [-0.8, 1.68], [-1.2, 1.67], [-1.6, 1.625], [-1.9, 1.54], [-2.15, 1.42], [-2.33, 1.28], [-2.43, 1.2], [-2.48, 1.14], [-2.505, 1.08], [-2.52, 0.98], [-2.525, 0.86]]);
-const yBot = curve([[2.525, 0.47], [2.51, 0.37], [2.47, 0.3], [2.35, 0.24], [2.1, 0.2], [-2.0, 0.2], [-2.25, 0.24], [-2.42, 0.32], [-2.5, 0.42], [-2.525, 0.56]]);
-const hwC = curve([[2.525, 0.5], [2.515, 0.64], [2.49, 0.75], [2.44, 0.83], [2.3, 0.905], [2.0, 0.96], [1.6, 0.985], [1.0, 0.995], [-1.0, 1.0], [-1.7, 0.995], [-2.1, 0.975], [-2.35, 0.935], [-2.47, 0.87], [-2.51, 0.76], [-2.525, 0.6]]);
-const beltC = curve([[2.525, 0.74], [1.3, 1.0], [0.6, 1.02], [-0.6, 1.04], [-1.6, 1.065], [-2.25, 1.08], [-2.525, 1.0]]);
-const sec = x => { const yt = yTop(x), yb = yBot(x), hw = hwC(x); const belt = Math.min(beltC(x), yt - 0.012); const yc = Math.min(belt - 0.06, yb + 0.47); return { yt, yb, hw, belt, yc }; };
-const NA = 18, NB = 6, NC = 18, R = NA + NB + NC; // ring samples per side
+// profile traced from side-view reference photos of the Model X, rescaled to the published 5.05 m / 1.68 m / 2.96 m
+// (axle-to-nose 0.99 m, axle-to-tail 1.10 m): tall nose, short rising hood, ~24 deg panoramic windshield, long arched roof,
+// high rising beltline, short near-vertical tailgate with a spoiler lip
+const yTop = curve([[2.525, 0.8], [2.515, 0.855], [2.49, 0.9], [2.44, 0.935], [2.34, 0.955], [2.15, 0.98], [1.8, 1.025], [1.4, 1.09], [0.95, 1.18], [0.58, 1.36], [0.21, 1.545], [-0.12, 1.645], [-0.55, 1.68], [-1.0, 1.675], [-1.4, 1.645], [-1.85, 1.565], [-2.2, 1.465], [-2.37, 1.405], [-2.45, 1.37], [-2.495, 1.32], [-2.515, 1.24], [-2.525, 1.12]]);
+const yBot = curve([[2.525, 0.45], [2.515, 0.4], [2.49, 0.34], [2.44, 0.3], [2.3, 0.26], [2.0, 0.225], [-2.0, 0.225], [-2.3, 0.26], [-2.44, 0.31], [-2.5, 0.4], [-2.525, 0.52]]);
+const hwC = curve([[2.525, 0.56], [2.515, 0.7], [2.49, 0.8], [2.44, 0.87], [2.3, 0.925], [2.0, 0.965], [1.535, 0.995], [1.0, 0.985], [0, 0.98], [-1.0, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.2, 0.965], [-2.4, 0.92], [-2.49, 0.85], [-2.515, 0.76], [-2.525, 0.62]]);
+const beltC = curve([[2.525, 0.8], [1.2, 1.05], [0.95, 1.06], [-0.19, 1.12], [-1.33, 1.2], [-1.9, 1.26], [-2.3, 1.32], [-2.525, 1.3]]);
+export const MXP = { WB: 0.95, DF: 1.07, DB: -0.19, DR: -1.38, yTop, beltC };
+const WB = 0.95, DF = 1.07, DB = -0.19, DR = -1.38;
+const sec = x => { const yt = yTop(x), yb = yBot(x), hw = hwC(x); const belt = Math.min(beltC(x), yt - 0.012); const yc = Math.min(belt - 0.12, yb + 0.56); return { yt, yb, hw, belt, yc }; };
+const NA = 20, NB = 8, NC = 20, R = NA + NB + NC; // ring samples per side
 function ringPt(s, k) { // right side, k = 0 (bottom centre) .. R (roof centre)
-  const { yt, yb, hw, belt, yc } = s; const gw = hw * 0.985;
-  if (k <= NA) { const th = (-1 + k / NA) * Math.PI / 2, c = Math.cos(th), sn = Math.sin(th); return [hw * Math.pow(Math.abs(c), 2 / 4.5), yc - (yc - yb) * Math.pow(Math.abs(sn), 2 / 4.5)]; }
-  if (k <= NA + NB) { const t = (k - NA) / NB; return [hw + (gw - hw) * t * t, yc + (belt - yc) * t]; }
-  const t = (k - NA - NB) / NC, th = t * Math.PI / 2; const m = yt - belt > 0.2 ? 2.25 : 3.5; const c = Math.cos(th), sn = Math.sin(th);
-  const tumble = yt - belt > 0.2 ? 0.885 : 1; return [gw * Math.pow(c, 2 / m) * (tumble + (1 - tumble) * Math.pow(c, 6)), belt + (yt - belt) * Math.pow(sn, 2 / m)];
+  const { yt, yb, hw, belt, yc } = s; const gw = hw * 0.95;
+  if (k <= NA) { const th = (-1 + k / NA) * Math.PI / 2, c = Math.cos(th), sn = Math.sin(th); return [hw * Math.pow(Math.abs(c), 2 / 3.6) * (0.97 + 0.03 * Math.pow(Math.abs(c), 4)), yc - (yc - yb) * Math.pow(Math.abs(sn), 2 / 3.6)]; }
+  if (k <= NA + NB) { const t = (k - NA) / NB; return [hw + (gw - hw) * Math.pow(t, 1.6), yc + (belt - yc) * t]; }
+  // greenhouse: flat side glass leaning in ~14 deg, tight radius into a wide, gently crowned roof
+  const t = (k - NA - NB) / NC; const hgt = yt - belt;
+  if (hgt < 0.15) { const th = t * Math.PI / 2, c = Math.cos(th), sn = Math.sin(th), m = 3.8; return [gw * Math.pow(c, 2 / m), belt + hgt * Math.pow(sn, 2 / m)]; }
+  const rr = Math.min(0.09, hgt * 0.5 + 0.02), lean = Math.min(0.2, hgt * 0.26), rw = gw - lean;
+  const NS = 0.45; // share of samples on the side glass
+  if (t <= NS) { const u = t / NS; return [gw - lean * u, belt + (hgt - rr) * u]; }
+  const u = (t - NS) / (1 - NS); const a = u * Math.PI / 2; // quarter-round corner then crown
+  if (u < 0.35) { const v = u / 0.35, an = v * Math.PI / 2 * 0.85; return [rw - rr * 0.6 * (1 - Math.cos(an)) - 0 * a, yt - rr + rr * 0.92 * Math.sin(an)]; }
+  const v = (u - 0.35) / 0.65; const zc = (rw - rr * 0.6 * (1 - Math.cos(Math.PI / 2 * 0.85))) * (1 - v); return [zc, yt - rr * 0.08 * Math.pow(1 - v, 1.5) * 0 - (rr * 0.08) * (1 - v) * (1 - v)];
 }
-const WHEELS = [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]; const RA = 0.455;
+const WHEELS = [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]; const RA = 0.45;
 // which panel/material a quad belongs to
 function classify(x, y, z, k, belt) {
-  const az = Math.abs(z), side = z >= 0 ? 1 : -1, up = y > belt + 0.012 && k > NA + NB;
-  if (y < 0.235 && k < 12) return ['body', 'black'];
-  if (x > 2.38 && y < 0.345 && y > 0.27 && az < 0.5) return ['body', 'black'];
-  if (x < -2.4 && y < 0.38) return ['body', 'black'];
-  if (x > 2.12 && y > 0.7 + (2.525 - x) * 0.12 && y < 0.79 + (2.525 - x) * 0.14 && az > 0.42 && !up) return ['body', 'hl'];
-  if (x < -2.3 && y > 0.93 && y < 1.03 && az > 0.3) return ['body', 'tl'];
-  if (x < -2.49 && y > 0.6 && y < 0.72 && az < 0.24) return ['body', 'black'];
+  const az = Math.abs(z), side = z >= 0 ? 1 : -1, up = y > belt + 0.012 && k > NA + NB && x < WB + 0.03;
+  if (y < 0.26 && k < 14) return ['body', 'black'];
+  if (x > 2.42 && y < 0.4 && y > 0.31 && az < 0.42) return ['body', 'black']; // lower intake
+  if (x < -2.42 && y < 0.4) return ['body', 'black'];
+  if (x > 2.25 && y > 0.8 && y < 0.9 && az > 0.48 && az < 0.92) return ['body', 'hl']; // swept headlamps
+  if (x > 2.44 && y > 0.86 && y < 0.875 && az <= 0.48) return ['body', 'hl']; // slim light bar
+  if (x < -2.28 && y > 1.06 && y < 1.2 && az > 0.25) return ['body', 'tl']; // wraparound tail lamps
+  if (x < -2.48 && y > 1.12 && y < 1.135 && az <= 0.25) return ['body', 'tl'];
+  if (x < -2.5 && y > 0.66 && y < 0.8 && az < 0.25) return ['body', 'black'];
   // panel gaps
-  const gap = (a, b) => Math.abs(x - a) < 0.012 && (b === undefined || b);
-  if (k > 8 && k < R - 3 && (gap(1.12) || gap(0.135) || gap(-1.085)) && y > 0.34 && y < belt + 0.6) return ['body', 'gap'];
-  if (y > 0.8 && !up && az < 0.8 * 0.96 && (gap(1.3) || gap(2.32, az < 0.75))) return ['body', 'gap'];
-  if (x > 1.29 && x < 2.32 && y > 0.82 && !up && Math.abs(az - 0.76) < 0.012) return ['body', 'gap'];
-  if (x < 0.135 && x > -1.085 && k >= R - 3 && k <= R - 2) return ['body', 'black'];
+  const gap = (a, b) => Math.abs(x - a) < 0.01 && (b === undefined || b);
+  if (k > 10 && k < R - 3 && (gap(DF) || gap(DB) || gap(DR)) && y > 0.36) return ['body', 'gap'];
+  if (k > NA + NB && x > WB && (gap(WB + 0.03) || gap(2.36)) && az < 0.8) return ['body', 'gap'];
+  if (x > WB + 0.03 && x < 2.36 && k > NA + NB && Math.abs(az - 0.8) < 0.012) return ['body', 'gap'];
+  if (x < DB && x > DR && k >= R - 3 && k <= R - 2) return ['body', 'black'];
   // front doors (normal hinge at the front edge)
-  if (x > 0.135 && x < 1.12 && y > 0.34 && k > 8 && k < R - 4) return ['fd' + side, up ? (x > 0.11 && x < 0.2 ? 'black' : 'glass') : 'paint'];
-  // falcon-wing doors: lower panel (below the beltline) and upper panel (glass + roof skin)
-  if (x < 0.135 && x > -1.085 && y > 0.34 && k > 8 && k < R - 3) { if (!up) return ['fl' + side, 'paint']; return ['fu' + side, k > R - 8 ? 'paint' : x > 0.08 ? 'black' : 'glass']; }
+  if (x > DB && x < DF && y > 0.36 && k > 10 && k < R - 4) return ['fd' + side, up ? (x < DB + 0.07 ? 'black' : 'glass') : 'paint'];
+  // falcon-wing doors: lower panel (below the beltline) and upper panel (glass + painted roof skin)
+  if (x < DB && x > DR && y > 0.36 && k > 10 && k < R - 3) { if (!up) return ['fl' + side, 'paint']; return ['fu' + side, k > R - 6 ? 'paint' : x > DB - 0.06 ? 'black' : 'glass']; }
   // frunk lid
-  if (x > 1.3 && x < 2.32 && y > 0.82 && !up && az < 0.76) return ['frunk', 'paint'];
+  if (x > WB + 0.03 && x < 2.36 && k > NA + NB && az < 0.8) return ['frunk', 'paint'];
   if (up) {
-    if (x > 0.135 && x < 1.32) return ['body', 'glass']; // panoramic windshield
-    if (x < -1.085 && x > -2.4) { if (Math.abs(x + 2.0) < 0.06 && k < R - 6) return ['body', 'black']; if (k > R - 4 && x > -1.9) return ['body', 'paint']; return ['body', 'glass']; }
+    if (x > DB) return ['body', 'glass']; // panoramic windshield
+    if (x < DR && x > -2.42) { if (k >= R - 9 && x < -1.75) return ['body', 'glass']; if (k < R - 9 && x > -1.82) return ['body', x > -1.8 && x < -1.78 ? 'black' : 'glass']; return ['body', 'paint']; }
     if (k > R - 3) return ['body', 'paint'];
   }
   return ['body', 'paint'];
@@ -72,7 +86,7 @@ function buildShell(step) {
     const kk = k < R ? k : NR - 1 - k; const [part, mat] = classify(cx, cy, cz, kk + 0.5, (secs[i].belt + secs[i + 1].belt) / 2); put(part, mat, [a, a + 1, b, a + 1, b + 1, b]); }
   // end caps (nose and tail)
   for (const [i, flip] of [[0, true], [xs.length - 1, false]]) { const c = [xs[i], 0, 0]; let n = 0; for (let k = 0; k <= NR; k++) { c[1] += pos[(i * (NR + 1) + k) * 3 + 1]; n++; } c[1] /= n;
-    const nx = flip ? 1 : -1; const P = parts.body; const M = P.paint; for (let k = 0; k < NR; k++) { const a = i * (NR + 1) + k, b = a + 1; const tri = flip ? [a, b] : [b, a]; M.p.push(...c); M.n.push(nx, 0, 0); for (const v of tri) { M.p.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); M.n.push(nx, 0, 0); } } }
+    const nx = flip ? 1 : -1; const P = parts.body; const M = P.paint; for (let k = 0; k < NR; k++) { const a = i * (NR + 1) + k, b = a + 1; const tri = flip ? [b, a] : [a, b]; M.p.push(...c); M.n.push(nx, 0, 0); for (const v of tri) { M.p.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); M.n.push(nx, 0, 0); } } }
   return parts;
 }
 const shellCache = {};
@@ -123,19 +137,19 @@ export function makeModelX(paint = 'light', hq = true) {
   addPart(car, 'body'); // children[0] is the painted body shell
   // front doors (hinge vertical at the A-pillar base)
   car.userData.doors = []; car.userData.frontDoors = [];
-  for (const side of [1, -1]) { const hx = 1.12, hz = side * hwC(1.12) * 0.97; const h = new THREE.Group(); h.position.set(hx, 0, hz); h.name = 'frontDoor' + side; addPart(h, 'fd' + side, [hx, 0, hz]); car.add(h); car.userData.frontDoors.push({ g: h, side, open: 0 }); }
+  for (const side of [1, -1]) { const hx = DF, hz = side * hwC(DF) * 0.97; const h = new THREE.Group(); h.position.set(hx, 0, hz); h.name = 'frontDoor' + side; addPart(h, 'fd' + side, [hx, 0, hz]); car.add(h); car.userData.frontDoors.push({ g: h, side, open: 0 }); }
   // falcon-wing doors: roof hinge + mid hinge at the beltline (double-hinged)
   for (const side of [1, -1]) {
-    const yr = yTop(-0.48) - 0.01, zr = side * 0.17; const hu = new THREE.Group(); hu.position.set(0, yr, zr); hu.name = 'falconWing' + side; addPart(hu, 'fu' + side, [0, yr, zr]);
-    const yb = beltC(-0.48) + 0.01, zb = side * hwC(-0.48) * 0.985; const hlw = new THREE.Group(); hlw.position.set(0, yb - yr, zb - zr); addPart(hlw, 'fl' + side, [0, yb, zb]); hu.add(hlw);
+    const yr = yTop(-0.78) - 0.01, zr = side * 0.17; const hu = new THREE.Group(); hu.position.set(0, yr, zr); hu.name = 'falconWing' + side; addPart(hu, 'fu' + side, [0, yr, zr]);
+    const yb = beltC(-0.78) + 0.01, zb = side * hwC(-0.78) * 0.955; const hlw = new THREE.Group(); hlw.position.set(0, yb - yr, zb - zr); addPart(hlw, 'fl' + side, [0, yb, zb]); hu.add(hlw);
     car.add(hu); car.userData.doors.push({ g: hu, low: hlw, side, open: 0 });
   }
   // frunk
-  { const fx = 1.3, fy = yTop(1.3) - 0.02; const fr = new THREE.Group(); fr.position.set(fx, fy, 0); fr.name = 'frunk'; addPart(fr, 'frunk', [fx, fy, 0]); car.add(fr); car.userData.frunk = { g: fr, open: 0 }; }
+  { const fx = WB + 0.03, fy = yTop(WB + 0.03) - 0.02; const fr = new THREE.Group(); fr.position.set(fx, fy, 0); fr.name = 'frunk'; addPart(fr, 'frunk', [fx, fy, 0]); car.add(fr); car.userData.frunk = { g: fr, open: 0 }; }
   // wheel-well liners
   for (const [x, s] of WHEELS) { const lg = new THREE.CylinderGeometry(RA - 0.01, RA - 0.01, 0.42, 24, 1, true, -Math.PI / 2 - 0.9, Math.PI + 1.8).rotateX(Math.PI / 2); const l = new THREE.Mesh(lg, well); l.position.set(x, MX.TR, s * 0.8); car.add(l); }
   // mirrors
-  for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), P); m.scale.set(1.0, 0.55, 1.0); m.position.set(1.0, 1.06, s * 1.035); car.add(m); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.1), black); arm.position.set(1.04, 1.03, s * 0.95); car.add(arm); const mg = new THREE.Mesh(new THREE.CircleGeometry(0.075, 14), glass); mg.scale.set(1, 0.5, 1); mg.rotation.y = -Math.PI / 2; mg.position.set(0.95, 1.06, s * 1.035); car.add(mg); }
+  for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), P); m.scale.set(1.0, 0.55, 1.0); m.position.set(1.0, 1.14, s * 1.035); car.add(m); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.1), black); arm.position.set(1.04, 1.11, s * 0.95); car.add(arm); const mg = new THREE.Mesh(new THREE.CircleGeometry(0.075, 14), glass); mg.scale.set(1, 0.5, 1); mg.rotation.y = -Math.PI / 2; mg.position.set(0.95, 1.14, s * 1.035); car.add(mg); }
   // wheels
   car.userData.wheels = [];
   const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.3 }), tireM = new THREE.MeshStandardMaterial({ color: 0x161617, roughness: 0.88 }), discM = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, metalness: 0.6, roughness: 0.5 });
@@ -143,13 +157,13 @@ export function makeModelX(paint = 'light', hq = true) {
   // interior: white seats in 2-2-2, dash, yoke and a landscape centre screen showing the GPS
   const seatM = new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.65 }), darkI = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.7 });
   const seat = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.18, 4, 8).rotateZ(Math.PI / 2), seatM); c.scale.set(1, 0.4, 1.15); c.position.y = 0.06; seat.add(c); const bk = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.32, 4, 8), seatM); bk.scale.set(0.45, 1, 1.15); bk.position.set(-0.2, 0.36, 0); bk.rotation.z = 0.16; seat.add(bk); const hr = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.24), seatM); hr.position.set(-0.27, 0.7, 0); seat.add(hr); }
-  for (const [x, zs] of [[0.38, [0.42, -0.42]], [-0.55, [0.42, -0.42]], [-1.48, [0.38, -0.38]]]) for (const z of zs) { const s = seat.clone(); s.position.set(x, 0.52, z); car.add(s); }
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 1.78), darkI); dash.position.set(1.0, 0.9, 0); car.add(dash);
+  for (const [x, zs] of [[0.38, [0.42, -0.42]], [-0.55, [0.42, -0.42]], [-1.48, [0.38, -0.38]]]) for (const z of zs) { const s = seat.clone(); s.position.set(x, 0.6, z); car.add(s); }
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 1.78), darkI); dash.position.set(0.72, 1.02, 0); car.add(dash);
   const scr = document.createElement('canvas'); scr.width = 512; scr.height = 320; const st = new THREE.CanvasTexture(scr); st.colorSpace = THREE.SRGBColorSpace;
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.25), new THREE.MeshBasicMaterial({ map: st, toneMapped: false })); screen.position.set(0.82, 1.1, 0); screen.rotation.set(0, -Math.PI / 2, 0); screen.rotateX(-0.22); screen.name = 'centreScreen'; car.add(screen);
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.265, 0.415), darkI); bezel.position.set(0.835, 1.1, 0); bezel.rotation.z = 0.22; car.add(bezel);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.25), new THREE.MeshBasicMaterial({ map: st, toneMapped: false })); screen.position.set(0.5, 1.2, 0); screen.rotation.set(0, -Math.PI / 2, 0); screen.rotateX(-0.22); screen.name = 'centreScreen'; car.add(screen);
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.265, 0.415), darkI); bezel.position.set(0.515, 1.2, 0); bezel.rotation.z = 0.22; car.add(bezel);
   car.userData.screen = { canvas: scr, tex: st };
-  const yoke = new THREE.Group(); const ym = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 20, Math.PI), darkI); ym.rotation.z = Math.PI; yoke.add(ym); const ybar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.05), darkI); yoke.add(ybar); yoke.position.set(0.8, 1.0, -0.42); yoke.rotation.y = Math.PI / 2; yoke.rotateX(-0.3); car.add(yoke); car.userData.yoke = yoke;
+  const yoke = new THREE.Group(); const ym = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 20, Math.PI), darkI); ym.rotation.z = Math.PI; yoke.add(ym); const ybar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.05), darkI); yoke.add(ybar); yoke.position.set(0.48, 1.12, -0.42); yoke.rotation.y = Math.PI / 2; yoke.rotateX(-0.3); car.add(yoke); car.userData.yoke = yoke;
   // contact shadow so the car sits on the road even without shadow maps
   blobTex = blobTex || blobTexture(); const blob = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.75 })); blob.position.y = 0.03; blob.renderOrder = 1; blob.name = 'contactShadow'; car.add(blob);
   car.traverse(o => { if (o.isMesh && o !== blob) { o.castShadow = o.material !== glass; o.receiveShadow = true; } });
