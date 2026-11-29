@@ -1,8 +1,9 @@
-<!doctype html><html><body style="margin:0;background:#888"><canvas id="c" width="1400" height="900"></canvas>
+<!doctype html><html><body style="margin:0;background:#888"><canvas id="c"></canvas>
 <script type="module">
 import * as THREE from '../vendor/three/three.module.min.js';
 import { makeModelX, animModelX } from '../js/modelx.js';
 const q = new URLSearchParams(location.search);
+const CW = +(q.get('w') || 1400), CH = +(q.get('h') || 900); const cv = document.getElementById('c'); cv.width = CW; cv.height = CH;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = q.get('shadow') !== '0';
 const s = new THREE.Scene(); s.background = new THREE.Color(0x9fb4c8);
 try { const pm = new THREE.PMREMGenerator(r); const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x9fb8d8, side: THREE.BackSide }))); const gp = new THREE.Mesh(new THREE.CircleGeometry(19, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a3a36 })); gp.position.y = -1; es.add(gp); const lp = new THREE.Mesh(new THREE.PlaneGeometry(14, 3), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })); lp.position.set(0, 12, 0); lp.rotation.x = Math.PI / 2; es.add(lp); s.environment = pm.fromScene(es, 0.02).texture; } catch (e) { console.log(e); }
@@ -11,8 +12,10 @@ const gnd = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2)
 const car = makeModelX(q.get('paint') || 'light', true); s.add(car);
 const st = { doors: q.get('doors') === '1', frunk: q.get('frunk') === '1', speed: 0, steer: 0, lights: true };
 for (let i = 0; i < 200; i++) animModelX(car, 0.05, st);
-const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 35), 1400 / 900, 0.1, 100);
-const v = (q.get('v') || '6,1.6,6').split(',').map(Number); cam.position.set(...v); cam.lookAt(0, 0.8, 0);
-if (q.get('ortho')) { const oc = new THREE.OrthographicCamera(-3, 3, 2.807, -1.05, 0.1, 100); const ov = q.get('ortho'); if (ov === 'front') oc.position.set(20, 0.85, 0); else if (ov === 'rear') oc.position.set(-20, 0.85, 0); else oc.position.set(0, 0.85, 20); oc.lookAt(0, 0.85, 0); window.oc = oc; }
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 35), CW / CH, 0.1, 100);
+const v = (q.get('v') || '6,1.6,6').split(',').map(Number); cam.position.set(...v); const lk = (q.get('look') || '0,0.8,0').split(',').map(Number); cam.lookAt(...lk);
+// photo-matched mode: silhouette mask (car black on white) for overlaying on reference photos
+if (q.get('mask')) { s.background = new THREE.Color(0xffffff); gnd.visible = false; const bm = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }); car.traverse(o => { if (o.name === 'contactShadow') o.visible = false; if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(() => bm) : bm; }); }
+if (q.get('ortho')) { const oa = CW / CH / (1400 / 900); const oc = new THREE.OrthographicCamera(-3 * oa, 3 * oa, 2.807, -1.05, 0.1, 100); const ov = q.get('ortho'); if (ov === 'front') oc.position.set(20, 0.85, 0); else if (ov === 'rear') oc.position.set(-20, 0.85, 0); else oc.position.set(0, 0.85, 20); oc.lookAt(0, 0.85, 0); window.oc = oc; }
 r.render(s, window.oc || cam); window.done = true;
 </script></body></html>

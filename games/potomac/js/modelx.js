@@ -21,15 +21,15 @@ function curve(t) {
     const u2 = u * u, u3 = u2 * u; return 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3); };
 }
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const TIP = 2.525, TAIL = -2.525, XW = 1.12, DF = 1.06, DB = -0.19, DR = -1.38, XFR = 2.30, SILL = 0.38, XF0 = 2.2, XR0 = -2.3;
+const TIP = 2.525, TAIL = -2.525, XW = 1.28, DF = 1.1, DB = -0.19, DR = -1.38, XFR = 2.30, SILL = 0.38, XF0 = 2.2, XR0 = -2.3, XP0 = 1.85, XRP0 = -1.95;
 const RARCH = 0.432, ARCHES = [MX.FA, MX.RA];
 // side-view curves (x descending). ytB: roof/hood centreline; belt: top of the body side (fender line ahead of the windshield);
 // dd: crown height of the roof above the window rail; hw: body half-width; yb: floor
-const ytB = curve([[2.525, 1.0], [2.14, 1.005], [1.6, 1.04], [1.12, 1.1], [0.8, 1.25], [0.5, 1.4], [0.15, 1.57], [-0.13, 1.65], [-0.45, 1.68], [-0.9, 1.676], [-1.45, 1.645], [-1.83, 1.6], [-2.24, 1.525], [-2.525, 1.48]]);
-const beltC = curve([[2.525, 0.965], [2.14, 0.97], [1.6, 1.02], [1.12, 1.06], [0.5, 1.08], [-0.2, 1.125], [-0.8, 1.175], [-1.4, 1.245], [-1.9, 1.315], [-2.2, 1.355], [-2.525, 1.37]]);
+const ytB = curve([[2.525, 0.92], [2.2, 0.95], [1.8, 0.99], [1.5, 1.04], [1.28, 1.14], [1.0, 1.33], [0.7, 1.5], [0.4, 1.615], [0.1, 1.668], [-0.3, 1.682], [-0.6, 1.68], [-0.9, 1.678], [-1.3, 1.66], [-1.7, 1.615], [-2.05, 1.52], [-2.3, 1.39], [-2.525, 1.27]]);
+const beltC = curve([[2.525, 0.95], [2.2, 0.96], [1.6, 1.0], [1.28, 1.04], [0.5, 1.07], [-0.2, 1.1], [-0.8, 1.15], [-1.3, 1.21], [-1.7, 1.28], [-2.0, 1.32], [-2.3, 1.3], [-2.525, 1.27]]);
 const ddC = curve([[1.12, 0.03], [0.75, 0.065], [0.2, 0.075], [-1.6, 0.075], [-2.2, 0.065], [-2.525, 0.06]]);
 const hwC = curve([[2.525, 0.955], [2.14, 0.975], [1.535, 0.999], [1.0, 0.982], [0.3, 0.972], [-0.6, 0.976], [-1.1, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.525, 0.955]]);
-const ybC = curve([[2.525, 0.34], [1.98, 0.32], [1.6, 0.3], [1.2, 0.295], [-1.1, 0.295], [-1.8, 0.31], [-2.18, 0.34], [-2.525, 0.38]]);
+const ybC = curve([[2.525, 0.32], [1.98, 0.29], [1.6, 0.25], [1.2, 0.215], [-1.1, 0.215], [-1.8, 0.25], [-2.18, 0.28], [-2.525, 0.31]]);
 // fender flares: the body side swells over each wheel
 const flare = x => 0.016 * Math.exp(-(((x - MX.FA) / 0.42) ** 2)) + 0.02 * Math.exp(-(((x - MX.RA) / 0.46) ** 2));
 const YC = 0.62, LEAN = 0.44;
@@ -54,8 +54,8 @@ function ring(B, pc, t) {
   const w = B.hood, sn = Math.sin(t * Math.PI / 2); return [rw * (1 - t), yr + (yt - yr) * ((1 - w) * (1 - (1 - t) * (1 - t)) + w * sn * sn)];
 }
 function squash(x, z, y) {
-  if (x > XF0) { const s = (x - XF0) / (TIP - XF0), yC = 0.64; const f = se(s, 4.5 + (3.2 - 4.5) * sstep(yC - 0.2, yC + 0.2, y)); return [z * (0.68 + 0.32 * se(s, 2.2)), yC + (y - yC) * f]; }
-  if (x < XR0) { const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; const f = se(s, 3.2 + (8 - 3.2) * sstep(yC - 0.25, yC + 0.25, y)); return [z * (0.7 + 0.3 * se(s, 4.5)), yC + (y - yC) * f]; }
+  if (x > XP0) { const sp = (x - XP0) / (TIP - XP0), zf = 0.15 + 0.85 * se(sp, 1.6); if (x <= XF0) return [z * zf, y]; const s = (x - XF0) / (TIP - XF0), yC = 0.64; const f = se(s, 4.5 + (3.2 - 4.5) * sstep(yC - 0.2, yC + 0.2, y)); return [z * zf, yC + (y - yC) * f]; }
+  if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.5 + 0.5 * se(sp, 2.2); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; const f = se(s, 3.2 + (2.4 - 3.2) * sstep(yC - 0.25, yC + 0.25, y)); return [z * zf, yC + (y - yC) * f]; }
   return [z, y];
 }
 function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); return [x, q[1], q[0]]; }
