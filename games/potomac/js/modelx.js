@@ -178,7 +178,7 @@ const GL_REGIONS = `
       GAP(bnd(t, -1.0, 0.012) * bnd(P.x, DR, DB) + bnd(P.x, DR - 0.003, DR + 0.003) + bnd(P.x, DB - 0.033, DB - 0.027))
     } else {
       float rg = stp(1.30, P.y) * stp(0.1, t);
-      MIXM(rg, GLS, 0.03, 0.0) alpha = mix(1.0, 0.7, rg);
+      MIXM(rg, GLS * 0.6, 0.03, 0.0) alpha = mix(1.0, 0.86, rg);
     }
   }
   if (pc < 2.5 || (pc > 3.5 && (P.x > XW + 0.3 || P.x < -2.18))) {
@@ -314,6 +314,7 @@ export function makeModelX(paint = 'light', hq = true) {
   const seatM = new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.65 }), darkI = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.7 });
   const seat = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.18, 4, 8).rotateZ(Math.PI / 2), seatM); c.scale.set(1, 0.4, 1.15); c.position.y = 0.06; seat.add(c); const bk = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.32, 4, 8), seatM); bk.scale.set(0.45, 1, 1.15); bk.position.set(-0.2, 0.36, 0); bk.rotation.z = 0.16; seat.add(bk); const hr = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.24), seatM); hr.position.set(-0.27, 0.7, 0); seat.add(hr); }
   for (const [x, zs] of [[0.38, [0.42, -0.42]], [-0.55, [0.42, -0.42]], [-1.48, [0.38, -0.38]]]) for (const z of zs) { const s = seat.clone(); s.position.set(x, 0.6, z); car.add(s); }
+  { const fl = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.06, 1.7), darkI); fl.position.set(-0.4, 0.42, 0); car.add(fl); const con = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 0.26), darkI); con.position.set(0.1, 0.6, 0); car.add(con); const bulk = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1.75), darkI); bulk.position.set(-2.0, 0.65, 0); car.add(bulk); }
   const dash = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 1.78), darkI); dash.position.set(0.72, 1.02, 0); car.add(dash);
   const scr = document.createElement('canvas'); scr.width = 512; scr.height = 320; const st = new THREE.CanvasTexture(scr); st.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.25), new THREE.MeshBasicMaterial({ map: st, toneMapped: false })); screen.position.set(0.5, 1.2, 0); screen.rotation.set(0, -Math.PI / 2, 0); screen.rotateX(-0.22); screen.name = 'centreScreen'; car.add(screen);
