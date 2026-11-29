@@ -121,7 +121,7 @@ function shellPart(meshes, nu, nv, ray, off) {
 }
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // headlamp shape in (k along the lamp 0 inboard .. 1 outboard on the fender, v across 0 lower .. 1 upper)
-export const HL = { phi0: 0.40, phi1: 1.32, yc: k => 0.715 + 0.155 * Math.pow(k, 1.2), th: k => (0.05 + 0.065 * Math.sin(Math.PI * Math.min(1, k * 1.3) * 0.5)) * Math.pow(Math.max(0, 1 - Math.pow(k, 6)), 0.5) + 0.006 };
+export const HL = { phi0: 0.40, phi1: 1.30, yc: k => 0.712 + 0.15 * Math.pow(k, 1.15), th: k => (0.03 + 0.1 * Math.pow(k, 0.75)) * Math.pow(Math.max(0, 1 - Math.pow(k, 9)), 0.35) + 0.006 };
 // tail lamp boomerang in (k 0 inboard on the tailgate .. 1 forward tip on the quarter)
 export const TLs = { psi0: 0.70, psi1: 1.46, yc: k => 1.0 + 0.03 * k + 0.035 * Math.pow(Math.max(0, k - 0.55) / 0.45, 1.5), th: k => (0.05 + 0.08 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.75) * 0.5), 1.1)) * Math.pow(Math.max(0, 1 - Math.pow(k, 6)), 0.45) + 0.004 };
 function buildDetailParts(parts) {
@@ -154,7 +154,7 @@ function buildDetailParts(parts) {
   out.tbar = []; for (let i = 0; i <= 24; i++) { const z = -0.44 + 0.88 * i / 24; const h = hitBody(ms, V3(-4, 0.992, z), V3(1, 0, 0)); if (h) out.tbar.push(h.p.clone().addScaledVector(h.n, 0.006)); }
   // ducktail lip along the bottom edge of the backlight
   { const pos = [], idx = []; const N = 32; let ok = true;
-    for (let i = 0; i <= N; i++) { const z = -0.72 + 1.44 * i / N; const a = hitBody(ms, V3(-4, 1.19, z), V3(1, 0, 0)), b = hitBody(ms, V3(-4, 1.255, z), V3(1, 0, 0)); if (!a || !b) { ok = false; break; }
+    for (let i = 0; i <= N; i++) { const z = -0.72 + 1.44 * i / N; const a = hitBody(ms, V3(-4, 1.105, z), V3(1, 0, 0)), b = hitBody(ms, V3(-4, 1.17, z), V3(1, 0, 0)); if (!a || !b) { ok = false; break; }
       const lift = 1 - Math.pow(Math.abs(z) / 0.8, 4); const tip = b.p.clone().add(V3(-0.026 * lift, 0.008 * lift, 0)); pos.push(a.p.x - 0.001, a.p.y, a.p.z, tip.x, tip.y, tip.z, b.p.x - 0.001, b.p.y + 0.03, b.p.z); }
     if (ok) { for (let i = 0; i < N; i++) { const q = i * 3, r = q + 3; idx.push(q, r, q + 1, r, r + 1, q + 1, q + 1, r + 1, q + 2, r + 1, r + 2, q + 2); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); out.duck = g; } }
@@ -200,7 +200,7 @@ float ych(float x) {
   return Y[6];
 }
 `;
-const C = { DF, DB, DR, XW, XFR, SILL, ARCH_F: MX.FA - RARCH, ARCH_R: MX.RA + RARCH, FAX: MX.FA, RAX: MX.RA, WTR: MX.TR, RARCH, QTIP: -2.08 };
+const C = { DF, DB, DR, XW, XFR, SILL, ARCH_F: MX.FA - RARCH, ARCH_R: MX.RA + RARCH, FAX: MX.FA, RAX: MX.RA, WTR: MX.TR, RARCH, QTIP: -2.1 };
 const cst = Object.entries(C).map(([k, v]) => `const float ${k} = ${v.toFixed(4)};`).join('\n');
 const GL_REGIONS = `
 {
@@ -228,8 +228,11 @@ const GL_REGIONS = `
     GAP((bnd(P.x, DF - 0.0045, DF + 0.0045) + bnd(P.x, DB - 0.0045, DB + 0.0045) + bnd(P.x, DR - 0.0045, DR + 0.0045)) * side * step(P.x, XW))
     GAP(bnd(P.y, SILL, SILL + 0.005) * bnd(P.x, DR, DF))
     // flush door handles
-    MIXM(bnd(P.x, -0.02, 0.17) * bnd(P.y, 0.985, 1.0) * stp(0.6, N.z * sign(P.z)), vec3(0.05), 0.3, 0.2)
-    MIXM(bnd(P.x, -1.0, -0.84) * bnd(P.y, 1.035, 1.05) * stp(0.6, N.z * sign(P.z)), vec3(0.05), 0.3, 0.2)
+    MIXM(bnd(P.x, -0.03, 0.19) * bnd(P.y, 0.978, 0.996) * stp(0.6, N.z * sign(P.z)), CHR * 1.15, 0.1, 1.0)
+    MIXM(bnd(P.x, -1.02, -0.82) * bnd(P.y, 1.018, 1.036) * stp(0.6, N.z * sign(P.z)), CHR * 1.15, 0.1, 1.0)
+    // backlight glass wraps round the rear corners above the lamps (shrinks the body-colour sail behind the quarter window)
+    float bw2 = stp(0.0, -2.16 - P.x) * stp(0.12, -N.x) * stp(1.16, P.y) * stp(1.5, pc);
+    MIXM(bw2, GLS * 0.45, 0.05, 0.0)
   } else if (pc < 3.5) {
     // side glass with pillars, D-pillar and the bright window surround
     float qx = -3.0;
@@ -240,7 +243,7 @@ const GL_REGIONS = `
     float qf = clamp((P.x - QTIP) / (DR - 0.05 - QTIP), 0.0, 1.0), tq = P.x > DR - 0.05 ? 2.0 : 0.93 * pow(qf, 0.4);
     float dp = max(stp(0.0, qx - P.x), stp(tq, t)); MIXM(dp, paintC, 0.36, 0.4) alpha = mix(alpha, 1.0, dp);
     // where the greenhouse turns to face rearward behind the quarter window, it is backlight glass (the backlight wraps the corners)
-    float blw = stp(0.0, -2.0 - P.x) * stp(0.45, -N.x) * stp(1.24, P.y);
+    float blw = stp(0.0, -2.1 - P.x) * stp(0.12, -N.x) * stp(1.15, P.y);
     MIXM(blw, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, blw);
     // one continuous bright strip around the whole side window graphic, meeting in the point of the rear quarter window
     float chr = (bnd(t, -1.0, 0.075) + (P.x > DR - 0.05 ? bnd(t, 0.925, 2.0) : bnd(t, tq - 0.07, tq))) * step(P.x, XW - 0.12) * stp(0.0, P.x - QTIP + 0.02);
@@ -266,9 +269,9 @@ const GL_REGIONS = `
     } else {
       // raked backlight down to the ducktail lip
       // large raked backlight: starts just behind the falcon-wing hinge and runs down to the ducktail lip
-      float bl = stp(1.235, P.y) * bnd(t, 0.035, 2.0) * stp(0.0, DR - 0.08 - P.x);
+      float bl = stp(1.15, P.y) * bnd(t, 0.035, 2.0) * stp(0.0, DR - 0.08 - P.x);
       MIXM(bl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, bl);
-      MIXM(bnd(P.y, 1.22, 1.235) * stp(0.0, -1.99 - P.x), BLK, 0.1, 0.0)
+      MIXM(bnd(P.y, 1.135, 1.15) * stp(0.0, -1.99 - P.x), BLK, 0.1, 0.0)
     }
   }
   if (pc > 3.5 && P.x > XW + 0.15 && P.x < 2.35) {
@@ -289,15 +292,15 @@ const GL_REGIONS = `
       float fc = P.y - (0.585 + 0.03 * phi);
       col *= 1.0 + stp(0.0, 1.3 - phi) * (0.25 * bnd(fc, 0.0, 0.007) - 0.3 * bnd(fc, -0.012, 0.0) - 0.07 * bnd(fc, -0.07, -0.012));
       // empty plate recess (frame is a 3D part)
-      MIXM(stp(0.0, 0.265 - az) * bnd(P.y, 0.33, 0.458) * stp(0.5, N.x), paintC * 0.5, 0.5, 0.2)
+      MIXM(stp(0.0, 0.265 - az) * bnd(P.y, 0.33, 0.458) * stp(0.5, N.x), vec3(0.03), 0.5, 0.2)
       // wide lower intake with a bright lower lip
       MIXM(bnd(P.y, 0.19, 0.3) * stp(0.0, 0.78 - phi) * stp(0.1, N.x), vec3(0.016), 0.35, 0.1)
       MIXM(bnd(P.y, 0.183, 0.19) * stp(0.0, 0.78 - phi) * stp(0.1, N.x), CHR * 0.8, 0.2, 1.0)
       // corner vents below the lamps: a dark recess with bright fins
-      float vtop = 0.56 - 0.05 * (phi - 0.7), vent = bnd(phi, 0.7, 1.1) * bnd(P.y, 0.32, vtop);
+      float vtop = 0.565 - 0.06 * (phi - 0.52), vent = bnd(phi, 0.52, 0.86) * bnd(P.y, 0.36, vtop);
       MIXM(vent, vec3(0.014), 0.35, 0.1)
-      MIXM(vent * bnd(fract((P.y - 0.33) / 0.05), 0.0, 0.16) * bnd(phi, 0.73, 1.07), CHR, 0.12, 1.0)
-      MIXM(bnd(phi, 0.7, 0.715) * bnd(P.y, 0.32, vtop) + bnd(phi, 0.7, 1.1) * bnd(P.y, vtop, vtop + 0.008), CHR * 0.7, 0.2, 1.0)
+      MIXM(vent * bnd(fract((P.y - 0.37) / 0.045), 0.0, 0.17) * bnd(phi, 0.54, 0.84), CHR, 0.12, 1.0)
+      MIXM(bnd(phi, 0.52, 0.535) * bnd(P.y, 0.36, vtop) + bnd(phi, 0.52, 0.86) * bnd(P.y, vtop, vtop + 0.008), CHR * 0.7, 0.2, 1.0)
     }
     if (P.x < -2.18) {
       // wraparound tail lamps on the shoulders, pointed at the inner end; bright bar across the tailgate between them
@@ -450,7 +453,7 @@ export function makeModelX(paint = 'light', hq = true) {
     // bright chrome window surround (DLO) as real tubes: belt line, A-pillar/roof edge, and down to the point of the rear quarter window.
     // Segments ride on the part they belong to: front door, falcon-wing upper panel, or the body.
     { const dlo = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xe4e8ec, roughness: 0.07, metalness: 1 }), 1.7); dlo.name = 'dloChrome';
-      const QT = -2.08, tqf = x => x > DR - 0.05 ? 0.95 : 0.93 * Math.pow(Math.min(1, Math.max(0, (x - QT) / (DR - 0.05 - QT))), 0.4) - 0.035;
+      const QT = -2.1, tqf = x => x > DR - 0.05 ? 0.95 : 0.93 * Math.pow(Math.min(1, Math.max(0, (x - QT) / (DR - 0.05 - QT))), 0.4) - 0.035;
       const XF = XW - 0.12, pts = [];
       for (let i = 0; i <= 60; i++) { const x = QT + (XF - QT) * i / 60; pts.push([x, 0.035]); }
       for (let i = 1; i <= 6; i++) pts.push([XF, 0.035 + (0.95 - 0.035) * i / 6]);
