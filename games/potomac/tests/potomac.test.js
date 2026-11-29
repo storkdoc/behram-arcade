@@ -36,7 +36,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     check(R.pv_capitol && R.pv_capitol.mi > 15 && R.pv_capitol.mi < 30, 'GPS: Potomac Village -> US Capitol', R.pv_capitol);
     check(R.pv_falls && R.pv_falls.names.includes('Falls Road') && R.pv_falls.names.includes('MacArthur Boulevard'), 'GPS: Village -> Great Falls Tavern via Falls Rd and MacArthur Blvd', R.pv_falls);
     check(R.bethesda_georgetown && R.bethesda_georgetown.mi / R.bethesda_georgetown.straight < 1.8, 'GPS: Bethesda -> Georgetown is direct', R.bethesda_georgetown);
-    const srch = await ev(p, () => { const f = q => PQ.search(q, 0, 0); const a = f('Great Falls Tavern')[0], b = f('river rd')[0], c = f('Lincoln Memorial')[0], r = f('Rockville Town Square')[0], k = f('Kentlands')[0]; return { a: a && a.name, b: b && b.name, c: c && c.name, r: r && r.name, k: k && k.name, addr: f('10101 Glenolden Dr').filter(x => x.cat === 'address').length }; });
+    const srch = await ev(p, () => { const f = q => PQ.search(q, 0, 0); const a = f('Great Falls Tavern')[0], b = f('river rd')[0], c = f('Lincoln Memorial')[0], r = f('Rockville Town Square')[0], k = f('Kentlands')[0]; return { a: a && a.name, b: b && b.name, c: c && c.name, r: r && r.name, k: k && k.name, addr: f('0 River Road').filter(x => x.cat === 'address').length }; });
     check(srch.a && srch.b === 'River Road' && /Lincoln/.test(srch.c) && srch.r && srch.k, 'GPS search finds places and streets (Potomac, DC, Rockville, Gaithersburg)', srch);
     const fs = require('fs'), path = require('path'); const dataDir = path.join(__dirname, '..', 'data');
     const hn = fs.existsSync(path.join(dataDir, 'addr.json')) || /housenumber|addr:/.test(fs.readFileSync(path.join(dataDir, 'search.json'), 'utf8'));
