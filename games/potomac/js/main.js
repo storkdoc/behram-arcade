@@ -202,6 +202,7 @@ function tick(dt) {
   const night = world.u.uNight.value; const hl = G.headlight; if (G.mode === 'car' && (night > 0.3 || G.lights || G.weather >= 2) && qLevel !== 'low') { const c = activeCar().phys; hl.intensity = 60; hl.position.set(c.x + Math.cos(c.yaw) * 2.4, c.y + 0.8, c.z + Math.sin(c.yaw) * 2.4); hl.target.position.set(c.x + Math.cos(c.yaw) * 30, c.y - 1, c.z + Math.sin(c.yaw) * 30); hl.target.updateMatrixWorld(); } else hl.intensity = 0;
   updateCamera(dt, playing ? inp : { look: { dx: 0, dy: 0 }, zoom: 0, lookActive: false });
   if (PQ.mode === 'title' || PQ.mode === 'load') { G.camYaw += dt * 0.05; }
+  if (PQ.camOverride) { const o = PQ.camOverride; cam.position.set(o.p[0], o.p[1], o.p[2]); cam.lookAt(o.l[0], o.l[1], o.l[2]); }
   world.follow(cam, new THREE.Vector3(p.x, p.y, p.z), dt);
   // audio
   if (G.mode === 'car') { const c = activeCar().phys; Audio.drive({ on: true, speed: c.speed, load: Math.max(0, inp.throttle || 0), slip: c.slip, wet: world.wet > 0.5 }); if (c.hit > 3) { Audio.bump(c.hit); shake = Math.min(0.5, c.hit * 0.05); } if (c.land > 3) { Audio.bump(c.land); c.land = 0; } }

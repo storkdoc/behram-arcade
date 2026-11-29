@@ -84,19 +84,56 @@ export class World3D {
           float slope = 1.0 - normalize(vWN).y; col = mix(col, vec3(0.43,0.41,0.38)*(0.8+d*0.4), smoothstep(0.28, 0.5, slope));
           col *= 1.0 - uWet*0.3; diffuseColor.rgb = col; }`);
     };
-    // water
-    const wm = this.waterMat = new THREE.MeshStandardMaterial({ color: 0x24423f, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.92 });
-    wm.onBeforeCompile = sh => {
-      sh.uniforms.uTime = u.uTime;
-      sh.vertexShader = 'attribute float aFoam; varying float vFoam; varying vec3 vWP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFoam = aFoam; vWP = (modelMatrix*vec4(transformed,1.0)).xyz;');
-      sh.fragmentShader = 'uniform float uTime; varying float vFoam; varying vec3 vWP;\n float wh(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }\n float wn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y); }\n' +
-        sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec2 p = vWP.xz; float t = uTime*(1.0+vFoam*4.0);
-          float a = wn(p*0.35 + vec2(t*0.5, t*0.3)) + wn(p*0.9 - vec2(t*0.7, -t*0.4))*0.5 + wn(p*2.7 + vec2(0.0, t*1.3))*0.25;
-          float b = wn(p*0.35 + vec2(7.3, 1.1) + vec2(-t*0.4, t*0.5)) + wn(p*1.1 + vec2(3.1,9.2) + vec2(t*0.6, t*0.2))*0.5;
-          normal = normalize(normal + (vec3(a-0.85, 0.0, b-0.75))*(0.22+vFoam*0.8)); }`).replace('#include <color_fragment>', `#include <color_fragment>
-          { float fo = vFoam*(0.55+0.45*wn(vWP.xz*1.7+vec2(0.0,-uTime*6.0))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92,0.95,0.95), clamp(fo,0.0,1.0)); }`);
-    };
+    // water: analytic multi-wave normals flowing downstream, fresnel sky reflection, sun glint,
+    // depth tint, shore foam and white water where the real river surface drops (Great Falls, Little Falls)
+    const sk = this.skyMat.uniforms;
+    const wm = this.waterMat = new THREE.ShaderMaterial({ transparent: true, fog: true, depthWrite: true,
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]),
+      vertexShader: `attribute float aFoam; attribute float aShore; attribute vec2 aFlow; varying float vFoam; varying float vShore; varying vec2 vFlow; varying vec3 vWP;
+        #include <fog_pars_vertex>
+        uniform float uTime;
+        void main(){ vFoam = aFoam; vShore = aShore; vFlow = aFlow; vec3 p = position; vec4 wp = modelMatrix*vec4(p,1.0);
+          wp.y += (sin(wp.x*0.35+uTime*1.3)+sin(wp.z*0.28-uTime*1.1))*0.04 + aFoam*sin(wp.x*1.7+wp.z*1.3+uTime*7.0)*0.25;
+          vWP = wp.xyz; vec4 mvPosition = viewMatrix*wp; gl_Position = projectionMatrix*mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform float uTime; uniform vec3 uSun, uTop, uHor; uniform float uNight; varying float vFoam; varying float vShore; varying vec2 vFlow; varying vec3 vWP;
+        #include <fog_pars_fragment>
+        float wh(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+        float wn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y); }
+        vec2 wave(vec2 p, vec2 d, float k, float a, float sp){ float ph = dot(p,d)*k - uTime*sp; return d*(a*k*cos(ph)); }
+        void main(){
+          vec2 fl = length(vFlow) > 0.01 ? normalize(vFlow) : vec2(0.6,0.8); vec2 sf = vec2(-fl.y, fl.x); float fs = 0.6 + vFoam*6.0;
+          vec2 p = vWP.xz; vec2 q = p - fl*uTime*fs; vec2 g = vec2(0.0);
+          g += wave(q, normalize(fl+sf*0.3), 0.45, 0.10, 1.2); g += wave(q, normalize(fl-sf*0.5), 0.8, 0.06, 1.7); g += wave(p, normalize(sf+fl*0.2), 1.6, 0.03, 2.3);
+          float dd = length(cameraPosition - vWP); float hf = smoothstep(500.0, 80.0, dd); g *= 0.5 + 0.5*smoothstep(1500.0, 200.0, dd);
+          g += wave(q, normalize(vec2(0.3,1.0)), 3.1, 0.014*hf, 3.1); g += wave(q, normalize(vec2(-0.8,0.5)), 5.3, 0.008*hf, 4.0);
+          g += (vec2(wn(q*2.2), wn(q*2.2+17.0)) - 0.5)*0.09*(hf+vFoam*3.0);
+          vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
+          vec3 V = normalize(cameraPosition - vWP); float ndv = clamp(dot(n, V), 0.0, 1.0);
+          float fr = 0.02 + 0.98*pow(1.0 - ndv, 5.0);
+          vec3 R = reflect(-V, n); R.y = abs(R.y);
+          vec3 sky = mix(uHor, uTop, pow(clamp(R.y,0.0,1.0), 0.5)); sky *= 1.0 - uNight*0.8;
+          float day = 1.0 - uNight;
+          vec3 deep = vec3(0.035,0.075,0.07), shal = vec3(0.12,0.16,0.11);
+          float shore = clamp(vShore, 0.0, 1.0);
+          vec3 body = mix(shal, deep, smoothstep(0.0, 1.0, shore))*(0.35 + 0.65*day)*(0.6+0.4*max(uSun.y,0.0)+0.3);
+          vec3 col = mix(body, sky, fr*0.85);
+          vec3 H = normalize(normalize(uSun) + V); float spec = pow(max(dot(n, H), 0.0), 380.0)*6.0 + pow(max(dot(n, H), 0.0), 40.0)*0.15;
+          col += vec3(1.0,0.92,0.78)*spec*day*step(0.0, uSun.y);
+          vec3 moon = normalize(vec3(-uSun.x, max(0.25,-uSun.y), -uSun.z)); col += vec3(0.6,0.7,0.9)*pow(max(dot(R, moon),0.0), 300.0)*uNight*2.0;
+          // white water and shore foam
+          float fn = wn(q*1.3)*0.6 + wn(q*4.1 + 3.0)*0.4;
+          float rapids = smoothstep(0.3, 0.95, vFoam) * smoothstep(0.45, 0.8, fn + vFoam*0.25);
+          float sfoam = (1.0 - smoothstep(0.0, 0.18, shore)) * smoothstep(0.45, 0.75, wn(p*0.9 + fl*uTime*0.3) + 0.25*sin(uTime*1.5 + shore*40.0));
+          float foam = clamp(max(rapids, sfoam*0.7), 0.0, 1.0);
+          col = mix(col, vec3(0.86,0.9,0.9)*(0.3+0.7*day), foam);
+          gl_FragColor = vec4(col, mix(0.82, 0.97, max(fr, foam)));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }` });
+    wm.uniforms.uTime = u.uTime; wm.uniforms.uSun = sk.uSun; wm.uniforms.uTop = sk.uTop; wm.uniforms.uHor = sk.uHor; wm.uniforms.uNight = u.uNight; wm.name = 'potomacWater';
     // roads
     const rm = this.roadMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, envMapIntensity: 0.08, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     rm.onBeforeCompile = sh => {
@@ -234,17 +271,19 @@ export class World3D {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, this.terrainMat); m.position.set(ox, 0, oz); m.receiveShadow = true; this.add(t, m);
     // water surface following the real river elevation
-    const wp = [], wf = [], wi = []; const ws = lod === 0 ? 20 : 40, wn = Math.round(TT / ws) + 1; const vid = new Int32Array(wn * wn).fill(-1);
+    const wp = [], wf = [], wi = [], wsh = [], wfl = []; const ws = lod === 0 ? 20 : 40, wn = Math.round(TT / ws) + 1; const vid = new Int32Array(wn * wn).fill(-1);
     const wat = (i, j) => isWater(ox + i * ws, oz + j * ws);
     for (let j = 0; j < wn; j++) for (let i = 0; i < wn; i++) {
       let any = false; for (let dj = -1; dj <= 0 && !any; dj++) for (let di = -1; di <= 0; di++) if (wat(i + di, j + dj) || wat(i + di + 1, j + dj + 1)) { any = true; break; }
       if (!any && !wat(i, j)) continue;
       const x = ox + i * ws, z = oz + j * ws; const s = wsurf(x, z);
       const slope = Math.max(Math.abs(wsurf(x + ws, z) - wsurf(x - ws, z)), Math.abs(wsurf(x, z + ws) - wsurf(x, z - ws))) / (2 * ws);
-      vid[j * wn + i] = wp.length / 3; wp.push(x - ox, s + 0.15, z - oz); wf.push(clamp((slope - 0.012) * 18, 0, 1));
+      let sd = 99; for (let r = 1; r <= 6 && sd > 98; r++) for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4; if (!isWater(x + Math.cos(an) * r * 15, z + Math.sin(an) * r * 15)) { sd = r; break; } }
+      vid[j * wn + i] = wp.length / 3; wp.push(x - ox, s + 0.15, z - oz); wf.push(clamp((slope - 0.012) * 18, 0, 1)); wsh.push(sd > 98 ? 1 : (sd - 1) / 6);
+      wfl.push(wsurf(x - ws, z) - wsurf(x + ws, z), wsurf(x, z - ws) - wsurf(x, z + ws));
     }
     for (let j = 0; j < wn - 1; j++) for (let i = 0; i < wn - 1; i++) { const a = vid[j * wn + i], b = vid[j * wn + i + 1], c = vid[(j + 1) * wn + i], d = vid[(j + 1) * wn + i + 1]; if (a < 0 || b < 0 || c < 0 || d < 0) continue; if (!(wat(i, j) || wat(i + 1, j) || wat(i, j + 1) || wat(i + 1, j + 1))) continue; wi.push(a, c, b, b, c, d); }
-    if (wi.length) { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); g2.setAttribute('aFoam', new THREE.Float32BufferAttribute(wf, 1)); g2.setIndex(wi); g2.computeVertexNormals(); const w = new THREE.Mesh(g2, this.waterMat); w.position.set(ox, 0, oz); w.renderOrder = 1; this.add(t, w); }
+    if (wi.length) { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); g2.setAttribute('aFoam', new THREE.Float32BufferAttribute(wf, 1)); g2.setAttribute('aShore', new THREE.Float32BufferAttribute(wsh, 1)); g2.setAttribute('aFlow', new THREE.Float32BufferAttribute(wfl, 2)); g2.setIndex(wi); g2.computeVertexNormals(); const w = new THREE.Mesh(g2, this.waterMat); w.position.set(ox, 0, oz); w.renderOrder = 1; this.add(t, w); }
     // roads
     this.buildRoads(t, lod, ox, oz);
     t.lod = lod;
