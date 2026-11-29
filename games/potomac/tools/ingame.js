@@ -8,7 +8,7 @@ const Q = process.argv[2] || 'high', OUT = process.env.OUT || '/workspace/potoma
   await p.addInitScript(q => { localStorage.setItem('pq.quality', JSON.stringify(q)); }, Q);
   await p.goto('http://localhost:8231/games/potomac/', { waitUntil: 'load', timeout: 120000 });
   await p.waitForFunction(() => window.PQ && PQ.mode === 'title', null, { timeout: 150000 });
-  await p.evaluate(() => { PQ.newGame(true); });
+  await p.evaluate(() => { PQ.newGame(true); PQ.G.clock = 9.5; PQ.G.weather = 0; PQ.G.wxT = 1e9; });
   await p.waitForFunction(() => PQ.world.queue.length === 0 && PQ.world.tiles.size > 15, null, { timeout: 120000 }).catch(() => console.log('tiles timeout'));
   const shots = JSON.parse(process.env.SHOTS || '[["cars", -50, 2.2, 7, 0.9]]');
   for (const [name, ang, h, dist, look] of shots) {
