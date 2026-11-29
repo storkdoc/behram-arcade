@@ -12,6 +12,9 @@ An open-world driving adventure on a real 3D map of Potomac, Rockville, Gaithers
 ## Start
 You start at Potomac Village (River Road and Falls Road), with both Model X SUVs parked at the curb. The game has no home or address feature.
 
+## Look
+River water is a custom shader with flowing waves, fresnel sky reflection, sun glint, shore foam and white water where the real river surface drops (Great Falls). Suburban houses get hip or gable roofs, shingles, brick, siding or stone walls, trimmed windows and shutters; offices get panels and storefronts; towers get glass curtain walls. Roads are densified to follow the terrain. Potomac's residential streets are heavily wooded, in late-autumn colours.
+
 ## Tests
 ```
 python3 -m http.server 8231 &      # from the repo root
@@ -22,7 +25,9 @@ The test covers data loading, true-distance geography checks, GPS routes on name
 ## Code map
 - `js/data.js`: world loader and road graph.
 - `js/render.js`: streamed terrain, roads, buildings, trees, water, landmarks, sky.
-- `js/models.js`: Model X, traffic, people, boat.
+- `js/modelx.js`: the Model X: one lofted shell at real dimensions (5.05 × 2.00 m, 2.27 m with mirrors, 1.68 m tall, 2.96 m wheelbase) cut into front doors, double-hinged falcon-wing doors, frunk and lamps; 20" (light grey) and 22" (dark grey) turbine-style wheels; clearcoat paint; landscape centre screen.
+- `js/landmarks.js`: Great Falls Tavern, Lock 20 and Lock 7 with mitre gates, the Olmsted Island boardwalk, the Smithsonian Castle and the Kennedy Center.
+- `js/models.js`: traffic, people, boat.
 - `js/physics.js`: driving, walking, swimming, boating.
 - `js/nav.js`: search, A* routing, guidance.
 - `js/traffic.js`: traffic and signals.
