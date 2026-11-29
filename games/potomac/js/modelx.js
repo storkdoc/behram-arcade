@@ -41,7 +41,7 @@ function ringPt(s, k) { // right side, k = 0 (bottom centre) .. R (roof centre)
   if (u < 0.35) { const v = u / 0.35, an = v * Math.PI / 2 * 0.85; return [rw - rr * 0.6 * (1 - Math.cos(an)) - 0 * a, yt - rr + rr * 0.92 * Math.sin(an)]; }
   const v = (u - 0.35) / 0.65; const zc = (rw - rr * 0.6 * (1 - Math.cos(Math.PI / 2 * 0.85))) * (1 - v); return [zc, yt - rr * 0.08 * Math.pow(1 - v, 1.5) * 0 - (rr * 0.08) * (1 - v) * (1 - v)];
 }
-const WHEELS = [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]; const RA = 0.45;
+const WHEELS = [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]; const RA = 0.435;
 // which panel/material a quad belongs to
 function classify(x, y, z, k, belt) {
   const az = Math.abs(z), side = z >= 0 ? 1 : -1, up = y > belt + 0.012 && k > NA + NB && x < WB + 0.03;
@@ -50,9 +50,12 @@ function classify(x, y, z, k, belt) {
   if (x < -2.42 && y < 0.4) return ['body', 'black'];
   if (x > 2.25 && y > 0.8 && y < 0.9 && az > 0.48 && az < 0.92) return ['body', 'hl']; // swept headlamps
   if (x > 2.44 && y > 0.86 && y < 0.875 && az <= 0.48) return ['body', 'hl']; // slim light bar
-  if (x < -2.28 && y > 1.06 && y < 1.2 && az > 0.25) return ['body', 'tl']; // wraparound tail lamps
-  if (x < -2.48 && y > 1.12 && y < 1.135 && az <= 0.25) return ['body', 'tl'];
-  if (x < -2.5 && y > 0.66 && y < 0.8 && az < 0.25) return ['body', 'black'];
+  if (x < -2.0 && y > 1.16 && az < 0.74 && k > NA) return ['body', x < -2.43 && y < 1.22 ? 'black' : 'glass']; // tailgate glass
+  if (x < -2.25 && y > 1.0 && y < 1.11 && az > 0.28) return ['body', 'tl']; // wraparound tail lamps
+  if (x < -2.48 && y > 1.06 && y < 1.075 && az <= 0.28) return ['body', 'tl'];
+  if (x < -2.5 && y > 0.72 && y < 0.86 && az < 0.25) return ['body', 'black'];
+  // bright DLO surround: beltline strip and window frame edge
+  if (k > NA + NB - 1 && k <= NA + NB + 1 && x < WB - 0.05 && x > -2.3 && y > belt - 0.02) return [x > DB && x < DF ? 'fd' + side : x < DB && x > DR ? 'fu' + side : 'body', 'chrome'];
   // panel gaps
   const gap = (a, b) => Math.abs(x - a) < 0.01 && (b === undefined || b);
   if (k > 10 && k < R - 3 && (gap(DF) || gap(DB) || gap(DR)) && y > 0.36) return ['body', 'gap'];
@@ -131,9 +134,10 @@ export function makeModelX(paint = 'light', hq = true) {
   const well = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.95, side: THREE.DoubleSide });
   const hl = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, emissive: 0xe8f0ff, emissiveIntensity: 0.5, roughness: 0.08, metalness: 0.3 }); hl.name = 'headlamp';
   const tl = new THREE.MeshStandardMaterial({ color: 0x3a0306, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.15 }); tl.name = 'taillamp';
-  const MATS = { paint: P, glass, black, gap: gapM, well, hl, tl };
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1, roughness: 0.18, envMapIntensity: 1.4 }); chrome.name = 'chrome';
+  const MATS = { paint: P, glass, black, gap: gapM, well, hl, tl, chrome };
   car.userData.hl = hl; car.userData.tl = tl; car.userData.paintMat = P;
-  const addPart = (grp, part, pivot) => { const order = ['paint', 'glass', 'black', 'gap', 'well', 'hl', 'tl']; for (const m of order) if (parts[part] && parts[part][m]) { const mesh = new THREE.Mesh(geo(parts[part][m], pivot), MATS[m]); mesh.name = part + ':' + m; if (m === 'glass') mesh.renderOrder = 2; grp.add(mesh); } };
+  const addPart = (grp, part, pivot) => { const order = ['paint', 'glass', 'black', 'gap', 'well', 'hl', 'tl', 'chrome']; for (const m of order) if (parts[part] && parts[part][m]) { const mesh = new THREE.Mesh(geo(parts[part][m], pivot), MATS[m]); mesh.name = part + ':' + m; if (m === 'glass') mesh.renderOrder = 2; grp.add(mesh); } };
   addPart(car, 'body'); // children[0] is the painted body shell
   // front doors (hinge vertical at the A-pillar base)
   car.userData.doors = []; car.userData.frontDoors = [];

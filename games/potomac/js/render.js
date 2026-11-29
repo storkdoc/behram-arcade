@@ -6,6 +6,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { W, H, roadWidth, wayName, fromLL, landAt } from './data.js';
 import { hash2, rng, clamp } from './util.js';
 import { addRiverLandmarks } from './landmarks.js';
+import { treeAtlas, makeTreeSet, treeMaterial } from './trees.js';
 
 export const Q = {
   low: { dpr: 0.8, radius: 2300, treeR: 800, treeD: 0.08, shadow: 0, bloom: false, signs: 10, aa: false, near: 1600 },
@@ -209,11 +210,10 @@ export class World3D {
           } }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.12, glass);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0,0.78,0.48)*wlit*1.6;');
     };
     this.propMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
-    this.treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
-    this.treeMat.onBeforeCompile = sh => { sh.uniforms.uTime = u.uTime; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n if (position.y > 2.0) { vec4 ip = instanceMatrix*vec4(0.0,0.0,0.0,1.0); transformed.x += sin(uTime*1.3 + ip.x*0.1)*0.04*position.y; }'); };
+    { const tm2 = treeMaterial(u, treeAtlas()); this.treeMat = tm2.mat; this.treeDepth = tm2.depth; }
     this.glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
     this.sigMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-    this.treeGeo = makeTreeGeos(this.season);
+    this.treeGeo = makeTreeSet(this.season, false); this.treeGeoFar = makeTreeSet(this.season, true);
   }
   // ---------- time of day & weather ----------
   setTime(h, weather, dt = 0) {
@@ -377,7 +377,7 @@ export class World3D {
   paintSignals(t) { if (!t.sig || !t.sigMesh || !this.sigFn) return; const c = t.sigMesh.instanceColor.array; for (const s of t.sig) { const st = this.sigFn(s.v, s.axis); const on = (s.col === 0 && st === 2) || (s.col === 1 && st === 1) || (s.col === 2 && st === 0); const col = s.col === 0 ? [3, 0.15, 0.1] : s.col === 1 ? [3, 1.8, 0.1] : [0.1, 2.6, 0.9]; const k = on ? 1 : 0.06; c[s.lamp * 3] = col[0] * k; c[s.lamp * 3 + 1] = col[1] * k; c[s.lamp * 3 + 2] = col[2] * k; } t.sigMesh.instanceColor.needsUpdate = true; }
   sigIndex() { if (this._sig) return this._sig; const m = this._sig = new Map(); for (let v = 0; v < W.nv; v++) if (W.vf[v] & 1) { const k = Math.floor((W.V[v * 3] - W.x0) / T()) + '_' + Math.floor((W.V[v * 3 + 1] - W.z0) / T()); if (!m.has(k)) m.set(k, []); m.get(k).push(v); } return m; }
   buildBld(t) {
-    const TT = T(), ox = W.x0 + t.tx * TT, oz = W.z0 + t.tz * TT; const pos = [], col = [], win = [], idx = []; const occ = t.occ = new Uint8Array(100 * 100);
+    const TT = T(), ox = W.x0 + t.tx * TT, oz = W.z0 + t.tz * TT; const pos = [], col = [], win = [], idx = []; const occ = t.occ = new Uint8Array(250 * 250);
     const c = new THREE.Color(); const hide = LANDMARKS.filter(l => l.r > 0); const foot = [];
     for (const b of t.bld) {
       const [typ, hq, mhq, baseq, flat, ex] = b; const h = hq / 10, mh = mhq / 10; let base = baseq / 10;
@@ -389,7 +389,7 @@ export class World3D {
       let minG = 1e9; for (const p of pts) minG = Math.min(minG, H(p[0] + ox, p[1] + oz)); base = Math.min(base, minG) - 0.5;
       // occupancy for tree placement
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
-      for (let gx = Math.max(0, Math.floor((x0 - 2) / 10)); gx <= Math.min(99, Math.floor((x1 + 2) / 10)); gx++) for (let gz = Math.max(0, Math.floor((z0 - 2) / 10)); gz <= Math.min(99, Math.floor((z1 + 2) / 10)); gz++) occ[gz * 100 + gx] = 1;
+      for (let gx = Math.max(0, Math.floor((x0 - 1.5) / 4)); gx <= Math.min(249, Math.floor((x1 + 1.5) / 4)); gx++) for (let gz = Math.max(0, Math.floor((z0 - 1.5) / 4)); gz <= Math.min(249, Math.floor((z1 + 1.5) / 4)); gz++) occ[gz * 250 + gx] = 1;
       const seed = hash2(Math.round(cx * 7 + ox), Math.round(cz * 7 + oz)); const area = (x1 - x0) * (z1 - z0);
       const style = bstyle(typ, h, area, cx + ox, seed, ex && ex.c); c.set(style.col);
       let top = base + (h > 0 ? h : 8) + 0.5 - (mh ? 0 : 0); const bot = mh ? base + mh : base;
@@ -452,18 +452,26 @@ export class World3D {
     const TT = T(), ox = W.x0 + t.tx * TT, oz = W.z0 + t.tz * TT; const r = rng(t.tx * 7919 + t.tz * 104729 + 1);
     const D = [0.012, 0, 0.55, 0.1, 0.05, 0.13, 0.02, 0.02, 0.03, 0, 0.25, 0.01, 0.06, 0, 0, 0.07, 0][0] !== undefined ? [0.03, 0, 0.6, 0.12, 0.05, 0.16, 0.02, 0.03, 0.04, 0.0, 0.3, 0.02, 0.08, 0.0, 0.0, 0.08, 0.0] : null;
     const dens = this.q.treeD * (level === 2 ? 1 : 0.45);
-    const lists = [[], [], []];
+    const lists = [[], [], [], []];
+    // fine 4 m road clearance for this tile (coarse land-grid mask only pre-filters)
+    const fineRoad = new Uint8Array(250 * 250), P = W.P;
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (const [e, a, b] of this.roadRuns.get((t.tx + dx) + '_' + (t.tz + dz)) || []) {
+      const hw = roadWidth(W.ways[W.eW[e]]) / 2 + 1.8, rr = Math.ceil(hw / 4);
+      for (let i = a; i < b; i++) { const x1 = P[i * 3] - ox, z1 = P[i * 3 + 1] - oz, x2 = P[i * 3 + 3] - ox, z2 = P[i * 3 + 4] - oz; const L = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(L / 2));
+        for (let s = 0; s <= n; s++) { const x = x1 + (x2 - x1) * s / n, z = z1 + (z2 - z1) * s / n; if (x < -hw || z < -hw || x > 1000 + hw || z > 1000 + hw) continue; const ci = Math.floor(x / 4), cj = Math.floor(z / 4);
+          for (let dj = -rr; dj <= rr; dj++) for (let di = -rr; di <= rr; di++) { const u = ci + di, v = cj + dj; if (u < 0 || v < 0 || u > 249 || v > 249) continue; const cx = u * 4 + 2 - x, cz = v * 4 + 2 - z; if (cx * cx + cz * cz < (hw + 2) * (hw + 2)) fineRoad[v * 250 + u] = 1; } } }
+    }
     for (let gz = 0; gz < 100; gz++) for (let gx = 0; gx < 100; gx++) {
       const x = ox + gx * 10 + r() * 10, z = oz + gz * 10 + r() * 10; const lc = landAt(x, z); const wood = lc === 5 || lc === 0 || lc === 15 ? (x < 6500 && z > -5200 ? 3.2 : x < 9500 ? 1.7 : 1.0) : 1; const p = D[lc] * (this.qn === 'low' ? 1 + (wood - 1) * 0.35 : wood) * dens / 0.34;
-      if (r() > p) continue; if (t.occ && t.occ[gz * 100 + gx]) continue; if (roadMaskAt(this.roadMask, x, z)) continue;
-      const kind = lc === 2 || lc === 10 ? (r() < 0.18 ? 1 : 0) : (r() < 0.12 ? 1 : r() < 0.5 ? 2 : 0);
+      if (r() > p) continue; const fi = Math.min(249, Math.floor((x - ox) / 4)) + Math.min(249, Math.floor((z - oz) / 4)) * 250; if (t.occ && t.occ[fi]) continue; if (roadMaskAt(this.roadMask, x, z) && fineRoad[fi]) continue;
+      let kind = lc === 2 || lc === 10 ? (r() < 0.12 ? 1 : r() < 0.2 ? 2 : 0) : (r() < 0.08 ? 1 : r() < 0.35 ? 2 : 0); if (kind === 0 && r() < (this.season.k >= 1 ? 0.33 : 0.05)) kind = 3;
       lists[kind].push([x, H(x, z) - 0.3, z, 0.7 + r() * 0.65, r() * 6.28, r()]);
     }
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
     lists.forEach((L, kind) => {
-      if (!L.length) return; const m = new THREE.InstancedMesh(this.treeGeo[kind], this.treeMat, L.length);
+      if (!L.length) return; const m = new THREE.InstancedMesh((level === 2 ? this.treeGeo : this.treeGeoFar)[kind], this.treeMat, L.length); m.customDepthMaterial = this.treeDepth;
       const cols = this.season.cols;
-      L.forEach((p, i) => { q.setFromAxisAngle(up, p[4]); M.compose(new THREE.Vector3(p[0] - ox, p[1], p[2] - oz), q, new THREE.Vector3(p[3], p[3] * (0.85 + p[5] * 0.4), p[3])); m.setMatrixAt(i, M); c.set(kind === 1 ? '#ffffff' : cols[Math.floor(p[5] * cols.length)]); m.setColorAt(i, c); });
+      L.forEach((p, i) => { q.setFromAxisAngle(up, p[4]); M.compose(new THREE.Vector3(p[0] - ox, p[1], p[2] - oz), q, new THREE.Vector3(p[3], p[3] * (0.85 + p[5] * 0.4), p[3])); m.setMatrixAt(i, M); c.set(kind === 1 ? '#5f7a52' : kind === 3 ? '#b9a48c' : cols[Math.floor(p[5] * cols.length)]); if (kind !== 1) c.multiplyScalar(0.9 + p[3] * 0.15); m.setColorAt(i, c); });
       m.position.set(ox, 0, oz); m.castShadow = level === 2; m.receiveShadow = false; this.scene.add(m); t.trees.push(m);
     });
   }
