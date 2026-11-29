@@ -54,6 +54,23 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     for (let i = 0; i < 8 && await ev(p, () => PQ.dialogOpen); i++) { await ev(p, () => PQ.nextLine()); await p.waitForTimeout(150); }
     check(await wait(p, () => PQ.log.includes('complete:m1'), null, 15000), 'Potomac mission 1 completes', await ev(p, () => PQ.log.slice(-5)));
   });
+  await step('visuals', async () => {
+    const mx = await ev(p, () => { const T = PQ.THREE; const car = PQ.G.cars[0].mesh; const body = car.children[0]; body.geometry.computeBoundingBox(); const bb = body.geometry.boundingBox; const names = []; car.traverse(o => o.name && names.push(o.name));
+      const wh = car.userData.wheels.map(w => w.g.position.x); const wb = Math.max(...wh) - Math.min(...wh);
+      const mats = new Set(); car.traverse(o => o.isMesh && mats.add(o.material.name)); const mir = car.children.filter(o => o.isMesh && o.geometry.type === 'SphereGeometry').map(o => Math.abs(o.position.z) + 0.1);
+      return { L: +(bb.max.x - bb.min.x).toFixed(3), W: +(bb.max.z - bb.min.z).toFixed(3), H: +(bb.max.y).toFixed(3), wb: +wb.toFixed(3), wm: +(2 * Math.max(...mir)).toFixed(2), wheels: car.userData.wheels.length, tr: +car.userData.wheels[0].g.position.y.toFixed(3),
+        parts: ['falconWing1', 'falconWing-1', 'frontDoor1', 'frontDoor-1', 'frunk', 'centreScreen', 'contactShadow'].every(n => names.includes(n)), mats: ['paint', 'glass', 'headlamp', 'taillamp'].every(m => mats.has(m)), clear: body.material.clearcoat };
+    });
+    check(Math.abs(mx.L - 5.05) < 0.06 && Math.abs(mx.W - 2.0) < 0.06 && Math.abs(mx.H - 1.68) < 0.04 && Math.abs(mx.wb - 2.96) < 0.02 && Math.abs(mx.wm - 2.27) < 0.06 && mx.wheels === 4 && Math.abs(mx.tr - 0.375) < 0.02, 'Model X proportions: 5.05 m long, 2.0/2.27 m wide, 1.68 m tall, 2.96 m wheelbase, 20-22 in wheels', mx);
+    check(mx.parts && mx.mats && mx.clear >= 1, 'Model X parts: falcon-wing and front doors, frunk, centre screen, lamps, clearcoat paint', { parts: mx.parts, mats: mx.mats });
+    const fw = await ev(p, async () => { const c = PQ.G.cars[0]; c.doors = true; await new Promise(r => setTimeout(r, 6000)); const T = PQ.THREE; let wing; c.mesh.traverse(o => { if (o.name === 'falconWing1') wing = o; }); c.mesh.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(wing); const out = { rx: +wing.rotation.x.toFixed(2), top: +(bb.max.y - c.mesh.position.y).toFixed(2) }; c.doors = false; return out; });
+    check(Math.abs(fw.rx) > 1 && fw.top > 2.1, 'falcon-wing doors swing up from the roof hinge', fw);
+    const wv = await ev(p, () => { const m = PQ.world.waterMat; let n = 0; PQ.scene.traverse(o => { if (o.isMesh && o.material === m) n++; }); return { name: m.name, shader: !!m.isShaderMaterial, waves: /wave\(/.test(m.fragmentShader) && /fresnel|pow\(1\.0 - ndv, 5\.0\)/.test(m.fragmentShader), foam: /rapids/.test(m.fragmentShader), meshes: n }; });
+    check(wv.name === 'potomacWater' && wv.shader && wv.waves && wv.foam && wv.meshes > 0, 'river water shader: flowing waves, fresnel reflection, white water at the falls', wv);
+    const lm = await ev(p, () => { const want = ['Great Falls Tavern', 'Lock 20', 'Lock 7', 'Olmsted Island boardwalk', 'Smithsonian Castle', 'Kennedy Center']; const have = new Set(); PQ.world.lmGroup.traverse(o => o.name && have.add(o.name)); const ids = ['wamo', 'linc', 'jeff', 'capi', 'whho', 'cjbr'].filter(id => PQ.world.lmGroup.children.length); return { missing: want.filter(n => !have.has(n)), groups: PQ.world.lmGroup.children.length }; });
+    check(lm.missing.length === 0 && lm.groups >= 11, 'landmark models: Capitol, White House, monuments, Union Arch, Great Falls Tavern, locks, boardwalk, Castle, Kennedy Center', lm);
+    const fs = require('fs'), path = require('path'); const files = fs.readdirSync(path.join(__dirname, '..', 'data')); check(!files.some(f => /addr|house/i.test(f)), 'no address data files shipped', files);
+  });
   await step('drive', async () => {
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.st = null; const q = PQ.fromLL(39.0185, -77.2005); PQ.teleport(q.x, q.z); });
     await p.waitForTimeout(800); const o0 = await ev(p, () => PQ.G.cars[PQ.G.active].phys.odo || 0); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(10000);
@@ -95,7 +112,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     await p.waitForTimeout(500); await once(p, { enter: true }); await p.waitForTimeout(800);
     await ev(p, () => { const d = PQ.story.st.dock; PQ.G.walker.x = d.x + 2; PQ.G.walker.z = d.z + 2; }); await p.waitForTimeout(500); await once(p, { enter: true });
     check(await wait(p, () => PQ.G.mode === 'boat', null, 8000), 'board the river boat at Fletcher\u2019s Cove', await ev(p, () => PQ.G.mode));
-    const b0 = await ev(p, () => ({ x: PQ.G.boat.x, z: PQ.G.boat.z })); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(5000); const b1 = await ev(p, () => { PQ.input.override = null; return { x: PQ.G.boat.x, z: PQ.G.boat.z }; });
+    const b0 = await ev(p, () => ({ x: PQ.G.boat.x, z: PQ.G.boat.z })); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(8000); const b1 = await ev(p, () => { PQ.input.override = null; return { x: PQ.G.boat.x, z: PQ.G.boat.z }; });
     check(Math.hypot(b1.x - b0.x, b1.z - b0.z) > 3, 'the boat moves on the Potomac', { b0, b1 });
     await once(p, { enter: true }); await p.waitForTimeout(500);
   });

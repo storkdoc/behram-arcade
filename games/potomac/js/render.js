@@ -454,7 +454,7 @@ export class World3D {
     const dens = this.q.treeD * (level === 2 ? 1 : 0.45);
     const lists = [[], [], []];
     for (let gz = 0; gz < 100; gz++) for (let gx = 0; gx < 100; gx++) {
-      const x = ox + gx * 10 + r() * 10, z = oz + gz * 10 + r() * 10; const lc = landAt(x, z); const wood = lc === 5 || lc === 0 || lc === 15 ? (x < 6500 && z > -5200 ? 3.2 : x < 9500 ? 1.7 : 1.0) : 1; const p = D[lc] * wood * dens / 0.34;
+      const x = ox + gx * 10 + r() * 10, z = oz + gz * 10 + r() * 10; const lc = landAt(x, z); const wood = lc === 5 || lc === 0 || lc === 15 ? (x < 6500 && z > -5200 ? 3.2 : x < 9500 ? 1.7 : 1.0) : 1; const p = D[lc] * (this.qn === 'low' ? 1 + (wood - 1) * 0.35 : wood) * dens / 0.34;
       if (r() > p) continue; if (t.occ && t.occ[gz * 100 + gx]) continue; if (roadMaskAt(this.roadMask, x, z)) continue;
       const kind = lc === 2 || lc === 10 ? (r() < 0.18 ? 1 : 0) : (r() < 0.12 ? 1 : r() < 0.5 ? 2 : 0);
       lists[kind].push([x, H(x, z) - 0.3, z, 0.7 + r() * 0.65, r() * 6.28, r()]);
