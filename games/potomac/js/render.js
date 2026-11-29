@@ -8,8 +8,8 @@ import { hash2, rng, clamp } from './util.js';
 
 export const Q = {
   low: { dpr: 0.8, radius: 2300, treeR: 800, treeD: 0.08, shadow: 0, bloom: false, signs: 10, aa: false, near: 1600 },
-  med: { dpr: 1.25, radius: 3300, treeR: 1200, treeD: 0.16, shadow: 1024, bloom: false, signs: 18, aa: true, near: 2000 },
-  high: { dpr: 2, radius: 4600, treeR: 1700, treeD: 0.28, shadow: 2048, bloom: true, signs: 28, aa: true, near: 2600 },
+  med: { dpr: 1.25, radius: 3300, treeR: 1200, treeD: 0.2, shadow: 1024, bloom: false, signs: 18, aa: true, near: 2000 },
+  high: { dpr: 2, radius: 4600, treeR: 1700, treeD: 0.36, shadow: 2048, bloom: true, signs: 28, aa: true, near: 2600 },
 };
 const PAL = ['#6f7f45', '#3b3a2a', '#4f3f2b', '#6c8a3e', '#5f9a3c', '#6c8046', '#86837b', '#7a776f', '#8f8a55', '#4b4b4e', '#5d6a45', '#9c917c', '#6e8a4a', '#4f8f3a', '#58585a', '#74844d', '#3b3a2a'];
 // Washington landmarks we model by hand (OSM footprints inside these radii are hidden)
@@ -80,7 +80,7 @@ export class World3D {
         { vec2 g = (vWP.xz - uO.xy)/uO.z - 0.5; ivec2 c = ivec2(floor(g)); vec2 f = fract(g);
           vec3 col = mix(mix(lc(c), lc(c+ivec2(1,0)), f.x), mix(lc(c+ivec2(0,1)), lc(c+ivec2(1,1)), f.x), f.y);
           float d = nn(vWP.xz*0.08)*0.6 + nn(vWP.xz*0.6)*0.4; col *= 0.82 + d*0.36;
-          col = mix(col, col*vec3(1.12,0.96,0.78), uSeason*0.5*nn(vWP.xz*0.02));
+          col = mix(col, col*vec3(1.1,0.93,0.72), uSeason*(0.45+0.4*nn(vWP.xz*0.02))); col = mix(col, vec3(0.42,0.33,0.2)*(0.8+d*0.4), uSeason*0.35*smoothstep(0.55,0.8,nn(vWP.xz*0.11)));
           float slope = 1.0 - normalize(vWN).y; col = mix(col, vec3(0.43,0.41,0.38)*(0.8+d*0.4), smoothstep(0.28, 0.5, slope));
           col *= 1.0 - uWet*0.3; diffuseColor.rgb = col; }`);
     };
@@ -225,13 +225,13 @@ export class World3D {
     u.uNight.value = night;
     const cloud = [0.25, 0.65, 0.92, 0.85][weather] ?? 0.3; this.skyMat.uniforms.uCloud.value += (cloud - this.skyMat.uniforms.uCloud.value) * Math.min(1, dt * 0.5 + 0.0001);
     const dim = 1 - this.skyMat.uniforms.uCloud.value * 0.45;
-    const top = new THREE.Color('#3f74c4').lerp(new THREE.Color('#5d6a80'), cloud * 0.8).lerp(new THREE.Color('#03060f'), night);
-    const hor = new THREE.Color('#bcd4ea').lerp(new THREE.Color('#ffb27a'), golden * 0.85).lerp(new THREE.Color('#9aa3ad'), cloud * 0.6).lerp(new THREE.Color('#0b1222'), night);
+    const top = new THREE.Color('#2f66b8').lerp(new THREE.Color('#5d6a80'), cloud * 0.8).lerp(new THREE.Color('#03060f'), night);
+    const hor = new THREE.Color('#c3d6e8').lerp(new THREE.Color('#ffb27a'), golden * 0.85).lerp(new THREE.Color('#9aa3ad'), cloud * 0.6).lerp(new THREE.Color('#0b1222'), night);
     this.skyMat.uniforms.uTop.value.copy(top); this.skyMat.uniforms.uHor.value.copy(hor);
     const fogc = hor.clone().lerp(new THREE.Color('#cfd6dc'), weather === 3 ? 0.5 : 0); this.scene.fog.color.copy(fogc); this.skyMat.uniforms.uFog.value.copy(fogc);
     const far = this.q.radius * (weather === 3 ? 0.35 : weather === 2 ? 0.6 : 1); this.scene.fog.far = far; this.scene.fog.near = far * 0.12;
     this.sun.color.set('#fff3e0').lerp(new THREE.Color('#ff9a50'), golden * 0.8); if (night > 0.5) this.sun.color.set('#9fb4ff');
-    this.sun.intensity = (night > 0.5 ? 0.28 : 2.9 * dim * (1 - night)) ; this.hemi.intensity = (0.25 + 0.75 * (1 - night)) * (0.9 + 0.2 * (1 - dim));
+    this.sun.intensity = (night > 0.5 ? 0.28 : 3.4 * dim * (1 - night)); this.hemi.intensity = (0.22 + 0.4 * (1 - night)) * (0.9 + 0.5 * (1 - dim));
     this.hemi.color.set('#bcd6ff').lerp(new THREE.Color('#2a3550'), night); this.hemi.groundColor.set('#5a5040').lerp(new THREE.Color('#151515'), night);
     this.lightDir = night > 0.5 ? new THREE.Vector3(-sun.x, Math.max(0.3, -sun.y), -sun.z).normalize() : sun;
     this.wet += ((weather === 2 ? 1 : 0) - this.wet) * Math.min(1, dt * 0.05); u.uWet.value = this.wet;
@@ -239,7 +239,7 @@ export class World3D {
     this.glowMat.color.setScalar(0.35 + night * 2.2);
     const key = Math.round(h * 4) + ':' + weather; if (key !== this.envKey && this.r) { this.envKey = key; this.updateEnv(); }
   }
-  updateEnv() { try { if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.r); this.envScene = new THREE.Scene(); this.envSky = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 12), this.skyMat); this.envScene.add(this.envSky); const gnd = new THREE.Mesh(new THREE.CircleGeometry(49, 24).rotateX(-Math.PI / 2).translate(0, -2, 0), new THREE.MeshBasicMaterial({ color: 0x4a4a42 })); this.envScene.add(gnd); this.envGnd = gnd; } this.envGnd.material.color.set('#4a4a42').multiplyScalar(1 - this.u.uNight.value * 0.85); const rt = this.pmrem.fromScene(this.envScene, 0, 0.1, 200); if (this.envRT) this.envRT.dispose(); this.envRT = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 0.55 + 0.45 * (1 - this.u.uNight.value); } catch (e) { } }
+  updateEnv() { try { if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.r); this.envScene = new THREE.Scene(); this.envSky = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 12), this.skyMat); this.envScene.add(this.envSky); const gnd = new THREE.Mesh(new THREE.CircleGeometry(49, 24).rotateX(-Math.PI / 2).translate(0, -2, 0), new THREE.MeshBasicMaterial({ color: 0x4a4a42 })); this.envScene.add(gnd); this.envGnd = gnd; } this.envGnd.material.color.set('#4a4a42').multiplyScalar(1 - this.u.uNight.value * 0.85); const rt = this.pmrem.fromScene(this.envScene, 0, 0.1, 200); if (this.envRT) this.envRT.dispose(); this.envRT = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 0.3 + 0.45 * (1 - this.u.uNight.value); } catch (e) { } }
   follow(cam, target, dt) {
     const d = this.lightDir || new THREE.Vector3(0, 1, 0);
     this.sun.position.set(target.x + d.x * 400, target.y + d.y * 400, target.z + d.z * 400); this.sun.target.position.copy(target); this.sun.target.updateMatrixWorld();
@@ -378,7 +378,7 @@ export class World3D {
       let minG = 1e9; for (const p of pts) minG = Math.min(minG, H(p[0] + ox, p[1] + oz)); base = Math.min(base, minG) - 0.5;
       // occupancy for tree placement
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
-      for (let gx = Math.max(0, Math.floor(x0 / 10) - 1); gx <= Math.min(99, Math.floor(x1 / 10) + 1); gx++) for (let gz = Math.max(0, Math.floor(z0 / 10) - 1); gz <= Math.min(99, Math.floor(z1 / 10) + 1); gz++) occ[gz * 100 + gx] = 1;
+      for (let gx = Math.max(0, Math.floor((x0 - 2) / 10)); gx <= Math.min(99, Math.floor((x1 + 2) / 10)); gx++) for (let gz = Math.max(0, Math.floor((z0 - 2) / 10)); gz <= Math.min(99, Math.floor((z1 + 2) / 10)); gz++) occ[gz * 100 + gx] = 1;
       const seed = hash2(Math.round(cx * 7 + ox), Math.round(cz * 7 + oz)); const area = (x1 - x0) * (z1 - z0);
       const style = bstyle(typ, h, area, cx + ox, seed, ex && ex.c); c.set(style.col);
       let top = base + (h > 0 ? h : 8) + 0.5 - (mh ? 0 : 0); const bot = mh ? base + mh : base;
@@ -443,7 +443,7 @@ export class World3D {
     const dens = this.q.treeD * (level === 2 ? 1 : 0.45);
     const lists = [[], [], []];
     for (let gz = 0; gz < 100; gz++) for (let gx = 0; gx < 100; gx++) {
-      const x = ox + gx * 10 + r() * 10, z = oz + gz * 10 + r() * 10; const lc = landAt(x, z); const p = D[lc] * dens / 0.34;
+      const x = ox + gx * 10 + r() * 10, z = oz + gz * 10 + r() * 10; const lc = landAt(x, z); const wood = lc === 5 || lc === 0 || lc === 15 ? (x < 6500 && z > -5200 ? 3.2 : x < 9500 ? 1.7 : 1.0) : 1; const p = D[lc] * wood * dens / 0.34;
       if (r() > p) continue; if (t.occ && t.occ[gz * 100 + gx]) continue; if (roadMaskAt(this.roadMask, x, z)) continue;
       const kind = lc === 2 || lc === 10 ? (r() < 0.18 ? 1 : 0) : (r() < 0.12 ? 1 : r() < 0.5 ? 2 : 0);
       lists[kind].push([x, H(x, z) - 0.3, z, 0.7 + r() * 0.65, r() * 6.28, r()]);
