@@ -220,7 +220,10 @@ function tick(dt) {
 function stepPlayer(h, inp, first) {
   const env = { wet: world.wet > 0.5, cars: traffic.cars, frame: PQ.frame, t: G.t };
   if (G.mode === 'car') { const c = activeCar().phys; const ci = PQ.dialogOpen ? {} : inp; c.step(h, { throttle: ci.throttle, brake: ci.brake, steer: ci.steer, handbrake: ci.handbrake, boost: ci.boost }, env); G.stats.odo += Math.abs(c.speed) * h;
-    if (c.inWater) { Audio.splash(); const s = c.lastSafe || { x: c.x, z: c.z, yaw: c.yaw }; c.place(s.x, s.z, s.yaw); toast('Splash!', 'Model X SUVs don\u2019t swim. Towed back to the road.'); PQ.log.push('tow'); }
+    if (c.inWater) { Audio.splash(); // tow to the last road we were on; with none recorded (fresh game, teleport, test placement) use the nearest drivable road,
+      // otherwise the car would be 'towed' onto the same wet spot every frame
+      let s = c.lastSafe; if (!s) { const nr = nearRoad(c.x, c.z, 400, e => { const w = W.ways[W.eW[e]]; return w[2] <= 8 && !(w[6] & 2); }); s = nr ? { x: nr.x, z: nr.z, yaw: Math.atan2(nr.dz, nr.dx) } : { x: c.x, z: c.z, yaw: c.yaw }; }
+      c.place(s.x, s.z, s.yaw); c.lastSafe = s; toast('Splash!', 'Model X SUVs don\u2019t swim. Towed back to the road.'); PQ.log.push('tow'); }
     // other car parked: simple ground follow
     const o = G.cars[1 - G.active].phys; if (first && PQ.frame % 30 === 0) o.y = ground(o.x, o.z, o.y);
   } else if (G.mode === 'boat') { G.boat.step(h, { throttle: inp.throttle || Math.max(0, inp.fx), brake: inp.brake || Math.max(0, -inp.fx), steer: inp.steer }, env); }

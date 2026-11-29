@@ -117,10 +117,11 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.startMission(5, 2); });
     await wait(p, () => PQ.story.st && PQ.story.st.dock, null, 10000);
     await ev(p, () => { const d = PQ.story.st.dock; const c = PQ.G.cars[PQ.G.active].phys; c.place(d.x + 20, d.z + 20, 0); });
-    await p.waitForTimeout(500); await once(p, { enter: true }); await p.waitForTimeout(800);
+    // get out (waits on the game, not the clock: software GL runs this scene at 2-10 fps), then walk to the dock and board
+    await p.waitForTimeout(500); await once(p, { enter: true }); await wait(p, () => PQ.G.mode === 'foot', null, 15000);
     await ev(p, () => { const d = PQ.story.st.dock; PQ.G.walker.x = d.x + 2; PQ.G.walker.z = d.z + 2; }); await p.waitForTimeout(500); await once(p, { enter: true });
-    check(await wait(p, () => PQ.G.mode === 'boat', null, 8000), 'board the river boat at Fletcher\u2019s Cove', await ev(p, () => PQ.G.mode));
-    const b0 = await ev(p, () => ({ x: PQ.G.boat.x, z: PQ.G.boat.z })); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(8000); const b1 = await ev(p, () => { PQ.input.override = null; return { x: PQ.G.boat.x, z: PQ.G.boat.z }; });
+    check(await wait(p, () => PQ.G.mode === 'boat', null, 15000), 'board the river boat at Fletcher\u2019s Cove', await ev(p, () => PQ.G.mode));
+    const b0 = await ev(p, () => ({ x: PQ.G.boat.x, z: PQ.G.boat.z })); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await wait(p, b0 => Math.hypot(PQ.G.boat.x - b0.x, PQ.G.boat.z - b0.z) > 3, b0, 30000); const b1 = await ev(p, () => { PQ.input.override = null; return { x: PQ.G.boat.x, z: PQ.G.boat.z }; });
     check(Math.hypot(b1.x - b0.x, b1.z - b0.z) > 3, 'the boat moves on the Potomac', { b0, b1 });
     await once(p, { enter: true }); await p.waitForTimeout(500);
   });
