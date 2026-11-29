@@ -179,46 +179,55 @@ const GL_REGIONS = `
       MIXM(sp, BLK, 0.3, 0.0)
       GAP(bnd(t, -1.0, 0.012) * bnd(P.x, DR, DB) + bnd(P.x, DR - 0.003, DR + 0.003) + bnd(P.x, DB - 0.033, DB - 0.027))
     } else {
-      float rg = stp(1.30, P.y) * stp(0.1, t);
-      MIXM(rg, GLS * 0.6, 0.03, 0.0) alpha = mix(1.0, 0.86, rg);
+      // roof ends in a spoiler lip over the tailgate glass
+      GAP(bnd(P.x, -2.43, -2.425) * stp(0.2, N.y));
     }
   }
-  if (pc < 2.5 || (pc > 3.5 && (P.x > XW + 0.3 || P.x < -2.18))) {
+  if (pc < 2.5 || (pc > 3.5 && (P.x > XW + 0.3 || P.x < -2.18)) || P.x < -2.3) {
     if (P.x > 2.0) {
       float fwd = stp(-0.1, N.x);
       // swept headlamps in the corners: thin at the inner end, deeper outboard, wrapping into the fender
-      float u = clamp((az - 0.42) / 0.52, 0.0, 1.0);
-      float yl = 0.775 + 0.05 * u, yu = yl + 0.045 + 0.07 * u * (2.0 - u);
-      float lamp = bnd(az, 0.42, 0.95) * bnd(P.y, yl, yu) * fwd;
+      float u = clamp((az - 0.45) / 0.5, 0.0, 1.0);
+      float yl = 0.80 + 0.025 * u * u, yu = 0.858 + 0.075 * u * (2.0 - u);
+      float lamp = bnd(az, 0.45, 0.96) * bnd(P.y, yl, yu) * fwd;
       MIXM(lamp, vec3(0.02, 0.022, 0.026), 0.06, 0.4)
       float drl = lamp * bnd(P.y, yl + 0.002, yl + 0.013) * stp(0.47, az);
-      float pr = lamp * (1.0 - stp(0.026, length(vec2(az - 0.8, P.y - (yl + 0.055)))));
-      float pr2 = lamp * (1.0 - stp(0.021, length(vec2(az - 0.67, P.y - (yl + 0.045)))));
+      float pr = lamp * (1.0 - stp(0.03, length(vec2(az - 0.82, P.y - (yl + 0.06)))));
+      float pr2 = lamp * (1.0 - stp(0.024, length(vec2(az - 0.68, P.y - (yl + 0.045)))));
       MIXM(lamp * bnd(P.y, yu - 0.012, yu), vec3(0.3, 0.32, 0.35), 0.1, 1.0)
       MIXM(drl + pr + pr2, vec3(0.85, 0.88, 0.92), 0.05, 0.5)
       emis += vec3(1.0, 0.97, 0.92) * (drl * 1.4 + (pr + pr2) * 0.8) * uHL;
       // the thin dark line under the hood that joins the lamps
-      float ys = 0.735 + 0.05 * pow(clamp(az / 0.42, 0.0, 1.0), 1.6);
-      MIXM(bnd(P.y, ys, ys + 0.02) * stp(0.0, 0.43 - az) * stp(0.3, N.x), BLK, 0.15, 0.1)
+      // closed nose: a slim black bar joins the lamps, dipping to a shallow V at the centre, bright lower edge
+      float vb = 0.808 - 0.045 * max(0.0, 1.0 - az / 0.09), bar = bnd(P.y, vb, 0.852) * stp(0.0, 0.47 - az) * stp(0.3, N.x);
+      MIXM(bar, BLK, 0.08, 0.2)
+      MIXM(bnd(P.y, vb - 0.007, vb) * stp(0.0, 0.47 - az) * stp(0.3, N.x), CHR, 0.12, 1.0)
       // lower intake and corner fog-light vents with bright bars
-      MIXM(bnd(P.y, 0.29, 0.43) * stp(0.0, 0.66 - az) * stp(0.25, N.x), vec3(0.018), 0.35, 0.1)
-      float vent = bnd(az, 0.67, 0.86) * bnd(P.y, 0.47, 0.6) * stp(0.1, N.x);
+      MIXM(bnd(P.y, 0.33, 0.44) * stp(0.0, 0.7 - az) * stp(0.25, N.x), vec3(0.018), 0.35, 0.1)
+      float vent = bnd(az, 0.74, 0.9) * bnd(P.y, 0.45, 0.62 - 0.25 * (az - 0.74)) * stp(0.05, N.x);
       MIXM(vent, vec3(0.018), 0.35, 0.1)
-      MIXM(vent * bnd(fract((P.y - 0.475) / 0.042), 0.0, 0.16) * bnd(az, 0.69, 0.84), CHR, 0.15, 1.0)
+      MIXM(vent * bnd(fract((P.y - 0.46 + 0.35 * (az - 0.74)) / 0.045), 0.0, 0.14) * bnd(az, 0.77, 0.9), CHR, 0.15, 1.0)
     }
     if (P.x < -2.18) {
+      // tall tailgate glass under the spoiler, narrowing towards the top
+      float bk = stp(0.45, -N.x), gwid = 0.66 - 0.3 * (P.y - 1.06);
+      float rgl = bk * bnd(P.y, 1.07, 1.43) * stp(0.0, gwid - az);
+      MIXM(rgl, GLS * 0.7, 0.03, 0.0)
+      MIXM(bk * stp(0.0, gwid - az) * (bnd(P.y, 1.06, 1.07) + bnd(P.y, 1.43, 1.445)) + bk * bnd(P.y, 1.07, 1.43) * bnd(az, gwid, gwid + 0.012), BLK, 0.1, 0.0)
       // wraparound tail lamps on the shoulders, pointed at the inner end; bright bar across the tailgate between them
       float u = clamp((az - 0.38) / 0.6, 0.0, 1.0);
-      float yl = 0.985 + 0.03 * u, yu = yl + 0.045 + 0.06 * u; float fx = max(0.0, P.x + 2.42); yl += fx * 0.45; yu -= fx * 0.3;
+      float yl = 0.95 + 0.03 * u, yu = yl + 0.045 + 0.05 * u; float fx = max(0.0, P.x + 2.42); yl += fx * 0.45; yu -= fx * 0.3;
       float tlm = stp(0.38, az) * bnd(P.y, yl, yu) * stp(0.0, -2.27 - P.x);
       MIXM(tlm, vec3(0.32, 0.01, 0.015), 0.08, 0.0)
       float inner = tlm * bnd(P.y, yl + 0.006, yl + 0.016);
       emis += vec3(1.0, 0.05, 0.04) * (tlm * 0.55 + inner * 1.2) * uTL;
-      MIXM(bnd(P.y, 1.03, 1.044) * stp(0.0, 0.39 - az) * stp(0.4, -N.x), CHR, 0.15, 1.0)
+      float lbar = bnd(P.y, 0.962, 0.976) * stp(0.0, 0.4 - az) * stp(0.4, -N.x);
+      MIXM(lbar, vec3(0.4, 0.02, 0.02), 0.1, 0.0) emis += vec3(1.0, 0.05, 0.04) * lbar * 1.1 * uTL;
+      MIXM(bnd(P.y, 0.985, 0.995) * stp(0.0, 0.4 - az) * stp(0.4, -N.x), CHR, 0.15, 1.0)
       MIXM(stp(0.0, 0.26 - az) * bnd(P.y, 0.62, 0.79) * stp(0.6, -N.x), paintC * 0.35, 0.5, 0.3)
       float rf = stp(0.74, az) * bnd(P.y, 0.45, 0.475) * stp(0.0, -2.36 - P.x);
       MIXM(rf, vec3(0.2, 0.0, 0.01), 0.2, 0.0)
-      float rr = stp(0.3, -N.x); GAP((bnd(az, 0.643, 0.65) * bnd(P.y, 0.64, 1.32) + bnd(P.y, 0.637, 0.644) * stp(0.0, 0.65 - az)) * rr)
+      float rr = stp(0.3, -N.x); GAP((bnd(az, 0.703, 0.71) * bnd(P.y, 0.64, 1.46) + bnd(P.y, 0.637, 0.644) * stp(0.0, 0.71 - az)) * rr)
       MIXM(bnd(P.y, 0.53, 0.545) * stp(0.5, -N.x), paintC * 0.7, 0.5, 0.4)
     }
   }
@@ -306,7 +315,7 @@ export function makeModelX(paint = 'light', hq = true) {
     const gl = new THREE.Mesh(new THREE.CircleGeometry(0.08, 18).scale(1, 0.48, 1), black); gl.rotation.y = -Math.PI / 2; gl.position.set(0.93, 1.125, s * 1.035); car.add(gl);
   }
   // projector lenses and a high-mounted brake light (lamp graphics themselves are drawn by the body shader)
-  for (const s of [1, -1]) for (const az of [0.8, 0.67]) { const y = 0.775 + 0.05 * Math.min(1, (az - 0.42) / 0.52) + (az > 0.7 ? 0.055 : 0.045); const z = s * az; const x = S(2.3, 2, 0.5)[0]; const lens = new THREE.Mesh(new THREE.CircleGeometry(az > 0.7 ? 0.024 : 0.019, 16), hl); lens.rotation.y = Math.PI / 2; let lx = XF0; for (let xx = TIP; xx > XF0; xx -= 0.002) { if (Math.abs(sideZAt(xx, y)) >= az) { lx = xx; break; } } lens.position.set(lx + 0.004, y, z); lens.rotation.y = Math.PI / 2 - s * 0.5; car.add(lens); }
+  for (const s of [1, -1]) for (const az of [0.82, 0.68]) { const uu = Math.min(1, (az - 0.45) / 0.5); const y = 0.80 + 0.025 * uu * uu + (az > 0.7 ? 0.06 : 0.045); const z = s * az; const x = S(2.3, 2, 0.5)[0]; const lens = new THREE.Mesh(new THREE.CircleGeometry(az > 0.7 ? 0.028 : 0.022, 16), hl); lens.rotation.y = Math.PI / 2; let lx = XF0; for (let xx = TIP; xx > XF0; xx -= 0.002) { if (Math.abs(sideZAt(xx, y)) >= az) { lx = xx; break; } } lens.position.set(lx + 0.004, y, z); lens.rotation.y = Math.PI / 2 - s * 0.5; car.add(lens); }
   { const g = new THREE.BoxGeometry(0.012, 0.012, 0.36); const cm = new THREE.Mesh(g, tl); cm.position.set(-2.43, topProfile(-2.43) - 0.02, 0); car.add(cm); }
   car.userData.wheels = [];
   const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2 });
