@@ -44,7 +44,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
   });
   await step('story', async () => {
     await p.click('#newBtn'); check(await wait(p, () => PQ.mode === 'play' && PQ.story.current().id === 'm1', null, 20000), 'story starts: mission 1 in Potomac Village');
-    const cars = await ev(p, () => PQ.G.cars.map(c => ({ paint: c.paint, col: '#' + c.mesh.children[0].material.color.getHexString(), d: Math.round(Math.hypot(c.phys.x - PQ.G.cars[0].phys.x, c.phys.z - PQ.G.cars[0].phys.z)) })));
+    const cars = await ev(p, () => PQ.G.cars.map(c => ({ paint: c.paint, col: '#' + [].concat(c.mesh.children[0].material)[0].color.getHexString(), d: Math.round(Math.hypot(c.phys.x - PQ.G.cars[0].phys.x, c.phys.z - PQ.G.cars[0].phys.z)) })));
     check(cars.length === 2 && cars[0].paint === 'light' && cars[1].paint === 'dark' && cars[0].col !== cars[1].col && cars[1].d < 15, 'both Model X SUVs (light grey + dark grey) spawn side by side at Potomac Village', cars);
     check(await wait(p, () => PQ.world.queue.length === 0 && PQ.world.tiles.size > 15, null, 90000), 'world tiles stream in', await ev(p, () => PQ.world.tiles.size));
     await once(p, { doors: true }); check(await wait(p, () => PQ.G.cars[PQ.G.active].doors === true, null, 5000), 'falcon-wing doors open when stopped'); await once(p, { doors: true });
@@ -57,9 +57,9 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
   await step('visuals', async () => {
     const mx = await ev(p, () => { const T = PQ.THREE; const car = PQ.G.cars[0].mesh; const body = car.children[0]; body.geometry.computeBoundingBox(); const bb = body.geometry.boundingBox; const names = []; car.traverse(o => o.name && names.push(o.name));
       const wh = car.userData.wheels.map(w => w.g.position.x); const wb = Math.max(...wh) - Math.min(...wh);
-      const mats = new Set(); car.traverse(o => o.isMesh && mats.add(o.material.name)); const mir = car.children.filter(o => o.isMesh && o.geometry.type === 'SphereGeometry').map(o => Math.abs(o.position.z) + 0.1);
+      const mats = new Set(); car.traverse(o => o.isMesh && [].concat(o.material).forEach(m => mats.add(m.name))); const mir = car.children.filter(o => o.isMesh && o.geometry.type === 'SphereGeometry').map(o => Math.abs(o.position.z) + 0.1);
       return { L: +(bb.max.x - bb.min.x).toFixed(3), W: +(bb.max.z - bb.min.z).toFixed(3), H: +(bb.max.y).toFixed(3), wb: +wb.toFixed(3), wm: +(2 * Math.max(...mir)).toFixed(2), wheels: car.userData.wheels.length, tr: +car.userData.wheels[0].g.position.y.toFixed(3),
-        parts: ['falconWing1', 'falconWing-1', 'frontDoor1', 'frontDoor-1', 'frunk', 'centreScreen', 'contactShadow'].every(n => names.includes(n)), mats: ['paint', 'glass', 'headlamp', 'taillamp'].every(m => mats.has(m)), clear: body.material.clearcoat };
+        parts: ['falconWing1', 'falconWing-1', 'frontDoor1', 'frontDoor-1', 'frunk', 'centreScreen', 'contactShadow'].every(n => names.includes(n)), mats: ['paint', 'glass', 'headlamp', 'taillamp'].every(m => mats.has(m)), clear: [].concat(body.material)[0].clearcoat, smooth: body.geometry.attributes.position.count };
     });
     check(Math.abs(mx.L - 5.05) < 0.06 && Math.abs(mx.W - 2.0) < 0.06 && Math.abs(mx.H - 1.68) < 0.04 && Math.abs(mx.wb - 2.96) < 0.02 && Math.abs(mx.wm - 2.27) < 0.06 && mx.wheels === 4 && Math.abs(mx.tr - 0.385) < 0.02, 'Model X proportions: 5.05 m long, 2.0/2.27 m wide, 1.68 m tall, 2.96 m wheelbase, 20-22 in wheels', mx);
     // silhouette regression: tall SUV ratios, raked panoramic windshield, high beltline, roof clearly above a sedan's
@@ -69,6 +69,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     check(sil.hl > 0.31 && sil.hl < 0.36, 'Model X height/length ratio is SUV-like (~0.33)', sil);
     check(sil.rake > 18 && sil.rake < 32, 'Model X panoramic windshield rake 18-32 deg from horizontal', sil);
     check(sil.roofMax > sil.sedan + 0.12 && sil.hood >= 1.05 && sil.beltMid >= 1.05 && sil.tail >= 1.3 && sil.nose >= 0.85, 'Model X roof, beltline, hood and tail sit well above a sedan', sil);
+    check(mx.smooth > 20000, 'Model X body is a dense smooth surface (not a coarse faceted shell)', { verts: mx.smooth });
     check(mx.parts && mx.mats && mx.clear >= 1, 'Model X parts: falcon-wing and front doors, frunk, centre screen, lamps, clearcoat paint', { parts: mx.parts, mats: mx.mats });
     const fw = await ev(p, async () => { const c = PQ.G.cars[0]; c.doors = true; await new Promise(r => setTimeout(r, 6000)); const T = PQ.THREE; let wing; c.mesh.traverse(o => { if (o.name === 'falconWing1') wing = o; }); c.mesh.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(wing); const out = { rx: +wing.rotation.x.toFixed(2), top: +(bb.max.y - c.mesh.position.y).toFixed(2) }; c.doors = false; return out; });
     check(Math.abs(fw.rx) > 1 && fw.top > 2.1, 'falcon-wing doors swing up from the roof hinge', fw);

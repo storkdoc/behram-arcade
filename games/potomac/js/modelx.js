@@ -26,16 +26,16 @@ const RARCH = 0.432, ARCHES = [MX.FA, MX.RA];
 // side-view curves (x descending). ytB: roof/hood centreline; belt: top of the body side (fender line ahead of the windshield);
 // dd: crown height of the roof above the window rail; hw: body half-width; yb: floor
 const ytB = curve([[2.525, 1.0], [2.14, 1.005], [1.6, 1.04], [1.12, 1.1], [0.8, 1.25], [0.5, 1.4], [0.15, 1.57], [-0.13, 1.65], [-0.45, 1.68], [-0.9, 1.673], [-1.45, 1.615], [-1.95, 1.505], [-2.25, 1.435], [-2.525, 1.385]]);
-const beltC = curve([[2.525, 0.965], [2.14, 0.97], [1.6, 1.02], [1.12, 1.06], [0.5, 1.09], [-0.2, 1.12], [-0.8, 1.155], [-1.4, 1.205], [-1.9, 1.275], [-2.2, 1.315], [-2.525, 1.325]]);
+const beltC = curve([[2.525, 0.965], [2.14, 0.97], [1.6, 1.02], [1.12, 1.06], [0.5, 1.09], [-0.2, 1.12], [-0.8, 1.155], [-1.4, 1.205], [-1.9, 1.28], [-2.2, 1.33], [-2.525, 1.345]]);
 const ddC = curve([[1.12, 0.03], [0.75, 0.065], [0.2, 0.075], [-1.6, 0.075], [-2.2, 0.065], [-2.525, 0.06]]);
 const hwC = curve([[2.525, 0.955], [2.14, 0.975], [1.535, 0.999], [1.0, 0.982], [0.3, 0.972], [-0.6, 0.976], [-1.1, 0.99], [-1.425, 1.0], [-1.9, 0.995], [-2.525, 0.975]]);
 const ybC = curve([[2.525, 0.3], [1.98, 0.28], [1.6, 0.26], [1.2, 0.25], [-1.1, 0.25], [-1.8, 0.26], [-2.18, 0.29], [-2.525, 0.33]]);
-const YC = 0.62;
+const YC = 0.62, LEAN = 0.44;
 function base(x) {
   const yt = ytB(x), belt = Math.min(beltC(x), yt - 0.02), hw = hwC(x), yb = ybC(x);
   const yr = x >= XW ? belt : Math.max(belt, yt - ddC(x));
   const gw = hw - 0.05 - 0.035 * sstep(XW + 0.25, XW - 0.25, x);
-  const rw = gw - 0.44 * (yr - belt);
+  const rw = gw - LEAN * (yr - belt);
   const m = 5, ths = -Math.asin(Math.min(1, Math.pow((YC - SILL) / (YC - yb), m / 2)));
   return { yt, belt, hw, yb, yr, gw, rw, ths, hood: sstep(XW - 0.15, XW + 0.12, x), ridge: (1 - sstep(1.75, 2.12, x)) * (1 - sstep(-1.95, -2.22, x)) };
 }
@@ -44,8 +44,11 @@ const se = (s, p) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, s), p)), 1 / 
 function ring(B, pc, t) {
   const { yt, belt, hw, yb, yr, gw, rw, ths } = B;
   if (pc <= 1) { const th = pc === 0 ? -Math.PI / 2 + t * (ths + Math.PI / 2) : ths * (1 - t); const c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th)); return [hw * Math.pow(c, 0.4), YC - (YC - yb) * Math.pow(s, 0.4)]; }
-  if (pc === 2) { const y = YC + (belt - YC) * Math.sin(t * Math.PI / 2), yl = belt - 0.115, d = (y - yl) / 0.028, k = B.ridge; return [hw + (gw - hw) * (1 - Math.cos(t * Math.PI / 2)) + k * (0.006 * Math.exp(-d * d) - 0.004 * Math.exp(-(((y - yl + 0.06) / 0.05) ** 2))), y]; }
-  if (pc === 3) return [gw + (rw - gw) * t + Math.min(0.018, (yr - belt) * 0.06) * Math.sin(Math.PI * t), belt + (yr - belt) * t];
+  if (pc === 2) { // quadratic Bezier from the widest point (vertical tangent) into the belt, leaving it at the side-glass lean so body and glass flow into each other
+    const cy = belt - (1 - B.hood) * Math.min(belt - YC - 0.05, (hw - gw) / LEAN), u = 1 - t;
+    const z0 = u * u * hw + 2 * t * u * hw + t * t * gw, y = u * u * YC + 2 * t * u * cy + t * t * belt;
+    const yl = belt - 0.115, d = (y - yl) / 0.028, k = B.ridge; return [z0 + k * (0.006 * Math.exp(-d * d) - 0.004 * Math.exp(-(((y - yl + 0.06) / 0.05) ** 2))), y]; }
+  if (pc === 3) return [gw + (rw - gw) * t + Math.min(0.008, (yr - belt) * 0.03) * Math.sin(Math.PI * t), belt + (yr - belt) * t];
   const w = B.hood, sn = Math.sin(t * Math.PI / 2); return [rw * (1 - t), yr + (yt - yr) * ((1 - w) * (1 - (1 - t) * (1 - t)) + w * sn * sn)];
 }
 function squash(x, z, y) {
@@ -151,7 +154,7 @@ const GL_REGIONS = `
     MIXM(bnd(P.x, -1.0, -0.84) * bnd(P.y, 1.035, 1.05) * stp(0.6, N.z * sign(P.z)), vec3(0.05), 0.3, 0.2)
   } else if (pc < 3.5) {
     // side glass with pillars, D-pillar and the bright window surround
-    float qx = -2.06 + 1.25 * (P.y - 1.265);
+    float qx = -2.32 + 1.6 * (P.y - 1.30);
     MIXM(1.0, GLS, 0.03, 0.0) alpha = 0.62;
     float pil = max(bnd(P.x, DB - 0.09, DB + 0.006), bnd(P.x, DR - 0.045, DR + 0.03));
     MIXM(pil, BLK, 0.12, 0.0) alpha = mix(alpha, 1.0, pil);
@@ -204,7 +207,7 @@ const GL_REGIONS = `
     if (P.x < -2.18) {
       // wraparound tail lamps on the shoulders, pointed at the inner end; bright bar across the tailgate between them
       float u = clamp((az - 0.38) / 0.6, 0.0, 1.0);
-      float yl = 0.985 + 0.03 * u, yu = yl + 0.045 + 0.06 * u;
+      float yl = 0.985 + 0.03 * u, yu = yl + 0.045 + 0.06 * u; float fx = max(0.0, P.x + 2.42); yl += fx * 0.45; yu -= fx * 0.3;
       float tlm = stp(0.38, az) * bnd(P.y, yl, yu) * stp(0.0, -2.27 - P.x);
       MIXM(tlm, vec3(0.32, 0.01, 0.015), 0.08, 0.0)
       float inner = tlm * bnd(P.y, yl + 0.006, yl + 0.016);
