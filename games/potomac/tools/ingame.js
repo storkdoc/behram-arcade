@@ -12,6 +12,7 @@ const Q = process.argv[2] || 'high', OUT = process.env.OUT || '/workspace/potoma
   await p.waitForFunction(() => PQ.world.queue.length === 0 && PQ.world.tiles.size > 15, null, { timeout: 120000 }).catch(() => console.log('tiles timeout'));
   const shots = JSON.parse(process.env.SHOTS || '[["cars", -50, 2.2, 7, 0.9]]');
   for (const [name, ang, h, dist, look] of shots) {
+    if (name.startsWith('chase')) { await p.evaluate(() => { PQ.scene.onBeforeRender = () => {}; }); await p.waitForTimeout(2500); await p.screenshot({ path: `${OUT}-${name}.png` }); console.log('saved', name); continue; }
     await p.evaluate(([ang, h, dist, look]) => { const G = PQ.G, a = G.cars[0].phys, b = G.cars[1].phys; const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.y + b.y) / 2; const yaw = a.yaw + ang * Math.PI / 180;
       PQ.scene.onBeforeRender = (r, s, c) => { c.position.set(mx + Math.cos(yaw) * dist, my + h, mz + Math.sin(yaw) * dist); c.lookAt(mx, my + look, mz); c.updateMatrixWorld(); }; document.querySelectorAll('.hud, #hud, #toast').forEach(e => e.style.display = 'none'); }, [ang, h, dist, look]);
     await p.waitForTimeout(2500);

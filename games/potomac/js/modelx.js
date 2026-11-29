@@ -157,7 +157,7 @@ const GL_REGIONS = `
   } else if (pc < 3.5) {
     // side glass with pillars, D-pillar and the bright window surround
     float qx = -1.97 + 1.3 * (P.y - 1.32);
-    MIXM(1.0, GLS, 0.03, 0.0) alpha = 0.62;
+    MIXM(1.0, GLS, 0.03, 0.0) alpha = 0.84;
     float pil = max(bnd(P.x, DB - 0.09, DB + 0.006), bnd(P.x, DR - 0.045, DR + 0.03));
     MIXM(pil, BLK, 0.12, 0.0) alpha = mix(alpha, 1.0, pil);
     float dp = stp(0.0, qx - P.x); MIXM(dp, paintC, 0.3, 0.6) alpha = mix(alpha, 1.0, dp);
@@ -171,12 +171,15 @@ const GL_REGIONS = `
       MIXM(bnd(P.x, XW - 0.01, XW + 0.035), BLK, 0.4, 0.0)
     } else if (P.x > DB - 0.03) {
       // panoramic windshield, dark ceramic frit at its edges
-      MIXM(1.0, GLS, 0.02, 0.0) alpha = 0.55;
+      MIXM(1.0, GLS, 0.02, 0.0) alpha = 0.72;
       float fr = max(max(bnd(t, -1.0, 0.075), 1.0 - stp(DB + 0.05, P.x)), stp(XW - 0.05, P.x));
       MIXM(fr, BLK, 0.1, 0.0) alpha = mix(alpha, 1.0, fr);
     } else if (P.x > -1.97) {
       float sp = stp(0.0, 0.012 - az) * bnd(P.x, DR, DB);
       MIXM(sp, BLK, 0.3, 0.0)
+      // tinted glass in the falcon-wing roof panels
+      float rgl = bnd(P.x, DR + 0.07, DB - 0.1) * bnd(t, 0.12, 0.9) * stp(0.05, az);
+      MIXM(rgl, GLS, 0.03, 0.0) alpha = mix(alpha, 0.9, rgl);
       GAP(bnd(t, -1.0, 0.012) * bnd(P.x, DR, DB) + bnd(P.x, DR - 0.003, DR + 0.003) + bnd(P.x, DB - 0.033, DB - 0.027))
     } else {
       // roof ends in a spoiler lip over the tailgate glass
@@ -307,9 +310,9 @@ export function makeModelX(paint = 'light', hq = true) {
   for (const lp of parts.lips) if (!lp.door) car.add(lipMesh(lp.pts));
   { const fr = new THREE.Group(); fr.position.set(...parts.frunk.pivot); fr.name = 'frunk'; fr.add(new THREE.Mesh(parts.frunk.geo, M2)); car.add(fr); car.userData.frunk = { g: fr, open: 0 }; }
   // door-opening structure: roof spine the wings hinge on, B and C pillar jambs and the sills, so the open body is not hollow
-  { const spine = new THREE.Mesh(new THREE.BoxGeometry(DB - DR + 0.04, 0.035, 0.12), black); spine.position.set((DB + DR) / 2, topProfile((DB + DR) / 2) - 0.03, 0); spine.name = 'roofSpine'; car.add(spine);
+  { const spine = new THREE.Mesh(new THREE.BoxGeometry(DB - DR + 0.04, 0.035, 0.12), black); spine.position.set((DB + DR) / 2, topProfile(DR) - 0.05, 0); spine.name = 'roofSpine'; car.add(spine);
     for (const s of [1, -1]) {
-      for (const [x, w] of [[DB - 0.045, 0.09], [DR + 0.03, 0.06]]) { const yb = SILL + 0.02, yt = topProfile(x) - 0.06, zb = 0.9, zt = 0.66; const post = new THREE.Mesh(new THREE.BoxGeometry(w, Math.hypot(yt - yb, zb - zt), 0.07), black); post.position.set(x, (yb + yt) / 2, s * (zb + zt) / 2); post.rotation.x = s * Math.atan2(zb - zt, yt - yb); car.add(post); }
+      for (const [x, w] of [[DB - 0.045, 0.09], [DR + 0.03, 0.06]]) { const yb = SILL + 0.02, yt = topProfile(x) - 0.14, zb = 0.88, zt = 0.6; const post = new THREE.Mesh(new THREE.BoxGeometry(w, Math.hypot(yt - yb, zb - zt), 0.07), black); post.position.set(x, (yb + yt) / 2, s * (zb + zt) / 2); post.rotation.x = -s * Math.atan2(zb - zt, yt - yb); car.add(post); }
       const sill = new THREE.Mesh(new THREE.BoxGeometry(DB - DR, 0.07, 0.16), black); sill.position.set((DB + DR) / 2, SILL + 0.02, s * 0.86); car.add(sill);
     } }
   // wheel wells
