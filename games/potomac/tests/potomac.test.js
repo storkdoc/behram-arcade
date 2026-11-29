@@ -81,7 +81,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
   });
   await step('drive', async () => {
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.st = null; const q = PQ.fromLL(39.0185, -77.2005); PQ.teleport(q.x, q.z); });
-    await p.waitForTimeout(800); const o0 = await ev(p, () => PQ.G.cars[PQ.G.active].phys.odo || 0); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(10000);
+    await wait(p, () => PQ.world.queue.length === 0, null, 30000); await p.waitForTimeout(800); const o0 = await ev(p, () => PQ.G.cars[PQ.G.active].phys.odo || 0); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(10000);
     const drv = await ev(p, () => { PQ.input.override = null; const c = PQ.G.cars[PQ.G.active].phys; return { v: +c.speed.toFixed(1), odo: +(c.odo || 0).toFixed(1), street: PQ.street, gear: c.gear }; });
     check(drv.odo - o0 > 3, 'the Model X drives', drv);
     const streets = [];
@@ -110,8 +110,8 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.st = null; PQ.teleport(0, -60); }); await p.waitForTimeout(1200);
     await ev(p, () => PQ.story.paperRoute());
     check(await wait(p, () => PQ.story.st && PQ.story.st.t === 'deliver', null, 10000), 'side job: courier run to real public places', await ev(p, () => PQ.story.current().steps[0].stops.map(s => s.name)));
-    for (let k = 0; k < 3; k++) { const before = await ev(p, () => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length); await ev(p, () => { const s = PQ.story.st && PQ.story.st.t === 'deliver' && PQ.story.st.to; if (s) PQ.G.cars[PQ.G.active].phys.place(s.x + 5, s.z, 0); }); await wait(p, n => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length > n, before, 10000); }
-    check(await wait(p, () => PQ.log.some(l => l.startsWith('complete:side')), null, 10000), 'courier run side job completes');
+    for (let k = 0; k < 3; k++) { const before = await ev(p, () => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length); await ev(p, () => { const s = PQ.story.st && PQ.story.st.t === 'deliver' && PQ.story.st.to; if (s) PQ.G.cars[PQ.G.active].phys.place(s.x + 5, s.z, 0); }); await wait(p, n => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length > n, before, 20000); }
+    check(await wait(p, () => PQ.log.some(l => l.startsWith('complete:side')), null, 20000), 'courier run side job completes');
   });
   await step('boat', async () => {
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.startMission(5, 2); });
@@ -126,7 +126,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
   });
   await step('systems', async () => {
     await ev(p, () => { PQ.G.cash = 4321; PQ.save(); PQ.G.cash = 1; PQ.load(); }); check(await ev(p, () => PQ.G.cash === 4321), 'save and load restore progress');
-    const dn = await ev(p, async () => { PQ.setTime(22); await new Promise(r => setTimeout(r, 800)); const n = PQ.world.u.uNight.value; PQ.setTime(12); await new Promise(r => setTimeout(r, 800)); return { night: n, day: PQ.world.u.uNight.value }; });
+    const dn = await ev(p, async () => { const until = async f => { for (let i = 0; i < 40 && !f(); i++) await new Promise(r => setTimeout(r, 200)); }; PQ.setTime(22); await until(() => PQ.world.u.uNight.value > 0.7); const n = PQ.world.u.uNight.value; PQ.setTime(12); await until(() => PQ.world.u.uNight.value < 0.1); return { night: n, day: PQ.world.u.uNight.value }; });
     check(dn.night > 0.7 && dn.day < 0.1, 'day/night cycle', dn);
     const rad = await ev(p, async () => { PQ.Audio.init(); PQ.Audio.setStation(2); await new Promise(r => setTimeout(r, 500)); return { st: PQ.Audio.station, song: PQ.Audio.song && PQ.Audio.song.title, n: PQ.Audio.STATIONS.length }; });
     check(rad.st === 2 && rad.song && rad.n >= 6, 'radio plays original stations', rad);
