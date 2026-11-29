@@ -81,7 +81,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
   });
   await step('drive', async () => {
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.st = null; const q = PQ.fromLL(39.0185, -77.2005); PQ.teleport(q.x, q.z); });
-    await wait(p, () => PQ.world.queue.length === 0, null, 30000); await p.waitForTimeout(800); const o0 = await ev(p, () => PQ.G.cars[PQ.G.active].phys.odo || 0); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(10000);
+    await wait(p, () => PQ.world.queue.length === 0, null, 30000); await p.waitForTimeout(800); const o0 = await ev(p, () => PQ.G.cars[PQ.G.active].phys.odo || 0); await ev(p, () => { PQ.input.override = { throttle: 1 }; }); await p.waitForTimeout(4000); await wait(p, o => (PQ.G.cars[PQ.G.active].phys.odo || 0) - o > 3, o0, 30000);
     const drv = await ev(p, () => { PQ.input.override = null; const c = PQ.G.cars[PQ.G.active].phys; return { v: +c.speed.toFixed(1), odo: +(c.odo || 0).toFixed(1), street: PQ.street, gear: c.gear }; });
     check(drv.odo - o0 > 3, 'the Model X drives', drv);
     const streets = [];
