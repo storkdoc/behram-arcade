@@ -21,13 +21,13 @@ function curve(t) {
     const u2 = u * u, u3 = u2 * u; return 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3); };
 }
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const TIP = 2.525, TAIL = -2.525, XW = 1.28, DF = 1.1, DB = -0.19, DR = -1.38, XFR = 2.30, SILL = 0.38, XF0 = 2.08, XR0 = -2.3, XP0 = 1.85, XRP0 = -1.95;
+const TIP = 2.525, TAIL = -2.525, XW = 1.38, DF = 1.1, DB = -0.19, DR = -1.38, XFR = 2.30, SILL = 0.38, XF0 = 2.08, XR0 = -2.3, XP0 = 1.85, XRP0 = -1.95;
 const RARCH = 0.396, ARCHES = [MX.FA, MX.RA];
 // side-view curves (x descending). ytB: roof/hood centreline; belt: top of the body side (fender line ahead of the windshield);
 // dd: crown height of the roof above the window rail; hw: body half-width; yb: floor
-const ytB = curve([[2.525, 0.77], [2.2, 0.875], [1.8, 0.965], [1.5, 1.04], [1.28, 1.14], [1.0, 1.33], [0.7, 1.5], [0.4, 1.615], [0.1, 1.668], [-0.3, 1.682], [-0.55, 1.68], [-0.9, 1.672], [-1.3, 1.645], [-1.7, 1.595], [-2.05, 1.505], [-2.3, 1.39], [-2.525, 1.27]]);
-const beltC = curve([[2.525, 0.8], [2.2, 0.935], [1.8, 1.0], [1.5, 1.035], [1.28, 1.05], [0.5, 1.07], [-0.2, 1.1], [-0.8, 1.15], [-1.3, 1.21], [-1.6, 1.27], [-1.85, 1.34], [-2.05, 1.39], [-2.3, 1.33], [-2.525, 1.2]]);
-const ddC = curve([[1.28, 0.03], [0.9, 0.05], [0.2, 0.06], [-1.6, 0.06], [-2.2, 0.06], [-2.525, 0.05]]);
+const ytB = curve([[2.525, 0.76], [2.2, 0.85], [1.8, 0.93], [1.55, 0.985], [1.38, 1.05], [1.1, 1.26], [0.8, 1.44], [0.45, 1.6], [0.1, 1.668], [-0.3, 1.682], [-0.55, 1.68], [-0.9, 1.672], [-1.3, 1.645], [-1.7, 1.595], [-2.05, 1.505], [-2.3, 1.39], [-2.525, 1.27]]);
+const beltC = curve([[2.525, 0.79], [2.2, 0.905], [1.8, 0.96], [1.5, 0.995], [1.38, 1.01], [1.28, 1.03], [0.5, 1.07], [-0.2, 1.1], [-0.8, 1.15], [-1.3, 1.21], [-1.6, 1.27], [-1.85, 1.34], [-2.05, 1.39], [-2.3, 1.33], [-2.525, 1.2]]);
+const ddC = curve([[1.38, 0.03], [0.9, 0.05], [0.2, 0.06], [-1.6, 0.06], [-2.2, 0.06], [-2.525, 0.05]]);
 const hwC = curve([[2.525, 0.955], [2.14, 0.975], [1.535, 0.999], [1.0, 0.982], [0.3, 0.972], [-0.6, 0.976], [-1.1, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.525, 0.955]]);
 const ybC = curve([[2.525, 0.32], [1.98, 0.29], [1.6, 0.25], [1.2, 0.215], [-1.1, 0.215], [-1.8, 0.25], [-2.18, 0.28], [-2.525, 0.31]]);
 // fender flares: the body side swells over each wheel
@@ -124,7 +124,9 @@ function shellPart(meshes, nu, nv, ray, off) {
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // headlamp shape in (k along the lamp 0 inboard .. 1 outboard on the fender, v across 0 lower .. 1 upper)
 // top edge follows the actual hood/fender line (found per k in buildDetailParts); th is the full height: big, rounded at the inner end, taller outboard
-export const HL = { phi0: 0.40, phi1: 1.30, th: k => (0.1 + 0.06 * Math.pow(k, 0.9)) * Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, k / 0.07), 2))) * Math.pow(Math.max(0, 1 - Math.pow(k, 12)), 0.3) + 0.006 };
+export const HL = { phi0: 0.40, phi1: 1.36, th: k => (0.115 + 0.065 * Math.pow(k, 0.9)) * Math.pow(Math.max(0, 1 - Math.pow(k, 12)), 0.3) + 0.006,
+  // rounded (never pointed) inner end: the end column keeps ~60% of the height and the corners round off
+  cap: k => 0.6 + 0.4 * Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, k / 0.08), 2))) };
 // tail lamp boomerang in (k 0 inboard on the tailgate .. 1 forward tip on the quarter)
 export const TLs = { psi0: 0.62, psi1: 1.5, yc: k => 1.1 + 0.015 * k + 0.04 * Math.pow(Math.max(0, k - 0.55) / 0.45, 1.5), th: k => (0.08 + 0.09 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.7) * 0.5), 1.1)) * Math.pow(Math.max(0, 1 - Math.pow(k, 6)), 0.45) + 0.004 };
 function buildDetailParts(parts) {
@@ -135,7 +137,7 @@ function buildDetailParts(parts) {
     const topC = new Map();
     const hlTop = k => { const key = Math.round(k * 2000); if (topC.has(key)) return topC.get(key); const ph = HL.phi0 + (HL.phi1 - HL.phi0) * k, d = V3(Math.cos(ph), 0, sd * Math.sin(ph));
       const h = hitBody(ms, V3(1.75, 0.76, 0).addScaledVector(d, 2.5), d.clone().negate()); const xh = h ? h.p.x : 2.3; const yt = Math.min(0.765 + 0.1 * Math.pow(k, 1.3), Math.max(0.77, S(Math.min(TIP - 0.01, xh), 2, 1)[1] + 0.01)); topC.set(key, yt); return yt; };
-    const hray = (k, v, dy = 0) => { const ph = HL.phi0 + (HL.phi1 - HL.phi0) * k, y = hlTop(k) - (1 - v) * HL.th(k) + dy, d = V3(Math.cos(ph), 0, sd * Math.sin(ph)); return [V3(1.75, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
+    const hray = (k, v, dy = 0) => { const ph = HL.phi0 + (HL.phi1 - HL.phi0) * k, y = hlTop(k) - 0.5 * HL.th(k) + (v - 0.5) * HL.th(k) * HL.cap(k) + dy, d = V3(Math.cos(ph), 0, sd * Math.sin(ph)); return [V3(1.75, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
     out['hlCover' + sd] = shellPart(ms, 28, 6, hray, (k, v) => 0.007 + 0.006 * Math.sin(Math.PI * v));
     out['hlHouse' + sd] = shellPart(ms, 28, 4, (k, v) => hray(k, 0.08 + 0.84 * v), () => 0.003);
     const proj = []; for (const k of [0.3, 0.55]) { const [o, d] = hray(k, 0.45); const h = hitBody(ms, o, d); if (h) proj.push({ p: h.p.clone().addScaledVector(h.n, 0.002), n: h.n.clone(), r: 0.024 + 0.006 * k }); }
@@ -294,8 +296,8 @@ const GL_REGIONS = `
       // the headlamps themselves are 3D parts (housing, projectors, light guide, clear cover)
       // closed nose: gloss-black panel between the lamps, its lower edge dipping to a shallow V at the centre
       float vb = 0.655 + 0.012 * (phi / 0.45) * (phi / 0.45), bar = bnd(P.y, vb, 0.765) * stp(0.0, 0.43 - phi);
-      MIXM(bar, vec3(0.006), 0.3, 0.0) rgGlB = max(rgGlB, bar);
-      MIXM(bnd(P.y, vb - 0.006, vb) * stp(0.0, 0.43 - phi), CHR, 0.1, 1.0)
+      MIXM(bar, vec3(0.004), 0.14, 0.0) rgGlB = max(rgGlB, bar);
+      MIXM(bnd(P.y, vb - 0.011, vb) * stp(0.0, 0.43 - phi), CHR * 1.1, 0.08, 1.0)
       // bumper crease running round the front under the lamps and nose panel
       float fc = P.y - (0.61 + 0.02 * phi);
       col *= 1.0 + stp(0.0, 1.3 - phi) * stp(0.42, phi) * (0.25 * bnd(fc, 0.0, 0.007) - 0.3 * bnd(fc, -0.012, 0.0) - 0.07 * bnd(fc, -0.07, -0.012));
