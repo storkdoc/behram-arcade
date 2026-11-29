@@ -168,20 +168,40 @@ export class World3D {
       sh.fragmentShader = `uniform float uNight; varying vec2 vWin; varying vec3 vWP; varying vec3 vWN; float bh(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
         ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         float wlit = 0.0; float glass = 0.0;
-        { vec3 n = normalize(vWN); float st = vWin.x;
-          if (abs(n.y) < 0.5 && st > 0.5) {
+        { vec3 n = normalize(vWN); float st = vWin.x; vec3 base = diffuseColor.rgb;
+          float lum = dot(base, vec3(0.3,0.59,0.11)); float brick = step(base.g*1.22, base.r)*step(base.b, base.g*1.15)*step(lum, 0.6);
+          if (st < -0.5) { // asphalt shingles / slate
+            float row = fract(vWP.y*4.2); float sh = bh(floor(vec2(dot(vWP.xz, vec2(0.71,0.71))*2.6 + floor(vWP.y*4.2)*0.5, vWP.y*4.2)));
+            diffuseColor.rgb = base*(0.78 + 0.3*sh)*(0.82 + 0.18*smoothstep(0.0,0.15,row));
+          } else if (abs(n.y) < 0.5 && st > 0.5) {
             vec2 t = normalize(vec2(-n.z, n.x)); float u = dot(vWP.xz, t); float v = vWP.y - vWin.y;
-            float cw = st > 3.5 ? 2.2 : st > 1.5 ? 2.8 : 3.2; float chh = st > 3.5 ? 3.4 : 3.1;
+            // wall material: brick courses, clapboard siding, stone or concrete panels
+            if (st < 3.5 && brick > 0.5) { vec2 bc = vec2(u/0.23 + 0.5*floor(v/0.075), v/0.075); vec2 bf = fract(bc); float mortar = step(0.9, bf.x) + step(0.82, bf.y); diffuseColor.rgb = mix(base*(0.82+0.32*bh(floor(bc))), vec3(0.72,0.69,0.64), clamp(mortar,0.0,1.0)*0.75); }
+            else if (st < 1.5 && lum > 0.5) { float cl = fract(v/0.2); diffuseColor.rgb = base*(0.86 + 0.14*smoothstep(0.0,0.2,cl)); }
+            else if (st < 1.5) { vec2 sc = vec2(u/0.55 + 0.5*floor(v/0.32), v/0.32); vec2 sf = fract(sc); diffuseColor.rgb = base*(0.78+0.35*bh(floor(sc)))*(0.9+0.1*step(0.08,sf.x)*step(0.1,sf.y)); }
+            else if (st < 3.5) { float pl = step(0.97, fract(u/1.5))+step(0.96, fract(v/3.4)); diffuseColor.rgb = base*(0.93+0.07*bh(floor(vec2(u/1.5, v/3.4))))*(1.0-0.12*clamp(pl,0.0,1.0)); }
+            float cw = st > 3.5 ? 1.6 : st > 1.5 ? 2.8 : 3.2; float chh = st > 3.5 ? 3.5 : st > 2.5 ? 3.2 : 3.4;
             vec2 c = vec2(u/cw, v/chh); vec2 f = fract(c); vec2 id = floor(c);
-            float inw = step(0.22, f.x)*step(f.x, 0.78)*step(0.3, f.y)*step(f.y, 0.8)*step(0.8, v);
-            if (st < 1.5) { vec2 c2 = vec2(u/3.6, v/2.9); vec2 f2 = fract(c2); id = floor(c2); inw = step(0.36, f2.x)*step(f2.x, 0.64)*step(0.32, f2.y)*step(f2.y, 0.78)*step(0.6, v)*step(bh(id), 0.75); }
-            if (st > 3.5 && st < 4.5) inw = step(0.06, f.x)*step(f.x,0.94)*step(0.12,f.y)*step(f.y,0.9)*step(0.8,v);
+            float inw = step(0.24, f.x)*step(f.x, 0.76)*step(0.32, f.y)*step(f.y, 0.82)*step(0.8, v);
+            float trim = 0.0;
+            if (st < 1.5) { vec2 c2 = vec2(u/3.4, v/2.9); vec2 f2 = fract(c2); id = floor(c2); float keep = step(bh(id), 0.8)*step(0.6, v);
+              inw = step(0.36, f2.x)*step(f2.x, 0.64)*step(0.3, f2.y)*step(f2.y, 0.78)*keep;
+              trim = (step(0.33, f2.x)*step(f2.x, 0.67)*step(0.26, f2.y)*step(f2.y, 0.82)*keep - inw);
+              float shut = (step(0.25, f2.x)*step(f2.x, 0.33) + step(0.67, f2.x)*step(f2.x, 0.75))*step(0.3, f2.y)*step(f2.y, 0.78)*keep*step(0.5, bh(id+3.0));
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1,0.14,0.12)+vec3(0.06)*bh(id+7.0), shut);
+              float mull = (step(abs(f2.x-0.5), 0.006) + step(abs(f2.y-0.54), 0.008))*inw; trim = max(trim, mull); inw *= 1.0 - mull; }
+            if (st > 2.5 && st < 3.5) { trim = (step(0.2, f.x)*step(f.x, 0.8)*step(0.26, f.y)*step(f.y, 0.88)*step(0.8, v)) - inw; }
+            if (st > 3.5 && st < 4.5) { inw = step(0.04, f.x)*step(f.x,0.96)*step(0.18,f.y)*step(f.y,0.94)*step(0.8,v); }
+            if (st > 1.5 && st < 3.5 && v < 4.0 && v > 0.3) { float sf = fract(u/6.0); float shop = step(0.08, sf)*step(sf, 0.92)*step(0.4, v)*step(v, 3.4)*step(0.45, bh(floor(vec2(u/6.0, vWin.y)))); inw = max(inw*step(4.0,v), shop); }
             if (st > 4.5) inw *= 0.6;
             glass = inw;
-            vec3 gc = vec3(0.16,0.2,0.25) + vec3(0.12,0.14,0.16)*bh(id+floor(vWin.y));
-            diffuseColor.rgb = mix(diffuseColor.rgb, gc, inw*0.75);
+            vec3 V = normalize(cameraPosition - vWP); float fr = pow(1.0 - clamp(abs(dot(V, n)), 0.0, 1.0), 3.0);
+            vec3 gc = vec3(0.09,0.12,0.15) + vec3(0.1,0.12,0.14)*bh(id+floor(vWin.y)) + vec3(0.35,0.42,0.5)*fr*(1.0-uNight);
+            if (st > 3.5) gc = mix(gc, vec3(0.32,0.42,0.5), 0.35 + 0.3*bh(vec2(id.x, floor(vWin.y))));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93,0.92,0.88), clamp(trim,0.0,1.0)*0.9);
+            diffuseColor.rgb = mix(diffuseColor.rgb, gc, inw*0.9);
             float r = bh(id*1.7 + floor(vWin.y));
-            wlit = inw * step(0.55, r) * uNight;
+            wlit = inw * step(0.5, r) * uNight * (0.6 + 0.4*bh(id+11.0));
           } }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.12, glass);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0,0.78,0.48)*wlit*1.6;');
     };
     this.propMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
@@ -361,7 +381,10 @@ export class World3D {
       for (let gx = Math.max(0, Math.floor(x0 / 10) - 1); gx <= Math.min(99, Math.floor(x1 / 10) + 1); gx++) for (let gz = Math.max(0, Math.floor(z0 / 10) - 1); gz <= Math.min(99, Math.floor(z1 / 10) + 1); gz++) occ[gz * 100 + gx] = 1;
       const seed = hash2(Math.round(cx * 7 + ox), Math.round(cz * 7 + oz)); const area = (x1 - x0) * (z1 - z0);
       const style = bstyle(typ, h, area, cx + ox, seed, ex && ex.c); c.set(style.col);
-      const top = base + (h > 0 ? h : 8) + 0.5 - (mh ? 0 : 0); const bot = mh ? base + mh : base;
+      let top = base + (h > 0 ? h : 8) + 0.5 - (mh ? 0 : 0); const bot = mh ? base + mh : base;
+      // suburban houses (Potomac, Rockville, Gaithersburg, Bethesda): eaves + hip or gable roof over the footprint's oriented box
+      const house = !mh && style.win === 1 && (typ === 0 || typ === 11 || typ === 1) && h <= 12 && area < 1100 && pts.length <= 24 && cx + ox < 11500;
+      if (house) top = base + 0.5 + Math.max(3.2, Math.min(6.4, h - 2.2));
       // ensure CCW
       let A = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; } if (A < 0) pts.reverse();
       const vb = pos.length / 3;
@@ -372,8 +395,29 @@ export class World3D {
         idx.push(k, k + 2, k + 1, k, k + 3, k + 2);
       }
       // roof
-      const rc = new THREE.Color(style.roof);
-      if (style.pitched && pts.length <= 12) {
+      const rc = new THREE.Color(style.roof); const c0 = c.clone();
+      if (house) {
+        let bi = 0, bl = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; const l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > bl) { bl = l; bi = i; } }
+        const p0 = pts[bi], p1 = pts[(bi + 1) % pts.length]; const ux = (p1[0] - p0[0]) / bl, uz = (p1[1] - p0[1]) / bl; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+        for (const p of pts) { const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+        const ovh = 0.45; u0 -= ovh; u1 += ovh; v0 -= ovh; v1 += ovh; let L = u1 - u0, Wd = v1 - v0, swap = false; if (Wd > L) swap = true;
+        const P2 = (u, v) => [u * ux - v * uz, u * uz + v * ux]; // back to tile xz
+        const corner = (a, b) => swap ? P2(a === 0 ? u0 : u1, b === 0 ? v0 : v1) : P2(a === 0 ? u0 : u1, b === 0 ? v0 : v1);
+        const span = swap ? L : Wd; const rh = Math.min(span * 0.36, 4.8); const ey = top - 0.15; const ry = ey + rh; const hip = seed < 0.55;
+        // ridge endpoints along the long axis
+        let r0, r1; if (!swap) { const vm = (v0 + v1) / 2, ins = hip ? Math.min(Wd / 2, L / 2) : 0; r0 = P2(u0 + ins, vm); r1 = P2(u1 - ins, vm); } else { const um = (u0 + u1) / 2, ins = hip ? Math.min(L / 2, Wd / 2) : 0; r0 = P2(um, v0 + ins); r1 = P2(um, v1 - ins); }
+        const E = swap ? [P2(u0, v0), P2(u1, v0), P2(u1, v1), P2(u0, v1)] : [P2(u0, v0), P2(u1, v0), P2(u1, v1), P2(u0, v1)];
+        const tri = (a, b, c, cc, sh, mode = 1) => { const ex1 = b[0] - a[0], ey1 = b[1] - a[1], ez1 = b[2] - a[2], ex2 = c[0] - a[0], ey2 = c[1] - a[1], ez2 = c[2] - a[2]; const ny = ez1 * ex2 - ex1 * ez2, nx = ey1 * ez2 - ez1 * ey2, nz = ex1 * ey2 - ey1 * ex2; const mx = (a[0] + b[0] + c[0]) / 3 - cx, mz = (a[2] + b[2] + c[2]) / 3 - cz; const flip = mode === 1 ? ny < 0 : mode === -1 ? ny > 0 : nx * mx + nz * mz < 0; if (flip) { const t = b; b = c; c = t; } const k = pos.length / 3; pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); for (let r = 0; r < 3; r++) { col.push(cc.r, cc.g, cc.b); win.push(sh, base); } idx.push(k, k + 1, k + 2); };
+        const e = E.map(q => [q[0], ey, q[1]]), R0 = [r0[0], ry, r0[1]], R1 = [r1[0], ry, r1[1]];
+        // which ridge end is near which eave edge: r0 is toward the u0 (or v0) side
+        let sides; if (!swap) sides = [[e[0], e[1], R1, R0], [e[2], e[3], R0, R1]]; else sides = [[e[1], e[2], R1, R0], [e[3], e[0], R0, R1]];
+        const ends = !swap ? [[e[3], e[0], R0], [e[1], e[2], R1]] : [[e[0], e[1], R0], [e[2], e[3], R1]];
+        for (const [a, b, c, d] of sides) { tri(a, c, b, rc, -1); tri(a, d, c, rc, -1); }
+        for (const [a, b, c] of ends) { if (hip) tri(a, c, b, rc, -1); else tri(a, c, b, c0, 0, 0); }
+        // soffit/ceiling under the overhang
+        tri(e[0], e[1], e[2], rc, 0, -1); tri(e[0], e[2], e[3], rc, 0, -1);
+        if (seed > 0.62) { const ch = P2(swap ? (u0 + u1) / 2 + (seed - 0.8) * L : u0 + 1.4, swap ? v0 + 1.4 : (v0 + v1) / 2 + (seed - 0.8) * Wd); boxInto(pos, col, win, idx, ch[0], ey, ch[1], 0.9, rh + 1.3, 0.9, seed > 0.8 ? [0.55, 0.27, 0.2] : [0.55, 0.53, 0.5], base); }
+      } else if (style.pitched && pts.length <= 12) {
         const rh = Math.min(5, Math.sqrt(area) * 0.28); const ak = pos.length / 3; pos.push(cx, top + rh, cz); col.push(rc.r, rc.g, rc.b); win.push(0, base);
         for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; const k = pos.length / 3; const ov = 0.5; const px = p[0] + (p[0] - cx) * 0.06, pz = p[1] + (p[1] - cz) * 0.06, qx = q[0] + (q[0] - cx) * 0.06, qz = q[1] + (q[1] - cz) * 0.06; pos.push(px, top - ov * 0.3, pz, qx, top - ov * 0.3, qz); col.push(rc.r, rc.g, rc.b, rc.r, rc.g, rc.b); win.push(0, base, 0, base); idx.push(k, ak, k + 1); }
       } else {
@@ -448,7 +492,7 @@ function sidewalkZone(x, z) { const lc = landAt(x, z); return lc === 6 || x > 95
 function bstyle(typ, h, area, x, s, osmc) {
   const dc = x > 9500; const pick = a => a[Math.floor(s * a.length) % a.length];
   let col, roof = '#4a4a4c', win = 1, pitched = false;
-  if (typ === 0 || (typ === 11 && h <= 9 && area < 420 && !dc)) { col = pick(['#e8e1d3', '#d9d2c4', '#b5503a', '#9c4a36', '#f2efe6', '#c8bfae', '#8a8f94', '#d6c7a5', '#b9c4cc', '#a24b3a']); roof = pick(['#3d3d40', '#4a4643', '#5a4a3e', '#2f3236', '#6b5a4a']); pitched = true; win = 1; }
+  if (typ === 0 || (typ === 11 && h <= 10.5 && area < 1100 && !dc) || (typ === 1 && h <= 10.5 && area < 700 && !dc)) { col = pick(['#e8e1d3', '#d9d2c4', '#b5503a', '#9c4a36', '#f2efe6', '#c8bfae', '#8a8f94', '#d6c7a5', '#b9c4cc', '#a24b3a']); roof = pick(['#3d3d40', '#4a4643', '#5a4a3e', '#2f3236', '#6b5a4a']); pitched = true; win = 1; }
   else if (typ === 2 || (dc && h <= 13 && area < 250)) { col = pick(['#9e4a38', '#b85f45', '#c9b79a', '#8f3e30', '#e5d9c3', '#6e7d8a', '#d8cfc0', '#a8553e']); roof = '#3a3a3a'; win = 3; }
   else if (typ === 3) { col = '#a39d92'; win = 0; pitched = area < 80; }
   else if (typ === 10 || (dc && typ === 11 && area > 4000 && h < 40)) { col = pick(['#efe9dc', '#e3dccc', '#d8d1c0', '#cfc6b3']); win = 2; roof = '#8c8c88'; }
