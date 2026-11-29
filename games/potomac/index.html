@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1116">
+<meta name="description" content="Potomac Quest: an open-world driving adventure across the real roads of Potomac, Bethesda and Washington DC, built from OpenStreetMap and USGS elevation data. Two Model X SUVs, a working GPS, and a story campaign from Potomac Village to the National Mall.">
+<title>Potomac Quest</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="../../assets/js/mood-sticker.js"></script>
+</head>
+<body class="menu">
+<canvas id="gl"></canvas>
+<div id="load" class="on"><div class="lbox"><div class="logo">POTOMAC <b>QUEST</b></div><div class="lsub">Loading the real map…</div><div class="bar"><i id="lbar"></i></div><div id="lmsg">Starting</div><div class="attr">Map data © OpenStreetMap contributors · Elevation USGS 3DEP</div></div></div>
+<div id="title" class="panel">
+  <div class="logo big">POTOMAC <b>QUEST</b></div>
+  <div class="tag">From River Road to the National Mall. Real streets, real hills, your GPS.</div>
+  <div class="menuBtns">
+    <button id="contBtn">Continue Story</button>
+    <button id="newBtn">New Story</button>
+    <button id="freeBtn">Free Drive</button>
+    <button id="howBtn" class="ghost">How to Play</button>
+    <button id="creditsBtn" class="ghost">Map Data &amp; Credits</button>
+  </div>
+  <a class="arcade" href="../../index.html">← Arcade</a>
+</div>
+<div id="how" class="panel sheet"><h2>How to play</h2>
+  <p><b>Drive:</b> W/S or ↑/↓ accelerate and brake (hold brake when stopped to reverse) · A/D steer · Space handbrake · Shift Launch mode · F get in/out · O falcon-wing doors · K frunk · H horn · L lights · N regen braking.</p>
+  <p><b>GPS:</b> G opens the navigation search: type any street or place in Potomac, Rockville, Gaithersburg, Bethesda, DC or Arlington. M opens the full map (tap a spot to navigate there). The route follows real one-way streets and turn rules, with voice directions.</p>
+  <p><b>Cars:</b> You own two Model X SUVs, light grey and dark grey. X swaps between them, V summons the other one to you.</p>
+  <p><b>Story:</b> E interacts: take photos, talk, deliver. Battery matters on long trips; charge at real charging stations. R changes the radio station. C changes the camera (chase, close, cockpit). P or Esc pauses and saves.</p>
+  <p><b>Touch:</b> left thumb steers or walks, drag on the right to look, pedals and buttons on the right. <b>Gamepad:</b> left stick, RT/LT pedals, A handbrake/jump, Y in/out, X act, B camera, LB GPS, RB radio.</p>
+  <button class="back">Back</button></div>
+<div id="credits" class="panel sheet"><h2>Map data &amp; credits</h2>
+  <p>Roads, street names, one-ways, lanes, speed limits, traffic signals, turn restrictions, bridges, building footprints and heights, parks, water and places come from <b>© OpenStreetMap contributors</b>, available under the Open Database License (openstreetmap.org/copyright), via Geofabrik extracts.</p>
+  <p>Terrain elevation: <b>USGS 3D Elevation Program</b> and SRTM, via the Tilezen/Mapzen terrain tiles on AWS Open Data.</p>
+  <p id="cover"></p>
+  <p>All 3D models, music and sound are original and made for this game. Potomac Quest is a game, not a navigation product. Drive safely in real life.</p>
+  <button class="back">Back</button></div>
+<div id="hud">
+  <div id="obj"></div>
+  <div id="timer"></div>
+  <div id="nav"><div id="navArrow"></div><div><div id="navDist"></div><div id="navStreet"></div></div></div>
+  <div id="eta"></div>
+  <div id="miniWrap"><canvas id="mini"></canvas><div id="compass">N</div></div>
+  <div id="street"></div>
+  <div id="limit"><small>SPEED<br>LIMIT</small><b>25</b></div>
+  <div id="speedo"><b id="spd">0</b><small>MPH</small><div id="gear">P</div><div id="batt"><i></i><span></span></div></div>
+  <div id="radio"></div>
+  <div id="prompt"></div>
+  <div id="toast"></div>
+  <div id="cash"></div>
+  <div id="flash"></div>
+</div>
+<div id="touchUI">
+  <button data-k="gas" class="pedal gas">GO</button><button data-k="brake" class="pedal brk">BRAKE</button>
+  <button data-k="enter" class="tb t1">IN/OUT</button><button data-k="act" class="tb t2">ACT</button><button data-k="hb" class="tb t3">DRIFT</button><button data-k="jump" class="tb t3b">JUMP</button><button data-k="run" class="tb t4">RUN</button>
+  <div class="topbtns"><button data-k="gps">GPS</button><button data-k="map">MAP</button><button data-k="radio">RADIO</button><button data-k="cam">CAM</button><button data-k="horn">HORN</button><button data-k="doors">DOORS</button><button data-k="summon">SUMMON</button><button data-k="swap">SWAP</button><button data-k="menu">☰</button></div>
+</div>
+<div id="gps" class="panel sheet wide"><div class="gpsHead"><input id="gq" placeholder="Search a street or place" autocomplete="off" spellcheck="false"><button id="gClose" class="ghost">✕</button></div>
+  <div id="gFav"></div><div id="gRes"></div><div id="gInfo"></div></div>
+<div id="mapView" class="panel full"><canvas id="mapc"></canvas><div class="mapBar"><span id="mapHint">Drag to pan · pinch/wheel to zoom · tap to navigate</span><button id="mapMe" class="ghost">Me</button><button id="mapClose">Close</button></div></div>
+<div id="pause" class="panel sheet"><h2>Paused</h2><div class="menuBtns">
+  <button id="pResume">Resume</button><button id="pSave">Save game</button><button id="pLoad">Load last save</button><button id="pMissions">Missions &amp; side jobs</button>
+  <div class="row">Graphics <select id="pQ"><option value="auto">Auto</option><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
+  <div class="row">Voice directions <input type="checkbox" id="pVoice" checked></div>
+  <div class="row">Music <input type="range" id="pVol" min="0" max="1" step="0.05"></div>
+  <div class="row">Time <select id="pTime"><option value="">Live clock</option><option value="9">Morning</option><option value="13">Afternoon</option><option value="16.5">Sunset</option><option value="21">Night</option></select> Weather <select id="pWx"><option value="0">Clear</option><option value="1">Cloudy</option><option value="2">Rain</option><option value="3">Fog</option></select></div>
+  <button id="pTitle" class="ghost">Quit to title</button><a class="arcade" href="../../index.html">← Arcade</a></div></div>
+<div id="missions" class="panel sheet wide"><h2>Missions</h2><div id="mList"></div><button class="back">Back</button></div>
+<div id="dialog"><div id="dName"></div><div id="dText"></div><div id="dChoices"></div><div id="dNext">tap / E to continue</div></div>
+<noscript>Potomac Quest needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

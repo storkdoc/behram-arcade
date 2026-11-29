@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'potomac',
+    title: 'POTOMAC QUEST',
+    marquee: 'chrome',
+    tagline: 'Real streets from Gaithersburg and Potomac to the Capitol. Two Model X SUVs, a working GPS and a mystery on the river.',
+    description: "An open-world driving adventure on a true-to-life 3D map of Potomac, Rockville, Gaithersburg, Bethesda and Washington, DC, built from real OpenStreetMap roads, 434,000 buildings and USGS elevation. River Road, Falls Road, Rockville Pike, I-270, Kentlands, the Beltway, the American Legion Bridge, the C&O Canal, Great Falls, Georgetown and the National Mall are where they really are. Drive a light grey or a dark grey Tesla Model X with falcon-wing doors that open, a frunk, instant electric torque and regen. The GPS searches any street or landmark and gives turn-by-turn voice directions on the real road network, obeying one-ways, with reroutes, ETA and a heading-up minimap. The 12-mission story, The Lockkeeper's Lantern, takes you from Potomac Village to Great Falls Tavern, the Union Arch Bridge, a race to Bethesda Row, a boat run from Fletcher's Cove to Georgetown, a monument tour of the Mall, and an epilogue in Rockville and Gaithersburg. You can also take courier side jobs to real local places and listen to six original radio stations under a real late-autumn sun with day, night and weather.",
+    controls: 'WASD / arrows drive or walk · SPACE brake · F get in/out · E talk/act/photo · G GPS search · M map · C camera · R radio (1-6 stations) · O falcon doors · K frunk · N regen · V summon car · X swap Model X · L lights · H horn · drag mouse to look · P/ESC pause · gamepad supported',
+    touch: 'left thumb stick steers or walks · GO and BRAKE pedals · drag right side to look · buttons for get in, act, GPS, map, camera, radio, doors, summon and swap · iPhone, iPad and the car screen',
+    thumb: 'games/potomac/thumb.webp',
+    added: '2026-11-29',
+    genre: 'ADVENTURE',
+    year: 'OPEN WORLD',
+    accent: '#5ad1ff'
+  },
+  {
     slug: 'rileys-soccer',
     title: "RILEY'S SOCCER",
     marquee: 'sunset',
