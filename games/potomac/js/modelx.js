@@ -28,7 +28,7 @@ const RARCH = 0.432, ARCHES = [MX.FA, MX.RA];
 const ytB = curve([[2.525, 1.0], [2.14, 1.005], [1.6, 1.04], [1.12, 1.1], [0.8, 1.25], [0.5, 1.4], [0.15, 1.57], [-0.13, 1.65], [-0.45, 1.68], [-0.9, 1.676], [-1.45, 1.645], [-1.83, 1.6], [-2.24, 1.525], [-2.525, 1.48]]);
 const beltC = curve([[2.525, 0.965], [2.14, 0.97], [1.6, 1.02], [1.12, 1.06], [0.5, 1.08], [-0.2, 1.125], [-0.8, 1.175], [-1.4, 1.245], [-1.9, 1.315], [-2.2, 1.355], [-2.525, 1.37]]);
 const ddC = curve([[1.12, 0.03], [0.75, 0.065], [0.2, 0.075], [-1.6, 0.075], [-2.2, 0.065], [-2.525, 0.06]]);
-const hwC = curve([[2.525, 0.955], [2.14, 0.975], [1.535, 0.999], [1.0, 0.982], [0.3, 0.972], [-0.6, 0.976], [-1.1, 0.99], [-1.425, 1.0], [-1.9, 0.995], [-2.525, 0.975]]);
+const hwC = curve([[2.525, 0.955], [2.14, 0.975], [1.535, 0.999], [1.0, 0.982], [0.3, 0.972], [-0.6, 0.976], [-1.1, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.525, 0.955]]);
 const ybC = curve([[2.525, 0.34], [1.98, 0.32], [1.6, 0.3], [1.2, 0.295], [-1.1, 0.295], [-1.8, 0.31], [-2.18, 0.34], [-2.525, 0.38]]);
 // fender flares: the body side swells over each wheel
 const flare = x => 0.016 * Math.exp(-(((x - MX.FA) / 0.42) ** 2)) + 0.02 * Math.exp(-(((x - MX.RA) / 0.46) ** 2));
@@ -36,7 +36,7 @@ const YC = 0.62, LEAN = 0.44;
 function base(x) {
   const yt = ytB(x), belt = Math.min(beltC(x), yt - 0.02), hw0 = hwC(x), hw = hw0 + flare(x), yb = ybC(x);
   const yr = x >= XW ? belt : Math.max(belt, yt - ddC(x));
-  const gw = hw0 - 0.05 - 0.035 * sstep(XW + 0.25, XW - 0.25, x);
+  const gw = hw0 - 0.05 - 0.035 * sstep(XW + 0.25, XW - 0.25, x) - 0.075 * sstep(-0.7, -2.4, x);
   const rw = gw - LEAN * (yr - belt);
   const m = 5, ths = -Math.asin(Math.min(1, Math.pow((YC - SILL) / (YC - yb), m / 2)));
   return { yt, belt, hw, yb, yr, gw, rw, ths, hood: sstep(XW - 0.15, XW + 0.12, x), ridge: (1 - sstep(1.75, 2.12, x)) * (1 - sstep(-1.95, -2.22, x)) };
@@ -54,7 +54,7 @@ function ring(B, pc, t) {
   const w = B.hood, sn = Math.sin(t * Math.PI / 2); return [rw * (1 - t), yr + (yt - yr) * ((1 - w) * (1 - (1 - t) * (1 - t)) + w * sn * sn)];
 }
 function squash(x, z, y) {
-  if (x > XF0) { const s = (x - XF0) / (TIP - XF0), yC = 0.66; const f = se(s, 3.0 + (2.6 - 3.0) * sstep(yC - 0.2, yC + 0.2, y)); return [z * (0.6 + 0.4 * se(s, 2.2)), yC + (y - yC) * f]; }
+  if (x > XF0) { const s = (x - XF0) / (TIP - XF0), yC = 0.64; const f = se(s, 4.5 + (3.2 - 4.5) * sstep(yC - 0.2, yC + 0.2, y)); return [z * (0.68 + 0.32 * se(s, 2.2)), yC + (y - yC) * f]; }
   if (x < XR0) { const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; const f = se(s, 3.2 + (8 - 3.2) * sstep(yC - 0.25, yC + 0.25, y)); return [z * (0.7 + 0.3 * se(s, 4.5)), yC + (y - yC) * f]; }
   return [z, y];
 }
