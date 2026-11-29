@@ -299,7 +299,7 @@ export class World3D {
       const x = ox + i * ws, z = oz + j * ws; const s = wsurf(x, z);
       const slope = Math.max(Math.abs(wsurf(x + ws, z) - wsurf(x - ws, z)), Math.abs(wsurf(x, z + ws) - wsurf(x, z - ws))) / (2 * ws);
       let sd = 99; for (let r = 1; r <= 6 && sd > 98; r++) for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4; if (!isWater(x + Math.cos(an) * r * 15, z + Math.sin(an) * r * 15)) { sd = r; break; } }
-      vid[j * wn + i] = wp.length / 3; wp.push(x - ox, s + 0.15, z - oz); wf.push(clamp((slope - 0.012) * 18, 0, 1)); wsh.push(sd > 98 ? 1 : (sd - 1) / 6);
+      vid[j * wn + i] = wp.length / 3; wp.push(x - ox, s + 0.15, z - oz); wf.push(clamp((slope - 0.03) * 12, 0, 1)); wsh.push(sd > 98 ? 1 : (sd - 1) / 6);
       wfl.push(wsurf(x - ws, z) - wsurf(x + ws, z), wsurf(x, z - ws) - wsurf(x, z + ws));
     }
     for (let j = 0; j < wn - 1; j++) for (let i = 0; i < wn - 1; i++) { const a = vid[j * wn + i], b = vid[j * wn + i + 1], c = vid[(j + 1) * wn + i], d = vid[(j + 1) * wn + i + 1]; if (a < 0 || b < 0 || c < 0 || d < 0) continue; if (!(wat(i, j) || wat(i + 1, j) || wat(i, j + 1) || wat(i + 1, j + 1))) continue; wi.push(a, c, b, b, c, d); }
@@ -318,11 +318,18 @@ export class World3D {
       const hw = roadWidth(w) / 2, bridge = w[6] & 1; let s0 = 0; for (let i = W.eO[e]; i < i0; i++) s0 += Math.hypot(P[i * 3 + 3] - P[i * 3], P[i * 3 + 4] - P[i * 3 + 1]);
       const L = W.eLen[e]; const base = pos.length / 3; let s = s0;
       const urban = sidewalkZone(P[i0 * 3], P[i0 * 3 + 1]) && w[2] >= 2 && w[2] <= 6 && !bridge && lod === 0;
+      // densify so the ribbon follows the real terrain between OSM nodes (no buried stretches on hills)
+      const DX = [], DZ = [], DY = [], TX = [], TZ = []; const maxSeg = lod === 0 ? 7 : lod === 1 ? 16 : 40;
       for (let i = i0; i <= i1; i++) {
-        const x = P[i * 3], z = P[i * 3 + 1], y = P[i * 3 + 2];
-        const a = Math.max(W.eO[e], i - 1), b = Math.min(W.eO[e + 1] - 1, i + 1);
-        let dx = P[b * 3] - P[a * 3], dz = P[b * 3 + 1] - P[a * 3 + 1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
-        if (i > i0) s += Math.hypot(x - P[i * 3 - 3], z - P[i * 3 - 2]);
+        const a = Math.max(W.eO[e], i - 1), b = Math.min(W.eO[e + 1] - 1, i + 1); let dx = P[b * 3] - P[a * 3], dz = P[b * 3 + 1] - P[a * 3 + 1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+        if (i > i0) { const xa = P[i * 3 - 3], za = P[i * 3 - 2], ya = P[i * 3 - 1], xb = P[i * 3], zb = P[i * 3 + 1], yb = P[i * 3 + 2]; const sl = Math.hypot(xb - xa, zb - za); const n = Math.ceil(sl / maxSeg); const sdx = (xb - xa) / (sl || 1), sdz = (zb - za) / (sl || 1);
+          for (let q = 1; q < n; q++) { const f = q / n, qx = xa + (xb - xa) * f, qz = za + (zb - za) * f; const ly = ya + (yb - ya) * f; DX.push(qx); DZ.push(qz); DY.push(bridge ? ly : Math.max(ly, H(qx, qz))); TX.push(sdx); TZ.push(sdz); } }
+        DX.push(P[i * 3]); DZ.push(P[i * 3 + 1]); DY.push(P[i * 3 + 2]); TX.push(dx); TZ.push(dz);
+      }
+      for (let i = i0; i <= i0 + DX.length - 1; i++) {
+        const j = i - i0; const x = DX[j], z = DZ[j], y = DY[j];
+        const dx = TX[j], dz = TZ[j];
+        if (j > 0) s += Math.hypot(x - DX[j - 1], z - DZ[j - 1]);
         const nx = -dz, nz = dx, ry = y + 0.28;
         pos.push(x + nx * hw - ox, ry, z + nz * hw - oz, x - nx * hw - ox, ry, z - nz * hw - oz);
         uv.push(1, s, -1, s); rd.push(hw, w[3], w[5] !== 0 ? 1 : 0, w[2] + ((w[6] & 8) ? 0.4 : 0), hw, w[3], w[5] !== 0 ? 1 : 0, w[2]); const ee = Math.min(s, L - s); en.push(ee, ee);
@@ -333,7 +340,7 @@ export class World3D {
           const pb = bp.length / 3;
           for (const sd of [1, -1]) { const ex = x + nx * hw * sd - ox, ez = z + nz * hw * sd - oz; bp.push(ex, ry + 0.9, ez, ex, ry - 1.4, ez); }
           if (i > i0) { const k = pb; bi.push(k - 4, k - 3, k, k - 3, k + 1, k, k - 2, k + 2, k - 1, k - 1, k + 2, k + 3); }
-          if (i > i0) { const seg = Math.hypot(x - P[i * 3 - 3], z - P[i * 3 - 2]); const np = Math.floor(seg / 45); for (let q = 1; q <= np; q++) { const f = q / (np + 1), px = P[i * 3 - 3] + (x - P[i * 3 - 3]) * f, pz = P[i * 3 - 2] + (z - P[i * 3 - 2]) * f, py = P[i * 3 - 1] + (y - P[i * 3 - 1]) * f; const gy = H(px, pz) - 3; if (py - gy > 4) pier(bp, bi, px - ox, pz - oz, gy, py - 1.4, Math.min(hw * 0.7, 6)); } }
+          if (j > 0) { const seg = Math.hypot(x - DX[j - 1], z - DZ[j - 1]); const np = Math.floor(seg / 45); for (let q = 1; q <= np; q++) { const f = q / (np + 1), px = DX[j - 1] + (x - DX[j - 1]) * f, pz = DZ[j - 1] + (z - DZ[j - 1]) * f, py = DY[j - 1] + (y - DY[j - 1]) * f; const gy = H(px, pz) - 3; if (py - gy > 4) pier(bp, bi, px - ox, pz - oz, gy, py - 1.4, Math.min(hw * 0.7, 6)); } }
         }
       }
       // sidewalks: proper strip triangles
