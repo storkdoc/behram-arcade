@@ -4,6 +4,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 NP = 'NODE_PATH=/usr/local/lib/pnpm/5/.pnpm/playwright@1.63.0-alpha-2026-08-31/node_modules'
 def cam_q(c, W, H, extra=''):
+    if 'v' in c:
+        vfov = 2 * np.degrees(np.arctan(H / 2 / c['f'])); f3 = lambda a: ','.join(f'{x:.5f}' for x in a)
+        return f"w={W}&h={H}&fov={vfov:.4f}&v={f3(c['v'])}&look={f3(c['look'])}&up={f3(c['up'])}{extra}"
     if 'p' in c:
         cx, cy, cz, psi = c['p']; f = c['f']; vfov = 2 * np.degrees(np.arctan(H / 2 / f))
         return f"w={W}&h={H}&fov={vfov:.4f}&v={cx:.4f},{cy:.4f},{cz:.4f}&look={cx + np.sin(psi):.4f},{cy:.4f},{cz + np.cos(psi):.4f}{extra}"

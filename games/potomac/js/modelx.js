@@ -36,7 +36,7 @@ const YC = 0.62, LEAN = 0.58;
 function base(x) {
   const yt = ytB(x), belt = x > XW ? beltC(x) : Math.min(beltC(x), yt - 0.02), hw0 = hwC(x), hw = hw0 + flare(x), yb = ybC(x);
   const yr = x >= XW ? belt : Math.max(belt, yt - ddC(x));
-  const gw = hw0 - 0.085 - 0.035 * sstep(XW + 0.25, XW - 0.25, x) - 0.075 * sstep(-0.7, -2.4, x);
+  const gw = hw0 - 0.085 - 0.035 * sstep(XW + 0.25, XW - 0.25, x) - 0.17 * sstep(-0.6, -2.4, x);
   const rw = gw - LEAN * (yr - belt);
   const m = 5, ths = -Math.asin(Math.min(1, Math.pow((YC - SILL) / (YC - yb), m / 2)));
   return { yt, belt, hw, yb, yr, gw, rw, ths, hood: sstep(XW - 0.15, XW + 0.12, x), ridge: (1 - sstep(1.75, 2.12, x)) * (1 - sstep(-1.95, -2.22, x)) };
@@ -55,7 +55,7 @@ function ring(B, pc, t) {
 }
 function squash(x, z, y) {
   if (x > XP0) { const sp = (x - XP0) / (TIP - XP0), zf = 0.15 + 0.85 * se(sp, 1.6); if (x <= XF0) return [z * zf, y]; const s = (x - XF0) / (TIP - XF0), yC = 0.62; const f = se(s, 4.5 + (2.3 - 4.5) * sstep(yC - 0.2, yC + 0.2, y)); return [z * zf, yC + (y - yC) * f]; }
-  if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.5 - 0.12 * sstep(0.8, 1.3, y) + (0.5 + 0.12 * sstep(0.8, 1.3, y)) * se(sp, 2.2); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; const f = se(s, 3.2 + (2.4 - 3.2) * sstep(yC - 0.25, yC + 0.25, y)); return [z * zf, yC + (y - yC) * f]; }
+  if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.5 - 0.2 * sstep(0.85, 1.35, y) + (0.5 + 0.2 * sstep(0.85, 1.35, y)) * se(sp, 2.2); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; const f = se(s, 3.2 + (2.4 - 3.2) * sstep(yC - 0.25, yC + 0.25, y)); return [z * zf, yC + (y - yC) * f]; }
   return [z, y];
 }
 function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); return [x, q[1], q[0]]; }
@@ -123,7 +123,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // headlamp shape in (k along the lamp 0 inboard .. 1 outboard on the fender, v across 0 lower .. 1 upper)
 export const HL = { phi0: 0.40, phi1: 1.30, yc: k => 0.772 + 0.105 * Math.pow(k, 1.35), th: k => (0.034 + 0.05 * Math.sin(Math.PI * Math.min(1, k * 1.25) * 0.5)) * Math.pow(Math.max(0, 1 - Math.pow(k, 5)), 0.6) + 0.004 };
 // tail lamp boomerang in (k 0 inboard on the tailgate .. 1 forward tip on the quarter)
-export const TLs = { psi0: 0.70, psi1: 1.46, yc: k => 1.0 + 0.018 * k + 0.12 * Math.pow(Math.max(0, k - 0.5) / 0.5, 1.7), th: k => (0.028 + 0.075 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.8) * 0.5), 1.2)) * Math.pow(Math.max(0, 1 - Math.pow(k, 4)), 0.7) + 0.004 };
+export const TLs = { psi0: 0.70, psi1: 1.46, yc: k => 1.005 + 0.02 * k + 0.1 * Math.pow(Math.max(0, k - 0.5) / 0.5, 1.7), th: k => (0.04 + 0.085 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.8) * 0.5), 1.2)) * Math.pow(Math.max(0, 1 - Math.pow(k, 4)), 0.7) + 0.004 };
 function buildDetailParts(parts) {
   const ms = [new THREE.Mesh(parts.body, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), new THREE.Mesh(parts.frunk.geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))];
   ms[1].position.set(...parts.frunk.pivot); ms.forEach(m => m.updateMatrixWorld(true));
@@ -145,7 +145,7 @@ function buildDetailParts(parts) {
   const rr = (z, y) => [V3(-4, y, z), V3(1, 0, 0)];
   const fr = [];
   const box = (z0, z1, y0, y1, h) => shellPart(ms, 6, 2, (u, v) => rr(z0 + (z1 - z0) * u, y0 + (y1 - y0) * v), () => h);
-  for (const g of [box(-0.29, 0.29, 0.805, 0.83, 0.016), box(-0.29, 0.29, 0.585, 0.6, 0.008), box(-0.29, -0.268, 0.6, 0.805, 0.01), box(0.268, 0.29, 0.6, 0.805, 0.01)]) if (g) fr.push(g);
+  for (const g of [box(-0.31, 0.31, 0.955, 0.978, 0.016), box(-0.31, 0.31, 0.74, 0.755, 0.008), box(-0.31, -0.29, 0.755, 0.955, 0.01), box(0.29, 0.31, 0.755, 0.955, 0.01)]) if (g) fr.push(g);
   out.plateFrame = fr;
   // ducktail lip along the bottom edge of the backlight
   { const pos = [], idx = []; const N = 32; let ok = true;
@@ -265,7 +265,7 @@ const GL_REGIONS = `
       // boomerang tail lamps are 3D lens parts laid on the body
       // slim bright bar across the tailgate between the lamps
       MIXM(bnd(P.y, 0.984, 0.997) * stp(0.0, 0.4 - az) * stp(0.4, -N.x), CHR, 0.12, 1.0)
-      MIXM(stp(0.0, 0.268 - az) * bnd(P.y, 0.6, 0.805) * stp(0.6, -N.x), paintC * 0.55, 0.45, 0.3)
+      MIXM(stp(0.0, 0.29 - az) * bnd(P.y, 0.755, 0.955) * stp(0.6, -N.x), paintC * 0.55, 0.45, 0.3)
       float rf = stp(0.74, az) * bnd(P.y, 0.45, 0.475) * stp(0.0, -2.36 - P.x);
       MIXM(rf, vec3(0.2, 0.0, 0.01), 0.2, 0.0)
       float rr = stp(0.3, -N.x); GAP((bnd(az, 0.703, 0.71) * bnd(P.y, 0.64, 1.46) + bnd(P.y, 0.637, 0.644) * stp(0.0, 0.71 - az)) * rr)
@@ -393,7 +393,7 @@ export function makeModelX(paint = 'light', hq = true) {
     const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.78, clearcoat: 1, clearcoatRoughness: 0.02 }), 1.6); cover.name = 'lampCover';
     const house = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.3, metalness: 0.5 }), 1.0);
     const chromeM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.12, metalness: 1 }), 1.4);
-    const tlg = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x3a0406, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03 }), 1.4); tlg.name = 'taillampLens'; car.userData.tlg = tlg;
+    const tlg = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x7a0a10, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03 }), 1.4); tlg.name = 'taillampLens'; car.userData.tlg = tlg;
     for (const sd of [1, -1]) {
       if (D['hlHouse' + sd]) car.add(new THREE.Mesh(D['hlHouse' + sd], house));
       for (const q of D['hlProj' + sd]) { const g = new THREE.Group(); g.position.copy(q.p); g.lookAt(q.p.clone().add(q.n)); const lens = new THREE.Mesh(new THREE.SphereGeometry(q.r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), hl); lens.scale.z = 0.45; g.add(lens); const ring = new THREE.Mesh(new THREE.TorusGeometry(q.r * 1.12, 0.005, 6, 20), chromeM); g.add(ring); car.add(g); }
@@ -434,7 +434,7 @@ export function animModelX(car, dt, st) {
   for (const d of car.userData.frontDoors || []) { d.open += ((st.doors ? 1 : 0) - d.open) * k; d.g.rotation.y = d.side * d.open * 0.95; }
   const f = car.userData.frunk; f.open += ((st.frunk ? 1 : 0) - f.open) * Math.min(1, dt * 2.5); f.g.rotation.z = f.open * 0.95;
   for (const w of car.userData.wheels) { w.spin.rotation.z -= w.side * (st.speed || 0) * dt / MX.TR; if (w.front) w.g.rotation.y = (st.steer || 0) * 0.5; }
-  car.userData.hl.emissiveIntensity = st.lights ? 4 : 0.6; car.userData.tl.emissiveIntensity = st.brake ? 4 : st.lights ? 1.4 : 0.35; if (car.userData.tlg) car.userData.tlg.emissiveIntensity = st.brake ? 2.2 : st.lights ? 0.7 : 0.18;
+  car.userData.hl.emissiveIntensity = st.lights ? 4 : 0.6; car.userData.tl.emissiveIntensity = st.brake ? 4 : st.lights ? 1.4 : 0.35; if (car.userData.tlg) car.userData.tlg.emissiveIntensity = st.brake ? 2.2 : st.lights ? 0.8 : 0.3;
   for (const m of car.userData.carMats) { m.userData.u.uHL.value = st.lights ? 2.2 : 0.5; m.userData.u.uTL.value = st.brake ? 3 : st.lights ? 1.2 : 0.35; }
   if (car.userData.yoke) car.userData.yoke.rotation.x = -0.3 - (st.steer || 0) * 1.2;
 }

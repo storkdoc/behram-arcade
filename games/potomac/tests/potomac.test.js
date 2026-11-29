@@ -112,6 +112,8 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.st = null; PQ.teleport(0, -60); }); await p.waitForTimeout(1200);
     await ev(p, () => PQ.story.paperRoute());
     check(await wait(p, () => PQ.story.st && PQ.story.st.t === 'deliver', null, 10000), 'side job: courier run to real public places', await ev(p, () => PQ.story.current().steps[0].stops.map(s => s.name)));
+    // regression: the finished mission's delayed auto-start (3.5 s) must not restart a side job begun in the meantime
+    await p.waitForTimeout(3800); check(await ev(p, () => PQ.story.st && PQ.story.st.t === 'deliver' && PQ.story.current().side && PQ.log.filter(l => l === 'mission:' + PQ.story.current().id).length === 1), 'side job is not reset by the previous mission\'s delayed auto-start');
     const courierNotes = [];
     for (let k = 0; k < 3; k++) { const before = await ev(p, () => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length); const pre = await ev(p, () => { const o = { dlg: !!PQ.dialogOpen, mode: PQ.G.mode, pmode: PQ.mode }; for (let j = 0; j < 12 && PQ.dialogOpen; j++) PQ.nextLine(); return o; }); if (pre.dlg || pre.mode !== 'car' || pre.pmode !== 'play') courierNotes.push({ k, ...pre });
       await ev(p, () => { const s = PQ.story.st && PQ.story.st.t === 'deliver' && PQ.story.st.to; if (s) { const c = s.curb || { x: s.x + 5, z: s.z, yaw: 0 }, ph = PQ.G.cars[PQ.G.active].phys; ph.place(c.x, c.z, c.yaw); ph.vx = ph.vz = 0; } }); await wait(p, n => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length > n, before, 20000); }
