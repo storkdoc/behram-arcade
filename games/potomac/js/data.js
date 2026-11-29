@@ -98,7 +98,7 @@ export function ground(x, z, y = null) {
     const x1 = P[i * 3], z1 = P[i * 3 + 1], x2 = P[i * 3 + 3], z2 = P[i * 3 + 4], dx = x2 - x1, dz = z2 - z1, L = dx * dx + dz * dz || 1e-9;
     let tt = ((x - x1) * dx + (z - z1) * dz) / L; if (tt < -0.02 || tt > 1.02) continue; tt = Math.max(0, Math.min(1, tt));
     const d = Math.hypot(x - x1 - dx * tt, z - z1 - dz * tt); const hw = roadWidth(w) / 2 + 0.8; if (d > hw) continue;
-    const ry = P[i * 3 + 2] + (P[i * 3 + 5] - P[i * 3 + 2]) * tt + 0.12;
+    const ry = P[i * 3 + 2] + (P[i * 3 + 5] - P[i * 3 + 2]) * tt + 0.28; // same lift as the rendered road ribbon (render.js), so tyres sit on the asphalt instead of 16 cm into it
     if (w[6] & 2) continue; // tunnels: not modelled, drive over the top
     if (w[6] & 1) { if (y === null || Math.abs(ry - y) < 4 || y > ry) { if (!bestBridge || Math.abs(ry - (y ?? ry)) < Math.abs(bestBridge - (y ?? ry))) bestBridge = ry; } continue; }
     if (Math.abs(ry - t) < 6) g = Math.max(g, ry);

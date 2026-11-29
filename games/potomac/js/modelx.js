@@ -157,7 +157,7 @@ const GL_REGIONS = `
   } else if (pc < 3.5) {
     // side glass with pillars, D-pillar and the bright window surround
     float qx = -1.97 + 1.3 * (P.y - 1.32);
-    MIXM(1.0, GLS, 0.03, 0.0) alpha = 0.84;
+    MIXM(1.0, GLS * 0.7, 0.03, 0.0) alpha = 0.92;
     float pil = max(bnd(P.x, DB - 0.09, DB + 0.006), bnd(P.x, DR - 0.045, DR + 0.03));
     MIXM(pil, BLK, 0.12, 0.0) alpha = mix(alpha, 1.0, pil);
     float dp = stp(0.0, qx - P.x); MIXM(dp, paintC, 0.3, 0.6) alpha = mix(alpha, 1.0, dp);
