@@ -19,41 +19,42 @@ const HL = 2.525;
 // profile traced from side-view reference photos of the Model X, rescaled to the published 5.05 m / 1.68 m / 2.96 m
 // (axle-to-nose 0.99 m, axle-to-tail 1.10 m): tall nose, short rising hood, ~24 deg panoramic windshield, long arched roof,
 // high rising beltline, short near-vertical tailgate with a spoiler lip
-const yTop = curve([[2.525, 0.8], [2.515, 0.855], [2.49, 0.9], [2.44, 0.935], [2.34, 0.955], [2.15, 0.98], [1.8, 1.025], [1.4, 1.09], [0.95, 1.18], [0.58, 1.36], [0.21, 1.545], [-0.12, 1.645], [-0.55, 1.68], [-1.0, 1.675], [-1.4, 1.645], [-1.85, 1.565], [-2.2, 1.465], [-2.37, 1.405], [-2.45, 1.37], [-2.495, 1.32], [-2.515, 1.24], [-2.525, 1.12]]);
-const yBot = curve([[2.525, 0.45], [2.515, 0.4], [2.49, 0.34], [2.44, 0.3], [2.3, 0.26], [2.0, 0.225], [-2.0, 0.225], [-2.3, 0.26], [-2.44, 0.31], [-2.5, 0.4], [-2.525, 0.52]]);
-const hwC = curve([[2.525, 0.56], [2.515, 0.7], [2.49, 0.8], [2.44, 0.87], [2.3, 0.925], [2.0, 0.965], [1.535, 0.995], [1.0, 0.985], [0, 0.98], [-1.0, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.2, 0.965], [-2.4, 0.92], [-2.49, 0.85], [-2.515, 0.76], [-2.525, 0.62]]);
-const beltC = curve([[2.525, 0.8], [1.2, 1.05], [0.95, 1.06], [-0.19, 1.12], [-1.33, 1.2], [-1.9, 1.26], [-2.3, 1.32], [-2.525, 1.3]]);
-export const MXP = { WB: 0.95, DF: 1.07, DB: -0.19, DR: -1.38, yTop, beltC };
-const WB = 0.95, DF = 1.07, DB = -0.19, DR = -1.38;
-const sec = x => { const yt = yTop(x), yb = yBot(x), hw = hwC(x); const belt = Math.min(beltC(x), yt - 0.012); const yc = Math.min(belt - 0.12, yb + 0.56); return { yt, yb, hw, belt, yc }; };
+const yTop = curve([[2.525, 0.64], [2.515, 0.76], [2.49, 0.85], [2.44, 0.915], [2.34, 0.96], [2.15, 0.99], [1.8, 1.035], [1.4, 1.08], [1.1, 1.115], [0.75, 1.3], [0.33, 1.5], [-0.12, 1.645], [-0.5, 1.68], [-1.0, 1.666], [-1.4, 1.628], [-1.85, 1.545], [-2.2, 1.455], [-2.37, 1.405], [-2.45, 1.37], [-2.495, 1.32], [-2.515, 1.24], [-2.525, 1.12]]);
+const yBot = curve([[2.525, 0.52], [2.515, 0.42], [2.49, 0.35], [2.44, 0.3], [2.3, 0.275], [2.0, 0.25], [-2.0, 0.25], [-2.3, 0.275], [-2.44, 0.31], [-2.5, 0.4], [-2.525, 0.52]]);
+const hwC = curve([[2.525, 0.62], [2.515, 0.75], [2.49, 0.84], [2.44, 0.895], [2.3, 0.925], [2.0, 0.965], [1.535, 0.995], [1.0, 0.985], [0, 0.98], [-1.0, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.2, 0.965], [-2.4, 0.92], [-2.49, 0.85], [-2.515, 0.76], [-2.525, 0.62]]);
+const beltC = curve([[2.525, 0.8], [1.3, 1.06], [1.1, 1.07], [-0.19, 1.12], [-1.33, 1.2], [-1.9, 1.26], [-2.3, 1.32], [-2.525, 1.3]]);
+export const MXP = { WB: 1.1, DF: 1.12, DB: -0.19, DR: -1.38, yTop, beltC };
+const WB = 1.1, DF = 1.12, DB = -0.19, DR = -1.38;
+const sec = x => { const yt = yTop(x), yb = yBot(x), hw = hwC(x); const belt = Math.min(beltC(x), yt - 0.012); const yc = Math.min(belt - 0.2, yb + 0.55); return { yt, yb, hw, belt, yc }; };
 const NA = 20, NB = 8, NC = 20, R = NA + NB + NC; // ring samples per side
 function ringPt(s, k) { // right side, k = 0 (bottom centre) .. R (roof centre)
   const { yt, yb, hw, belt, yc } = s; const gw = hw * 0.95;
-  if (k <= NA) { const th = (-1 + k / NA) * Math.PI / 2, c = Math.cos(th), sn = Math.sin(th); return [hw * Math.pow(Math.abs(c), 2 / 3.6) * (0.97 + 0.03 * Math.pow(Math.abs(c), 4)), yc - (yc - yb) * Math.pow(Math.abs(sn), 2 / 3.6)]; }
-  if (k <= NA + NB) { const t = (k - NA) / NB; return [hw + (gw - hw) * Math.pow(t, 1.6), yc + (belt - yc) * t]; }
+  if (k <= NA) { const th = (-1 + k / NA) * Math.PI / 2, c = Math.cos(th), sn = Math.sin(th); return [hw * Math.pow(Math.abs(c), 2 / 6.5) * (0.97 + 0.03 * Math.pow(Math.abs(c), 4)), yc - (yc - yb) * Math.pow(Math.abs(sn), 2 / 6.5)]; }
+  if (k <= NA + NB) { const t = (k - NA) / NB; return [hw + (gw - hw) * (1 - Math.cos(t * Math.PI / 2)), yc + (belt - yc) * Math.sin(t * Math.PI / 2)]; }
   // greenhouse: flat side glass leaning in ~14 deg, tight radius into a wide, gently crowned roof
   const t = (k - NA - NB) / NC; const hgt = yt - belt;
   if (hgt < 0.15) { const th = t * Math.PI / 2, c = Math.cos(th), sn = Math.sin(th), m = 3.8; return [gw * Math.pow(c, 2 / m), belt + hgt * Math.pow(sn, 2 / m)]; }
-  const rr = Math.min(0.09, hgt * 0.5 + 0.02), lean = Math.min(0.2, hgt * 0.26), rw = gw - lean;
+  const rr = Math.min(0.09, hgt * 0.5 + 0.02), lean = Math.min(0.27, hgt * 0.44), rw = gw - lean;
   const NS = 0.45; // share of samples on the side glass
   if (t <= NS) { const u = t / NS; return [gw - lean * u, belt + (hgt - rr) * u]; }
   const u = (t - NS) / (1 - NS); const a = u * Math.PI / 2; // quarter-round corner then crown
   if (u < 0.35) { const v = u / 0.35, an = v * Math.PI / 2 * 0.85; return [rw - rr * 0.6 * (1 - Math.cos(an)) - 0 * a, yt - rr + rr * 0.92 * Math.sin(an)]; }
   const v = (u - 0.35) / 0.65; const zc = (rw - rr * 0.6 * (1 - Math.cos(Math.PI / 2 * 0.85))) * (1 - v); return [zc, yt - rr * 0.08 * Math.pow(1 - v, 1.5) * 0 - (rr * 0.08) * (1 - v) * (1 - v)];
 }
-const WHEELS = [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]; const RA = 0.435;
+const WHEELS = [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]; const RA = 0.415;
 // which panel/material a quad belongs to
 function classify(x, y, z, k, belt) {
   const az = Math.abs(z), side = z >= 0 ? 1 : -1, up = y > belt + 0.012 && k > NA + NB && x < WB + 0.03;
   if (y < 0.26 && k < 14) return ['body', 'black'];
-  if (x > 2.42 && y < 0.4 && y > 0.31 && az < 0.42) return ['body', 'black']; // lower intake
-  if (x < -2.42 && y < 0.4) return ['body', 'black'];
-  if (x > 2.25 && y > 0.8 && y < 0.9 && az > 0.48 && az < 0.92) return ['body', 'hl']; // swept headlamps
-  if (x > 2.44 && y > 0.86 && y < 0.875 && az <= 0.48) return ['body', 'hl']; // slim light bar
-  if (x < -2.0 && y > 1.16 && az < 0.74 && k > NA) return ['body', x < -2.43 && y < 1.22 ? 'black' : 'glass']; // tailgate glass
-  if (x < -2.25 && y > 1.0 && y < 1.11 && az > 0.28) return ['body', 'tl']; // wraparound tail lamps
-  if (x < -2.48 && y > 1.06 && y < 1.075 && az <= 0.28) return ['body', 'tl'];
-  if (x < -2.5 && y > 0.72 && y < 0.86 && az < 0.25) return ['body', 'black'];
+  if (x > 2.4 && y < 0.42 && y > 0.32 && az < 0.62) return ['body', 'black']; // lower intake
+  if (x > 2.33 && y > 0.45 && y < 0.6 && az > 0.66 && az < 0.79) return ['body', 'black']; // corner vents
+  if (x > 2.46 && y > 0.64 && y < 0.685 && az < 0.46 - (y - 0.64) * 2) return ['body', 'black']; // the thin dark 'smile' under the nose cone
+  { const hy = 0.8 + (az - 0.5) * 0.16, th = 0.075 - (az - 0.5) * 0.09; if (x > 2.18 && az > 0.5 && az < 0.92 && y > hy - th * 0.35 && y < hy + th) return ['body', y < hy + th * 0.1 && az > 0.56 ? 'hl' : 'black']; } // swept headlamps
+  if (x < -2.0 && y > 1.19 && az < 0.72 && k > NA) return ['body', x < -2.43 && y < 1.24 ? 'black' : 'glass']; // tailgate glass
+  if (x < -2.12 && y > 1.1 && y < 1.165 - Math.max(0, -x - 2.4) * 0.3 && az > 0.42) return ['body', 'tl']; // slim wraparound tail lamps at the shoulder
+  if (x < -2.44 && y > 1.12 && y < 1.135 && az <= 0.42) return ['body', 'chrome']; // bright bar across the tailgate
+  if (x < -2.5 && y > 0.72 && y < 0.86 && az < 0.25) return ['body', 'black']; // plate recess
+  if (x < -2.4 && y > 0.45 && y < 0.5 && az > 0.6) return ['body', 'tl']; // bumper reflectors
   // bright DLO surround: beltline strip and window frame edge
   if (k > NA + NB - 1 && k <= NA + NB + 1 && x < WB - 0.05 && x > -2.3 && y > belt - 0.02) return [x > DB && x < DF ? 'fd' + side : x < DB && x > DR ? 'fu' + side : 'body', 'chrome'];
   // panel gaps
@@ -70,7 +71,9 @@ function classify(x, y, z, k, belt) {
   if (x > WB + 0.03 && x < 2.36 && k > NA + NB && az < 0.8) return ['frunk', 'paint'];
   if (up) {
     if (x > DB) return ['body', 'glass']; // panoramic windshield
-    if (x < DR && x > -2.42) { if (k >= R - 9 && x < -1.75) return ['body', 'glass']; if (k < R - 9 && x > -1.82) return ['body', x > -1.8 && x < -1.78 ? 'black' : 'glass']; return ['body', 'paint']; }
+    if (x < DR && x > -2.42) { // rear quarter: small window whose trailing edge rakes forward into a thick body-colour D-pillar
+      const qe = -2.02 + (y - belt) * 1.35; if (k < R - 6 && x > qe) return ['body', x > qe + 0.025 ? 'glass' : 'black'];
+      if (k >= R - 9 && x < -1.95 - (R - k) * 0.012 && az < 0.72) return ['body', 'glass']; return ['body', 'paint']; }
     if (k > R - 3) return ['body', 'paint'];
   }
   return ['body', 'paint'];
@@ -153,7 +156,7 @@ export function makeModelX(paint = 'light', hq = true) {
   // wheel-well liners
   for (const [x, s] of WHEELS) { const lg = new THREE.CylinderGeometry(RA - 0.01, RA - 0.01, 0.42, 24, 1, true, -Math.PI / 2 - 0.9, Math.PI + 1.8).rotateX(Math.PI / 2); const l = new THREE.Mesh(lg, well); l.position.set(x, MX.TR, s * 0.8); car.add(l); }
   // mirrors
-  for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), P); m.scale.set(1.0, 0.55, 1.0); m.position.set(1.0, 1.14, s * 1.035); car.add(m); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.1), black); arm.position.set(1.04, 1.11, s * 0.95); car.add(arm); const mg = new THREE.Mesh(new THREE.CircleGeometry(0.075, 14), glass); mg.scale.set(1, 0.5, 1); mg.rotation.y = -Math.PI / 2; mg.position.set(0.95, 1.14, s * 1.035); car.add(mg); }
+  for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), P); m.scale.set(1.0, 0.55, 1.0); m.position.set(1.12, 1.12, s * 1.035); car.add(m); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.1), black); arm.position.set(1.16, 1.09, s * 0.95); car.add(arm); const mg = new THREE.Mesh(new THREE.CircleGeometry(0.075, 14), glass); mg.scale.set(1, 0.5, 1); mg.rotation.y = -Math.PI / 2; mg.position.set(1.07, 1.12, s * 1.035); car.add(mg); }
   // wheels
   car.userData.wheels = [];
   const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.3 }), tireM = new THREE.MeshStandardMaterial({ color: 0x161617, roughness: 0.88 }), discM = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, metalness: 0.6, roughness: 0.5 });
