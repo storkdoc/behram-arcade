@@ -25,8 +25,8 @@ const TIP = 2.525, TAIL = -2.525, XW = 1.28, DF = 1.1, DB = -0.19, DR = -1.38, X
 const RARCH = 0.396, ARCHES = [MX.FA, MX.RA];
 // side-view curves (x descending). ytB: roof/hood centreline; belt: top of the body side (fender line ahead of the windshield);
 // dd: crown height of the roof above the window rail; hw: body half-width; yb: floor
-const ytB = curve([[2.525, 0.77], [2.2, 0.875], [1.8, 0.965], [1.5, 1.04], [1.28, 1.14], [1.0, 1.33], [0.7, 1.5], [0.4, 1.615], [0.1, 1.668], [-0.3, 1.682], [-0.6, 1.68], [-0.9, 1.678], [-1.3, 1.66], [-1.7, 1.615], [-2.05, 1.52], [-2.3, 1.39], [-2.525, 1.27]]);
-const beltC = curve([[2.525, 0.8], [2.2, 0.935], [1.8, 1.0], [1.5, 1.035], [1.28, 1.05], [0.5, 1.07], [-0.2, 1.1], [-0.8, 1.15], [-1.3, 1.225], [-1.6, 1.31], [-1.85, 1.39], [-2.0, 1.45], [-2.3, 1.42], [-2.525, 1.3]]);
+const ytB = curve([[2.525, 0.77], [2.2, 0.875], [1.8, 0.965], [1.5, 1.04], [1.28, 1.14], [1.0, 1.33], [0.7, 1.5], [0.4, 1.615], [0.1, 1.668], [-0.3, 1.682], [-0.55, 1.68], [-0.9, 1.672], [-1.3, 1.645], [-1.7, 1.595], [-2.05, 1.505], [-2.3, 1.39], [-2.525, 1.27]]);
+const beltC = curve([[2.525, 0.8], [2.2, 0.935], [1.8, 1.0], [1.5, 1.035], [1.28, 1.05], [0.5, 1.07], [-0.2, 1.1], [-0.8, 1.15], [-1.3, 1.21], [-1.6, 1.27], [-1.85, 1.34], [-2.05, 1.39], [-2.3, 1.33], [-2.525, 1.2]]);
 const ddC = curve([[1.28, 0.03], [0.9, 0.05], [0.2, 0.06], [-1.6, 0.06], [-2.2, 0.06], [-2.525, 0.05]]);
 const hwC = curve([[2.525, 0.955], [2.14, 0.975], [1.535, 0.999], [1.0, 0.982], [0.3, 0.972], [-0.6, 0.976], [-1.1, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.525, 0.955]]);
 const ybC = curve([[2.525, 0.32], [1.98, 0.29], [1.6, 0.25], [1.2, 0.215], [-1.1, 0.215], [-1.8, 0.25], [-2.18, 0.28], [-2.525, 0.31]]);
@@ -156,7 +156,7 @@ function buildDetailParts(parts) {
   out.tbar = []; for (let i = 0; i <= 24; i++) { const z = -0.44 + 0.88 * i / 24; const h = hitBody(ms, V3(-4, 1.01, z), V3(1, 0, 0)); if (h) out.tbar.push(h.p.clone().addScaledVector(h.n, 0.006)); }
   // ducktail lip along the bottom edge of the backlight
   { const pos = [], idx = []; const N = 32; let ok = true;
-    for (let i = 0; i <= N; i++) { const z = -0.72 + 1.44 * i / N; const a = hitBody(ms, V3(-4, 1.215, z), V3(1, 0, 0)), b = hitBody(ms, V3(-4, 1.262, z), V3(1, 0, 0)); if (!a || !b) { ok = false; break; }
+    for (let i = 0; i <= N; i++) { const z = -0.72 + 1.44 * i / N; const a = hitBody(ms, V3(-4, 1.105, z), V3(1, 0, 0)), b = hitBody(ms, V3(-4, 1.152, z), V3(1, 0, 0)); if (!a || !b) { ok = false; break; }
       const lift = 1 - Math.pow(Math.abs(z) / 0.8, 4); const tip = b.p.clone().add(V3(-0.018 * lift, 0.006 * lift, 0)); pos.push(a.p.x - 0.001, a.p.y, a.p.z, tip.x, tip.y, tip.z, b.p.x - 0.001, b.p.y + 0.015, b.p.z); }
     if (ok) { for (let i = 0; i < N; i++) { const q = i * 3, r = q + 3; idx.push(q, r, q + 1, r, r + 1, q + 1, q + 1, r + 1, q + 2, r + 1, r + 2, q + 2); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); out.duck = g; } }
@@ -202,7 +202,7 @@ float ych(float x) {
   return Y[6];
 }
 `;
-const C = { DF, DB, DR, XW, XFR, SILL, ARCH_F: MX.FA - RARCH, ARCH_R: MX.RA + RARCH, FAX: MX.FA, RAX: MX.RA, WTR: MX.TR, RARCH, QTIP: -2.1 };
+const C = { DF, DB, DR, XW, XFR, SILL, ARCH_F: MX.FA - RARCH, ARCH_R: MX.RA + RARCH, FAX: MX.FA, RAX: MX.RA, WTR: MX.TR, RARCH, QTIP: -2.06, GB: 1.15 };
 const cst = Object.entries(C).map(([k, v]) => `const float ${k} = ${v.toFixed(4)};`).join('\n');
 const GL_REGIONS = `
 {
@@ -233,7 +233,7 @@ const GL_REGIONS = `
     MIXM(bnd(P.x, -0.03, 0.19) * bnd(P.y, 0.978, 0.996) * stp(0.6, N.z * sign(P.z)), CHR * 1.15, 0.1, 1.0)
     MIXM(bnd(P.x, -1.02, -0.82) * bnd(P.y, 1.018, 1.036) * stp(0.6, N.z * sign(P.z)), CHR * 1.15, 0.1, 1.0)
     // backlight glass wraps round the rear corners above the lamps (shrinks the body-colour sail behind the quarter window)
-    float bw2 = stp(0.0, -2.16 - P.x) * stp(0.0, -N.x) * stp(1.265, P.y) * stp(1.5, pc);
+    float bw2 = stp(0.0, -2.1 - P.x) * stp(0.0, -N.x) * stp(GB + 0.005, P.y) * stp(1.5, pc);
     MIXM(bw2, GLS * 0.45, 0.05, 0.0)
   } else if (pc < 3.5) {
     // side glass with pillars, D-pillar and the bright window surround
@@ -245,7 +245,7 @@ const GL_REGIONS = `
     float qf = clamp((P.x - QTIP) / (DR - 0.05 - QTIP), 0.0, 1.0), tq = P.x > DR - 0.05 ? 2.0 : 0.93 * pow(qf, 0.4);
     float dp = max(stp(0.0, qx - P.x), stp(tq, t)); MIXM(dp, paintC, 0.4, 0.62) alpha = mix(alpha, 1.0, dp);
     // where the greenhouse turns to face rearward behind the quarter window, it is backlight glass (the backlight wraps the corners)
-    float blw = stp(0.0, -2.1 - P.x) * stp(0.12, -N.x) * stp(1.255, P.y);
+    float blw = stp(0.0, -2.04 - P.x) * stp(0.12, -N.x) * stp(GB, P.y);
     MIXM(blw, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, blw);
     // one continuous bright strip around the whole side window graphic, meeting in the point of the rear quarter window
     float chr = (bnd(t, -1.0, 0.075) + (P.x > DR - 0.05 ? bnd(t, 0.925, 2.0) : bnd(t, tq - 0.07, tq))) * step(P.x, XW - 0.12) * stp(0.0, P.x - QTIP + 0.02);
@@ -265,7 +265,7 @@ const GL_REGIONS = `
       MIXM(sp, BLK, 0.3, 0.0)
       // tinted glass in the falcon-wing roof panels
       // the falcon-wing roof is mostly tinted glass: only a thin rail at each edge and the narrow centre spine are body colour
-      float rgl = bnd(P.x, DR + 0.03, DB - 0.05) * bnd(t, 0.035, 2.0) * stp(0.035, az);
+      float rgl = bnd(P.x, DR + 0.03, DB - 0.05) * stp(0.035, az);
       MIXM(rgl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, rgl);
       float frm = clamp(bnd(P.x, DR - 0.1, DR + 0.035) + bnd(P.x, DB - 0.055, DB + 0.02), 0.0, 1.0) * stp(0.035, az);
       MIXM(frm, BLK, 0.2, 0.0) alpha = mix(alpha, 0.99, frm); // black glass frames at the wing ends (dimmed like the glass)
@@ -273,9 +273,9 @@ const GL_REGIONS = `
     } else {
       // raked backlight down to the ducktail lip
       // large raked backlight: starts just behind the falcon-wing hinge and runs down to the ducktail lip
-      float bl = stp(1.255, P.y) * bnd(t, 0.035, 2.0) * stp(0.0, DR - 0.09 - P.x);
+      float bl = stp(GB, P.y) * stp(0.0, DR - 0.09 - P.x); // whole roof behind the wings is dark glass down to the glass line (rail included)
       MIXM(bl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, bl);
-      MIXM(bnd(P.y, 1.24, 1.255) * stp(0.0, -1.99 - P.x), BLK, 0.1, 0.0)
+      MIXM(bnd(P.y, GB - 0.015, GB) * stp(0.0, -1.99 - P.x), BLK, 0.1, 0.0)
     }
   }
   if (pc > 3.5 && P.x > XW + 0.15 && P.x < 2.35) {
@@ -316,7 +316,7 @@ const GL_REGIONS = `
       float rf = stp(0.72, az) * bnd(P.y, 0.43, 0.462) * stp(0.0, -2.33 - P.x);
       MIXM(rf, vec3(0.45, 0.01, 0.02), 0.15, 0.0) emis += rf * vec3(0.25, 0.0, 0.0) * uTL;
       float rcz = P.y - 0.585; col *= 1.0 + stp(0.3, -N.x) * (0.22 * bnd(rcz, 0.0, 0.007) - 0.28 * bnd(rcz, -0.012, 0.0));
-      float rr = stp(0.3, -N.x); GAP((bnd(az, 0.703, 0.71) * bnd(P.y, 0.64, 1.46) + bnd(P.y, 0.637, 0.644) * stp(0.0, 0.71 - az)) * rr)
+      float rr = stp(0.3, -N.x); GAP((bnd(az, 0.703, 0.71) * bnd(P.y, 0.64, GB - 0.05) + bnd(P.y, 0.637, 0.644) * stp(0.0, 0.71 - az)) * rr)
       MIXM(bnd(P.y, 0.53, 0.545) * stp(0.5, -N.x), paintC * 0.7, 0.5, 0.4)
     }
   }
@@ -336,6 +336,7 @@ function carMat(Ctor, opts, glassMat) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = rgMetal;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += rgEmis;')
       // tinted glass: keep sky reflections from washing the greenhouse out to white
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= 1.0 - rgGl;\n#endif\nmaterial.specularF90 = mix(material.specularF90, 0.25, rgGl);')
       .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - 0.75 * rgGl;\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'mxcar' + (glassMat ? 'g' : 'p');
@@ -458,7 +459,7 @@ export function makeModelX(paint = 'light', hq = true) {
     // bright chrome window surround (DLO) as real tubes: belt line, A-pillar/roof edge, and down to the point of the rear quarter window.
     // Segments ride on the part they belong to: front door, falcon-wing upper panel, or the body.
     { const dlo = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xe4e8ec, roughness: 0.07, metalness: 1 }), 1.7); dlo.name = 'dloChrome';
-      const QT = -2.1, tqf = x => x > DR - 0.05 ? 0.95 : 0.93 * Math.pow(Math.min(1, Math.max(0, (x - QT) / (DR - 0.05 - QT))), 0.4) - 0.035;
+      const QT = -2.06, tqf = x => x > DR - 0.05 ? 0.95 : 0.93 * Math.pow(Math.min(1, Math.max(0, (x - QT) / (DR - 0.05 - QT))), 0.4) - 0.035;
       const XF = XW - 0.12, pts = [];
       for (let i = 0; i <= 60; i++) { const x = QT + (XF - QT) * i / 60; pts.push([x, 0.035]); }
       for (let i = 1; i <= 6; i++) pts.push([XF, 0.035 + (0.95 - 0.035) * i / 6]);
