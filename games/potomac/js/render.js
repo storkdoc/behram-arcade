@@ -6,6 +6,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { W, H, roadWidth, wayName, fromLL, landAt } from './data.js';
 import { hash2, rng, clamp } from './util.js';
 import { addRiverLandmarks } from './landmarks.js';
+import { setCarEnvLevel } from './modelx.js';
 import { treeAtlas, makeTreeSet, treeMaterial } from './trees.js';
 
 export const Q = {
@@ -248,7 +249,7 @@ export class World3D {
     this.glowMat.color.setScalar(0.35 + night * 2.2);
     const key = Math.round(h * 4) + ':' + weather; if (key !== this.envKey && this.r) { this.envKey = key; this.updateEnv(); }
   }
-  updateEnv() { try { if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.r); this.envScene = new THREE.Scene(); this.envSky = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 12), this.skyMat); this.envScene.add(this.envSky); const gnd = new THREE.Mesh(new THREE.CircleGeometry(49, 24).rotateX(-Math.PI / 2).translate(0, -2, 0), new THREE.MeshBasicMaterial({ color: 0x4a4a42 })); this.envScene.add(gnd); this.envGnd = gnd; } this.envGnd.material.color.set('#4a4a42').multiplyScalar(1 - this.u.uNight.value * 0.85); const rt = this.pmrem.fromScene(this.envScene, 0, 0.1, 200); if (this.envRT) this.envRT.dispose(); this.envRT = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 0.3 + 0.45 * (1 - this.u.uNight.value); } catch (e) { } }
+  updateEnv() { try { if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.r); this.envScene = new THREE.Scene(); this.envSky = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 12), this.skyMat); this.envScene.add(this.envSky); const gnd = new THREE.Mesh(new THREE.CircleGeometry(49, 24).rotateX(-Math.PI / 2).translate(0, -2, 0), new THREE.MeshBasicMaterial({ color: 0x4a4a42 })); this.envScene.add(gnd); this.envGnd = gnd; } this.envGnd.material.color.set('#4a4a42').multiplyScalar(1 - this.u.uNight.value * 0.85); const rt = this.pmrem.fromScene(this.envScene, 0, 0.1, 200); if (this.envRT) this.envRT.dispose(); this.envRT = rt; this.scene.environment = rt.texture; this.scene.environmentIntensity = 0.3 + 0.45 * (1 - this.u.uNight.value); setCarEnvLevel(0.12 + 0.88 * (1 - this.u.uNight.value)); } catch (e) { } }
   follow(cam, target, dt) {
     const d = this.lightDir || new THREE.Vector3(0, 1, 0);
     this.sun.position.set(target.x + d.x * 400, target.y + d.y * 400, target.z + d.z * 400); this.sun.target.position.copy(target); this.sun.target.updateMatrixWorld();

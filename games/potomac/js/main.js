@@ -8,7 +8,7 @@ import { UnrealBloomPass } from '../vendor/three/postprocessing/UnrealBloomPass.
 import { OutputPass } from '../vendor/three/postprocessing/OutputPass.js';
 import { W, loadWorld, H, ground, nearRoad, wayName, roadWidth, landAt, waterAt, toLL, fromLL, CLASS_NAMES } from './data.js';
 import { World3D, Q, LANDMARKS } from './render.js';
-import { makeModelX, animModelX, makePerson, animPerson, makeBoat, PAINTS } from './models.js';
+import { makeModelX, animModelX, makePerson, animPerson, makeBoat, PAINTS, setCarEnv } from './models.js';
 import { Car, Walker, Boat, addFootprints, dropFootprints } from './physics.js';
 import { route, Guide, fmtDist, phrase, say, loadSearch, search, placeName, S as SEARCH } from './nav.js';
 import { Audio, STATIONS } from './audio.js';
@@ -43,6 +43,7 @@ async function boot() {
   input = new Input(canvas); input.onAny = () => Audio.init(); PQ.input = input; PQ.Audio = Audio;
   traffic = new Traffic(scene, 60); traffic.setCount({ low: 14, med: 24, high: 36 }[qLevel]); PQ.traffic = traffic;
   // the two Model X SUVs
+  setCarEnv(renderer);
   for (const paint of ['light', 'dark']) { const mesh = makeModelX(paint, qLevel !== 'low'); scene.add(mesh); G.cars.push({ paint, mesh, phys: new Car({ paint }), doors: false, frunk: false }); }
   G.person = makePerson({ top: '#2d5a88' }); scene.add(G.person); G.boatMesh = makeBoat(); G.boatMesh.visible = false; scene.add(G.boatMesh);
   G.headlight = new THREE.SpotLight(0xfff4e0, 0, 90, 0.5, 0.5, 1.2); scene.add(G.headlight); scene.add(G.headlight.target);

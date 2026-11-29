@@ -278,18 +278,43 @@ function makeWheel(paint, hq, rimM, tireM, discM) {
 }
 function mergeG(gs) { const pos = [], nor = [], idx = []; for (const g of gs) { const k = pos.length / 3; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); if (g.index) for (const i of g.index.array) idx.push(k + i); else for (let i = 0; i < g.attributes.position.count; i++) idx.push(k + i); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); o.setIndex(idx); return o; }
 
+// Car-only reflection environment: sky gradient, bright horizon band, overhead and side softbox strips, darker ground.
+// It is applied to the car's own materials (envMap), so the clearcoat shows crisp reflections like a photo
+// without brightening the rest of the world. setCarEnv(renderer) builds it once; setCarEnvLevel scales it for night.
+const CAR_ENV = { tex: null, k: 1, mats: new Set() };
+export function setCarEnv(renderer) {
+  if (CAR_ENV.tex || !renderer) return CAR_ENV.tex;
+  try {
+    const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
+    const bm = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide, toneMapped: false });
+    const sky = new THREE.SphereGeometry(30, 48, 24), col = [], pos = sky.attributes.position, top = new THREE.Color(0x5d86c0), hor = new THREE.Color(0xdfe8f2), gnd = new THREE.Color(0x2c2c2a), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 30; if (y >= 0) c.copy(hor).lerp(top, Math.pow(y, 0.4)).multiplyScalar(y < 0.06 ? 1.1 : 0.55); else c.copy(gnd).lerp(new THREE.Color(0x45433e), Math.max(0, 1 + y * 8)).multiplyScalar(0.6); col.push(c.r, c.g, c.b); }
+    sky.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    es.add(new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false })));
+    for (const z of [-4, 0, 4]) { const st = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.6), bm(0xffffff, 6)); st.rotation.x = Math.PI / 2; st.position.set(0, 14, z); es.add(st); }
+    for (const sd of [1, -1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(18, 4), bm(0xfff6ea, 3.2)); b.position.set(0, 4, sd * 16); es.add(b); const e = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), bm(0xffffff, 2.5)); e.rotation.y = Math.PI / 2; e.position.set(sd * 17, 4, 0); es.add(e); }
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 8), bm(0xfff2d8, 40)); sun.position.set(14, 18, 9); es.add(sun);
+    CAR_ENV.tex = pm.fromScene(es, 0.015, 0.1, 100).texture; pm.dispose();
+    for (const m of CAR_ENV.mats) { m.envMap = CAR_ENV.tex; m.needsUpdate = true; }
+  } catch (e) { console.warn(e); }
+  return CAR_ENV.tex;
+}
+export function setCarEnvLevel(k) { CAR_ENV.k = k; for (const m of CAR_ENV.mats) m.envMapIntensity = (m.userData.envBase || 1) * k; }
+function useCarEnv(m, base) { m.userData.envBase = base; m.envMapIntensity = base * CAR_ENV.k; if (CAR_ENV.tex) m.envMap = CAR_ENV.tex; CAR_ENV.mats.add(m); return m; }
+
 export function makeModelX(paint = 'light', hq = true) {
   const car = new THREE.Group(); car.userData.kind = 'modelx'; car.userData.dims = { ...MX };
   const parts = partCache[hq ? 1 : 0] || (partCache[hq ? 1 : 0] = buildParts(hq));
   const Ctor = hq ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
-  const po = { color: PAINTS[paint].hex, metalness: 0.6, roughness: 0.3, envMapIntensity: 1.3, side: THREE.DoubleSide }; if (hq) Object.assign(po, { clearcoat: 1, clearcoatRoughness: 0.04 });
+  const po = { color: PAINTS[paint].hex, metalness: 0.5, roughness: 0.38, envMapIntensity: 1.0, side: THREE.DoubleSide }; if (hq) Object.assign(po, { clearcoat: 1, clearcoatRoughness: 0.04 });
   const P = carMat(Ctor, po, false); P.name = 'paint';
   const glass = carMat(Ctor, { ...po, transparent: true }, true); glass.name = 'glass';
   const M2 = [P, glass];
-  const black = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 0.45, metalness: 0.2 }); black.name = 'trim';
+  const black = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 0.3, metalness: 0.2 }); black.name = 'trim';
   const well = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.95, side: THREE.DoubleSide });
   const hl = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, emissive: 0xe8f0ff, emissiveIntensity: 0.5, roughness: 0.08, metalness: 0.3 }); hl.name = 'headlamp';
   const tl = new THREE.MeshStandardMaterial({ color: 0x3a0306, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.15 }); tl.name = 'taillamp';
+  useCarEnv(P, 1.0); useCarEnv(glass, 1.2); useCarEnv(black, 1.0); useCarEnv(hl, 1.2); useCarEnv(tl, 1.0);
   car.userData.hl = hl; car.userData.tl = tl; car.userData.paintMat = P; car.userData.carMats = [P, glass];
   const body = new THREE.Mesh(parts.body, M2); body.name = 'body'; car.add(body);
   car.userData.doors = []; car.userData.frontDoors = [];
@@ -329,7 +354,7 @@ export function makeModelX(paint = 'light', hq = true) {
       if (pts.length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.0055, 5, false), hl); m.name = 'drl' + sd; car.add(m); } } }
   { const g = new THREE.BoxGeometry(0.012, 0.012, 0.36); const cm = new THREE.Mesh(g, tl); cm.position.set(-2.43, topProfile(-2.43) - 0.02, 0); car.add(cm); }
   car.userData.wheels = [];
-  const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2 });
+  const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2 }); useCarEnv(rimM, 1.2);
   const tireM = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.88 }); const discM = new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.7, roughness: 0.5 });
   for (const [x, s] of [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]) { const w = new THREE.Group(); w.position.set(x, MX.TR, s * 0.862); const spin = makeWheel(paint, hq, rimM, tireM, discM); if (s < 0) spin.rotation.y = Math.PI; const steerG = new THREE.Group(); steerG.add(spin); w.add(steerG); w.name = 'wheel'; car.add(w); car.userData.wheels.push({ g: w, spin, front: x > 0, side: s }); }
   // interior: white seats in 2-2-2, dash, yoke and a landscape centre screen showing the GPS

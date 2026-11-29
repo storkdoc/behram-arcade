@@ -2,7 +2,7 @@
    frunk, panoramic windshield and a live centre screen; generic original traffic cars; people; boat. */
 import * as THREE from '../vendor/three/three.module.min.js';
 
-export { makeModelX, animModelX, PAINTS, MX } from './modelx.js';
+export { makeModelX, animModelX, PAINTS, MX, setCarEnv, setCarEnvLevel } from './modelx.js';
 // generic original traffic vehicles (merged, vertex coloured, tinted per instance)
 export function trafficGeos() {
   const mk = (parts) => { const pos = [], col = [], idx = []; for (const [g, c] of parts) { const k = pos.length / 3; const p = g.attributes.position.array; for (let i = 0; i < p.length; i++) pos.push(p[i]); const cc = new THREE.Color(c); for (let i = 0; i < p.length / 3; i++) col.push(cc.r, cc.g, cc.b); if (g.index) for (const i of g.index.array) idx.push(k + i); else for (let i = 0; i < p.length / 3; i++) idx.push(k + i); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); o.setIndex(idx); o.computeVertexNormals(); return o; };

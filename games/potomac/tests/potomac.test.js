@@ -111,7 +111,7 @@ let fails = 0, passes = 0; const check = (ok, msg, extra) => { ok ? passes++ : f
     await ev(p, () => PQ.story.paperRoute());
     check(await wait(p, () => PQ.story.st && PQ.story.st.t === 'deliver', null, 10000), 'side job: courier run to real public places', await ev(p, () => PQ.story.current().steps[0].stops.map(s => s.name)));
     for (let k = 0; k < 3; k++) { const before = await ev(p, () => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length); await ev(p, () => { const s = PQ.story.st && PQ.story.st.t === 'deliver' && PQ.story.st.to; if (s) PQ.G.cars[PQ.G.active].phys.place(s.x + 5, s.z, 0); }); await wait(p, n => PQ.log.filter(l => l === 'delivered' || l.startsWith('step:')).length > n, before, 20000); }
-    check(await wait(p, () => PQ.log.some(l => l.startsWith('complete:side')), null, 20000), 'courier run side job completes');
+    check(await wait(p, () => PQ.log.some(l => l.startsWith('complete:side')), null, 20000), 'courier run side job completes', await ev(p, () => ({ log: PQ.log.slice(-8), st: PQ.story.st && { t: PQ.story.st.t, i: PQ.story.st.i, to: PQ.story.st.to && PQ.story.st.to.name, timer: PQ.story.st.timer && Math.round(PQ.story.st.timer) }, car: (c => ({ x: Math.round(c.x), z: Math.round(c.z), v: +Math.hypot(c.vx || 0, c.vz || 0).toFixed(2) }))(PQ.G.cars[PQ.G.active].phys) })));
   });
   await step('boat', async () => {
     await ev(p, () => { PQ.story.cleanupStep(); PQ.story.startMission(5, 2); });
