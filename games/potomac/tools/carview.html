@@ -1,7 +1,7 @@
 <!doctype html><html><body style="margin:0;background:#888"><canvas id="c"></canvas>
 <script type="module">
 import * as THREE from '../vendor/three/three.module.min.js';
-import { makeModelX, animModelX, setCarEnv } from '../js/modelx.js';
+import { makeModelX, animModelX, setCarEnv, setCarEnvLevel } from '../js/modelx.js';
 const q = new URLSearchParams(location.search);
 const CW = +(q.get('w') || 1400), CH = +(q.get('h') || 900); const cv = document.getElementById('c'); cv.width = CW; cv.height = CH;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = q.get('shadow') !== '0';
@@ -10,12 +10,17 @@ try { const pm = new THREE.PMREMGenerator(r); const es = new THREE.Scene(); es.a
 s.add(new THREE.HemisphereLight(0xcfe0ff, 0x554433, 0.45)); const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(5, 10, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; s.add(sun);
 const gnd = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.9 })); gnd.receiveShadow = true; s.add(gnd);
 setCarEnv(r); const car = makeModelX(q.get('paint') || 'light', true); s.add(car);
+// env=0: car reflections off; env=sky: a plain sky-gradient env (no softbox strips) to tell reflections from facets
+if (q.get('env') === '0') setCarEnvLevel(0);
+if (q.get('env') === 'sky') { const pm = new THREE.PMREMGenerator(r), es = new THREE.Scene(); const g = new THREE.SphereGeometry(10, 32, 16); const cols = []; const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i) / 10; const c = y > 0 ? new THREE.Color(0x9fb6d0).lerp(new THREE.Color(0xdde8f4), 1 - y) : new THREE.Color(0x3a3a38); cols.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); const tex = pm.fromScene(es, 0.02).texture; car.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.envMap) m.envMap = tex; }); }
 const st = { doors: q.get('doors') === '1', frunk: q.get('frunk') === '1', speed: 0, steer: 0, lights: true };
 for (let i = 0; i < 200; i++) animModelX(car, 0.05, st);
 const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 35), CW / CH, 0.1, 100);
 const v = (q.get('v') || '6,1.6,6').split(',').map(Number); cam.position.set(...v); if (q.get('up')) cam.up.set(...q.get('up').split(',').map(Number)); const lk = (q.get('look') || '0,0.8,0').split(',').map(Number); cam.lookAt(...lk);
 // photo-matched mode: silhouette mask (car black on white) for overlaying on reference photos
-if (q.get('mask')) { s.background = new THREE.Color(0xffffff); gnd.visible = false; const bm = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }); car.traverse(o => { if (o.name === 'contactShadow') o.visible = false; if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(() => bm) : bm; }); }
+if (q.get('mask') && q.get('mask') !== 'dlo') { s.background = new THREE.Color(0xffffff); gnd.visible = false; const bm = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }); car.traverse(o => { if (o.name === 'contactShadow') o.visible = false; if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(() => bm) : bm; }); }
+// window-surround mask: body white, chrome DLO tubes black (for drawing the DLO onto reference photos)
+if (q.get('mask') === 'dlo') { s.background = new THREE.Color(0xffffff); gnd.visible = false; const wm = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), km = new THREE.MeshBasicMaterial({ color: 0x000000 }); car.traverse(o => { if (o.name === 'contactShadow') o.visible = false; if (o.isMesh) o.material = (o.material && o.material.name === 'dloChrome') ? km : (Array.isArray(o.material) ? o.material.map(() => wm) : wm); }); }
 if (q.get('ortho')) { const oa = CW / CH / (1400 / 900); const oc = new THREE.OrthographicCamera(-3 * oa, 3 * oa, 2.807, -1.05, 0.1, 100); const ov = q.get('ortho'); if (ov === 'front') oc.position.set(20, 0.85, 0); else if (ov === 'rear') oc.position.set(-20, 0.85, 0); else oc.position.set(0, 0.85, 20); oc.lookAt(0, 0.85, 0); window.oc = oc; }
 r.render(s, window.oc || cam); window.done = true;
 </script></body></html>

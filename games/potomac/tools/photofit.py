@@ -20,11 +20,13 @@ def run(ref, c, out, doors=1, paint='dark', mirror=False, rot=0):
     if mirror: R = R.transpose(Image.FLIP_LEFT_RIGHT)
     d = '&doors=1' if doors else ''
     subprocess.run(f"{NP} node shot.js /tmp/pf-mask.png '{cam_q(c, W, H, '&mask=1&shadow=0' + d)}' /tmp/pf-col.png '{cam_q(c, W, H, '&paint=' + paint + '&shadow=0' + d)}'", shell=True, check=True, capture_output=True)
+    subprocess.run(f"{NP} node shot.js /tmp/pf-dlo.png '{cam_q(c, W, H, '&mask=dlo&shadow=0' + d)}'", shell=True, check=True, capture_output=True)
+    dl = np.asarray(Image.open('/tmp/pf-dlo.png').convert('L')) < 128
     m = np.asarray(Image.open('/tmp/pf-mask.png').convert('L')) < 128
     col = Image.open('/tmp/pf-col.png').convert('RGB')
     edge = m ^ np.roll(m, 1, 0) | m ^ np.roll(m, 1, 1)
     blend = Image.composite(Image.blend(R, col, 0.3), R, Image.fromarray((m * 255).astype(np.uint8)))
-    a = np.asarray(blend).copy(); ee = edge | np.roll(edge, 1, 0) | np.roll(edge, 1, 1); a[ee] = [255, 0, 0]
+    a = np.asarray(blend).copy(); ee = edge | np.roll(edge, 1, 0) | np.roll(edge, 1, 1); a[ee] = [255, 0, 0]; a[dl] = [0, 230, 255]
     Image.fromarray(a).save(out)
     return m
 if __name__ == '__main__':

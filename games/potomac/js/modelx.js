@@ -57,7 +57,7 @@ function ring(B, pc, t) {
 }
 function squash(x, z, y) {
   if (x > XP0) { const sp = (x - XP0) / (TIP - XP0), zf = 0.3 + 0.7 * se(sp, 2.5); if (x <= XF0) return [z * zf, y]; const s = (x - XF0) / (TIP - XF0), yC = 0.62; const f = se(s, 4.5 + (3.1 - 4.5) * sstep(yC - 0.2, yC + 0.2, y)); return [z * zf, yC + (y - yC) * f]; }
-  if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.62 - 0.2 * sstep(1.02, 1.45, y) + (0.38 + 0.2 * sstep(1.02, 1.45, y)) * se(sp, 2.7); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; const f = se(s, 3.2 + (2.4 - 3.2) * sstep(yC - 0.25, yC + 0.25, y)); return [z * zf, yC + (y - yC) * f]; }
+  if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.62 - 0.2 * sstep(1.02, 1.45, y) + (0.38 + 0.2 * sstep(1.02, 1.45, y)) * se(sp, 2.7); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; const f = se(s, 3.0 + (6.5 - 3.0) * sstep(1.05, 1.3, y)); return [z * zf, yC + (y - yC) * f]; }
   return [z, y];
 }
 function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); return [x, q[1], q[0]]; }
@@ -126,7 +126,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // top edge follows the actual hood/fender line (found per k in buildDetailParts); th is the full height: big, rounded at the inner end, taller outboard
 export const HL = { phi0: 0.40, phi1: 1.30, th: k => (0.1 + 0.06 * Math.pow(k, 0.9)) * Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, k / 0.07), 2))) * Math.pow(Math.max(0, 1 - Math.pow(k, 12)), 0.3) + 0.006 };
 // tail lamp boomerang in (k 0 inboard on the tailgate .. 1 forward tip on the quarter)
-export const TLs = { psi0: 0.62, psi1: 1.5, yc: k => 1.02 + 0.02 * k + 0.045 * Math.pow(Math.max(0, k - 0.55) / 0.45, 1.5), th: k => (0.08 + 0.09 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.7) * 0.5), 1.1)) * Math.pow(Math.max(0, 1 - Math.pow(k, 6)), 0.45) + 0.004 };
+export const TLs = { psi0: 0.62, psi1: 1.5, yc: k => 1.1 + 0.015 * k + 0.04 * Math.pow(Math.max(0, k - 0.55) / 0.45, 1.5), th: k => (0.08 + 0.09 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.7) * 0.5), 1.1)) * Math.pow(Math.max(0, 1 - Math.pow(k, 6)), 0.45) + 0.004 };
 function buildDetailParts(parts) {
   const ms = [new THREE.Mesh(parts.body, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), new THREE.Mesh(parts.frunk.geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))];
   ms[1].position.set(...parts.frunk.pivot); ms.forEach(m => m.updateMatrixWorld(true));
@@ -157,10 +157,10 @@ function buildDetailParts(parts) {
   const fbox = (z0, z1, y0, y1, h) => shellPart(ms, 6, 2, (u, v) => [V3(4, y0 + (y1 - y0) * v, z0 + (z1 - z0) * u), V3(-1, 0, 0)], () => h);
   out.fPlate = []; for (const g of [fbox(-0.28, 0.28, 0.6, 0.614, 0.01), fbox(-0.28, 0.28, 0.478, 0.49, 0.007), fbox(-0.28, -0.264, 0.49, 0.6, 0.007), fbox(0.264, 0.28, 0.49, 0.6, 0.007)]) if (g) out.fPlate.push(g);
   // slim bright bar across the tailgate joining the lamps
-  out.tbar = []; for (let i = 0; i <= 24; i++) { const z = -0.44 + 0.88 * i / 24; const h = hitBody(ms, V3(-4, 1.01, z), V3(1, 0, 0)); if (h) out.tbar.push(h.p.clone().addScaledVector(h.n, 0.006)); }
+  out.tbar = []; for (let i = 0; i <= 24; i++) { const z = -0.44 + 0.88 * i / 24; const h = hitBody(ms, V3(-4, 1.1, z), V3(1, 0, 0)); if (h) out.tbar.push(h.p.clone().addScaledVector(h.n, 0.006)); }
   // ducktail lip along the bottom edge of the backlight
   { const pos = [], idx = []; const N = 32; let ok = true;
-    for (let i = 0; i <= N; i++) { const z = -0.72 + 1.44 * i / N; const a = hitBody(ms, V3(-4, 1.105, z), V3(1, 0, 0)), b = hitBody(ms, V3(-4, 1.152, z), V3(1, 0, 0)); if (!a || !b) { ok = false; break; }
+    for (let i = 0; i <= N; i++) { const z = -0.72 + 1.44 * i / N; const a = hitBody(ms, V3(-4, 1.215, z), V3(1, 0, 0)), b = hitBody(ms, V3(-4, 1.26, z), V3(1, 0, 0)); if (!a || !b) { ok = false; break; }
       const lift = 1 - Math.pow(Math.abs(z) / 0.8, 4); const tip = b.p.clone().add(V3(-0.018 * lift, 0.006 * lift, 0)); pos.push(a.p.x - 0.001, a.p.y, a.p.z, tip.x, tip.y, tip.z, b.p.x - 0.001, b.p.y + 0.015, b.p.z); }
     if (ok) { for (let i = 0; i < N; i++) { const q = i * 3, r = q + 3; idx.push(q, r, q + 1, r, r + 1, q + 1, q + 1, r + 1, q + 2, r + 1, r + 2, q + 2); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); out.duck = g; } }
@@ -206,7 +206,7 @@ float ych(float x) {
   return Y[6];
 }
 `;
-const C = { DF, DB, DR, XW, XFR, SILL, ARCH_F: MX.FA - RARCH, ARCH_R: MX.RA + RARCH, FAX: MX.FA, RAX: MX.RA, WTR: MX.TR, RARCH, QTIP: -2.06, GB: 1.15 };
+const C = { DF, DB, DR, XW, XFR, SILL, ARCH_F: MX.FA - RARCH, ARCH_R: MX.RA + RARCH, FAX: MX.FA, RAX: MX.RA, WTR: MX.TR, RARCH, QTIP: -2.06, GB: 1.25 };
 const cst = Object.entries(C).map(([k, v]) => `const float ${k} = ${v.toFixed(4)};`).join('\n');
 const GL_REGIONS = `
 {
@@ -389,7 +389,8 @@ export function setCarEnv(renderer) {
     sky.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     es.add(new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false })));
     for (const z of [-4, 0, 4]) { const st = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.6), bm(0xffffff, 6)); st.rotation.x = Math.PI / 2; st.position.set(0, 14, z); es.add(st); }
-    for (const sd of [1, -1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(18, 4), bm(0xfff6ea, 3.2)); b.position.set(0, 4, sd * 16); es.add(b); const e = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), bm(0xffffff, 2.5)); e.rotation.y = Math.PI / 2; e.position.set(sd * 17, 4, 0); es.add(e); }
+    // broad, dim side panels only (the small bright end boxes striped the rounded tail and nose)
+    for (const sd of [1, -1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(30, 7), bm(0xfff6ea, 1.5)); b.position.set(0, 5, sd * 18); es.add(b); }
     const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 8), bm(0xfff2d8, 40)); sun.position.set(14, 18, 9); es.add(sun);
     CAR_ENV.tex = pm.fromScene(es, 0.015, 0.1, 100).texture; pm.dispose();
     for (const m of CAR_ENV.mats) { m.envMap = CAR_ENV.tex; m.needsUpdate = true; }
