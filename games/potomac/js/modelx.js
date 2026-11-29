@@ -19,9 +19,9 @@ const HL = 2.525;
 // profile traced from side-view reference photos of the Model X, rescaled to the published 5.05 m / 1.68 m / 2.96 m
 // (axle-to-nose 0.99 m, axle-to-tail 1.10 m): tall nose, short rising hood, ~24 deg panoramic windshield, long arched roof,
 // high rising beltline, short near-vertical tailgate with a spoiler lip
-const yTop = curve([[2.525, 0.64], [2.515, 0.76], [2.49, 0.85], [2.44, 0.915], [2.34, 0.96], [2.15, 0.99], [1.8, 1.035], [1.4, 1.08], [1.1, 1.115], [0.75, 1.3], [0.33, 1.5], [-0.12, 1.645], [-0.5, 1.68], [-1.0, 1.666], [-1.4, 1.628], [-1.85, 1.545], [-2.2, 1.455], [-2.37, 1.405], [-2.45, 1.37], [-2.495, 1.32], [-2.515, 1.24], [-2.525, 1.12]]);
-const yBot = curve([[2.525, 0.52], [2.515, 0.42], [2.49, 0.35], [2.44, 0.3], [2.3, 0.275], [2.0, 0.25], [-2.0, 0.25], [-2.3, 0.275], [-2.44, 0.31], [-2.5, 0.4], [-2.525, 0.52]]);
-const hwC = curve([[2.525, 0.62], [2.515, 0.75], [2.49, 0.84], [2.44, 0.895], [2.3, 0.925], [2.0, 0.965], [1.535, 0.995], [1.0, 0.985], [0, 0.98], [-1.0, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.2, 0.965], [-2.4, 0.92], [-2.49, 0.85], [-2.515, 0.76], [-2.525, 0.62]]);
+const yTop = curve([[2.525, 0.64], [2.515, 0.76], [2.49, 0.85], [2.44, 0.915], [2.34, 0.96], [2.15, 0.99], [1.8, 1.035], [1.4, 1.08], [1.1, 1.115], [0.75, 1.3], [0.33, 1.5], [-0.12, 1.645], [-0.5, 1.68], [-1.0, 1.666], [-1.4, 1.628], [-1.85, 1.545], [-2.2, 1.455], [-2.37, 1.405], [-2.45, 1.37], [-2.49, 1.33], [-2.508, 1.25], [-2.518, 1.12], [-2.523, 0.98], [-2.525, 0.9]]);
+const yBot = curve([[2.525, 0.52], [2.515, 0.42], [2.49, 0.35], [2.44, 0.3], [2.3, 0.275], [2.0, 0.25], [-2.0, 0.25], [-2.3, 0.275], [-2.44, 0.31], [-2.49, 0.38], [-2.513, 0.47], [-2.522, 0.58], [-2.525, 0.68]]);
+const hwC = curve([[2.525, 0.42], [2.521, 0.62], [2.515, 0.75], [2.49, 0.84], [2.44, 0.895], [2.3, 0.925], [2.0, 0.965], [1.535, 0.995], [1.0, 0.985], [0, 0.98], [-1.0, 0.99], [-1.425, 1.0], [-1.9, 0.99], [-2.2, 0.965], [-2.4, 0.92], [-2.49, 0.85], [-2.51, 0.77], [-2.52, 0.64], [-2.525, 0.45]]);
 const beltC = curve([[2.525, 0.8], [1.3, 1.06], [1.1, 1.07], [-0.19, 1.12], [-1.33, 1.2], [-1.9, 1.26], [-2.3, 1.32], [-2.525, 1.3]]);
 export const MXP = { WB: 1.1, DF: 1.12, DB: -0.19, DR: -1.38, yTop, beltC };
 const WB = 1.1, DF = 1.12, DB = -0.19, DR = -1.38;
@@ -51,8 +51,8 @@ function classify(x, y, z, k, belt) {
   if (x > 2.46 && y > 0.64 && y < 0.685 && az < 0.46 - (y - 0.64) * 2) return ['body', 'black']; // the thin dark 'smile' under the nose cone
   { const hy = 0.8 + (az - 0.5) * 0.16, th = 0.075 - (az - 0.5) * 0.09; if (x > 2.18 && az > 0.5 && az < 0.92 && y > hy - th * 0.35 && y < hy + th) return ['body', y < hy + th * 0.1 && az > 0.56 ? 'hl' : 'black']; } // swept headlamps
   if (x < -2.0 && y > 1.19 && az < 0.72 && k > NA) return ['body', x < -2.43 && y < 1.24 ? 'black' : 'glass']; // tailgate glass
-  if (x < -2.12 && y > 1.1 && y < 1.165 - Math.max(0, -x - 2.4) * 0.3 && az > 0.42) return ['body', 'tl']; // slim wraparound tail lamps at the shoulder
-  if (x < -2.44 && y > 1.12 && y < 1.135 && az <= 0.42) return ['body', 'chrome']; // bright bar across the tailgate
+  { const tb = 1.04 + Math.max(0, x + 2.3) * 0.35, tt = 1.165 - Math.max(0, -x - 2.42) * 0.25; if (x < -2.08 && y > tb && y < tt && az > 0.4) return ['body', y > tt - 0.03 && az < 0.85 ? 'tl' : 'tl']; } // wraparound tail lamps at the shoulder
+  if (x < -2.44 && y > 1.1 && y < 1.122 && az <= 0.4) return ['body', 'chrome']; // bright bar across the tailgate
   if (x < -2.5 && y > 0.72 && y < 0.86 && az < 0.25) return ['body', 'black']; // plate recess
   if (x < -2.4 && y > 0.45 && y < 0.5 && az > 0.6) return ['body', 'tl']; // bumper reflectors
   // bright DLO surround: beltline strip and window frame edge
@@ -79,7 +79,7 @@ function classify(x, y, z, k, belt) {
   return ['body', 'paint'];
 }
 function buildShell(step) {
-  const xs = []; for (let x = HL; x > -HL - 1e-6; x -= step) xs.push(x); if (xs[xs.length - 1] > -HL) xs.push(-HL);
+  const xs = []; for (let x = HL; x > -HL - 1e-6; x -= step) { xs.push(x); if (Math.abs(x) > 2.47) for (let j = 1; j < 4; j++) { const xx = x - step * j / 4; if (Math.abs(xx) > 2.47) xs.push(xx); } } if (xs[xs.length - 1] > -HL) xs.push(-HL);
   const NR = 2 * R; const pos = new Float32Array(xs.length * (NR + 1) * 3); const secs = [];
   xs.forEach((x, i) => { const s = sec(x); secs.push(s); for (let k = 0; k <= NR; k++) { const kk = k <= R ? k : NR - k; let [z, y] = ringPt(s, kk); if (k > R) z = -z;
       let px = x; if (kk >= 3) for (const [wx] of WHEELS) { const d = Math.hypot(x - wx, y - MX.TR); if (d < RA) { if (y >= MX.TR) { px = wx + (x - wx) * RA / Math.max(d, 1e-4); y = MX.TR + (y - MX.TR) * RA / Math.max(d, 1e-4); } else px = wx + (x >= wx ? 1 : -1) * Math.sqrt(RA * RA - (y - MX.TR) ** 2); } }
@@ -131,9 +131,9 @@ export function makeModelX(paint = 'light', hq = true) {
   const step = hq ? 0.0125 : 0.03; const parts = shellCache[step] || (shellCache[step] = buildShell(step));
   const P = hq ? new THREE.MeshPhysicalMaterial({ color: PAINTS[paint].hex, metalness: 0.62, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.25, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: PAINTS[paint].hex, metalness: 0.6, roughness: 0.3, side: THREE.DoubleSide });
   P.name = 'paint';
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x06090c, metalness: 0.1, roughness: 0.02, transparent: true, opacity: 0.9, clearcoat: hq ? 1 : 0, envMapIntensity: 1.6, side: THREE.DoubleSide }); glass.name = 'glass';
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x030405, metalness: 0.35, roughness: 0.04, transparent: true, opacity: 0.965, clearcoat: hq ? 1 : 0, envMapIntensity: 1.9, side: THREE.DoubleSide }); glass.name = 'glass';
   const black = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 0.5, metalness: 0.2 }); black.name = 'trim';
-  const gapM = new THREE.MeshBasicMaterial({ color: 0x050506 });
+  const gapM = new THREE.MeshStandardMaterial({ color: new THREE.Color(PAINTS[paint].hex).multiplyScalar(0.35), roughness: 0.6 });
   const well = new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: 0.95, side: THREE.DoubleSide });
   const hl = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, emissive: 0xe8f0ff, emissiveIntensity: 0.5, roughness: 0.08, metalness: 0.3 }); hl.name = 'headlamp';
   const tl = new THREE.MeshStandardMaterial({ color: 0x3a0306, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.15 }); tl.name = 'taillamp';
@@ -153,6 +153,9 @@ export function makeModelX(paint = 'light', hq = true) {
   }
   // frunk
   { const fx = WB + 0.03, fy = yTop(WB + 0.03) - 0.02; const fr = new THREE.Group(); fr.position.set(fx, fy, 0); fr.name = 'frunk'; addPart(fr, 'frunk', [fx, fy, 0]); car.add(fr); car.userData.frunk = { g: fr, open: 0 }; }
+  // tailgate spoiler: a thin aerofoil lip at the top of the rear glass (paint on top, dark underside)
+  { const sp = new THREE.Shape(); sp.moveTo(0.06, 0); sp.quadraticCurveTo(0, 0.03, -0.13, 0.012); sp.lineTo(-0.13, -0.004); sp.quadraticCurveTo(-0.02, 0.0, 0.06, -0.02); sp.closePath();
+    const sg = new THREE.ExtrudeGeometry(sp, { depth: 1.34, bevelEnabled: false, curveSegments: 6 }); sg.translate(0, 0, -0.67); const spm = new THREE.Mesh(sg, P); spm.position.set(-2.43, yTop(-2.43) - 0.005, 0); spm.name = 'spoiler'; car.add(spm); }
   // wheel-well liners
   for (const [x, s] of WHEELS) { const lg = new THREE.CylinderGeometry(RA - 0.01, RA - 0.01, 0.42, 24, 1, true, -Math.PI / 2 - 0.9, Math.PI + 1.8).rotateX(Math.PI / 2); const l = new THREE.Mesh(lg, well); l.position.set(x, MX.TR, s * 0.8); car.add(l); }
   // mirrors
