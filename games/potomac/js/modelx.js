@@ -306,6 +306,12 @@ export function makeModelX(paint = 'light', hq = true) {
   }
   for (const lp of parts.lips) if (!lp.door) car.add(lipMesh(lp.pts));
   { const fr = new THREE.Group(); fr.position.set(...parts.frunk.pivot); fr.name = 'frunk'; fr.add(new THREE.Mesh(parts.frunk.geo, M2)); car.add(fr); car.userData.frunk = { g: fr, open: 0 }; }
+  // door-opening structure: roof spine the wings hinge on, B and C pillar jambs and the sills, so the open body is not hollow
+  { const spine = new THREE.Mesh(new THREE.BoxGeometry(DB - DR + 0.04, 0.035, 0.12), black); spine.position.set((DB + DR) / 2, topProfile((DB + DR) / 2) - 0.03, 0); spine.name = 'roofSpine'; car.add(spine);
+    for (const s of [1, -1]) {
+      for (const [x, w] of [[DB - 0.045, 0.09], [DR + 0.03, 0.06]]) { const yb = SILL + 0.02, yt = topProfile(x) - 0.06, zb = 0.9, zt = 0.66; const post = new THREE.Mesh(new THREE.BoxGeometry(w, Math.hypot(yt - yb, zb - zt), 0.07), black); post.position.set(x, (yb + yt) / 2, s * (zb + zt) / 2); post.rotation.x = s * Math.atan2(zb - zt, yt - yb); car.add(post); }
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(DB - DR, 0.07, 0.16), black); sill.position.set((DB + DR) / 2, SILL + 0.02, s * 0.86); car.add(sill);
+    } }
   // wheel wells
   for (const ax of ARCHES) for (const s of [1, -1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(RARCH - 0.004, RARCH - 0.004, 0.44, hq ? 32 : 14, 1, true, Math.PI / 2 - 0.25, Math.PI + 0.5).rotateX(Math.PI / 2), well); w.position.set(ax, MX.TR, s * 0.78); car.add(w); const ln = new THREE.Mesh(new THREE.CircleGeometry(RARCH, hq ? 32 : 14, -0.3, Math.PI + 0.6), well); ln.position.set(ax, MX.TR, s * 0.58); car.add(ln); }
   // mirrors: body-colour caps on short black stalks at the front corner of the door glass
@@ -341,7 +347,7 @@ export function makeModelX(paint = 'light', hq = true) {
 function sideZAt(x, y) { return sideZ(x, y); }
 export function animModelX(car, dt, st) {
   const k = Math.min(1, dt * 1.8);
-  for (const d of car.userData.doors) { d.open += ((st.doors ? 1 : 0) - d.open) * k; const e = d.open * d.open * (3 - 2 * d.open); d.g.rotation.x = -d.side * e * 1.45; d.low.rotation.x = d.side * Math.max(0, e - 0.15) * 1.2; }
+  for (const d of car.userData.doors) { d.open += ((st.doors ? 1 : 0) - d.open) * k; const e = d.open * d.open * (3 - 2 * d.open); d.g.rotation.x = -d.side * e * 1.18; d.low.rotation.x = d.side * e * 1.42; }
   for (const d of car.userData.frontDoors || []) { d.open += ((st.doors ? 1 : 0) - d.open) * k; d.g.rotation.y = d.side * d.open * 0.95; }
   const f = car.userData.frunk; f.open += ((st.frunk ? 1 : 0) - f.open) * Math.min(1, dt * 2.5); f.g.rotation.z = f.open * 0.95;
   for (const w of car.userData.wheels) { w.spin.rotation.z -= w.side * (st.speed || 0) * dt / MX.TR; if (w.front) w.g.rotation.y = (st.steer || 0) * 0.5; }
