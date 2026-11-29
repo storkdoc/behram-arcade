@@ -265,6 +265,7 @@ const GL_REGIONS = `
       // the falcon-wing roof is mostly tinted glass: only a thin rail at each edge and the narrow centre spine are body colour
       float rgl = bnd(P.x, DR + 0.03, DB - 0.05) * bnd(t, 0.035, 2.0) * stp(0.035, az);
       MIXM(rgl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, rgl);
+      MIXM((bnd(P.x, DR - 0.012, DR + 0.03) + bnd(P.x, DB - 0.05, DB + 0.012)) * stp(0.035, az), BLK, 0.12, 0.0) // black glass frames at the wing ends
       GAP(bnd(t, -1.0, 0.012) * bnd(P.x, DR, DB) + bnd(P.x, DR - 0.003, DR + 0.003) + bnd(P.x, DB - 0.033, DB - 0.027))
     } else {
       // raked backlight down to the ducktail lip
