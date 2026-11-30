@@ -77,13 +77,15 @@ function squash(x, z, y) {
 // with the body and the housing/projectors sit inside a real recess; a small valley lets the hood dip between the lamps
 const HLD = 0.045;
 function hlMask(x, y, az) {
-  if (x < 1.86) return 0; const phi = Math.atan2(az, Math.max(x - 1.75, 1e-3)), k = (phi - 0.38) / (1.42 - 0.38); if (k < -0.06 || k > 1.04) return 0;
-  const kc = Math.min(1, Math.max(0, k)), th = HL.th(kc), yt = 0.765 + 0.1 * Math.pow(kc, 1.3), yb = yt - th;
-  return sstep(-0.06, 0.05, k) * (1 - sstep(0.94, 1.04, k)) * sstep(yb - 0.008, yb + 0.03, y) * (1 - sstep(yt - 0.03, yt + 0.006, y));
+  if (x < 1.86) return 0; const phi = Math.atan2(az, Math.max(x - 1.75, 1e-3)), k = (phi - HL.phi0) / (HL.phi1 - HL.phi0); if (k < -0.06 || k > 1.04) return 0;
+  // rounded inner end: top and bottom close in on an ellipse over the last ~0.18 of k
+  const kc = Math.min(1, Math.max(0, k)), th = HL.th(kc), e = Math.sqrt(Math.max(0, 1 - Math.pow((0.12 - Math.min(k, 0.12)) / 0.18, 2))), yc = hlYt(phi) - 0.5 * th, yt = yc + 0.5 * th * e, yb = yc - 0.5 * th * e;
+  if (e <= 0) return 0;
+  return (1 - sstep(0.94, 1.04, k)) * sstep(yb - 0.006, yb + 0.014, y) * (1 - sstep(yt - 0.016, yt + 0.004, y));
 }
 function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); let xx = x;
   if (x > 1.86) { const az = Math.abs(q[0]), m = hlMask(x, q[1], az); if (m > 0) { const phi = Math.atan2(az, Math.max(x - 1.75, 1e-3)); xx -= HLD * m * Math.cos(phi); q[0] -= Math.sign(q[0]) * HLD * m * Math.sin(phi); }
-    if (pc === 4) q[1] -= 0.034 * sstep(1.9, 2.2, x) * (1 - sstep(0.1, 0.27, az)); } if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2); } return [xx, q[1], q[0]]; }
+    if (pc === 4) q[1] -= 0.018 * sstep(1.95, 2.3, x) * (1 - sstep(0.06, 0.26, az)); } if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2); } return [xx, q[1], q[0]]; }
 // analytic-quality normal by central differences on the surface (one-sided at the ends)
 function SN(x, pc, t) {
   const e = 1e-4, xa = Math.min(TIP, x + e), xb = Math.max(TAIL, x - e);
@@ -148,7 +150,10 @@ function shellPart(meshes, nu, nv, ray, off) {
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // headlamp shape in (k along the lamp 0 inboard .. 1 outboard on the fender, v across 0 lower .. 1 upper)
 // top edge follows the actual hood/fender line (found per k in buildDetailParts); th is the full height: big, rounded at the inner end, taller outboard
-export const HL = { phi0: 0.38, phi1: 1.42, th: k => (0.13 + 0.08 * Math.pow(k, 0.9)) * Math.pow(Math.max(0, 1 - Math.pow(k, 12)), 0.3) + 0.006,
+// lamp top as a function of plan angle (unchanged from the earlier lamp so the top keeps tracking the fender)
+const hlYt = phi => 0.765 + 0.1 * Math.pow(Math.min(1, Math.max(0, (phi - 0.38) / 1.04)), 1.3);
+// inner end moved outboard (photo: the black shield starts there), outer end wraps a little further onto the side
+export const HL = { phi0: 0.62, phi1: 1.5, th: k => (0.022 + 0.1 * Math.pow(k, 1.1)) * (1 - 0.55 * sstep(0.76, 1, k)) * Math.pow(Math.max(0, 1 - Math.pow(k, 12)), 0.3) + 0.006,
   // rounded (never pointed) inner end: the end column keeps ~60% of the height and the corners round off
   cap: k => 0.6 + 0.4 * Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, k / 0.08), 2))) };
 // tail lamp boomerang in (k 0 inboard on the tailgate .. 1 forward tip on the quarter)
@@ -162,16 +167,15 @@ function buildDetailParts(parts) {
   for (const sd of [1, -1]) {
     const topC = new Map();
     const hlTop = k => { const key = Math.round(k * 2000); if (topC.has(key)) return topC.get(key); const ph = HL.phi0 + (HL.phi1 - HL.phi0) * k, d = V3(Math.cos(ph), 0, sd * Math.sin(ph));
-      const h = hitBody(ms, V3(1.75, 0.76, 0).addScaledVector(d, 2.5), d.clone().negate()); const xh = h ? h.p.x + HLD * hlMask(h.p.x, h.p.y, Math.abs(h.p.z)) * Math.cos(ph) : 2.3; /* undo the pocket so the lamp top follows the undeformed fender line */ const yt = Math.min(0.765 + 0.1 * Math.pow(k, 1.3), Math.max(0.77, S(Math.min(TIP - 0.01, xh), 2, 1)[1] + 0.01)); topC.set(key, yt); return yt; };
+      const h = hitBody(ms, V3(1.75, 0.76, 0).addScaledVector(d, 2.5), d.clone().negate()); const xh = h ? h.p.x + HLD * hlMask(h.p.x, h.p.y, Math.abs(h.p.z)) * Math.cos(ph) : 2.3; /* undo the pocket so the lamp top follows the undeformed fender line */ const yt = Math.min(hlYt(ph), Math.max(0.77, S(Math.min(TIP - 0.01, xh), 2, 1)[1] + 0.01)); topC.set(key, yt); return yt; };
     const hray = (k, v, dy = 0) => { const ph = HL.phi0 + (HL.phi1 - HL.phi0) * k, y = hlTop(k) - 0.5 * HL.th(k) + (v - 0.5) * HL.th(k) * HL.cap(k) + dy, d = V3(Math.cos(ph), 0, sd * Math.sin(ph)); return [V3(1.75, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
     const rec = (k, v) => { const [o, d] = hray(k, v); const h = hitBody(ms, o, d); return h ? HLD * hlMask(h.p.x, h.p.y, Math.abs(h.p.z)) : 0; };
-    out['hlCover' + sd] = shellPart(ms, 28, 6, hray, (k, v) => rec(k, v) + 0.003 + 0.004 * Math.sin(Math.PI * v) * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.04))); // clear cover bulging over the whole lamp height
-    // body-colour brow along the top of the lamp: the hood/fender edge overhangs the housing so the lamp reads as cut into the body
-    out['hlLid' + sd] = shellPart(ms, 28, 2, (k, v) => hray(0.08 + 0.92 * k, 0.9 + 0.1 * v), (k, v) => rec(0.08 + 0.92 * k, 0.9 + 0.1 * v) + 0.002 + 0.006 * v); // starts clear of the hood valley (no crumple at the inner end)
+    out['hlCover' + sd] = shellPart(ms, 28, 6, hray, (k, v) => rec(k, v) + 0.002 + 0.002 * Math.sin(Math.PI * v) * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.04))); // clear cover bulging over the whole lamp height
+    // (no separate brow mesh: the pocket's own top edge is the body-colour brow)
     out['hlHouse' + sd] = shellPart(ms, 28, 4, (k, v) => hray(k, 0.08 + 0.84 * v), () => 0.003);
-    const proj = []; for (const k of [0.3, 0.55]) { const [o, d] = hray(k, 0.45); const h = hitBody(ms, o, d); if (h) proj.push({ p: h.p.clone().addScaledVector(h.n, 0.004), n: h.n.clone(), r: 0.022 + 0.004 * k }); }
+    const proj = []; for (const k of [0.3, 0.55]) { const [o, d] = hray(k, 0.4); const h = hitBody(ms, o, d); if (h) proj.push({ p: h.p.clone().addScaledVector(h.n, 0.004), n: h.n.clone(), r: 0.0125 + 0.003 * k }); }
     out['hlProj' + sd] = proj;
-    const drl = []; for (let i = 0; i <= 30; i++) { const k = 0.07 + 0.88 * i / 30; const [o, d] = hray(k, 0.84); const h = hitBody(ms, o, d); if (h) drl.push(h.p.clone().addScaledVector(d, -Math.max(0.006, rec(k, 0.84) - 0.012))); }
+    const drl = []; for (let i = 0; i <= 30; i++) { const k = 0.12 + 0.83 * i / 30; const [o, d] = hray(k, 0.84); const h = hitBody(ms, o, d); if (h) drl.push(h.p.clone().addScaledVector(d, -Math.max(0.006, rec(k, 0.84) - 0.012))); }
     for (let it = 0; it < 3; it++) for (let i = 1; i < drl.length - 1; i++) drl[i] = drl[i - 1].clone().add(drl[i + 1]).multiplyScalar(0.25).addScaledVector(drl[i], 0.5);
     out['hlDrl' + sd] = drl;
     const tray = (k, v) => { const ps = TLs.psi0 + (TLs.psi1 - TLs.psi0) * k, y = TLs.yc(k) + (v - 0.5) * TLs.th(k), d = V3(-Math.cos(ps), 0, sd * Math.sin(ps)); return [V3(-2.02, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
@@ -195,7 +199,7 @@ function buildDetailParts(parts) {
     for (let i = 0; i <= N; i++) { const t = i / N; const E = S(XTE, 4, t), U = S(XTE + 0.06, 4, t), F = S(XTE - 0.006, 4, t);
       const d = [E[0] - U[0], E[1] - U[1]], l = Math.hypot(d[0], d[1]); d[0] /= l; d[1] /= l;
       const w = Math.pow(Math.min(1, t / 0.12), 0.5); // tapers out where the crown meets the side glass (t=0), full at the centre (t=1)
-      rows.push([[U[0] - 0.02 * d[0], U[1] + 0.001, U[2]], [E[0] + 0.03 * d[0] * w, E[1] + (0.03 * d[1] + 0.012) * w, E[2]], [F[0] - 0.002, F[1] - 0.012 * w, F[2]]]); }
+      rows.push([[U[0] - 0.02 * d[0], U[1] + 0.001, U[2]], [E[0] + 0.03 * d[0] * w, E[1] + (0.03 * d[1] + 0.004) * w, E[2]], [F[0] - 0.002, F[1] - 0.012 * w, F[2]]]); }
     for (const sd of [1, -1]) { const k0 = pos.length / 3; for (const r of rows) for (const q of r) pos.push(q[0], q[1], sd * q[2]);
       for (let i = 0; i < N; i++) { const q = k0 + i * 3, r = q + 3; idx.push(q, r, q + 1, r, r + 1, q + 1, q + 1, r + 1, q + 2, r + 1, r + 2, q + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); out.duck = g; out.duckY = rows.map(r => r[1][1]); }
@@ -339,12 +343,13 @@ const GL_REGIONS = `
       // swept headlamps sitting under the hood/fender line, thin inboard, deeper where they wrap round the corner onto the fender
       // the headlamps themselves are 3D parts (housing, projectors, light guide, clear cover)
       // closed nose: gloss-black panel between the lamps, its lower edge dipping to a shallow V at the centre
-      float vb = 0.63 + 0.012 * (phi / 0.45) * (phi / 0.45), bar = bnd(P.y, vb, 0.765) * stp(0.0, 0.43 - phi);
+      float vb = 0.712 + 0.008 * (phi / 0.53) * (phi / 0.53) + 0.04 * smoothstep(0.4, 0.53, phi), bar = bnd(P.y, vb, 0.765) * stp(0.0, 0.53 - phi);
       MIXM(bar, vec3(0.004), 0.14, 0.0) rgGlB = max(rgGlB, bar);
-      MIXM(bnd(P.y, vb - 0.011, vb) * stp(0.0, 0.43 - phi), CHR * 1.1, 0.08, 1.0)
+      MIXM(bnd(P.y, vb - 0.006, vb) * stp(0.0, 0.53 - phi), CHR * 0.9, 0.1, 1.0)
       // headlamp pocket: a dark shut-line just outside the lamp outline so the lamp reads as cut into the fender/bumper
-      { float k = (phi - 0.38) / (1.42 - 0.38); float kc = clamp(k, 0.0, 1.0); float th = (0.13 + 0.08 * pow(kc, 0.9)) * pow(max(0.0, 1.0 - pow(kc, 12.0)), 0.3) + 0.006;
-        float yt = 0.765 + 0.1 * pow(kc, 1.3), yb = yt - th; float ins = bnd(k, -0.05, 1.03) * bnd(P.y, yb - 0.018, yt + 0.006);
+      { float k = (phi - 0.62) / (1.5 - 0.62); float kc = clamp(k, 0.0, 1.0); float th = (0.022 + 0.1 * pow(kc, 1.1)) * (1.0 - 0.55 * smoothstep(0.76, 1.0, kc)) * pow(max(0.0, 1.0 - pow(kc, 12.0)), 0.3) + 0.006;
+        float e = sqrt(max(0.0, 1.0 - pow((0.12 - min(k, 0.12)) / 0.18, 2.0))); float yc = 0.765 + 0.1 * pow(clamp((phi - 0.38) / 1.04, 0.0, 1.0), 1.3) - 0.5 * th; float yt = yc + 0.5 * th * e, yb = yc - 0.5 * th * e;
+        float ins = step(0.001, e) * (1.0 - stp(1.03, k)) * bnd(P.y, yb - 0.008, yt + 0.005);
         float inner = bnd(k, 0.0, 0.995) * bnd(P.y, yb, yt - 0.002);
         float hp_ = ins * stp(0.0, P.x - 1.86); MIXM(hp_, vec3(0.006), 0.65, 0.0) rgGlB = max(rgGlB, hp_); }
       // bumper crease running round the front under the lamps and nose panel
@@ -501,8 +506,8 @@ export function makeModelX(paint = 'light', hq = true) {
   { const D = parts.detail || (parts.detail = buildDetailParts(parts));
     const PP = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 1.0); PP.name = 'paintPlain';
     // ducktail lip: same body colour but a satin finish so its upward face doesn't flash a chrome-like sky streak
-    const PD = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 0.45); PD.name = 'paintLip'; PD.color.setHex(0x07090b); PD.roughness = 0.5; PD.envMapIntensity = 0.15; if ('clearcoat' in PD) { PD.clearcoat = 0.0; }
-    const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.06, depthWrite: false, clearcoat: 0.5, clearcoatRoughness: 0.02, side: THREE.DoubleSide }), 0.6); cover.name = 'lampCover';
+    const PD = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 0.12); PD.name = 'paintLip'; PD.roughness = 0.62; if ('clearcoat' in PD) { PD.clearcoat = 0.0; }
+    const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.05, depthWrite: false, clearcoat: 0.0, clearcoatRoughness: 0.02, side: THREE.DoubleSide }), 0.3); cover.name = 'lampCover';
     const house = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide }), 0.8); // dark lamp interior
     const reflM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xc4cad2, roughness: 0.2, metalness: 1.0, side: THREE.DoubleSide }), 1.2); reflM.name = 'reflector';
     const chromeM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.12, metalness: 1 }), 1.4);
@@ -512,10 +517,9 @@ export function makeModelX(paint = 'light', hq = true) {
     for (const sd of [1, -1]) {
       for (const q of D['hlProj' + sd]) { const g = new THREE.Group(); g.position.copy(q.p); g.lookAt(q.p.clone().add(q.n));
         // 3D reflector cup opening outwards from the back of the pocket, lens sitting inside it (no chrome ring on the surface)
-        const cup = []; for (let i = 0; i <= 8; i++) { const u = i / 8; cup.push(new THREE.Vector2(q.r * (0.75 + 1.05 * Math.sqrt(u)), 0.024 * u)); }
+        const cup = []; for (let i = 0; i <= 8; i++) { const u = i / 8; cup.push(new THREE.Vector2(q.r * (0.8 + 0.7 * Math.sqrt(u)), 0.02 * u)); }
         const bowl = new THREE.Mesh(new THREE.LatheGeometry(cup, 24).rotateX(Math.PI / 2), reflM); g.add(bowl);
         const lens = new THREE.Mesh(new THREE.SphereGeometry(q.r * 0.82, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), projM); lens.scale.z = 0.5; lens.position.z = 0.006; g.add(lens); car.add(g); }
-      if (D['hlLid' + sd]) { const m = new THREE.Mesh(D['hlLid' + sd], PP); m.name = 'hlBrow' + sd; car.add(m); }
       if (D['hlDrl' + sd].length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D['hlDrl' + sd], false, 'centripetal'), 40, 0.003, 5, false), hl); m.name = 'drl' + sd; car.add(m); }
       if (D['hlCover' + sd]) { const m = new THREE.Mesh(D['hlCover' + sd], cover); m.name = 'headlamp' + sd; m.renderOrder = 2; car.add(m); }
       if (D['tl' + sd]) { const m = new THREE.Mesh(D['tl' + sd], tlg); m.name = 'taillamp' + sd; car.add(m); }
