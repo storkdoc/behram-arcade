@@ -513,7 +513,8 @@ export function makeModelX(paint = 'light', hq = true) {
   const hl = new THREE.MeshStandardMaterial({ color: 0x6c737b, emissive: 0xe8f0ff, emissiveIntensity: 0.05, roughness: 0.3, metalness: 0.2 }); hl.name = 'headlamp'; // light guide: barely visible by day
   const tl = new THREE.MeshStandardMaterial({ color: 0x3a0306, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.15 }); tl.name = 'taillampTube';
   useCarEnv(P, PAINTS[paint].env); // per-paint reflection level: the dark metallic needs more env to show the sky like the 2019 photo
-  useCarEnv(glass, 1.0); useCarEnv(black, 1.0); useCarEnv(hl, 1.2); useCarEnv(tl, 1.0);
+  // glass, trim and lamps stay on the scene environment (as since 23aad17): the car env's overhead strips blotch the windshield in-game
+  // useCarEnv(glass, 1.0); useCarEnv(black, 1.0); useCarEnv(hl, 1.2); useCarEnv(tl, 1.0);
   car.userData.hl = hl; car.userData.tl = tl; car.userData.paintMat = P; car.userData.carMats = [P, glass];
   const body = new THREE.Mesh(parts.body, M2); body.name = 'body'; car.add(body);
   car.userData.doors = []; car.userData.frontDoors = [];
