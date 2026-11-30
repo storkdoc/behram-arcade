@@ -279,7 +279,7 @@ const GL_REGIONS = `
   #define GAP(m) MIXM(m, paintC * 0.08, 0.8, 0.0)
   if (pc < 0.5) {
     float lowb = max(1.0 - stp(0.35, P.y), bnd(P.x, ARCH_R + 0.02, ARCH_F - 0.02));
-    MIXM(lowb, vec3(0.022), 0.45, 0.1)
+    MIXM(lowb, vec3(0.018), 0.88, 0.0) // matte black rocker / underbody plastic
     if (P.x < -2.3) MIXM(bnd(P.y, 0.42, 0.46) * stp(0.7, az), vec3(0.08, 0.0, 0.005), 0.3, 0.0)
   } else if (pc < 2.5) {
     float side = stp(SILL + 0.005, P.y);
@@ -292,7 +292,7 @@ const GL_REGIONS = `
     col *= 1.0 + sideOn * bnd(P.x, ARCH_R + 0.05, ARCH_F - 0.05) * (-0.22 * bnd(dl, 0.0, 0.007) + 0.1 * bnd(dl, -0.05, 0.0));
     // black plastic wheel-arch cladding ring
     float ra = min(length(vec2(P.x - FAX, P.y - WTR)), length(vec2(P.x - RAX, P.y - WTR)));
-    MIXM(bnd(ra, RARCH - 0.01, RARCH + 0.05) * stp(0.5, az / 1.0) * stp(0.2, abs(N.z)), vec3(0.03, 0.031, 0.033), 0.6, 0.0)
+    MIXM(bnd(ra, RARCH - 0.01, RARCH + 0.045) * stp(0.5, az / 1.0) * stp(0.2, abs(N.z)), vec3(0.018, 0.019, 0.02), 0.9, 0.0)
     GAP((bnd(P.x, DF - 0.0045, DF + 0.0045) + bnd(P.x, DB - 0.0045, DB + 0.0045) + bnd(P.x, DR - 0.0045, DR + 0.0045)) * side * step(P.x, XW))
     GAP(bnd(P.y, SILL, SILL + 0.005) * bnd(P.x, DR, DF))
     // flush door handles
@@ -494,8 +494,10 @@ export function makeModelX(paint = 'light', hq = true) {
   car.userData.hl = hl; car.userData.tl = tl; car.userData.paintMat = P; car.userData.carMats = [P, glass];
   const body = new THREE.Mesh(parts.body, M2); body.name = 'body'; car.add(body);
   car.userData.doors = []; car.userData.frontDoors = [];
-  const lipR = hq ? 0.016 : 0.015;
-  const lipMesh = (pts, off) => { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), hq ? 48 : 20, lipR, hq ? 8 : 5, false); if (off) g.translate(-off[0], -off[1], -off[2]); return new THREE.Mesh(g, black); };
+  const lipR = hq ? 0.02 : 0.018;
+  // matte black textured-plastic arch lips (stand ~2 cm proud of the body), not a glossy grey ring
+  const clad = new THREE.MeshStandardMaterial({ color: 0x111213, roughness: 0.88, metalness: 0.0 }); clad.name = 'cladding';
+  const lipMesh = (pts, off) => { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), hq ? 48 : 20, lipR, hq ? 8 : 5, false); if (off) g.translate(-off[0], -off[1], -off[2]); return new THREE.Mesh(g, clad); };
   for (const side of [1, -1]) {
     const f = parts['fd' + side]; const h = new THREE.Group(); h.position.set(...f.pivot); h.name = 'frontDoor' + side; h.add(new THREE.Mesh(f.geo, M2)); car.add(h); car.userData.frontDoors.push({ g: h, side, open: 0 });
     const u = parts['fu' + side], l = parts['fl' + side];
