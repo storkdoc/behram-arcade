@@ -188,7 +188,10 @@ function buildDetailParts(parts) {
     out['hlCover' + sd] = shellPart(ms, 56, 6, hray, (k, v) => rec(k, v) + 0.002 + 0.002 * Math.sin(Math.PI * v) * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.04))); // clear cover bulging over the whole lamp height
     // (no separate brow mesh: the pocket's own top edge is the body-colour brow)
     // housing: silver along the bottom and the outer end, a smoked inner chamber above it holding the projectors (2019 photo)
-    out['hlHouse' + sd] = shellPart(ms, 56, 12, (k, v) => hray(k, 0.08 + 0.84 * v), () => 0.003, (k, v) => k < 0.96 && 0.08 + 0.84 * v > 0.34 + 1.6 * Math.max(0, k - 0.62));
+    out['hlHouse' + sd] = shellPart(ms, 72, 6, (k, v) => hray(k, 0.08 + 0.84 * v), () => 0.003);
+    // smoked chamber as its own smooth-edged layer (a per-cell split stair-stepped along the diagonal)
+    const vlo = k => Math.min(0.9, 0.34 + 1.6 * Math.max(0, k - 0.62));
+    out['hlSmoke' + sd] = shellPart(ms, 72, 4, (k, v) => { const kk = k * 0.9; return hray(kk, vlo(kk) + (0.92 - vlo(kk)) * v); }, () => 0.0036);
     const proj = []; for (const k of [0.3, 0.55]) { const [o, d] = hray(k, 0.4); const h = hitBody(ms, o, d); if (h) proj.push({ p: h.p.clone().addScaledVector(h.n, 0.004), n: h.n.clone(), r: 0.0125 + 0.003 * k }); }
     out['hlProj' + sd] = proj;
     const drl = []; for (let i = 0; i <= 30; i++) { const k = 0.12 + 0.83 * i / 30; const [o, d] = hray(k, 0.84); const h = hitBody(ms, o, d); if (h) drl.push(h.p.clone().addScaledVector(d, -Math.max(0.006, rec(k, 0.84) - 0.012))); }
@@ -559,7 +562,8 @@ export function makeModelX(paint = 'light', hq = true) {
         const bowl = new THREE.Mesh(new THREE.LatheGeometry(cup, 24).rotateX(Math.PI / 2), cupM); g.add(bowl);
         const lens = new THREE.Mesh(new THREE.SphereGeometry(q.r * 0.7, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), projM); lens.scale.z = 0.22; lens.position.z = 0.006; g.add(lens); car.add(g); }
       if (D['hlDrl' + sd].length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D['hlDrl' + sd], false, 'centripetal'), 40, 0.003, 5, false), hl); m.name = 'drl' + sd; car.add(m); }
-      if (D['hlHouse' + sd]) { const m = new THREE.Mesh(D['hlHouse' + sd], [house, smoke]); m.name = 'hlHouse' + sd; car.add(m); } // silver housing inside the pocket
+      if (D['hlSmoke' + sd]) car.add(new THREE.Mesh(D['hlSmoke' + sd], smoke));
+      if (D['hlHouse' + sd]) { const m = new THREE.Mesh(D['hlHouse' + sd], house); m.name = 'hlHouse' + sd; car.add(m); } // silver housing inside the pocket
       if (D['hlCover' + sd]) { const m = new THREE.Mesh(D['hlCover' + sd], cover); m.name = 'headlamp' + sd; m.renderOrder = 2; car.add(m); }
       if (D['tl' + sd]) { const m = new THREE.Mesh(D['tl' + sd], [tlg, tla]); m.name = 'taillamp' + sd; car.add(m); }
       if (D['tlBar' + sd].length > 3) car.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D['tlBar' + sd]), 40, 0.0065, 6, false), tlb));
