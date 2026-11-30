@@ -464,7 +464,7 @@ export function makeModelX(paint = 'light', hq = true) {
   const black = new THREE.MeshStandardMaterial({ color: 0x101113, roughness: 0.3, metalness: 0.2 }); black.name = 'trim';
   const well = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.95, side: THREE.DoubleSide });
   const hl = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, emissive: 0xe8f0ff, emissiveIntensity: 0.5, roughness: 0.08, metalness: 0.3 }); hl.name = 'headlamp';
-  const tl = new THREE.MeshStandardMaterial({ color: 0x3a0306, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.15 }); tl.name = 'taillamp';
+  const tl = new THREE.MeshStandardMaterial({ color: 0x3a0306, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.15 }); tl.name = 'taillampTube';
   useCarEnv(P, 0.6); useCarEnv(glass, 0.6); useCarEnv(black, 1.0); useCarEnv(hl, 1.2); useCarEnv(tl, 1.0);
   car.userData.hl = hl; car.userData.tl = tl; car.userData.paintMat = P; car.userData.carMats = [P, glass];
   const body = new THREE.Mesh(parts.body, M2); body.name = 'body'; car.add(body);
@@ -506,7 +506,7 @@ export function makeModelX(paint = 'light', hq = true) {
     const reflM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xc4cad2, roughness: 0.2, metalness: 1.0, side: THREE.DoubleSide }), 1.2); reflM.name = 'reflector';
     const chromeM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.12, metalness: 1 }), 1.4);
     const tlg = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x3a0205, emissive: 0x900a0e, emissiveIntensity: 0.12, roughness: 0.12, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.06, specularIntensity: 0.5, side: THREE.DoubleSide }), 0.55); // filled dark-red lens, same on both paints
-    const tlb = new THREE.MeshStandardMaterial({ color: 0x6a0408, emissive: 0xff1a1a, emissiveIntensity: 0.45, roughness: 0.5, metalness: 0.0 }); tlb.name = 'taillampBar'; car.userData.tlb = tlb; tlg.name = 'taillampLens'; car.userData.tlg = tlg;
+    const tlb = new THREE.MeshStandardMaterial({ color: 0x6a0408, emissive: 0xff1a1a, emissiveIntensity: 0.45, roughness: 0.5, metalness: 0.0 }); tlb.name = 'taillampBar'; car.userData.tlb = tlb; tlg.name = 'taillamp'; car.userData.tlg = tlg;
     const projM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x23272d, emissive: 0xe8f0ff, emissiveIntensity: 0.0, roughness: 0.35, metalness: 0.3 }), 0.35); projM.name = 'projector'; car.userData.proj = projM;
     for (const sd of [1, -1]) {
       if (D['hlHouse' + sd]) car.add(new THREE.Mesh(D['hlHouse' + sd], house));

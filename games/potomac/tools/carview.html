@@ -23,7 +23,7 @@ if (q.get('mask') && q.get('mask') !== 'dlo' && q.get('mask') !== 'regions') { s
 if (q.get('mask') === 'regions') { gnd.visible = true; const Y = new THREE.MeshBasicMaterial({ color: 0xffd400 }), R = new THREE.MeshBasicMaterial({ color: 0xff2020, side: THREE.DoubleSide }), MG = new THREE.MeshBasicMaterial({ color: 0xff00cc, side: THREE.DoubleSide });
   car.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (o.name === 'ducktail') { o.material = MG; return; }
     if (ms.some(m => m.name === 'dloChrome' || (m.metalness === 1 && m.roughness < 0.15 && !m.userData.u))) { o.material = Y; return; }
-    if (ms.some(m => m.name === 'taillampLens' || m.name === 'lampCover')) { o.material = R; return; }
+    if (ms.some(m => m.name === 'taillamp' || m.name === 'lampCover')) { o.material = R; return; }
     for (const m of ms) if (m.userData && m.userData.u && m.userData.u.uDbg) { m.userData.u.uDbg.value = 1; m.transparent = false; } }); }
 // window-surround mask: body white, chrome DLO tubes black (for drawing the DLO onto reference photos)
 if (q.get('mask') === 'dlo') { s.background = new THREE.Color(0xffffff); gnd.visible = false; const wm = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), km = new THREE.MeshBasicMaterial({ color: 0x000000 }); car.traverse(o => { if (o.name === 'contactShadow') o.visible = false; if (o.isMesh) o.material = (o.material && o.material.name === 'dloChrome') ? km : (Array.isArray(o.material) ? o.material.map(() => wm) : wm); }); }
