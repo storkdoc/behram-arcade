@@ -64,7 +64,8 @@ function squash(x, z, y) {
   if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.62 - 0.2 * sstep(1.02, 1.45, y) + (0.38 + 0.2 * sstep(1.02, 1.45, y)) * se(sp, 2.7); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; return [z * zf, yC + (y - yC) * mix1(se(s, 3.0), tgF(s), sstep(yC - 0.05, yC + 0.08, y))]; }
   return [z, y];
 }
-function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); return [x, q[1], q[0]]; }
+// behind XR0 the tail is bent forward at the corners (up to 13 cm at the very end), so the tailgate and trailing edge are convex in plan
+function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); let xx = x; if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2); } return [xx, q[1], q[0]]; }
 // analytic-quality normal by central differences on the surface (one-sided at the ends)
 function SN(x, pc, t) {
   const e = 1e-4, xa = Math.min(TIP, x + e), xb = Math.max(TAIL, x - e);
@@ -78,7 +79,7 @@ function SN(x, pc, t) {
 // side-view profiles exported for tests and the traffic/physics code
 const topProfile = x => squash(x, 0, ring(base(x), 4, 1)[1])[1];
 export const MXP = { WB: 1.1, DF, DB, DR, yTop: topProfile, beltC };
-export const MXDBG = { S, SN, base, squash, XTE };
+export const MXDBG = { S, SN, base, squash, XTE, parts: () => { const p = buildParts(true); return { p, D: buildDetailParts(p) }; } };
 
 // ---------------------------------------------------------------- geometry
 const NP_HQ = [8, 16, 40, 14, 24], NP_LQ = [4, 7, 8, 6, 10];
@@ -164,12 +165,12 @@ function buildDetailParts(parts) {
   const fbox = (z0, z1, y0, y1, h) => shellPart(ms, 6, 2, (u, v) => [V3(4, y0 + (y1 - y0) * v, z0 + (z1 - z0) * u), V3(-1, 0, 0)], () => h);
   out.fPlate = []; for (const g of [fbox(-0.28, 0.28, 0.6, 0.614, 0.01), fbox(-0.28, 0.28, 0.478, 0.49, 0.007), fbox(-0.28, -0.264, 0.49, 0.6, 0.007), fbox(0.264, 0.28, 0.49, 0.6, 0.007)]) if (g) out.fPlate.push(g);
   // slim bright bar across the tailgate joining the lamps
-  out.tbar = []; for (let i = 0; i <= 24; i++) { const z = -0.4 + 0.8 * i / 24; const h = hitBody(ms, V3(-4, C_GB, z), V3(1, 0, 0)); if (h) out.tbar.push(h.p.clone().addScaledVector(h.n, 0.006)); }
+  out.tbar = []; for (let i = 0; i <= 24; i++) { const z = -0.4 + 0.8 * i / 24; const h = hitBody(ms, V3(-4, C_GB, z), V3(1, 0, 0)); if (h) out.tbar.push(h.p.clone().addScaledVector(h.n, 0.009)); }
   // ducktail lip on the roof's trailing edge (end of the backlight slope, XTE): extends the slope ~4 cm and kicks up, body colour
   { const pos = [], idx = []; const N = 36, rows = [];
     for (let i = 0; i <= N; i++) { const t = i / N; const E = S(XTE, 4, t), U = S(XTE + 0.06, 4, t), F = S(XTE - 0.006, 4, t);
       const d = [E[0] - U[0], E[1] - U[1]], l = Math.hypot(d[0], d[1]); d[0] /= l; d[1] /= l;
-      const w = Math.pow(Math.min(1, (1 - t) / 0.12), 0.5); // tapers out where the crown meets the side glass
+      const w = Math.pow(Math.min(1, t / 0.12), 0.5); // tapers out where the crown meets the side glass (t=0), full at the centre (t=1)
       rows.push([[U[0] - 0.02 * d[0], U[1] + 0.001, U[2]], [E[0] + 0.042 * d[0] * w, E[1] + (0.042 * d[1] + 0.016) * w, E[2]], [F[0] - 0.002, F[1] - 0.012 * w, F[2]]]); }
     for (const sd of [1, -1]) { const k0 = pos.length / 3; for (const r of rows) for (const q of r) pos.push(q[0], q[1], sd * q[2]);
       for (let i = 0; i < N; i++) { const q = k0 + i * 3, r = q + 3; idx.push(q, r, q + 1, r, r + 1, q + 1, q + 1, r + 1, q + 2, r + 1, r + 2, q + 2); } }
@@ -485,7 +486,7 @@ export function makeModelX(paint = 'light', hq = true) {
     }
     for (const g of D.plateFrame) car.add(new THREE.Mesh(g, PP));
     for (const g of D.fPlate) car.add(new THREE.Mesh(g, PP));
-    if (D.tbar.length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D.tbar), 32, 0.007, 6, false), chromeM); m.scale.y = 1; car.add(m); }
+    if (D.tbar.length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D.tbar), 32, 0.009, 8, false), chromeM); m.name = "tbar"; car.add(m); }
     // bright chrome window surround (DLO) as real tubes: belt line, A-pillar/roof edge, and down to the point of the rear quarter window.
     // Segments ride on the part they belong to: front door, falcon-wing upper panel, or the body.
     { const dlo = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xe4e8ec, roughness: 0.07, metalness: 1 }), 1.7); dlo.name = 'dloChrome';
