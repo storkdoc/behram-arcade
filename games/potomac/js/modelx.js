@@ -60,6 +60,7 @@ function ring(B, pc, t) {
 // Rear end, centreline target profile T(x): roof slope unchanged to the spoiler at XTE; then a raked glass face (the lower backlight)
 // down to the glass line GB at XG, where the chrome bar sits; below GB a separate painted tailgate, raked ~10 deg and slightly convex,
 // down to the seam yC at the tail. Every section point above yC is scaled by (T - yC) / (ytB - yC), so nothing dives before XG.
+const TCB = 0.08; // rear-corner bulge at lamp height (m)
 const XTE = -2.44, XG = -2.512, GBL = 1.06, YCS = 0.9, mix1 = (a, b, w) => a + (b - a) * w;
 const T_SP = ytB(XTE);
 const tailT = x => { if (x >= XTE) return ytB(x); if (x >= XG) { const u = (XTE - x) / (XTE - XG); return T_SP + (GBL - T_SP) * Math.pow(u, 1.5); /* rounded over the spoiler, like the side photos */ } const u = Math.min(1, (XG - x) / (XG - TAIL)); return GBL - (GBL - YCS) * Math.pow(u, 1.4); };
@@ -88,7 +89,9 @@ const fendS = (x, y) => (x > 0.9 && x < 2.3 && y > 0.5 && y < 1.05) ? 0.016 * Ma
 function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); let xx = x;
   if (pc === 1 || pc === 2) q[0] += Math.sign(q[0]) * fendS(x, q[1]);
   if (x > HLX) { const az = Math.abs(q[0]), m = hlMask(x, q[1], az); if (m > 0) { const phi = Math.atan2(az, x - 1.75); xx -= HLD * m * Math.cos(phi); q[0] -= Math.sign(q[0]) * HLD * m * Math.sin(phi); }
-    if (pc === 4 && x > 1.86) q[1] -= 0.018 * sstep(1.95, 2.3, x) * (1 - sstep(0.06, 0.26, az)); } if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2); } return [xx, q[1], q[0]]; }
+    if (pc === 4 && x > 1.86) q[1] -= 0.018 * sstep(1.95, 2.3, x) * (1 - sstep(0.06, 0.26, az)); } if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2);
+    // the rear corner stands proud at lamp height (75D photo: the lamp runs on past the outline); only round the corner, only between ~1.02 and ~1.30 m
+    xx -= TCB * sstep(0.3, 0.8, rr) * Math.pow((XR0 - x) / (XR0 - TAIL), 0.8) * Math.exp(-Math.pow((q[1] - 1.16) / 0.065, 2)); } return [xx, q[1], q[0]]; }
 // analytic-quality normal by central differences on the surface (one-sided at the ends)
 function SN(x, pc, t) {
   const e = 1e-4, xa = Math.min(TIP, x + e), xb = Math.max(TAIL, x - e);
