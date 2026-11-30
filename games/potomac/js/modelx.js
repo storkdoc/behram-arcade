@@ -83,7 +83,7 @@ function hlMask(x, y, az) {
 }
 function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); let xx = x;
   if (x > 1.86) { const az = Math.abs(q[0]), m = hlMask(x, q[1], az); if (m > 0) { const phi = Math.atan2(az, Math.max(x - 1.75, 1e-3)); xx -= HLD * m * Math.cos(phi); q[0] -= Math.sign(q[0]) * HLD * m * Math.sin(phi); }
-    if (pc === 4) q[1] -= 0.034 * sstep(1.9, 2.2, x) * (1 - sstep(0.15, 0.45, az)); } if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2); } return [xx, q[1], q[0]]; }
+    if (pc === 4) q[1] -= 0.034 * sstep(1.9, 2.2, x) * (1 - sstep(0.1, 0.27, az)); } if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2); } return [xx, q[1], q[0]]; }
 // analytic-quality normal by central differences on the surface (one-sided at the ends)
 function SN(x, pc, t) {
   const e = 1e-4, xa = Math.min(TIP, x + e), xb = Math.max(TAIL, x - e);
@@ -165,13 +165,13 @@ function buildDetailParts(parts) {
       const h = hitBody(ms, V3(1.75, 0.76, 0).addScaledVector(d, 2.5), d.clone().negate()); const xh = h ? h.p.x + HLD * hlMask(h.p.x, h.p.y, Math.abs(h.p.z)) * Math.cos(ph) : 2.3; /* undo the pocket so the lamp top follows the undeformed fender line */ const yt = Math.min(0.765 + 0.1 * Math.pow(k, 1.3), Math.max(0.77, S(Math.min(TIP - 0.01, xh), 2, 1)[1] + 0.01)); topC.set(key, yt); return yt; };
     const hray = (k, v, dy = 0) => { const ph = HL.phi0 + (HL.phi1 - HL.phi0) * k, y = hlTop(k) - 0.5 * HL.th(k) + (v - 0.5) * HL.th(k) * HL.cap(k) + dy, d = V3(Math.cos(ph), 0, sd * Math.sin(ph)); return [V3(1.75, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
     const rec = (k, v) => { const [o, d] = hray(k, v); const h = hitBody(ms, o, d); return h ? HLD * hlMask(h.p.x, h.p.y, Math.abs(h.p.z)) : 0; };
-    out['hlCover' + sd] = shellPart(ms, 28, 6, hray, (k, v) => rec(k, v) + 0.004 + 0.008 * Math.sin(Math.PI * v) * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.04))); // clear cover bulging over the whole lamp height
+    out['hlCover' + sd] = shellPart(ms, 28, 6, hray, (k, v) => rec(k, v) + 0.003 + 0.004 * Math.sin(Math.PI * v) * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.04))); // clear cover bulging over the whole lamp height
     // body-colour brow along the top of the lamp: the hood/fender edge overhangs the housing so the lamp reads as cut into the body
-    out['hlLid' + sd] = shellPart(ms, 28, 2, (k, v) => hray(k, 0.9 + 0.1 * v), (k, v) => rec(k, 0.9 + 0.1 * v) + 0.002 + 0.006 * v);
+    out['hlLid' + sd] = shellPart(ms, 28, 2, (k, v) => hray(0.08 + 0.92 * k, 0.9 + 0.1 * v), (k, v) => rec(0.08 + 0.92 * k, 0.9 + 0.1 * v) + 0.002 + 0.006 * v); // starts clear of the hood valley (no crumple at the inner end)
     out['hlHouse' + sd] = shellPart(ms, 28, 4, (k, v) => hray(k, 0.08 + 0.84 * v), () => 0.003);
     const proj = []; for (const k of [0.3, 0.55]) { const [o, d] = hray(k, 0.45); const h = hitBody(ms, o, d); if (h) proj.push({ p: h.p.clone().addScaledVector(h.n, 0.004), n: h.n.clone(), r: 0.022 + 0.004 * k }); }
     out['hlProj' + sd] = proj;
-    const drl = []; for (let i = 0; i <= 30; i++) { const k = 0.02 + 0.93 * i / 30; const [o, d] = hray(k, 0.84); const h = hitBody(ms, o, d); if (h) drl.push(h.p.clone().addScaledVector(d, -Math.max(0.006, rec(k, 0.84) - 0.012))); }
+    const drl = []; for (let i = 0; i <= 30; i++) { const k = 0.07 + 0.88 * i / 30; const [o, d] = hray(k, 0.84); const h = hitBody(ms, o, d); if (h) drl.push(h.p.clone().addScaledVector(d, -Math.max(0.006, rec(k, 0.84) - 0.012))); }
     for (let it = 0; it < 3; it++) for (let i = 1; i < drl.length - 1; i++) drl[i] = drl[i - 1].clone().add(drl[i + 1]).multiplyScalar(0.25).addScaledVector(drl[i], 0.5);
     out['hlDrl' + sd] = drl;
     const tray = (k, v) => { const ps = TLs.psi0 + (TLs.psi1 - TLs.psi0) * k, y = TLs.yc(k) + (v - 0.5) * TLs.th(k), d = V3(-Math.cos(ps), 0, sd * Math.sin(ps)); return [V3(-2.02, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
@@ -344,9 +344,9 @@ const GL_REGIONS = `
       MIXM(bnd(P.y, vb - 0.011, vb) * stp(0.0, 0.43 - phi), CHR * 1.1, 0.08, 1.0)
       // headlamp pocket: a dark shut-line just outside the lamp outline so the lamp reads as cut into the fender/bumper
       { float k = (phi - 0.38) / (1.42 - 0.38); float kc = clamp(k, 0.0, 1.0); float th = (0.13 + 0.08 * pow(kc, 0.9)) * pow(max(0.0, 1.0 - pow(kc, 12.0)), 0.3) + 0.006;
-        float yt = 0.765 + 0.1 * pow(kc, 1.3), yb = yt - th; float ins = bnd(k, -0.02, 1.0) * bnd(P.y, yb - 0.012, yt + 0.004);
+        float yt = 0.765 + 0.1 * pow(kc, 1.3), yb = yt - th; float ins = bnd(k, -0.05, 1.03) * bnd(P.y, yb - 0.018, yt + 0.006);
         float inner = bnd(k, 0.0, 0.995) * bnd(P.y, yb, yt - 0.002);
-        MIXM(ins * stp(0.0, P.x - 1.86), vec3(0.012), 0.5, 0.3) }
+        float hp_ = ins * stp(0.0, P.x - 1.86); MIXM(hp_, vec3(0.006), 0.65, 0.0) rgGlB = max(rgGlB, hp_); }
       // bumper crease running round the front under the lamps and nose panel
       float fc = P.y - (0.61 + 0.02 * phi);
       col *= 1.0 + stp(0.0, 1.3 - phi) * stp(0.42, phi) * (0.25 * bnd(fc, 0.0, 0.007) - 0.3 * bnd(fc, -0.012, 0.0) - 0.07 * bnd(fc, -0.07, -0.012));
@@ -502,7 +502,7 @@ export function makeModelX(paint = 'light', hq = true) {
     const PP = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 1.0); PP.name = 'paintPlain';
     // ducktail lip: same body colour but a satin finish so its upward face doesn't flash a chrome-like sky streak
     const PD = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 0.45); PD.name = 'paintLip'; PD.color.setHex(0x07090b); PD.roughness = 0.5; PD.envMapIntensity = 0.15; if ('clearcoat' in PD) { PD.clearcoat = 0.0; }
-    const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.1, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.02, side: THREE.DoubleSide }), 1.6); cover.name = 'lampCover';
+    const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.06, depthWrite: false, clearcoat: 0.5, clearcoatRoughness: 0.02, side: THREE.DoubleSide }), 0.6); cover.name = 'lampCover';
     const house = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide }), 0.8); // dark lamp interior
     const reflM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xc4cad2, roughness: 0.2, metalness: 1.0, side: THREE.DoubleSide }), 1.2); reflM.name = 'reflector';
     const chromeM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.12, metalness: 1 }), 1.4);
