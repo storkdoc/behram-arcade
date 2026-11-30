@@ -478,8 +478,10 @@ export function makeModelX(paint = 'light', hq = true) {
   // 3D lamp housings, boomerang tail lamps, plate recess frame and ducktail lip (shared geometry, built once per quality level)
   { const D = parts.detail || (parts.detail = buildDetailParts(parts));
     const PP = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 1.0); PP.name = 'paintPlain';
+    // ducktail lip: same body colour but a satin finish so its upward face doesn't flash a chrome-like sky streak
+    const PD = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 0.45); PD.name = 'paintLip'; PD.roughness = Math.max(PD.roughness, 0.5); if ('clearcoat' in PD) { PD.clearcoat = 0.1; PD.clearcoatRoughness = 0.5; }
     const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0xa8b0b8, roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.22, clearcoat: 1, clearcoatRoughness: 0.02, side: THREE.DoubleSide }), 1.6); cover.name = 'lampCover';
-    const house = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x8c9198, roughness: 0.22, metalness: 0.9, side: THREE.DoubleSide }), 1.0);
+    const house = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x4a5058, roughness: 0.3, metalness: 0.85, side: THREE.DoubleSide }), 1.0);
     const chromeM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.12, metalness: 1 }), 1.4);
     const tlg = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x2a0204, emissive: 0x900a0e, emissiveIntensity: 0.08, transparent: true, opacity: 0.92, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, side: THREE.DoubleSide }), 1.4); tlg.name = 'taillampLens'; car.userData.tlg = tlg;
     const projM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x23272d, emissive: 0xe8f0ff, emissiveIntensity: 0.0, roughness: 0.35, metalness: 0.3 }), 0.35); projM.name = 'projector'; car.userData.proj = projM;
@@ -513,7 +515,7 @@ export function makeModelX(paint = 'light', hq = true) {
         for (const p of pts) { const w = owner(p[0]); if (w !== who) { if (run.length) { const last = run[run.length - 1]; flush(); run = [last]; } else run = []; who = w; } run.push(p); }
         flush();
       } }
-    if (D.duck) { const m = new THREE.Mesh(D.duck, PP); m.name = 'ducktail'; car.add(m); }
+    if (D.duck) { const m = new THREE.Mesh(D.duck, PD); m.name = 'ducktail'; car.add(m); }
   }
   { const g = new THREE.BoxGeometry(0.012, 0.012, 0.36); const cm = new THREE.Mesh(g, tl); cm.position.set(-2.43, topProfile(-2.43) - 0.02, 0); car.add(cm); }
   car.userData.wheels = [];
