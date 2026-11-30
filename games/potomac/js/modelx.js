@@ -441,18 +441,26 @@ function makeWheel(paint, hq, rimM, tireM, discM) {
   const barrel = new THREE.Mesh(new THREE.CylinderGeometry(rr - 0.005, rr - 0.005, w - 0.03, hq ? 32 : 16, 1, true).rotateX(Math.PI / 2), discM); g.add(barrel);
   // brake disc + caliper
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(rr * 0.8, rr * 0.8, 0.03, 24).rotateX(Math.PI / 2), discM); disc.position.z = -0.03; g.add(disc);
-  // turbine-style face: curved blades from hub to rim
-  const face = new THREE.Group(); const NBL = 14; const bl = new THREE.Shape(); const r0 = 0.075, r1 = rr - 0.012;
-  const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, rad = r0 + (r1 - r0) * t, a = t * 0.55 - 0.05; pts.push([rad * Math.cos(a), rad * Math.sin(a)]); }
-  const pts2 = []; for (let i = 8; i >= 0; i--) { const t = i / 8, rad = r0 + (r1 - r0) * t, a = t * 0.55 + 0.11 + t * 0.06; pts2.push([rad * Math.cos(a), rad * Math.sin(a)]); }
-  bl.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) bl.lineTo(p[0], p[1]); for (const p of pts2) bl.lineTo(p[0], p[1]);
-  const bg = new THREE.ExtrudeGeometry(bl, { depth: 0.028, bevelEnabled: hq, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1, curveSegments: 4 });
-  const merged = []; for (let i = 0; i < NBL; i++) { const c = bg.clone().rotateZ(i / NBL * Math.PI * 2); merged.push(c); }
-  const blades = mergeG(merged); face.add(new THREE.Mesh(blades, rimM));
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(rr - 0.006, 0.012, 6, hq ? 40 : 20), rimM); lip.position.z = 0.03; face.add(lip);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.085, 0.05, 20).rotateX(Math.PI / 2), rimM); hub.position.z = 0.02; face.add(hub);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 16).rotateX(Math.PI / 2), discM); cap.position.z = 0.05; face.add(cap);
+  // spoked face (original geometry, no logos): dark 22-inch split five-spoke (each spoke forks into a V towards the rim),
+  // light 20-inch twin five-spoke (pairs of parallel spokes); spokes dish slightly inwards towards the hub
+  const face = new THREE.Group(); const r0 = 0.07, r1 = rr - 0.014, split = PAINTS[paint].inch >= 22;
+  const spoke = (c, dh, dr, wh, wr) => { // centre angle c; angular offsets at hub/rim; widths in metres at hub/rim
+    const sh = new THREE.Shape(), ah = c + dh, ar = c + dr, P = (rad, a, o) => [rad * Math.cos(a) - o * Math.sin(a), rad * Math.sin(a) + o * Math.cos(a)];
+    const q = [P(r0, ah, -wh / 2), P(r1, ar, -wr / 2), P(r1, ar, wr / 2), P(r0, ah, wh / 2)]; sh.moveTo(...q[0]); for (const v of q.slice(1)) sh.lineTo(...v); sh.closePath();
+    const gg = new THREE.ExtrudeGeometry(sh, { depth: 0.026, bevelEnabled: hq, bevelSize: 0.003, bevelThickness: 0.004, bevelSegments: 1, curveSegments: 2 });
+    const pa = gg.attributes.position; for (let k = 0; k < pa.count; k++) { const rad = Math.hypot(pa.getX(k), pa.getY(k)); pa.setZ(k, pa.getZ(k) - 0.035 * (1 - (rad - r0) / (r1 - r0))); } gg.computeVertexNormals(); return gg; };
+  const sp = []; for (let i = 0; i < 5; i++) { const c = i / 5 * Math.PI * 2;
+    if (split) { sp.push(spoke(c, -0.07, -0.16, 0.052, 0.05), spoke(c, 0.07, 0.16, 0.052, 0.05)); }
+    else { sp.push(spoke(c - 0.13, 0, -0.07, 0.042, 0.045), spoke(c + 0.13, 0, 0.07, 0.042, 0.045)); } }
+  face.add(new THREE.Mesh(mergeG(sp), rimM));
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(rr - 0.008, 0.01, 6, hq ? 48 : 20), rimM); lip.position.z = 0.026; face.add(lip);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.082, 0.04, 24).rotateX(Math.PI / 2), rimM); hub.position.z = -0.005; face.add(hub);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.042, 0.016, 20).rotateX(Math.PI / 2), discM); cap.position.z = 0.018; face.add(cap);
+  for (let i = 0; i < 5; i++) { const a = (i + 0.5) / 5 * Math.PI * 2, nut = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 8).rotateX(Math.PI / 2), discM); nut.position.set(0.058 * Math.cos(a), 0.058 * Math.sin(a), 0.016); face.add(nut); }
   face.position.z = w / 2 - 0.05; g.add(face);
+  // brake caliper hint behind the spokes (red on the dark Performance car, dark grey on the light one); added to the steering group so it does not spin
+  const cal = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.042, 0.04), new THREE.MeshStandardMaterial({ color: PAINTS[paint].inch >= 22 ? 0x5a0c0e : 0x34373c, roughness: 0.55, metalness: 0.2 }));
+  cal.position.set(-rr * 0.62 * Math.cos(0.7), rr * 0.62 * Math.sin(0.7), w / 2 - 0.12); cal.rotation.z = -0.7 + Math.PI / 2; g.userData.caliper = cal;
   return g;
 }
 function mergeG(gs) { const pos = [], nor = [], idx = []; for (const g of gs) { const k = pos.length / 3; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); if (g.index) for (const i of g.index.array) idx.push(k + i); else for (let i = 0; i < g.attributes.position.count; i++) idx.push(k + i); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); o.setIndex(idx); return o; }
@@ -583,7 +591,7 @@ export function makeModelX(paint = 'light', hq = true) {
   car.userData.wheels = [];
   const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2 }); useCarEnv(rimM, 1.2);
   const tireM = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.88 }); const discM = new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.7, roughness: 0.5 });
-  for (const [x, s] of [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]) { const w = new THREE.Group(); w.position.set(x, MX.TR, s * 0.872); const spin = makeWheel(paint, hq, rimM, tireM, discM); if (s < 0) spin.rotation.y = Math.PI; const steerG = new THREE.Group(); steerG.add(spin); w.add(steerG); w.name = 'wheel'; car.add(w); car.userData.wheels.push({ g: w, spin, front: x > 0, side: s }); }
+  for (const [x, s] of [[MX.FA, 1], [MX.FA, -1], [MX.RA, 1], [MX.RA, -1]]) { const w = new THREE.Group(); w.position.set(x, MX.TR, s * 0.872); const spin = makeWheel(paint, hq, rimM, tireM, discM); if (s < 0) spin.rotation.y = Math.PI; const steerG = new THREE.Group(); steerG.add(spin); { const cal = spin.userData.caliper; if (cal) { const cg = new THREE.Group(); cg.add(cal); if (s < 0) cg.rotation.y = Math.PI; steerG.add(cg); } } w.add(steerG); w.name = 'wheel'; car.add(w); car.userData.wheels.push({ g: w, spin, front: x > 0, side: s }); }
   // interior: white seats in 2-2-2, dash, yoke and a landscape centre screen showing the GPS
   const seatM = new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.65 }), darkI = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.7 });
   const seat = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.18, 4, 8).rotateZ(Math.PI / 2), seatM); c.scale.set(1, 0.4, 1.15); c.position.y = 0.06; seat.add(c); const bk = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.32, 4, 8), seatM); bk.scale.set(0.45, 1, 1.15); bk.position.set(-0.2, 0.36, 0); bk.rotation.z = 0.16; seat.add(bk); const hr = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.24), seatM); hr.position.set(-0.27, 0.7, 0); seat.add(hr); }
