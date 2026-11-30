@@ -60,13 +60,16 @@ function ring(B, pc, t) {
 // Rear end, centreline target profile T(x): roof slope unchanged to the spoiler at XTE; then a raked glass face (the lower backlight)
 // down to the glass line GB at XG, where the chrome bar sits; below GB a separate painted tailgate, raked ~10 deg and slightly convex,
 // down to the seam yC at the tail. Every section point above yC is scaled by (T - yC) / (ytB - yC), so nothing dives before XG.
-const XTE = -2.44, XG = -2.50, GBL = 1.06, YCS = 0.9, mix1 = (a, b, w) => a + (b - a) * w;
+const XTE = -2.44, XG = -2.512, GBL = 1.06, YCS = 0.9, mix1 = (a, b, w) => a + (b - a) * w;
 const T_SP = ytB(XTE);
-const tailT = x => { if (x >= XTE) return ytB(x); if (x >= XG) { const u = (XTE - x) / (XTE - XG); return T_SP + (GBL - T_SP) * u + 0.006 * Math.sin(Math.PI * u); } const u = Math.min(1, (XG - x) / (XG - TAIL)); return GBL - (GBL - YCS) * Math.pow(u, 1.4); };
+const tailT = x => { if (x >= XTE) return ytB(x); if (x >= XG) { const u = (XTE - x) / (XTE - XG); return T_SP + (GBL - T_SP) * Math.pow(u, 1.5); /* rounded over the spoiler, like the side photos */ } const u = Math.min(1, (XG - x) / (XG - TAIL)); return GBL - (GBL - YCS) * Math.pow(u, 1.4); };
 const tgPhi = x => Math.min(1, Math.max(0, (tailT(x) - YCS) / (ytB(x) - YCS)));
 function squash(x, z, y) {
   if (x > XP0) { const sp = (x - XP0) / (TIP - XP0), zf = 0.3 + 0.7 * se(sp, 2.5); if (x <= XF0) return [z * zf, y]; const s = (x - XF0) / (TIP - XF0), yC = 0.62; const f = se(s, 4.5 + (3.1 - 4.5) * sstep(yC - 0.2, yC + 0.2, y)); return [z * zf, yC + (y - yC) * f]; }
-  if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.62 - 0.2 * sstep(1.02, 1.45, y) + (0.38 + 0.2 * sstep(1.02, 1.45, y)) * se(sp, 2.7); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9; return [z * zf, yC + (y - yC) * mix1(se(s, 3.0), tgPhi(x), sstep(yC - 0.05, yC + 0.08, y))]; }
+  if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.62 - 0.2 * sstep(1.02, 1.45, y) + (0.38 + 0.2 * sstep(1.02, 1.45, y)) * se(sp, 2.7); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9, sd = se(s, 3.0);
+    // only the rear-facing panel between the lamps (|z| < ~0.45) gets the backlight face / tailgate profile; the quarters, sail and lamps
+    // keep the continuous roof-slope closure, so the side view stays a pointed tail with the lamp on the slope
+    const wS = sstep(0.4, 0.66, Math.abs(z * zf)); return [z * zf, yC + (y - yC) * mix1(mix1(sd, tgPhi(x), sstep(yC - 0.05, yC + 0.08, y)), sd, wS)]; }
   return [z, y];
 }
 // behind XR0 the tail is bent forward at the corners (up to 13 cm at the very end), so the tailgate and trailing edge are convex in plan
@@ -526,7 +529,6 @@ export function makeModelX(paint = 'light', hq = true) {
       } }
     if (D.duck) { const m = new THREE.Mesh(D.duck, PD); m.name = 'ducktail'; car.add(m); }
   }
-  { const g = new THREE.BoxGeometry(0.012, 0.012, 0.36); const cm = new THREE.Mesh(g, tl); cm.position.set(-2.43, topProfile(-2.43) - 0.02, 0); car.add(cm); }
   car.userData.wheels = [];
   const rimM = new THREE.MeshStandardMaterial({ color: PAINTS[paint].wheel, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2 }); useCarEnv(rimM, 1.2);
   const tireM = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.88 }); const discM = new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.7, roughness: 0.5 });
@@ -536,7 +538,7 @@ export function makeModelX(paint = 'light', hq = true) {
   const seat = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.18, 4, 8).rotateZ(Math.PI / 2), seatM); c.scale.set(1, 0.4, 1.15); c.position.y = 0.06; seat.add(c); const bk = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.32, 4, 8), seatM); bk.scale.set(0.45, 1, 1.15); bk.position.set(-0.2, 0.36, 0); bk.rotation.z = 0.16; seat.add(bk); const hr = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.24), seatM); hr.position.set(-0.27, 0.7, 0); seat.add(hr); }
   for (const [x, zs] of [[0.38, [0.42, -0.42]], [-0.55, [0.42, -0.42]], [-1.48, [0.38, -0.38]]]) for (const z of zs) { const s = seat.clone(); s.position.set(x, 0.6, z); car.add(s); }
   { const fl = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.06, 1.7), darkI); fl.position.set(-0.4, 0.42, 0); car.add(fl); const con = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.3, 0.26), darkI); con.position.set(0.1, 0.6, 0); car.add(con); const bulk = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1.75), darkI); bulk.position.set(-2.0, 0.65, 0); car.add(bulk); }
-  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 1.78), darkI); dash.position.set(0.72, 1.02, 0); car.add(dash);
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 1.56), darkI); dash.position.set(0.72, 1.02, 0); car.add(dash);
   const scr = document.createElement('canvas'); scr.width = 512; scr.height = 320; const st = new THREE.CanvasTexture(scr); st.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.25), new THREE.MeshBasicMaterial({ map: st, toneMapped: false })); screen.position.set(0.5, 1.2, 0); screen.rotation.set(0, -Math.PI / 2, 0); screen.rotateX(-0.22); screen.name = 'centreScreen'; car.add(screen);
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.265, 0.415), darkI); bezel.position.set(0.515, 1.2, 0); bezel.rotation.z = 0.22; car.add(bezel);
