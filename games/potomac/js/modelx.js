@@ -68,7 +68,8 @@ const T_SP = ytB(XTE);
 const tailT = x => { if (x >= XTE) return ytB(x); if (x >= XG) { const u = (XTE - x) / (XTE - XG); return T_SP + (GBL - T_SP) * Math.pow(u, 1.5); /* rounded over the spoiler, like the side photos */ } const u = Math.min(1, (XG - x) / (XG - TAIL)); return GBL - (GBL - YCS) * Math.pow(u, 1.4); };
 const tgPhi = x => Math.min(1, Math.max(0, (tailT(x) - YCS) / (ytB(x) - YCS)));
 function squash(x, z, y) {
-  if (x > XP0) { const sp = (x - XP0) / (TIP - XP0), zf = 0.3 + 0.7 * se(sp, 2.5); if (x <= XF0) return [z * zf, y]; const s = (x - XF0) / (TIP - XF0), yC = 0.62; const f = se(s, 4.5 + (3.1 - 4.5) * sstep(yC - 0.2, yC + 0.2, y)); return [z * zf, yC + (y - yC) * f]; }
+  // nose: the bumper face below yC closes with a boxy superellipse (p 7), so the face from the lamps down to the intake stays tall and near-vertical
+  if (x > XP0) { const sp = (x - XP0) / (TIP - XP0), zf = 0.3 + 0.7 * se(sp, 2.5); if (x <= XF0) return [z * zf, y]; const s = (x - XF0) / (TIP - XF0), yC = 0.62; const f = se(s, 7.0 + (3.1 - 7.0) * sstep(yC - 0.2, yC + 0.2, y)); return [z * zf, yC + (y - yC) * f]; }
   if (x < XRP0) { const sp = (XRP0 - x) / (XRP0 - TAIL), zf = 0.62 - 0.2 * sstep(1.02, 1.45, y) + (0.38 + 0.2 * sstep(1.02, 1.45, y)) * se(sp, 2.7); if (x >= XR0) return [z * zf, y]; const s = (XR0 - x) / (XR0 - TAIL), yC = 0.9, sd = se(s, 3.0);
     // only the rear-facing panel between the lamps (|z| < ~0.45) gets the backlight face / tailgate profile; the quarters, sail and lamps
     // keep the continuous roof-slope closure, so the side view stays a pointed tail with the lamp on the slope
