@@ -484,7 +484,7 @@ export function setCarEnv(renderer) {
     const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
     const bm = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide, toneMapped: false });
     const sky = new THREE.SphereGeometry(30, 128, 64), col = [], pos = sky.attributes.position, top = new THREE.Color(0x5d86c0), hor = new THREE.Color(0xdfe8f2), gnd = new THREE.Color(0x2c2c2a), c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 30; if (y >= 0) { c.copy(hor).lerp(top, Math.pow(y, 0.4)).multiplyScalar(y < 0.06 ? 2.0 : 1.45); const az = Math.atan2(pos.getZ(i), pos.getX(i)), th = 0.1 + 0.07 * Math.sin(az * 5 + 1) * Math.sin(az * 11 + 2) + 0.04 * Math.sin(az * 23); const tr = 1 - Math.min(1, Math.max(0, (y - th) / 0.03)); c.lerp(new THREE.Color(0x252b27), tr * 0.92); } else c.copy(gnd).lerp(new THREE.Color(0x6a665c), Math.max(0, 1 + y * 3)).multiplyScalar(1.1); col.push(c.r, c.g, c.b); }
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 30; if (y >= 0) { c.copy(hor).lerp(top, Math.pow(y, 0.4)).multiplyScalar(y < 0.06 ? 2.0 : 1.45); const az = Math.atan2(pos.getZ(i), pos.getX(i)), th = 0.1 + 0.07 * Math.sin(az * 5 + 1) * Math.sin(az * 11 + 2) + 0.04 * Math.sin(az * 23); const tr = 1 - Math.min(1, Math.max(0, (y - th) / 0.03)); c.lerp(new THREE.Color(0x252b27), tr * 0.92); } else c.copy(gnd).lerp(new THREE.Color(0x7a7870), Math.max(0, 1 + y * 1.6)).multiplyScalar(1.3); /* sunlit ground bounce, so the lower doors pick up a grey band */ col.push(c.r, c.g, c.b); }
     sky.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     // (the irregular dark tree line on the horizon is painted into the sky colours above, so the paint and glass carry broken dark-and-sky reflections)
     es.add(new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false })));
@@ -512,7 +512,8 @@ export function makeModelX(paint = 'light', hq = true) {
   const well = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.95, side: THREE.DoubleSide });
   const hl = new THREE.MeshStandardMaterial({ color: 0x6c737b, emissive: 0xe8f0ff, emissiveIntensity: 0.05, roughness: 0.3, metalness: 0.2 }); hl.name = 'headlamp'; // light guide: barely visible by day
   const tl = new THREE.MeshStandardMaterial({ color: 0x3a0306, emissive: 0xff1418, emissiveIntensity: 0.5, roughness: 0.15 }); tl.name = 'taillampTube';
-  useCarEnv(P, PAINTS[paint].env); // per-paint reflection level: the dark metallic needs more env to show the sky like the 2019 photo useCarEnv(glass, 1.0); useCarEnv(black, 1.0); useCarEnv(hl, 1.2); useCarEnv(tl, 1.0);
+  useCarEnv(P, PAINTS[paint].env); // per-paint reflection level: the dark metallic needs more env to show the sky like the 2019 photo
+  useCarEnv(glass, 1.0); useCarEnv(black, 1.0); useCarEnv(hl, 1.2); useCarEnv(tl, 1.0);
   car.userData.hl = hl; car.userData.tl = tl; car.userData.paintMat = P; car.userData.carMats = [P, glass];
   const body = new THREE.Mesh(parts.body, M2); body.name = 'body'; car.add(body);
   car.userData.doors = []; car.userData.frontDoors = [];
