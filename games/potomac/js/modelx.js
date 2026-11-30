@@ -158,8 +158,12 @@ export const HL = { phi0: 0.62, phi1: 1.5, th: k => (0.022 + 0.1 * Math.pow(k, 1
   cap: k => 0.6 + 0.4 * Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, k / 0.08), 2))) };
 // tail lamp boomerang in (k 0 inboard on the tailgate .. 1 forward tip on the quarter)
 // filled boomerang: inner end ~7 cm tall with its top at the chrome bar (GB), growing to ~20 cm on the corner and wrapping onto the quarter
-const tlTh = k => (0.07 + 0.14 * Math.pow(Math.sin(Math.PI * 0.5 * Math.min(1, k / 0.62)), 1.2)) * Math.pow(1 - sstep(0.6, 1.0, k), 1.1) + 0.006;
-export const TLs = { psi0: 0.62, psi1: 1.5, top: k => GBL + 0.022 + 0.1 * sstep(0, 0.62, k) - 0.06 * sstep(0.62, 1, k), th: tlTh, yc: k => TLs.top(k) - 0.5 * tlTh(k) };
+// rear view (k < 0.62): filled boomerang, ~7 cm at the inner end on the bar, ~21 cm at the corner, rising towards the corner
+// side view (k > 0.62): the top falls forward to a low pointed tip while the bottom stays nearly level (1.045 -> 1.015 m), so from the side the
+// lamp is a wedge lying on the slope, tallest at the tail edge (75D photo)
+const tlTop = k => GBL + 0.022 + 0.2 * sstep(0, 0.62, k) - 0.262 * Math.pow(Math.max(0, (k - 0.62) / 0.38), 0.9);
+const tlTh = k => k <= 0.62 ? 0.07 + 0.161 * Math.pow(Math.sin(Math.PI * 0.5 * k / 0.62), 1.2) + 0.006 : Math.max(0.01, tlTop(k) - 1.045 + 0.03 * sstep(0.62, 0.85, k));
+export const TLs = { psi0: 0.62, psi1: 1.48, top: tlTop, th: tlTh, yc: k => TLs.top(k) - 0.5 * tlTh(k) };
 function buildDetailParts(parts) {
   const ms = [new THREE.Mesh(parts.body, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), new THREE.Mesh(parts.frunk.geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))];
   ms[1].position.set(...parts.frunk.pivot); ms.forEach(m => m.updateMatrixWorld(true));
