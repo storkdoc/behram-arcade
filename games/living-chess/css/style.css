@@ -58,6 +58,8 @@ button { font-family: inherit; }
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 #hud > * { pointer-events: auto; }
+/* speech bubbles and toasts float over the board: never let them swallow a tap/click meant for the square under them */
+#hud > .bubble, #hud > .toast { pointer-events: none; }
 #topbar { position: fixed; left: calc(110px + var(--sal)); right: calc(var(--side) + 20px + var(--sar)); top: calc(8px + var(--sat)); display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
 #status { background: rgba(0,0,0,0.45); padding: 6px 14px; border-radius: 16px; font-size: 14px; letter-spacing: 0.06em; color: #ffefc8; text-align: center; max-width: 52%; }
 .clk { display: flex; flex-direction: column; align-items: center; background: rgba(0,0,0,0.45); padding: 4px 10px; border-radius: 10px; min-width: 70px; border: 1px solid transparent; }
