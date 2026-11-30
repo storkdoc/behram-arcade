@@ -324,7 +324,7 @@ const GL_REGIONS = `
       // swept headlamps sitting under the hood/fender line, thin inboard, deeper where they wrap round the corner onto the fender
       // the headlamps themselves are 3D parts (housing, projectors, light guide, clear cover)
       // closed nose: gloss-black panel between the lamps, its lower edge dipping to a shallow V at the centre
-      float vb = 0.655 + 0.012 * (phi / 0.45) * (phi / 0.45), bar = bnd(P.y, vb, 0.765) * stp(0.0, 0.43 - phi);
+      float vb = 0.63 + 0.012 * (phi / 0.45) * (phi / 0.45), bar = bnd(P.y, vb, 0.765) * stp(0.0, 0.43 - phi);
       MIXM(bar, vec3(0.004), 0.14, 0.0) rgGlB = max(rgGlB, bar);
       MIXM(bnd(P.y, vb - 0.011, vb) * stp(0.0, 0.43 - phi), CHR * 1.1, 0.08, 1.0)
       // headlamp pocket: a dark shut-line just outside the lamp outline so the lamp reads as cut into the fender/bumper
@@ -378,6 +378,8 @@ function carMat(Ctor, opts, glassMat) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += rgEmis;')
       // tinted glass: keep sky reflections from washing the greenhouse out to white
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= 1.0 - rgGl;\n#endif\nmaterial.specularF90 = mix(material.specularF90, 0.25, rgGl);')
+      // low sun behind the car: cap the direct (sun) specular so a grazing glint across the hood doesn't blow out into a headlight-like blob
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.8));\n#ifdef USE_CLEARCOAT\nclearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.8));\n#endif')
       .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - 0.75 * rgGl;\nif (uDbg > 0.5) { outgoingLight = rgGs > 0.5 ? vec3(0.05, 0.3, 1.0) : (rgDk > 0.5 ? vec3(0.12) : vec3(0.72)); if (!gl_FrontFacing) outgoingLight = vec3(0.0); diffuseColor.a = 1.0; }\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'mxcar' + (glassMat ? 'g' : 'p');

@@ -58,7 +58,7 @@ async function boot() {
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer && renderer.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.fov = h > w ? 72 : 60; cam.updateProjectionMatrix(); } composer && composer.setSize(w, h); }
 function setQuality(q, init) { qLevel = q; const Qq = Q[q]; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Qq.dpr)); world.setQuality(q); renderer.shadowMap.enabled = Qq.shadow > 0; traffic && traffic.setCount({ low: 14, med: 24, high: 36 }[q]);
-  composer = null; if (Qq.bloom) { try { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.16, 0.4, 2.4)); composer.addPass(new OutputPass()); } catch (e) { composer = null; } }
+  composer = null; if (Qq.bloom) { try { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.16, 0.4, 0.96)); composer.addPass(new OutputPass()); } catch (e) { composer = null; } }
   resize(); PQ.quality = q; }
 // ---------- placement ----------
 function placeStart() {
