@@ -83,7 +83,10 @@ function hlMask(x, y, az) {
   if (e <= 0) return 0;
   return (1 - sstep(0.94, 1.04, k)) * sstep(yb - 0.006, yb + 0.014, y) * (1 - sstep(yt - 0.016, yt + 0.004, y));
 }
+// front-fender swell over the front wheel (2019 photo: a highlight runs from the lamp back over the arch); plan-only, so the side outline is unchanged
+const fendS = (x, y) => (x > 0.9 && x < 2.3 && y > 0.5 && y < 1.05) ? 0.016 * Math.exp(-Math.pow((x - MX.FA - 0.05) / 0.34, 2)) * Math.exp(-Math.pow((y - 0.8) / 0.12, 2)) : 0;
 function S(x, pc, t) { const r = ring(base(x), pc, t); const q = squash(x, r[0], r[1]); let xx = x;
+  if (pc === 1 || pc === 2) q[0] += Math.sign(q[0]) * fendS(x, q[1]);
   if (x > HLX) { const az = Math.abs(q[0]), m = hlMask(x, q[1], az); if (m > 0) { const phi = Math.atan2(az, x - 1.75); xx -= HLD * m * Math.cos(phi); q[0] -= Math.sign(q[0]) * HLD * m * Math.sin(phi); }
     if (pc === 4 && x > 1.86) q[1] -= 0.018 * sstep(1.95, 2.3, x) * (1 - sstep(0.06, 0.26, az)); } if (x < XR0) { const rr = Math.min(1, Math.abs(q[0]) / hwC(x)); xx += 0.13 * rr * rr * Math.pow((XR0 - x) / (XR0 - TAIL), 1.2); } return [xx, q[1], q[0]]; }
 // analytic-quality normal by central differences on the surface (one-sided at the ends)
@@ -128,7 +131,7 @@ function toGeo(G) {
 }
 // give a plain geometry the shader attributes (car-space position + 'painted side' region)
 function painted(g, off = [0, 0, 0], v = 2.5) { const p = g.attributes.position, n = p.count, aP = new Float32Array(n * 3), aV = new Float32Array(n).fill(v); for (let i = 0; i < n; i++) { aP[i * 3] = p.getX(i) + off[0]; aP[i * 3 + 1] = p.getY(i) + off[1]; aP[i * 3 + 2] = p.getZ(i) + off[2]; } g.setAttribute('aP', new THREE.BufferAttribute(aP, 3)); g.setAttribute('aV', new THREE.BufferAttribute(aV, 1)); return g; }
-function sideZ(x, y) { const B = base(x); let prev = null; for (const pc of [0, 1, 2]) for (let j = 0; j <= 48; j++) { const r = ring(B, pc, j / 48), q = squash(x, r[0], r[1]); if (prev && (prev[1] - y) * (q[1] - y) <= 0) { const f = (y - prev[1]) / ((q[1] - prev[1]) || 1e-9); return prev[0] + (q[0] - prev[0]) * f; } prev = q; } return prev[0]; }
+function sideZ(x, y) { const B = base(x); let prev = null; for (const pc of [0, 1, 2]) for (let j = 0; j <= 48; j++) { const r = ring(B, pc, j / 48), q = squash(x, r[0], r[1]); if (prev && (prev[1] - y) * (q[1] - y) <= 0) { const f = (y - prev[1]) / ((q[1] - prev[1]) || 1e-9); return prev[0] + (q[0] - prev[0]) * f + fendS(x, y); } prev = q; } return prev[0] + fendS(x, y); }
 const gwAt = x => base(x).gw;
 
 // ---- 3D detail parts laid on the body surface (lamp housings, tail lamps, plate recess, ducktail) ----
@@ -182,10 +185,10 @@ function buildDetailParts(parts) {
       const h = hitBody(ms, V3(1.75, 0.76, 0).addScaledVector(d, 2.5), d.clone().negate()); const xh = h ? h.p.x + HLD * hlMask(h.p.x, h.p.y, Math.abs(h.p.z)) * Math.cos(ph) : 2.3; /* undo the pocket so the lamp top follows the undeformed fender line */ const yt = Math.min(hlYt(ph), Math.max(0.77, S(Math.min(TIP - 0.01, xh), 2, 1)[1] + 0.01)) + hlUp(k); topC.set(key, yt); return yt; };
     const hray = (k, v, dy = 0) => { const ph = HL.phi0 + (HL.phi1 - HL.phi0) * k, y = hlTop(k) - 0.5 * HL.th(k) + (v - 0.5) * HL.th(k) * HL.cap(k) + dy, d = V3(Math.cos(ph), 0, sd * Math.sin(ph)); return [V3(1.75, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
     const rec = (k, v) => { const [o, d] = hray(k, v); const h = hitBody(ms, o, d); return h ? HLD * hlMask(h.p.x, h.p.y, Math.abs(h.p.z)) : 0; };
-    out['hlCover' + sd] = shellPart(ms, 28, 6, hray, (k, v) => rec(k, v) + 0.002 + 0.002 * Math.sin(Math.PI * v) * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.04))); // clear cover bulging over the whole lamp height
+    out['hlCover' + sd] = shellPart(ms, 56, 6, hray, (k, v) => rec(k, v) + 0.002 + 0.002 * Math.sin(Math.PI * v) * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.04))); // clear cover bulging over the whole lamp height
     // (no separate brow mesh: the pocket's own top edge is the body-colour brow)
     // housing: silver along the bottom and the outer end, a smoked inner chamber above it holding the projectors (2019 photo)
-    out['hlHouse' + sd] = shellPart(ms, 28, 8, (k, v) => hray(k, 0.08 + 0.84 * v), () => 0.003, (k, v) => k < 0.96 && 0.08 + 0.84 * v > 0.34 + 1.6 * Math.max(0, k - 0.62));
+    out['hlHouse' + sd] = shellPart(ms, 56, 12, (k, v) => hray(k, 0.08 + 0.84 * v), () => 0.003, (k, v) => k < 0.96 && 0.08 + 0.84 * v > 0.34 + 1.6 * Math.max(0, k - 0.62));
     const proj = []; for (const k of [0.3, 0.55]) { const [o, d] = hray(k, 0.4); const h = hitBody(ms, o, d); if (h) proj.push({ p: h.p.clone().addScaledVector(h.n, 0.004), n: h.n.clone(), r: 0.0125 + 0.003 * k }); }
     out['hlProj' + sd] = proj;
     const drl = []; for (let i = 0; i <= 30; i++) { const k = 0.12 + 0.83 * i / 30; const [o, d] = hray(k, 0.84); const h = hitBody(ms, o, d); if (h) drl.push(h.p.clone().addScaledVector(d, -Math.max(0.006, rec(k, 0.84) - 0.012))); }
@@ -371,16 +374,20 @@ const GL_REGIONS = `
       // bumper crease running round the front under the lamps and nose panel
       float fc = P.y - (0.61 + 0.02 * phi);
       col *= 1.0 + stp(0.0, 1.3 - phi) * stp(0.42, phi) * (0.25 * bnd(fc, 0.0, 0.007) - 0.3 * bnd(fc, -0.012, 0.0) - 0.07 * bnd(fc, -0.07, -0.012));
-      // empty plate recess (frame is a 3D part)
-      MIXM(stp(0.0, 0.265 - az) * bnd(P.y, 0.49, 0.6) * stp(0.3, N.x), paintC * 0.3, 0.6, 0.2)
+      // plain recessed plate area: slightly darker paint with a soft shadow along its top edge
+      MIXM(stp(0.0, 0.265 - az) * bnd(P.y, 0.49, 0.6) * stp(0.3, N.x), paintC * 0.75, 0.45, 0.4)
+      MIXM(stp(0.0, 0.265 - az) * bnd(P.y, 0.588, 0.6) * stp(0.3, N.x), paintC * 0.35, 0.6, 0.2)
       // wide lower intake with a bright lower lip
       MIXM(bnd(P.y, 0.34, 0.462) * stp(0.0, 0.72 - phi) * stp(0.1, N.x), vec3(0.014), 0.35, 0.1)
       MIXM(bnd(P.y, 0.333, 0.34) * stp(0.0, 0.72 - phi) * stp(0.1, N.x), CHR * 0.8, 0.2, 1.0)
       MIXM(bnd(P.y, 0.462, 0.469) * stp(0.0, 0.72 - phi) * stp(0.1, N.x), CHR * 0.6, 0.2, 1.0)
-      // corner vents below the lamps: a dark recess with bright fins
-      float vtop = 0.6 - 0.06 * (phi - 0.74), vbot = 0.38 + 0.05 * (phi - 0.74), vent = bnd(phi, 0.74, 1.0) * bnd(P.y, vbot, vtop);
+      // small trapezoid corner vents below the lamps (2019 photo): dark recess, slanted inner edge, three thin horizontal chrome fins
+      float vu = clamp((phi - 0.8) / 0.17, 0.0, 1.0), vtop = 0.535 - 0.035 * vu, vbot = 0.445 + 0.015 * vu;
+      float vin = 0.8 + 0.05 * clamp((P.y - vbot) / 0.09, 0.0, 1.0), vent = stp(vin, phi) * (1.0 - stp(0.97, phi)) * bnd(P.y, vbot, vtop);
       MIXM(vent, vec3(0.014), 0.35, 0.1)
-      MIXM(vent * bnd(fract((P.y - vbot) / 0.044), 0.0, 0.2) * bnd(phi, 0.76, 0.985) * bnd(P.y, vbot + 0.012, vtop - 0.008), CHR, 0.1, 1.0) // horizontal chrome fins
+      float vf = (P.y - vbot) / max(vtop - vbot, 0.01);
+      MIXM(vent * (bnd(vf, 0.24, 0.3) + bnd(vf, 0.49, 0.55) + bnd(vf, 0.74, 0.8)) * stp(vin + 0.01, phi) * (1.0 - stp(0.96, phi)), CHR, 0.1, 1.0) // horizontal chrome fins
+      MIXM(vent * bnd(vf, 0.0, 0.07), CHR * 0.8, 0.12, 1.0) // thin chrome sill under each vent
       MIXM(bnd(phi, 0.74, 0.752) * bnd(P.y, vbot, vtop) + bnd(phi, 0.74, 1.0) * (bnd(P.y, vtop, vtop + 0.008) + bnd(P.y, vbot - 0.008, vbot)), CHR * 0.75, 0.15, 1.0)
     }
     if (P.x < -2.18) {
@@ -459,12 +466,10 @@ export function setCarEnv(renderer) {
   try {
     const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
     const bm = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide, toneMapped: false });
-    const sky = new THREE.SphereGeometry(30, 48, 24), col = [], pos = sky.attributes.position, top = new THREE.Color(0x5d86c0), hor = new THREE.Color(0xdfe8f2), gnd = new THREE.Color(0x2c2c2a), c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 30; if (y >= 0) c.copy(hor).lerp(top, Math.pow(y, 0.4)).multiplyScalar(y < 0.06 ? 2.0 : 1.45); else c.copy(gnd).lerp(new THREE.Color(0x6a665c), Math.max(0, 1 + y * 3)).multiplyScalar(1.1); col.push(c.r, c.g, c.b); }
+    const sky = new THREE.SphereGeometry(30, 128, 64), col = [], pos = sky.attributes.position, top = new THREE.Color(0x5d86c0), hor = new THREE.Color(0xdfe8f2), gnd = new THREE.Color(0x2c2c2a), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 30; if (y >= 0) { c.copy(hor).lerp(top, Math.pow(y, 0.4)).multiplyScalar(y < 0.06 ? 2.0 : 1.45); const az = Math.atan2(pos.getZ(i), pos.getX(i)), th = 0.1 + 0.07 * Math.sin(az * 5 + 1) * Math.sin(az * 11 + 2) + 0.04 * Math.sin(az * 23); const tr = 1 - Math.min(1, Math.max(0, (y - th) / 0.03)); c.lerp(new THREE.Color(0x252b27), tr * 0.92); } else c.copy(gnd).lerp(new THREE.Color(0x6a665c), Math.max(0, 1 + y * 3)).multiplyScalar(1.1); col.push(c.r, c.g, c.b); }
     sky.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    // irregular dark tree/building line on the horizon, so the paint and glass carry the broken dark-and-sky reflections of an outdoor photo
-    { let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-      for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + rnd() * 0.1, hgt = 2 + 6 * rnd(), w = 2.5 + 3.5 * rnd(); const t = new THREE.Mesh(new THREE.PlaneGeometry(w, hgt), bm(rnd() > 0.5 ? 0x26302a : 0x323638, 0.55)); t.position.set(Math.cos(a) * 26, hgt / 2 - 0.4, Math.sin(a) * 26); t.lookAt(0, hgt / 2 - 0.4, 0); es.add(t); } }
+    // (the irregular dark tree line on the horizon is painted into the sky colours above, so the paint and glass carry broken dark-and-sky reflections)
     es.add(new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false })));
     for (const z of [-4, 0, 4]) { const st = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.6), bm(0xffffff, 6)); st.rotation.x = Math.PI / 2; st.position.set(0, 14, z); es.add(st); }
     // broad, dim side panels only (the small bright end boxes striped the rounded tail and nose)
@@ -552,7 +557,7 @@ export function makeModelX(paint = 'light', hq = true) {
       if (D['tlBar' + sd].length > 3) car.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D['tlBar' + sd]), 40, 0.0065, 6, false), tlb));
     }
     for (const g of D.plateFrame) car.add(new THREE.Mesh(g, PP));
-    for (const g of D.fPlate) car.add(new THREE.Mesh(g, PP));
+    // front plate area: a plain shallow recess in the bumper (shader shading only, no raised box frame) like the photos
     if (D.tbar.length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D.tbar), 32, 0.009, 8, false), chromeM); m.name = "tbar"; car.add(m); }
     // bright chrome window surround (DLO) as real tubes: belt line, A-pillar/roof edge, and down to the point of the rear quarter window.
     // Segments ride on the part they belong to: front door, falcon-wing upper panel, or the body.
