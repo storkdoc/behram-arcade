@@ -39,7 +39,7 @@ function base(x) {
   const gw = hw0 - 0.085 - 0.035 * sstep(XW + 0.25, XW - 0.25, x) - 0.17 * sstep(-0.6, -2.4, x);
   const rw = gw - LEAN * (yr - belt);
   const m = 5, ths = -Math.asin(Math.min(1, Math.pow((YC - SILL) / (YC - yb), m / 2)));
-  return { ych: ychJS(x), yt, belt, hw, yb, yr, gw, rw, ths, hood: sstep(XW - 0.15, XW + 0.12, x), ridge: (1 - sstep(1.75, 2.12, x)) * (1 - sstep(-1.95, -2.22, x)) };
+  return { ych: ychJS(x), yt, belt, hw, yb, yr, gw, rw, ths, hood: sstep(XW - 0.15, XW + 0.12, x), hf: sstep(1.45, 1.75, x), ridge: (1 - sstep(1.75, 2.12, x)) * (1 - sstep(-1.95, -2.22, x)) };
 }
 // side character line (same table as the shader's ych)
 const ychJS = (() => { const X = [2.1, 1.3, 0.0, -1.0, -1.6, -2.0, -2.3], Y = [0.9, 0.945, 0.965, 1.0, 1.075, 1.12, 1.09]; return x => { if (x >= X[0]) return Y[0]; for (let i = 0; i < 6; i++) if (x >= X[i + 1]) { const f = (x - X[i + 1]) / (X[i] - X[i + 1]), u = f * f * (3 - 2 * f); return Y[i + 1] + (Y[i] - Y[i + 1]) * u; } return Y[6]; }; })();
@@ -53,7 +53,9 @@ function ring(B, pc, t) {
     const z0 = u * u * hw + 2 * t * u * hw + t * t * gw, y = u * u * YC + 2 * t * u * cy + t * t * belt;
     const yl = B.ych, d = (y - yl) / 0.018, k = B.ridge; return [z0 + k * (0.011 * Math.exp(-d * d) + 0.006 * (1 / (1 + Math.exp(-(y - yl) / 0.006))) - 0.006 * Math.exp(-(((y - yl + 0.045) / 0.035) ** 2))), y]; }
   if (pc === 3) return [gw + (rw - gw) * t + Math.min(0.008, (yr - belt) * 0.03) * Math.sin(Math.PI * t), belt + (yr - belt) * t];
-  const w = B.hood, sn = Math.sin(t * Math.PI / 2); return [rw * (1 - t), yr + (yt - yr) * ((1 - w) * (1 - (1 - t) * (1 - t)) + w * sn * sn)];
+  // hood (B.hf, front of the hood): broader fender domes and a narrower centre valley (g^p), with a ~1 cm roll-over just inside the edge
+  const w = B.hood, sn = Math.sin(t * Math.PI / 2), hf = B.hf || 0, g = Math.pow(sn * sn, 1 + 1.0 * hf);
+  return [rw * (1 - t), yr + (yt - yr) * ((1 - w) * (1 - (1 - t) * (1 - t)) + w * g) + 0.006 * hf * Math.sin(Math.PI * Math.min(1, t / 0.45))];
 }
 // rear end: everything above the seam keeps the roof/backlight slope unchanged up to the trailing edge (XTE), then turns sharply
 // into the painted tailgate, which is slightly raked (4.5 cm from the edge to the seam at yC) and slightly convex
