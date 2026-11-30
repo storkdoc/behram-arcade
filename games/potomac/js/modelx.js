@@ -130,11 +130,11 @@ function shellPart(meshes, nu, nv, ray, off) {
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 // headlamp shape in (k along the lamp 0 inboard .. 1 outboard on the fender, v across 0 lower .. 1 upper)
 // top edge follows the actual hood/fender line (found per k in buildDetailParts); th is the full height: big, rounded at the inner end, taller outboard
-export const HL = { phi0: 0.38, phi1: 1.42, th: k => (0.13 + 0.08 * Math.pow(k, 0.9)) * Math.pow(Math.max(0, 1 - Math.pow(k, 12)), 0.3) + 0.006,
+export const HL = { phi0: 0.38, phi1: 1.42, th: k => (0.105 + 0.055 * Math.pow(k, 0.9)) * Math.pow(Math.max(0, 1 - Math.pow(k, 12)), 0.3) + 0.006,
   // rounded (never pointed) inner end: the end column keeps ~60% of the height and the corners round off
   cap: k => 0.6 + 0.4 * Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, k / 0.08), 2))) };
 // tail lamp boomerang in (k 0 inboard on the tailgate .. 1 forward tip on the quarter)
-export const TLs = { psi0: 0.62, psi1: 1.5, yc: k => 1.1 + 0.015 * k + 0.04 * Math.pow(Math.max(0, k - 0.55) / 0.45, 1.5) + 0.125 * (1 - sstep(0, 0.65, k)), th: k => (0.08 + 0.09 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.7) * 0.5), 1.1)) * Math.pow(Math.max(0, 1 - Math.pow(k, 6)), 0.45) + 0.004 };
+export const TLs = { psi0: 0.62, psi1: 1.5, yc: k => 1.1 + 0.015 * k + 0.04 * Math.pow(Math.max(0, k - 0.55) / 0.45, 1.5) + 0.125 * (1 - sstep(0, 0.65, k)), th: k => (0.06 + 0.06 * Math.pow(Math.sin(Math.PI * Math.min(1, k / 0.7) * 0.5), 1.1)) * Math.pow(Math.max(0, 1 - Math.pow(k, 6)), 0.45) + 0.004 };
 function buildDetailParts(parts) {
   const ms = [new THREE.Mesh(parts.body, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), new THREE.Mesh(parts.frunk.geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))];
   ms[1].position.set(...parts.frunk.pivot); ms.forEach(m => m.updateMatrixWorld(true));
@@ -151,7 +151,7 @@ function buildDetailParts(parts) {
     const drl = []; for (let i = 0; i <= 30; i++) { const k = 0.02 + 0.93 * i / 30; const [o, d] = hray(k, 0.86); const h = hitBody(ms, o, d); if (h) drl.push(h.p.clone().addScaledVector(h.n, 0.006)); }
     out['hlDrl' + sd] = drl;
     const tray = (k, v) => { const ps = TLs.psi0 + (TLs.psi1 - TLs.psi0) * k, y = TLs.yc(k) + (v - 0.5) * TLs.th(k), d = V3(-Math.cos(ps), 0, sd * Math.sin(ps)); return [V3(-2.02, y, 0).addScaledVector(d, 2.5), d.clone().negate()]; };
-    out['tl' + sd] = shellPart(ms, 30, 6, tray, (k, v) => 0.006 + 0.008 * Math.sin(Math.PI * v));
+    out['tl' + sd] = shellPart(ms, 30, 6, tray, (k, v) => 0.004 + 0.004 * Math.sin(Math.PI * v));
     const tin = []; for (let i = 0; i <= 30; i++) { const k = 0.03 + 0.9 * i / 30; const [o, d] = tray(k, 0.45); const h = hitBody(ms, o, d); if (h) tin.push(h.p.clone().addScaledVector(h.n, 0.013)); }
     out['tlBar' + sd] = tin;
   }
@@ -317,7 +317,7 @@ const GL_REGIONS = `
       MIXM(bar, vec3(0.004), 0.14, 0.0) rgGlB = max(rgGlB, bar);
       MIXM(bnd(P.y, vb - 0.011, vb) * stp(0.0, 0.43 - phi), CHR * 1.1, 0.08, 1.0)
       // headlamp pocket: a dark shut-line just outside the lamp outline so the lamp reads as cut into the fender/bumper
-      { float k = (phi - 0.38) / (1.42 - 0.38); float kc = clamp(k, 0.0, 1.0); float th = (0.13 + 0.08 * pow(kc, 0.9)) * pow(max(0.0, 1.0 - pow(kc, 12.0)), 0.3) + 0.006;
+      { float k = (phi - 0.38) / (1.42 - 0.38); float kc = clamp(k, 0.0, 1.0); float th = (0.105 + 0.055 * pow(kc, 0.9)) * pow(max(0.0, 1.0 - pow(kc, 12.0)), 0.3) + 0.006;
         float yt = 0.765 + 0.1 * pow(kc, 1.3), yb = yt - th; float ins = bnd(k, -0.02, 1.0) * bnd(P.y, yb - 0.012, yt + 0.004);
         float inner = bnd(k, 0.0, 0.995) * bnd(P.y, yb, yt - 0.002);
         MIXM(ins * (1.0 - inner) * stp(0.0, P.x - 1.9), vec3(0.01), 0.6, 0.0) }
@@ -472,14 +472,15 @@ export function makeModelX(paint = 'light', hq = true) {
   // 3D lamp housings, boomerang tail lamps, plate recess frame and ducktail lip (shared geometry, built once per quality level)
   { const D = parts.detail || (parts.detail = buildDetailParts(parts));
     const PP = useCarEnv(new Ctor({ ...po, side: THREE.DoubleSide }), 1.0); PP.name = 'paintPlain';
-    const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.78, clearcoat: 1, clearcoatRoughness: 0.02, side: THREE.DoubleSide }), 1.6); cover.name = 'lampCover';
-    const house = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x121417, roughness: 0.3, metalness: 0.5, side: THREE.DoubleSide }), 1.0);
+    const cover = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x15181c, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.45, clearcoat: 1, clearcoatRoughness: 0.02, side: THREE.DoubleSide }), 1.6); cover.name = 'lampCover';
+    const house = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x8c9198, roughness: 0.22, metalness: 0.9, side: THREE.DoubleSide }), 1.0);
     const chromeM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.12, metalness: 1 }), 1.4);
     const tlg = useCarEnv(new THREE.MeshPhysicalMaterial({ color: 0x2a0204, emissive: 0x900a0e, emissiveIntensity: 0.08, transparent: true, opacity: 0.92, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, side: THREE.DoubleSide }), 1.4); tlg.name = 'taillampLens'; car.userData.tlg = tlg;
+    const projM = useCarEnv(new THREE.MeshStandardMaterial({ color: 0x23272d, emissive: 0xe8f0ff, emissiveIntensity: 0.0, roughness: 0.35, metalness: 0.3 }), 0.35); projM.name = 'projector'; car.userData.proj = projM;
     for (const sd of [1, -1]) {
       if (D['hlHouse' + sd]) car.add(new THREE.Mesh(D['hlHouse' + sd], house));
-      for (const q of D['hlProj' + sd]) { const g = new THREE.Group(); g.position.copy(q.p); g.lookAt(q.p.clone().add(q.n)); const lens = new THREE.Mesh(new THREE.SphereGeometry(q.r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), hl); lens.scale.z = 0.45; g.add(lens); const ring = new THREE.Mesh(new THREE.TorusGeometry(q.r * 1.12, 0.005, 6, 20), chromeM); g.add(ring); car.add(g); }
-      if (D['hlDrl' + sd].length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D['hlDrl' + sd]), 40, 0.0045, 5, false), hl); m.name = 'drl' + sd; car.add(m); }
+      for (const q of D['hlProj' + sd]) { const g = new THREE.Group(); g.position.copy(q.p); g.lookAt(q.p.clone().add(q.n)); const lens = new THREE.Mesh(new THREE.SphereGeometry(q.r * 0.8, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), projM); lens.scale.z = 0.45; g.add(lens); const ring = new THREE.Mesh(new THREE.TorusGeometry(q.r * 1.12, 0.005, 6, 20), chromeM); g.add(ring); car.add(g); }
+      if (D['hlDrl' + sd].length > 3) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D['hlDrl' + sd]), 40, 0.0032, 5, false), hl); m.name = 'drl' + sd; car.add(m); }
       if (D['hlCover' + sd]) { const m = new THREE.Mesh(D['hlCover' + sd], cover); m.name = 'headlamp' + sd; m.renderOrder = 2; car.add(m); }
       if (D['tl' + sd]) { const m = new THREE.Mesh(D['tl' + sd], tlg); m.name = 'taillamp' + sd; car.add(m); }
       if (D['tlBar' + sd].length > 3) car.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(D['tlBar' + sd]), 40, 0.0065, 6, false), tl));
@@ -537,7 +538,7 @@ export function animModelX(car, dt, st) {
   for (const d of car.userData.frontDoors || []) { d.open += ((st.doors ? 1 : 0) - d.open) * k; d.g.rotation.y = d.side * d.open * 0.95; }
   const f = car.userData.frunk; f.open += ((st.frunk ? 1 : 0) - f.open) * Math.min(1, dt * 2.5); f.g.rotation.z = f.open * 0.95;
   for (const w of car.userData.wheels) { w.spin.rotation.z -= w.side * (st.speed || 0) * dt / MX.TR; if (w.front) w.g.rotation.y = (st.steer || 0) * 0.5; }
-  car.userData.hl.emissiveIntensity = st.lights ? 4 : 0.6; car.userData.tl.emissiveIntensity = st.brake ? 4 : st.lights ? 1.4 : 0.35; if (car.userData.tlg) car.userData.tlg.emissiveIntensity = st.brake ? 1.4 : st.lights ? 0.25 : 0.06;
+  car.userData.hl.emissiveIntensity = st.lights ? 4 : 0.6; if (car.userData.proj) car.userData.proj.emissiveIntensity = st.lights ? 3 : 0.0; car.userData.tl.emissiveIntensity = st.brake ? 4 : st.lights ? 1.4 : 0.35; if (car.userData.tlg) car.userData.tlg.emissiveIntensity = st.brake ? 1.4 : st.lights ? 0.25 : 0.06;
   for (const m of car.userData.carMats) { m.userData.u.uHL.value = st.lights ? 2.2 : 0.5; m.userData.u.uTL.value = st.brake ? 3 : st.lights ? 1.2 : 0.35; }
   if (car.userData.yoke) car.userData.yoke.rotation.x = -0.3 - (st.steer || 0) * 1.2;
 }

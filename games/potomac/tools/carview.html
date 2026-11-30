@@ -13,7 +13,7 @@ setCarEnv(r); const car = makeModelX(q.get('paint') || 'light', true); s.add(car
 // env=0: car reflections off; env=sky: a plain sky-gradient env (no softbox strips) to tell reflections from facets
 if (q.get('env') === '0') setCarEnvLevel(0);
 if (q.get('env') === 'sky') { const pm = new THREE.PMREMGenerator(r), es = new THREE.Scene(); const g = new THREE.SphereGeometry(10, 32, 16); const cols = []; const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i) / 10; const c = y > 0 ? new THREE.Color(0x9fb6d0).lerp(new THREE.Color(0xdde8f4), 1 - y) : new THREE.Color(0x3a3a38); cols.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); const tex = pm.fromScene(es, 0.02).texture; car.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.envMap) m.envMap = tex; }); }
-const st = { doors: q.get('doors') === '1', frunk: q.get('frunk') === '1', speed: 0, steer: 0, lights: true };
+const st = { doors: q.get('doors') === '1', frunk: q.get('frunk') === '1', speed: 0, steer: 0, lights: q.get('lights') === '1' }; // daytime look by default (DRL only), like the reference photos
 for (let i = 0; i < 200; i++) animModelX(car, 0.05, st);
 const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 35), CW / CH, 0.1, 100);
 const v = (q.get('v') || '6,1.6,6').split(',').map(Number); cam.position.set(...v); if (q.get('up')) cam.up.set(...q.get('up').split(',').map(Number)); const lk = (q.get('look') || '0,0.8,0').split(',').map(Number); cam.lookAt(...lk);
