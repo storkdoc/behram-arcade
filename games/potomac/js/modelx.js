@@ -305,7 +305,7 @@ const GL_REGIONS = `
   } else if (pc < 3.5) {
     // side glass with pillars, D-pillar and the bright window surround
     float qx = -3.0;
-    MIXM(1.0, GLS * 0.6, 0.03, 0.0) alpha = 0.993; // deep privacy tint: from outside the greenhouse reads as one dark glass graphic
+    MIXM(1.0, GLS * 0.6, 0.03, 0.0) alpha = 0.91; // dark privacy tint that still mirrors the sky (fresnel) and lets the seats show faintly
     float pil = max(bnd(P.x, DB - 0.055, DB + 0.006), bnd(P.x, DR - 0.045, DR + 0.03));
     MIXM(pil, BLK, 0.12, 0.0) alpha = mix(alpha, 1.0, pil);
     // rear quarter window: its top edge curves down from the C-pillar to a sharp point at the beltline; above/behind it is the body-colour sail (thick D-pillar)
@@ -314,7 +314,7 @@ const GL_REGIONS = `
     float sail = stp(tq, t) * stp(0.0, P.x - QTIP) * REAR_SIDE_GLASS;
     float blw = max(sail, rearGlassSide(P, N, REAR_SIDE_GLASS));
     float dp = (1.0 - blw) * max(stp(tq, t), stp(0.0, QTIP - P.x)); MIXM(dp, paintC, 0.4, 0.62) alpha = mix(alpha, 1.0, dp);
-    MIXM(blw, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, blw);
+    MIXM(blw, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.9, blw);
     // one continuous bright strip around the whole side window graphic, meeting in the point of the rear quarter window
     float chr = (bnd(t, -1.0, 0.075) + (P.x > DR - 0.05 ? bnd(t, 0.925, 2.0) : bnd(t, tq - 0.07, tq))) * step(P.x, XW - 0.025) * stp(0.0, P.x - QTIP + 0.02);
     MIXM(chr, CHR, 0.16, 1.0) alpha = mix(alpha, 1.0, clamp(chr, 0.0, 1.0));
@@ -325,7 +325,7 @@ const GL_REGIONS = `
       MIXM(bnd(P.x, XW - 0.01, XW + 0.035), BLK, 0.4, 0.0)
     } else if (P.x > DB - 0.03) {
       // panoramic windshield, dark ceramic frit at its edges
-      MIXM(1.0, GLS, 0.02, 0.0) alpha = 0.955;
+      MIXM(1.0, GLS, 0.02, 0.0) alpha = 0.82;
       float fr = max(max(bnd(t, -1.0, 0.075), 1.0 - stp(DB + 0.05, P.x)), stp(XW - 0.05, P.x));
       MIXM(fr, BLK, 0.15, 0.0) alpha = mix(alpha, 0.99, fr);
     } else if (P.x > DR - 0.09) {
@@ -334,7 +334,7 @@ const GL_REGIONS = `
       // tinted glass in the falcon-wing roof panels
       // the falcon-wing roof is mostly tinted glass: only a thin rail at each edge and the narrow centre spine are body colour
       float rgl = bnd(P.x, DR + 0.03, DB - 0.05) * stp(0.035, az);
-      MIXM(rgl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, rgl);
+      MIXM(rgl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.9, rgl);
       float frm = clamp(bnd(P.x, DR - 0.1, DR + 0.035) + bnd(P.x, DB - 0.055, DB + 0.02), 0.0, 1.0) * stp(0.035, az);
       MIXM(frm, BLK, 0.2, 0.0) alpha = mix(alpha, 0.99, frm); // black glass frames at the wing ends (dimmed like the glass)
       GAP(bnd(t, -1.0, 0.012) * bnd(P.x, DR, DB) + bnd(P.x, DR - 0.003, DR + 0.003) + bnd(P.x, DB - 0.033, DB - 0.027))
@@ -344,7 +344,7 @@ const GL_REGIONS = `
       // round the lamps (2019 / 75D photos); a thin black frit edges the glass
       float wG = mix(0.4, 0.52, smoothstep(${XTE.toFixed(3)}, DR - 0.4, P.x));
       float bl0 = stp(0.0, DR - 0.09 - P.x) * stp(GB + 0.004, P.y), bl = bl0 * (1.0 - stp(wG, az));
-      MIXM(bl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, bl);
+      MIXM(bl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.9, bl);
       float fri = bl0 * bnd(az, wG - 0.03, wG + 0.004); MIXM(fri, BLK, 0.2, 0.0) alpha = mix(alpha, 1.0, fri);
     }
   }
@@ -399,7 +399,7 @@ const GL_REGIONS = `
   if (!gl_FrontFacing) { col = vec3(0.025); rough = 0.9; metal = 0.0; alpha = 1.0; emis = vec3(0.0); }
   diffuseColor.rgb = col; diffuseColor.a = mix(1.0, alpha, uGlassMat);
   rgGs = max(rgGs, 1.0 - step(0.995, alpha)); rgDk = 1.0 - step(0.06, max(col.r, max(col.g, col.b)));
-  rgRough = rough; rgMetal = metal; rgEmis = emis; rgGl = max((1.0 - step(0.995, alpha)) * uGlassMat, rgGlB * 0.7);
+  rgRough = rough; rgMetal = metal; rgEmis = emis; rgGl = max((1.0 - step(0.995, alpha)) * uGlassMat * 0.2, rgGlB * 0.7);
 }
 `;
 function carMat(Ctor, opts, glassMat) {
