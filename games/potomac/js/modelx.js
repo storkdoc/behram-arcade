@@ -245,10 +245,10 @@ float bnd(float v, float a, float b) { return stp(a, v) * (1.0 - stp(b, v)); }
 // side of the raked backlight behind the rear quarter window: dark glass above the tail lamps, behind a narrow body-colour D-pillar
 // that runs down and back from the quarter-window tip; never on the tailgate face (behind the trailing edge XTE)
 float rearGlassSide(vec3 P, vec3 N, float on) {
-  // the rear-facing backlight: everything behind the spoiler (XTE), above the glass line GB, that faces backwards.
-  // The side of the body behind the small quarter window stays a body-colour sail (as in the side photos); with on>0.5
+  // the rear-facing backlight: behind the spoiler (XTE), above the glass line GB, facing backwards, and only BETWEEN the lamps.
+  // The side of the body behind the small quarter window is a body-colour sail (as in the side photos); with on>0.5
   // the sail itself is also glass (old experiment, off)
-  float face = stp(0.0, ${(XTE + 0.004).toFixed(4)} - P.x) * stp(${(GBL + 0.004).toFixed(4)}, P.y) * stp(0.5, -N.x);
+  float face = stp(0.0, ${(XTE + 0.004).toFixed(4)} - P.x) * stp(${(GBL + 0.004).toFixed(4)}, P.y) * stp(0.5, -N.x) * (1.0 - stp(0.4, abs(P.z)));
   return on > 0.5 ? max(face, stp(0.0, -2.0 - P.x) * stp(1.18, P.y)) : face;
 }
 float ych(float x) {
@@ -288,7 +288,7 @@ const GL_REGIONS = `
     // flush door handles
     MIXM(bnd(P.x, -0.03, 0.19) * bnd(P.y, 0.978, 0.996) * stp(0.6, N.z * sign(P.z)), CHR * 1.15, 0.1, 1.0)
     MIXM(bnd(P.x, -1.02, -0.82) * bnd(P.y, 1.018, 1.036) * stp(0.6, N.z * sign(P.z)), CHR * 1.15, 0.1, 1.0)
-    // backlight glass wraps round the rear corners above the lamps (shrinks the body-colour sail behind the quarter window)
+    // soft highlight along the top of the body-colour sail where it rolls into the roof
     col *= 1.0 + stp(1.5, pc) * stp(0.0, QTIP - P.x) * stp(0.0, P.x - XG) * (0.22 * bnd(t, 0.955, 1.0) - 0.1 * bnd(t, 0.85, 0.955));
     float bw2 = rearGlassSide(P, N, REAR_SIDE_GLASS) * stp(1.5, pc);
     MIXM(bw2, GLS * 0.6, 0.03, 0.0) rgGlB = max(rgGlB, bw2); rgGs = max(rgGs, bw2);
@@ -300,7 +300,7 @@ const GL_REGIONS = `
     MIXM(pil, BLK, 0.12, 0.0) alpha = mix(alpha, 1.0, pil);
     // rear quarter window: its top edge curves down from the C-pillar to a sharp point at the beltline; above/behind it is the body-colour sail (thick D-pillar)
     float qf = clamp((P.x - QTIP) / (DR - 0.05 - QTIP), 0.0, 1.0), tq = P.x > DR - 0.05 ? 2.0 : 0.93 * pow(qf, 0.4);
-    // above the quarter window's chrome is roof/backlight glass, not a painted sail; behind the tip only a narrow D-pillar is body colour
+    // above and behind the quarter window's chrome is the body-colour C-pillar sail (same paint as the doors), not glass
     float sail = stp(tq, t) * stp(0.0, P.x - QTIP) * REAR_SIDE_GLASS;
     float blw = max(sail, rearGlassSide(P, N, REAR_SIDE_GLASS));
     float dp = (1.0 - blw) * max(stp(tq, t), stp(0.0, QTIP - P.x)); MIXM(dp, paintC, 0.4, 0.62) alpha = mix(alpha, 1.0, dp);
@@ -329,11 +329,13 @@ const GL_REGIONS = `
       MIXM(frm, BLK, 0.2, 0.0) alpha = mix(alpha, 0.99, frm); // black glass frames at the wing ends (dimmed like the glass)
       GAP(bnd(t, -1.0, 0.012) * bnd(P.x, DR, DB) + bnd(P.x, DR - 0.003, DR + 0.003) + bnd(P.x, DB - 0.033, DB - 0.027))
     } else {
-      // raked backlight down to the ducktail lip
-      // large raked backlight: starts just behind the falcon-wing hinge and runs down to the ducktail lip
-      // only the sloped roof is glass: it ends at the trailing edge (ducktail); the tailgate face below the edge is paint
-      float bl = stp(0.0, DR - 0.09 - P.x) * stp(GB + 0.004, P.y);
+      // raked backlight: the centre of the roof slope from behind the falcon-wing hinge down over the ducktail to the bar (GB).
+      // It is narrower than the roof: the outer band of the crown is the body-colour C-pillar sail that runs down the slope
+      // round the lamps (2019 / 75D photos); a thin black frit edges the glass
+      float wG = mix(0.4, 0.52, smoothstep(${XTE.toFixed(3)}, DR - 0.4, P.x));
+      float bl0 = stp(0.0, DR - 0.09 - P.x) * stp(GB + 0.004, P.y), bl = bl0 * (1.0 - stp(wG, az));
       MIXM(bl, GLS * 0.7, 0.03, 0.0) alpha = mix(alpha, 0.99, bl);
+      float fri = bl0 * bnd(az, wG - 0.03, wG + 0.004); MIXM(fri, BLK, 0.2, 0.0) alpha = mix(alpha, 1.0, fri);
     }
   }
   if (pc > 3.5 && P.x > XW + 0.15 && P.x < 2.35) {
