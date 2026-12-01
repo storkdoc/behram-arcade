@@ -145,8 +145,14 @@
   #tJump { background: radial-gradient(circle at 40% 35%, rgba(120,220,255,.55), rgba(40,90,255,.3)); }
   #tTurbo { width: clamp(76px, 20vmin, 112px); height: clamp(76px, 20vmin, 112px); background: radial-gradient(circle at 40% 35%, rgba(255,120,200,.6), rgba(255,47,160,.3)); }
   #tItem { width: clamp(54px, 14vmin, 76px); height: clamp(54px, 14vmin, 76px); background: radial-gradient(circle at 40% 35%, rgba(255,230,120,.55), rgba(240,160,0,.3)); }
+  #tPace { width: clamp(54px, 14vmin, 76px); height: clamp(54px, 14vmin, 76px); background: radial-gradient(circle at 40% 35%, rgba(140,255,170,.5), rgba(20,150,90,.3)); }
   .rightgrp { flex-direction: column; align-items: flex-end !important; }
-  @media (orientation: portrait) { .rightgrp { flex-direction: row; } }
+  /* three running gears: PACE / CRUISE / SPRINT, shown next to the speed */
+  #spdRow { display: flex; align-items: center; gap: .5em; }
+  #gear { font: 900 11px var(--ui); letter-spacing: .16em; padding: .35em .7em; border-radius: 9px; background: rgba(0,0,0,.5); box-shadow: 0 0 0 2px rgba(255,255,255,.25); transition: background .15s, color .15s, transform .15s; }
+  #gear.sprint { background: linear-gradient(90deg, #ff2fa0, #ffd23a); color: #1b0f3a; transform: scale(1.08); box-shadow: 0 0 14px rgba(255,47,160,.8); }
+  #gear.pace { background: #1c8a55; color: #eafff0; }
+  #gear.gassed { background: #ff7a1a; color: #1b0f3a; animation: blink .5s infinite; }
   /* intro / VS */
   #vs { position: fixed; inset: 0; z-index: 8; display: none; align-items: center; justify-content: center; pointer-events: none; }
   #vs.on { display: flex; }
@@ -250,7 +256,7 @@
       <p><b>Turbo:</b> hold <b>SPACE</b> to sprint (burns stamina). Hold <b>↓ / S</b> to pace yourself and recover. Run out and you're gassed.</p>
       <p><b>Jump:</b> ↑ / W. Jump so you're at the top of your leap over a hurdle for a <b>PERFECT</b> burst. Jump puddles and mud too. Ramps launch you.</p>
       <p><b>Power-ups:</b> run through <b>?</b> boxes, use with <b>SHIFT</b> or <b>E</b>: 👟 Golden Cleats (turbo rocket) · ⭐ Star Shield · 💨 Gust Wave · 🧲 Spring Magnet · 🟤 Mud Splash trap.</p>
-      <p><b>Touch:</b> ◀ ▶ buttons or swipe to change lanes, swipe up or JUMP to jump, hold TURBO, tap ITEM. <b>Gamepad:</b> stick/d-pad steer, A jump, RT/X turbo, B/RB item, Start pause.</p>
+      <p><b>Touch:</b> ◀ ▶ buttons or swipe to change lanes, swipe up or JUMP to jump, hold TURBO to sprint, hold PACE to recover stamina, tap ITEM. <b>Gamepad:</b> stick/d-pad steer, A jump, RT/X turbo, B/RB item, Start pause.</p>
       <p><b>P / ESC</b> pause · <b>M</b> mute. Top 3 win a medal on the podium!</p>
     </div>
     <button class="btn" data-close>GOT IT</button>
@@ -314,7 +320,7 @@
   <div class="tl"><div id="pos">1<sup>st</sup><small>/8</small></div><div id="lap"></div><div id="time">0:00.00</div></div>
   <div id="prog"><div class="fin"></div></div>
   <div class="tr"><div id="itemSlot" aria-label="power-up">·<span></span></div><button class="ibtn" id="bPause" aria-label="pause">II</button><button class="ibtn" id="bMute" aria-label="mute">🔊</button></div>
-  <div class="bl"><div id="spd">0 <small>KM/H</small></div><div class="meter" id="stam"><b></b><label>STAMINA</label></div><div class="meter" id="draftM"><b></b><label>DRAFT</label></div></div>
+  <div class="bl"><div id="spdRow"><div id="spd">0 <small>KM/H</small></div><div id="gear" class="cruise">CRUISE</div></div><div class="meter" id="stam"><b></b><label>STAMINA</label></div><div class="meter" id="draftM"><b></b><label>DRAFT</label></div></div>
   <div id="banner"></div>
   <div id="taunt"><img alt=""><div><b></b><span></span></div></div>
   <div id="count"></div>
@@ -323,7 +329,7 @@
 </div>
 <div id="touch">
   <div class="grp"><button class="tb" id="tL" aria-label="left"><i>◀</i></button><button class="tb" id="tR" aria-label="right"><i>▶</i></button></div>
-  <div class="grp rightgrp"><button class="tb" id="tItem"><i>🎁</i>ITEM</button><div class="grp"><button class="tb" id="tJump"><i>⤒</i>JUMP</button><button class="tb" id="tTurbo"><i>⚡</i>TURBO</button></div></div>
+  <div class="grp rightgrp"><div class="grp"><button class="tb" id="tPace" aria-label="pace (hold)"><i>🐢</i>PACE</button><button class="tb" id="tItem"><i>🎁</i>ITEM</button></div><div class="grp"><button class="tb" id="tJump"><i>⤒</i>JUMP</button><button class="tb" id="tTurbo"><i>⚡</i>TURBO</button></div></div>
 </div>
 <div id="vs"><div class="track" id="vsTrack"></div><div class="vsbox"><div class="p"><img id="vsA" alt=""><b id="vsAn"></b></div><div class="x">VS</div><div class="p j"><img id="vsB" alt=""><b id="vsBn"></b></div></div><div class="say" id="vsSay"></div></div>
 

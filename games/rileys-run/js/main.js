@@ -177,7 +177,7 @@ function startRace(o) {
   G.race = race; G.myIdx = field.findIndex(f => f.local); G.me = race.runners[G.myIdx];
   G.rivalIdx = field.findIndex((f, i) => i !== G.myIdx && (f.kid === 'riley' || f.kid === 'jaxon'));
   world.build(course, trk.theme, field); world.setBoxes(race.boxes); world.setStars(race.stars);
-  G.mode = 'intro'; G.introT = 0; G.postT = 0; G.acc = 0; G.results = null; G.paused = false; G.attract = false; G.photoWas = false;
+  G.mode = 'intro'; G.gear = null; G.coach = { sprint: 0, full: 0, tips: 0, nextAt: 4 }; G.introT = 0; G.postT = 0; G.acc = 0; G.results = null; G.paused = false; G.attract = false; G.photoWas = false;
   world.camT = 0; world.camPos = null;
   screenStack = []; show(null); document.body.classList.add('racing');
   $('count').textContent = ''; $('photo').classList.remove('on'); $('vig').classList.remove('on');
@@ -236,7 +236,7 @@ function tapSteer(dir) { const me = G.me; if (!me || G.mode !== 'race') return; 
   me.autoLane = Math.max(0, Math.min(LANES - 1, tgt)); I.steerDir = dir; I.steerT = performance.now(); }
 function releaseSteer() { const me = G.me; if (!me) return; if (I.steerT && performance.now() - I.steerT > 220) me.autoLane = Math.max(0, Math.min(LANES - 1, Math.round(me.x + me.vx * 0.08))); }
 // touch buttons
-const tb = { tL: 0, tR: 0, tJump: 0, tTurbo: 0, tItem: 0 };
+const tb = { tL: 0, tR: 0, tJump: 0, tTurbo: 0, tItem: 0, tPace: 0 };
 for (const id of Object.keys(tb)) {
   const el = $(id);
   const on = e => { e.preventDefault(); tb[id] = 1; el.classList.add('on'); Audio.init(); if (id === 'tL') tapSteer(-1); if (id === 'tR') tapSteer(1); const ph = G.race && G.race.phase; if (id === 'tJump' && ph === 'go') I.jumpLatch = true; if (id === 'tItem') useNow(); if (id === 'tTurbo' && G.mode === 'race' && ph !== 'marks') I.launchLatch = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { } };
@@ -273,7 +273,7 @@ function readInput(me) {
   inp.steer = steer;
   inp.jump = !!(keys['arrowup'] || keys['w'] || tb.tJump || (p && p.jump) || I.swipeJump > 0 || I.jumpLatch); if (I.swipeJump > 0) I.swipeJump--;
   inp.turbo = !!(keys[' '] || tb.tTurbo || (p && p.turbo));
-  inp.conserve = !!(keys['arrowdown'] || keys['s'] || (p && p.conserve));
+  inp.conserve = !!(keys['arrowdown'] || keys['s'] || tb.tPace || (p && p.conserve));
   const use = !!(p && p.use);   // keyboard / touch item presses fire immediately (useNow)
   if (use && !I.useWas && G.race) G.race.useItem(me); I.useWas = use;
   inp.launch = inp.turbo || inp.jump || !!keys['enter'] || I.tapLaunch > 0 || I.launchLatch; if (I.tapLaunch > 0) I.tapLaunch--;
@@ -343,7 +343,7 @@ function handleEvents(R) {
       case 'shieldblock': if (mine) { banner('BLOCKED!', true, 0.7, '#7fe8ff'); Audio.play('shield'); } break;
       case 'slingready': if (mine) { Audio.play('ready'); hint('Draft charged! Pull out of the slipstream to SLINGSHOT', 1.6); } break;
       case 'sling': if (mine) { banner('SLINGSHOT!', false, 0.8, '#7fd4ff'); Audio.play('sling'); world.shake = 0.3; } break;
-      case 'gassed': if (mine) { banner('GASSED!', true, 1, '#ff9a30'); hint('Out of stamina: ease off (↓ / S) to recover', 2); } break;
+      case 'gassed': if (mine) { banner('GASSED!', true, 1, '#ff9a30'); hint(isTouch ? 'Out of stamina: hold 🐢 PACE to recover' : 'Out of stamina: ease off (↓ / S) to recover', 2); } break;
       case 'finish':
         if (e.place === 1) { world.breakTape(r); Audio.play('cheer'); if (p) world.confetti(p.wx, 2, p.wz, 80); }
         if (mine) onMyFinish(e);
@@ -368,6 +368,7 @@ function hud(R) {
   $('lap').textContent = R.opt.laps > 1 ? `LAP ${Math.min(R.opt.laps, me.lap)}/${R.opt.laps}` : G.track.short.toUpperCase();
   const t = R.phase === 'go' ? (me.finished ? me.time : R.t - R.goT) : 0; $('time').textContent = fmt(t);
   $('spd').innerHTML = `${Math.round(me.v * 3.6)} <small>KM/H</small>`;
+  gearHud(R, me);
   $('stam').querySelector('b').style.width = me.stamina + '%'; $('stam').classList.toggle('low', me.stamina < 22 || me.gassed);
   $('draftM').querySelector('b').style.width = me.draft + '%'; $('draftM').classList.toggle('full', me.draft >= 99);
   const it = $('itemSlot'); const has = me.item; it.classList.toggle('has', !!has);
@@ -387,6 +388,24 @@ function hud(R) {
     const rem = R.remaining(me); Audio.setIntensity(rem < 120 ? 1 : place <= 3 ? 0.6 : 0.4); if (rem < 120) Audio.crowd(0.4 + (1 - rem / 120) * 0.4);
   }
   return place;
+}
+
+/* three running gears (player report 2026-11-28: "Only goes one speed"). Turbo is a HOLD, PACE (↓ / S, LT, 🐢 on touch)
+   is the recovery gear; the HUD names the gear you are in, a whoosh marks a sprint, and a coach line appears when you
+   cruise with a full tank (stamina is meant to be spent) or never sprint at all. */
+const GEAR_TXT = { sprint: 'SPRINT ⚡', cruise: 'CRUISE', pace: 'PACE 🐢', gassed: 'GASSED', wait: 'READY' };
+function gearOf(me) { if (!me.launched) return 'wait'; if (me.gassed) return 'gassed'; const i = me.input || {}; return i.conserve ? 'pace' : i.turbo ? 'sprint' : 'cruise'; }
+function gearHud(R, me) {
+  const g = gearOf(me), el = $('gear');
+  if (g !== G.gear) { if (g === 'sprint' && G.gear && !G.auto) Audio.play('whoosh'); G.gear = g; el.className = g; el.textContent = GEAR_TXT[g]; }
+  const c = G.coach; if (!c || G.auto || G.online || R.phase !== 'go' || me.finished || !me.launched) return;
+  const now = performance.now(), dt = Math.min(0.1, (now - (c.last || now)) / 1000) * (G.paused ? 0 : 1), t = R.t - R.goT; c.last = now;
+  if (g === 'sprint') c.sprint += dt;
+  c.full = (g === 'cruise' && me.stamina >= 99.5) ? c.full + dt : 0;
+  if (c.tips >= 3 || hintT > 0 || t < c.nextAt) return;
+  const hold = isTouch ? 'HOLD ⚡ TURBO' : 'HOLD SPACE';
+  if (c.sprint < 0.5) { hint(`${hold} to sprint · ${isTouch ? 'hold 🐢 PACE' : 'hold ↓'} to recover stamina`, 3.2); c.tips++; c.nextAt = t + 9; }
+  else if (c.full > 3) { hint(`Stamina full: ${hold} and spend it!`, 2.4); c.tips++; c.full = 0; c.nextAt = t + 9; }
 }
 
 /* speed lines overlay */
@@ -503,7 +522,7 @@ function frame(now) {
     world.updateCamera(dt, R, G.me, { mode: 'intro', portrait }); world.render();
     if (G.introT > 3.2 && $('vs').classList.contains('on')) $('vs').classList.remove('on');
     if (G.introT > 3.4 && !G.marksShown) { G.marksShown = true; $('count').textContent = 'ON YOUR MARKS…'; Audio.play('marks'); }
-    if (G.introT > 5) { G.mode = 'race'; G.marksShown = false; if (R.phase === 'marks') R.phaseT = 0; hint(isTouch ? 'Tap TURBO the moment you see GO!' : 'Press SPACE the moment you see GO!', 2.5); }
+    if (G.introT > 5) { G.mode = 'race'; G.marksShown = false; if (R.phase === 'marks') R.phaseT = 0; hint(isTouch ? 'Tap TURBO the moment you see GO! Then HOLD it to sprint' : 'Press SPACE the moment you see GO! Then HOLD it to sprint', 2.5); }
     return;
   }
   if (G.mode === 'race' || G.mode === 'post') {
