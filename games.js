@@ -409,12 +409,12 @@ window.ARCADE_GAMES = [
     slug: 'tube-shooter',            // folder name under games/
     title: 'VORTEX',
     tagline: 'Vector tube shooter',
-    description: 'Ride the rim of 16 neon tube webs and blast Flippers, Tankers, Spikers, Fuseballs and Pulsars, plus four new foes: blinking Phasers, shielded Wardens, homing Sparks and Mine Layers whose rim mines wall off lanes. Waves come in formations (Swarm packs with a Pack Clear bonus, Pincer pairs that flank you, sweeping Spirals). Shoot a fuseball mid-hop and it blows up everything beside it, so a fuseball next to a pack is a bomb waiting for your shot. Analog rim steering, a lightning Superzapper, warp, spikes, a synth soundtrack for every level, a Tempest 2000-style announcer and an arcade-style "Rate Yourself" level select.',
+    description: 'Ride the rim of 16 neon tube webs and blast Flippers, Tankers, Spikers, Fuseballs and Pulsars, plus four new foes: blinking Phasers, shielded Wardens, homing Sparks and Mine Layers whose rim mines wall off lanes. Waves come in formations (Swarm packs with a Pack Clear bonus, Pincer pairs that flank you, sweeping Spirals). Shoot a fuseball mid-hop and it blows up everything beside it, so a fuseball next to a pack is a bomb waiting for your shot. Analog rim steering, a lightning Superzapper, warp, spikes, a synth soundtrack for every level, a Tempest 2000-style announcer and an arcade-style "Rate Yourself" level select. NEW: ONLINE VS: two players in two places, each in their own tube; clear packs, chain fuseballs and clean the tube to send surge flippers at your rival, and your own surge cancels theirs.',
     thumb: 'games/tube-shooter/thumb.png',
     added: '2026-10-24',             // YYYY-MM-DD
     genre: 'SHOOTER',
     year: '1981 STYLE',
-    controls: 'mouse aims around the rim (click fire, right-click zap) · ← → move · SPACE fire (hold) · ENTER superzapper · F smart autofire · gamepad stick · P pause · M sound/music · V announcer',
+    controls: 'mouse aims around the rim (click fire, right-click zap) · ← → move · SPACE fire (hold) · ENTER superzapper · F smart autofire · gamepad stick · P pause · M sound/music · V announcer · online VS: 2 = host, J = join (pad LB / Y)',
     touch: 'drag along the rim or spin the knob · hold the FIRE zone · AUTO fire · ZAP · ◀ ▶ arrow mode · ‖ pause · hold 🔊 for the announcer',
     accent: '#ff47e6'
   },

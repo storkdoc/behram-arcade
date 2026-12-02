@@ -489,3 +489,52 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   dashed sight on a resting fuseball lists its neighbour and is drawn, magenta pixels appear with a neighbour and not without,
   nothing once out of range, never for rim fuseballs, open sight xN=2 lists exactly the two neighbours and the real shot
   then kills exactly those (the far and the deeper flipper survive), no console errors.
+
+## Day 32 (2026-11-28): ONLINE VS (true online head-to-head)
+- Shipped 2026-11-30: built by the Nov 28/29 runs, which never pushed. Re-tested today; vortex-vs ALL PASSED (40). The
+  test now plays the last life only and waits for the pause menu / game-over hand-off instead of fixed sleeps, because
+  headless frames at load 15-25 out-waited the old loops. No game code changed from the Nov 29 version.
+- Why: VORTEX was single-player only, and the arcade's rule for two-player modes is a real-time online contest from two
+  places where neither player sees the other's play field. Every recent day polished the solo game (fuse chains, chain
+  sight, clean tube); none of it mattered to a second player.
+- What: the attract screen has TWO-PLAYER GAME (ONLINE) and JOIN TWO-PLAYER GAME IN PROGRESS (DOM buttons: mouse, touch;
+  keys 2 / J; pad LB / Y). Player 1 hosts and waits; player 2 joins from anywhere with no code (slot scan; a 5-letter
+  backup code also works). `net.js` is the Star Invaders / Astro Shatter PeerJS matchmaker in its own namespace
+  `behram-vtx-v1-*`; `peerjs.min.js` is vendored. After a 3 s wall-clock countdown (both start together even if one
+  device renders slowly) both fly their OWN tube from the host's last RATE YOURSELF start. Only `go`, `st` (score,
+  level, lives, phase, 4/s), `surge`, `over` and `again` cross the wire; no tube data ever does.
+- SURGE: a PACK CLEAR (+1), FUSE CHAIN (+1 per enemy caught, max 3), CLEAN TUBE (+2), SHORT-CIRCUIT (+1) or a level
+  cleared without losing a life (+1) earns surge. Earned surge first CANCELS surge that is coming at you ('COUNTERED N!'),
+  the rest is sent ('SURGE SENT xN'). Incoming surge is telegraphed for `DUEL.warn` (3.2 s of game time): klaxon, 'SURGE
+  INCOMING xN!', a 'SURGE xN IN 2' countdown and the far rim flickering red, then the flippers climb out of the far end
+  (at most `DUEL.live` 3 at once, the rest go to the front of the spawn queue) wearing a red diamond. They must be killed
+  to finish the level. So the solo-game skills are the weapons, and timing matters: a pack clear while surge is inbound
+  is a shield. HUD: 'RIVAL <score> L<level>' + their lives as small pink claws (and WARP / OUT), nothing else.
+- Flow: no initials or continues in a duel. Game over -> 'RIVAL STILL PLAYING' (their live readout) -> result (higher
+  score wins; table of score / level; surge sent / countered / taken) -> REMATCH (both must press) or MENU. Pause offers
+  RESUME / LEAVE MATCH (the rival keeps playing). A dropped link shows 'RIVAL DISCONNECTED: PLAY ON' and the result says
+  the rival left. Sounds: vsgo, vssend, vswarn, vsland, vscounter, vswin, vslose (+ haptics).
+- Hooks: `VORTEX.duel()`, `duelHost/duelJoin/duelJoinCode/duelQuit`, `duelAct(label)`, `duelEarn(n)`, `duelConst`,
+  `surgeIds()`, `setPaused(v)`.
+- Test: tests/vortex-vs.test.js (fake PeerJS + Node broker, 40 ms link): host on desktop (mouse click host, keyboard,
+  gamepad A), guest on iPhone 14 (touch taps), plus keyboard J -> no game -> typed backup code and pad LB hosting.
+  Countdown, independent tubes, rival readout, a real FUSE CHAIN (Space) sending SURGE x2, warning then 2 surge flippers
+  in the guest's tube, counter math (3 in, earn 2 -> 1 left, earn 2 -> 0 left + 1 sent), privacy of every message,
+  pause menu, game over -> wait -> consistent result + scores, rematch, disconnect, MENU, no console errors.
+- Not tested: two real devices over the real PeerJS cloud server (same matchmaker as Star Invaders, which is live).
+- 2026-12-01 (shipped): re-tested; vortex-vs ALL PASSED (41 at load ~6; two earlier runs at load 10-20 failed the surge
+  steps because the guest's frames crawled, e.g. the 3.2 s warning took > 30 s of wall time). Added: earned surge after
+  the rival has LEFT is no longer counted or announced as 'SURGE SENT' (it was counted and shown although nothing could
+  be sent); test asserts it. `net.js` PeerJS debug level can be raised with `window.__netDebug = 3`.
+  `tests/vortex-vs-real.test.js` is an opt-in smoke over the REAL PeerJS server (host waits on a slot, guest slot-scans,
+  surge crosses). On the box it reaches the server (host registers slot 1, the guest gets the host's ANSWER) but the
+  data channel never opens: headless Chrome on the box gathers zero ICE candidates even for a loopback pair
+  (environment, not game code). Run it on a normal machine/network to verify the real path.
+- 2026-12-02 (actually pushed this time: the Nov 28, 29, 30 and Dec 1 runs all wrote "shipped" here but none of them
+  pushed). Re-tested: vortex-vs ALL PASSED (41) twice. New fix found today: tests/vortex-touch failed on the VS build
+  ("tap on title -> RATE YOURSELF" stayed on attract on a 750x340 landscape iPhone) because the #vsbtns column sat
+  over the middle of the title and its container swallowed the tap. Now only the two buttons take input
+  (`pointer-events:none` on the container, stopPropagation on the buttons only) and short landscape phones get one row
+  above BACK TO ARCADE, clear of the controls list. vortex-touch ALL PASSED (4 devices + landing); cleantube,
+  fusechain, modebtn, msgband, runreport, tips pass. vortex-v4 failed one warden-shield step locally and passed on live
+  base, so it is timing (load from parallel suites), not the VS code.

@@ -249,7 +249,7 @@ const HAPTIC = {   // name: [ms, strong, weak]
   die: [460, 1, 0.8], capture: [380, 0.75, 0.5], zap: [720, 0.9, 1], zap2: [260, 0.5, 0.65], zkill: [40, 0.15, 0.45],
   hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
   mineboom: [200, 0.6, 0.6], sparkboom: [260, 0.75, 0.6], shotwarn: [90, 0.3, 0.7], pack: [160, 0.3, 0.8], newenemy: [120, 0.2, 0.5], pup: [180, 0.3, 0.8],
-  jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
+  jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], vswarn: [160, 0.5, 0.5], vsland: [260, 0.8, 0.5], vssend: [60, 0.1, 0.5], vscounter: [90, 0.2, 0.7], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
 };
 const Haptics = {
   on: store.get('haptics', true), src: 'kbm', pad: null, lastT: {}, log: [],
@@ -437,6 +437,13 @@ const Sound = {
       case 'select': this.tone('square', 660, 1320, 0.14, 0.08); break;
       case 'fuse': this.noise(0.25, 0.2, 7000, 2000, 2); break;
       case 'swarm': [196, 247, 294].forEach((f, i) => this.tone('sawtooth', f, f * 0.7, 0.09, 0.05, i * 0.055)); break;
+      case 'vssend': [523, 784, 1175, 1568].forEach((f, i) => this.tone('sawtooth', f, f * 1.5, 0.09, 0.05, i * 0.04)); this.noise(0.25, 0.08, 3000, 9000, 2); break;   // ONLINE VS: surge launched up and away
+      case 'vswarn': for (let i = 0; i < 3; i++) { this.tone('square', 220, 180, 0.11, 0.08, i * 0.16); this.tone('sawtooth', 440, 330, 0.09, 0.04, i * 0.16 + 0.02); } break;   // incoming surge klaxon
+      case 'vsland': this.tone('sawtooth', 160, 55, 0.5, 0.12); this.tone('square', 80, 40, 0.45, 0.08); this.noise(0.5, 0.14, 1800, 200, 1.5); break;   // surge climbs out of the far end
+      case 'vscounter': [659, 988, 1319].forEach((f, i) => this.tone('triangle', f, f, 0.12, 0.08, i * 0.05)); this.tone('square', 1976, 1976, 0.08, 0.03, 0.16); this.noise(0.18, 0.06, 9000, 5000, 2, 'highpass'); break;   // surge cancelled
+      case 'vsgo': this.tone('sine', 330, 660, 0.35, 0.08); this.tone('triangle', 495, 990, 0.35, 0.05, 0.05); break;
+      case 'vswin': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone('triangle', f, f, 0.2, 0.08, i * 0.09)); break;
+      case 'vslose': [392, 330, 262, 196].forEach((f, i) => this.tone('triangle', f, f * 0.98, 0.24, 0.08, i * 0.12)); break;
       case 'pack': [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone('square', f, f, 0.07, 0.065, i * 0.045)); this.noise(0.3, 0.1, 8000, 2500, 3); break;
       case 'jump': this.tone('sine', 180, 980, 0.22, 0.13); this.tone('triangle', 360, 1960, 0.18, 0.05, 0.02); this.noise(0.25, 0.06, 6000, 1200, 2); break;
       case 'land': this.tone('sine', 420, 90, 0.12, 0.12); this.noise(0.08, 0.08, 1500, 200, 1); break;
@@ -673,7 +680,7 @@ function pollPad() {
   // in game the left stick is analog (speed proportional to deflection, 0.2 dead zone); in menus it acts like the d-pad
   const dz = 0.2, m = Math.abs(ax) > dz ? sgn(ax) * Math.pow((Math.abs(ax) - dz) / (1 - dz), 1.5) : 0;
   pad.ax = steer ? m : 0; if (m) pad.lastAx = m;
-  const map = { ArrowLeft: (!steer && ax < -0.5) || b(14), ArrowRight: (!steer && ax > 0.5) || b(15), ArrowUp: (g.axes[1] || 0) < -0.5 || b(12), ArrowDown: (g.axes[1] || 0) > 0.5 || b(13), Space: b(0) || b(7), Enter: b(1) || b(2) || b(6) || b(9), KeyP: b(8), KeyJ: b(3) || b(4) || b(5), KeyV: b(11) };
+  const map = { ArrowLeft: (!steer && ax < -0.5) || b(14), ArrowRight: (!steer && ax > 0.5) || b(15), ArrowUp: (g.axes[1] || 0) < -0.5 || b(12), ArrowDown: (g.axes[1] || 0) > 0.5 || b(13), Space: b(0) || b(7), Enter: b(1) || b(2) || b(6) || b(9), KeyP: b(8), KeyJ: b(3) || (state !== 'attract' && (b(4) || b(5))), Digit2: state === 'attract' && (b(4) || b(5)), KeyV: b(11) };
   for (const k in map) { const v = !!map[k]; if (v !== !!pad.prev[k]) { keys[k] = v; if (v) { Sound.init(); onPress(k); } } pad.prev[k] = v; }
 }
 
@@ -943,7 +950,7 @@ function startWarp() {
   cleanTubeCheck();
   if (spikes.some(s => s > 0.02)) { msg('AVOID SPIKES', 2.0, 0.58, pal.spike, 4); Voice.say('spikes', 'Avoid spikes', 1); }
   while (pups.length) { pups.shift(); collectPup(); }   // a crystal still in the tube is yours when the level clears
-  if (cleanLevel && level >= 3 && !window.__noTokens) { msg('EXCELLENT! NO LIVES LOST', 2.0, 0.22, '#ffffff', 3.4); giveToken(true); Voice.say('excellent', 'Excellent!', 2); }
+  if (cleanLevel && level >= 3 && !window.__noTokens) { msg('EXCELLENT! NO LIVES LOST', 2.0, 0.22, '#ffffff', 3.4); giveToken(true); Voice.say('excellent', 'Excellent!', 2); duelEarn(DUEL.earn.clean, 'clean'); }
   if (tokens >= BONUS.need && !window.__noBonus) {
     tokens = 0; warp.bonus = makeBonus(); Sound.play('bonusin');
     msg('BONUS WARP', 2.4, 0.36, '#7dffcf', 6); msg('STEER INTO EVERY GATE', 2.4, 0.5, '#ffffff', 2.6); Voice.say('bonuswarp', 'Bonus warp!', 3);
@@ -1100,7 +1107,7 @@ function spikeCut(l) {
 }
 function cleanTubeCheck() {
   if (!tube.laid || spikes.some(v => v > 0.02)) { tube.last = tube.laid ? { L: level, clean: false, left: spikes.filter(v => v > 0.02).length } : null; return false; }
-  const pts = cleanTubePts(level); addScore(pts); tube.n++; tube.pts += pts; run.tubes = (run.tubes || 0) + 1; tube.last = { L: level, clean: true, pts };
+  const pts = cleanTubePts(level); addScore(pts); duelEarn(DUEL.earn.tube, 'tube'); tube.n++; tube.pts += pts; run.tubes = (run.tubes || 0) + 1; tube.last = { L: level, clean: true, pts };
   msg('CLEAN TUBE! +' + pts, 2.4, 0.3, '#ffffff', 4); Sound.play('cleantube'); Voice.say('cleantube', 'Clean tube!', 2);
   rimFlash = { lane: player.lane, t: 0, clutch: true };
   window.MoodSticker && window.MoodSticker.event('big');
@@ -1157,7 +1164,7 @@ function finishDeath() {
   if (death) deathTip(death.kind);
   if (death.inWarp) { beginLevel(level + 1); return; }
   // remaining enemies return to the far end
-  for (const e of enemies) pool.unshift(e.type === 'tanker' ? { type: 'tanker', cargo: e.cargo } : { type: e.type });
+  for (const e of enemies) pool.unshift(e.type === 'tanker' ? { type: 'tanker', cargo: e.cargo } : { type: e.type, surge: e.surge });
   enemies = []; eshots = []; pshots = []; mines = []; waveReset();
   player.alive = true; player.z = 0; placeClaw(player.lane, 0);
   beginZoom(-7, 0.9, false);
@@ -1176,6 +1183,9 @@ function onPress(k) {
   if (k === 'KeyV') { voiceToggle(); return; }
   if (k === 'KeyH') { const on = Haptics.toggle(); if (inGame()) msg(on ? 'RUMBLE ON' : 'RUMBLE OFF', 1.2, 0.68, '#9ff', 2.6); return; }
   if (k === 'KeyF' && inGame()) { autofire = !autofire; store.set('autofire2', autofire); msg(autofire ? 'AUTOFIRE ON' : 'AUTOFIRE OFF', 1.2, 0.68, '#9ff', 2.6); return; }
+  if (duel && duelKey(k)) return;
+  if (!duel && state === 'attract' && (k === 'Digit2' || k === 'Numpad2')) { duelHost(); return; }
+  if (!duel && state === 'attract' && k === 'KeyJ') { duelJoin(); return; }
   const confirm = k === 'Enter' || k === 'NumpadEnter';
   if (DEBUG && inGame()) {
     if (k === 'KeyN') { pool = []; enemies = []; eshots = []; if (state === 'play') startWarp(); return; }
@@ -1224,6 +1234,7 @@ function onPress(k) {
   }
 }
 function endGameOver() {
+  if (duel && duel.ui === 'play') { duelGameOver(); return; }   // ONLINE VS: no initials / continue
   if (qualifies(score)) { state = 'initials'; initials = { chars: ['A', 'A', 'A'], pos: 0, rank: hiscores.findIndex(h => score > h[1]) }; if (initials.rank < 0) initials.rank = hiscores.length; }
   else offerContinue();
 }
@@ -1470,7 +1481,7 @@ const SHORT = { pts: 300, maxZ: 0.8 };
 let shortStats = { n: 0, tip: false, lastPop: -9, pts: 0, charging: 0, zapping: 0 };
 function pulsarShorted(e, c) {
   shortStats.n++; run.shorts = (run.shorts || 0) + 1; if (pulsing) shortStats.zapping++; else shortStats.charging++;
-  addScore(SHORT.pts); shortStats.pts += SHORT.pts;
+  addScore(SHORT.pts); shortStats.pts += SHORT.pts; duelEarn(DUEL.earn.short, 'short');
   fx.push({ x: c[0], y: c[1], zw: c[2], t: 0, dur: 0.6, size: 0.55, rays: 14, colors: ['#fff7b0', '#7df9ff', '#ffffff'], seed: shortStats.n });
   shardBurst(c, c[2], ['#ffe81a', '#7df9ff', '#ffffff'], 16, 1.05);
   Sound.play('shortout');
@@ -1560,7 +1571,7 @@ function fuseChain(e, c) {
   const n = chainCur.n;
   chainStats.last = { n, pts: chainCur.pts, gens: chainCur.gens, L: level };
   if (n > 0) {
-    chainStats.n++; chainStats.best = Math.max(chainStats.best, n); run.chains = (run.chains || 0) + 1;
+    chainStats.n++; chainStats.best = Math.max(chainStats.best, n); run.chains = (run.chains || 0) + 1; duelEarn(Math.min(DUEL.earn.chainMax, n * DUEL.earn.chain), 'chain');
     Sound.play('fusechain'); shake = Math.max(shake, Math.min(0.34, 0.12 + 0.05 * n));
     if (T - chainStats.lastPop > 0.4) { chainStats.lastPop = T; msg('FUSE CHAIN x' + n + '!  +' + chainCur.pts, 1.2, 0.3, '#ff9af5', 2.8 + Math.min(1.2, 0.3 * n)); }
     Voice.say('chain', n >= 3 ? 'Chain reaction! Excellent!' : 'Chain reaction!', 2);
@@ -2177,6 +2188,7 @@ function spawnEnemies(dt) {
   const s = wave.q.shift(), p = pool.shift();
   const e = makeEnemy(p.type, p.type === 'fuseball' ? randi(0, web.closed ? web.n - 1 : web.n) : s.lane, 1, p.cargo);
   if (s.pack && wave.packs[s.pack]) e.pack = s.pack;
+  if (p.surge) e.surge = true;
   enemies.push(e); wave.log.push({ t: T, lane: s.lane, type: p.type, pack: s.pack || 0 }); if (wave.log.length > 80) wave.log.shift();
   if (s.pack && wave.packs[s.pack] && !wave.packs[s.pack].started) { wave.packs[s.pack].started = true; Sound.play('swarm'); }
   if (e.type === 'spark') Sound.play('sparkspawn');
@@ -2194,7 +2206,7 @@ function packKill(e, zapped) {
   if (--P.left > 0) return;
   delete wave.packs[e.pack];
   if (!P.clean || P.n < 2) return;
-  const b = 200 * P.n; addScore(b); packClears++;
+  const b = 200 * P.n; addScore(b); packClears++; duelEarn(DUEL.earn.pack, 'pack');
   msg('PACK CLEAR +' + b, 1.6, 0.4, WAVES.swarm.col, 3.2); Sound.play('pack');
   const c = centerOf(e); shardBurst(c, c[2], [WAVES.swarm.col, '#ffffff', '#ffe81a'], 16, 1);
 }
@@ -3153,6 +3165,7 @@ function drawGameScene() {
   drawSpikeGuide();
   drawMines();
   for (const e of enemies) drawEnemy(e);
+  drawSurgeMarks();
   drawPups();
   drawShots();
   if (showClaw) drawClaw();
@@ -3343,6 +3356,7 @@ function render() {
     drawStars();
     drawGameScene();
     drawHUD();
+    drawDuelHUD();
     drawZapScreen();
     drawMsgs();
     if (state === 'gameover') drawGameOver();
@@ -3645,6 +3659,247 @@ function touchSync() {
 viewBoxHook = () => touch.on && TC.box ? TC.box.map(v => v * DPR) : null;
 if (TOUCH_PARAM === '1' || (TOUCH_PARAM !== '0' && IS_MOBILE)) { touch.on = true; document.body.classList.add('touch'); touchBuild(); touchSync(); }
 
+/* ============================== ONLINE VS (Day 32, 2026-11-28) ==============================
+   True online head-to-head over WebRTC (PeerJS, net.js; the same matchmaking as Star Invaders / Astro Shatter, in its
+   own namespace behram-vtx-v1-*). Player 1 picks TWO-PLAYER GAME (ONLINE) and waits; player 2, anywhere else, picks
+   JOIN TWO-PLAYER GAME IN PROGRESS (no code needed; a 5-letter backup code also works). Each player flies their OWN
+   tube: nothing about a tube ever crosses the wire, only score / level / lives / phase and attack calls, so neither
+   player can see the other's play field.
+   The duel: the best play in VORTEX now attacks. A PACK CLEAR (+1), a FUSE CHAIN (+1 per enemy caught, max 3), a
+   CLEAN TUBE (+2), a SHORT-CIRCUIT (+1) or a level cleared without losing a life (+1) earns SURGE flippers. Earned
+   surge first CANCELS surge that is on its way to you ('COUNTERED'), Puyo / Tetris style; the rest is sent. Incoming
+   surge is telegraphed for DUEL.warn seconds ('SURGE x3 IN 2') and then climbs out of the far end of your tube (up to
+   DUEL.live at once, the rest join the front of the spawn queue). They must be killed to finish the level, so a surge
+   slows the rival down and threatens their lives. Higher final score wins. No continues in a duel. */
+const DUEL = { warn: 3.2, maxPend: 8, live: 3, stEvery: 0.25, earn: { pack: 1, chain: 1, chainMax: 3, tube: 2, short: 1, clean: 1 } };
+let duel = null;
+const duelLive = () => !!duel && duel.ui === 'play' && !duel.over;
+function duelNew(role) {
+  duel = { role, ui: role === 'host' ? 'hostwait' : 'connecting', rival: { sc: 0, L: 1, lv: 3, ph: 'wait' }, rivalOver: false, rivalLeft: false,
+    mineAgain: false, theirAgain: false, countdown: 0, stT: 0, pend: [], over: false, idx: 0, earned: 0, sent: 0, recv: 0, countered: 0, landed: 0,
+    why: {}, focus: 0, sig: '', code: '', matches: duel ? duel.matches : 0, log: [] };
+}
+function duelHost() { Sound.unlock(); duelNew('host'); Net.host(); duelSet('hostwait'); }
+function duelJoin() { Sound.unlock(); duelNew('guest'); Net.joinAny(); duelSet('connecting'); }
+function duelJoinCode(c) { Sound.unlock(); duelNew('guest'); Net.join(c); duelSet('connecting'); }
+function duelQuit() {
+  if (duel) { try { Net.leave(); } catch (e) {} }
+  duel = null; paused = false; duelUI(); if (state !== 'attract') toAttract(); touchSync();
+}
+function duelSet(ui) { if (!duel) return; duel.ui = ui; duel.focus = 0; duel.sig = ''; duelUI(); window.MoodSticker && window.MoodSticker.screen('vs-' + ui); }
+function duelGo(idx) {
+  const d = duel; if (!d) return;
+  d.idx = clamp(idx | 0, 0, LADDER.length - 1); d.rival = { sc: 0, L: LADDER[d.idx][0], lv: 3, ph: 'ready' }; d.rivalOver = false; d.over = false;
+  d.mineAgain = d.theirAgain = false; d.pend = []; d.earned = d.sent = d.recv = d.countered = d.landed = 0; d.why = {}; d.log = [];
+  d.countdown = 3.2; d.cdNow = 0; d.lastTick = 4; if (state !== 'attract') toAttract(); duelSet('ready'); Sound.play('vsgo');
+}
+function duelStart() {
+  const d = duel; select.idx = d.idx; d.matches++;
+  startGame(); d.ui = 'play'; d.sig = ''; duelUI();
+  msg('ONLINE VS: OUTSCORE YOUR RIVAL', 2.6, 0.17, '#7df9ff', 2.6);
+  if (d.matches === 1) msg('PACKS, CHAINS + CLEAN TUBES SEND SURGES', 3.2, 0.79, '#ffffff', 1.4);
+}
+Net.onMessage = m => {
+  const d = duel; if (!d || !m || typeof m !== 'object') return;
+  if (m.t === 'hello') { if (d.role === 'host') { const idx = clamp(store.get('lastStart', 0) | 0, 0, LADDER.length - 1); Net.send({ t: 'go', idx }); duelGo(idx); } return; }
+  if (m.t === 'go') { if (d.role === 'guest') duelGo(m.idx); return; }
+  if (m.t === 'st') { d.rival = { sc: Math.max(0, m.sc | 0), L: Math.max(1, m.L | 0), lv: clamp(m.lv | 0, 0, 9), ph: String(m.ph || '').slice(0, 10) }; return; }
+  if (m.t === 'surge') { duelIncoming(clamp(m.n | 0, 0, 4), String(m.why || '').slice(0, 10)); return; }
+  if (m.t === 'over') {
+    d.rivalOver = true; d.rival.sc = Math.max(0, m.sc | 0); d.rival.L = Math.max(1, m.L | 0); d.rival.ph = 'over';
+    if (d.ui === 'play' && !d.over) { msg('RIVAL IS OUT AT ' + d.rival.sc + '!', 2.4, 0.17, '#ffe81a', 3); Voice.say('vsout', 'Rival is out', 2); }
+    if (d.ui === 'wait') duelSet('end');
+    return;
+  }
+  if (m.t === 'again') { d.theirAgain = true; duelMaybeRematch(); d.sig = ''; return; }
+};
+function duelMaybeRematch() { const d = duel; if (d && d.mineAgain && d.theirAgain && d.role === 'host') { const idx = d.idx; Net.send({ t: 'go', idx }); duelGo(idx); } }
+// you earned n surge: cancel incoming first, send the rest
+function duelEarn(n, why) {
+  if (!duelLive() || !(n > 0)) return 0;
+  const d = duel; d.earned += n; d.why[why] = (d.why[why] || 0) + n;
+  let c = 0;
+  while (n > 0 && d.pend.length) { const p = d.pend[0], k = Math.min(n, p.n); p.n -= k; n -= k; c += k; if (p.n <= 0) d.pend.shift(); }
+  if (c) { d.countered += c; msg('COUNTERED ' + c + '!', 1.4, 0.14, '#ffe81a', 3.2); Sound.play('vscounter'); }
+  // only count and announce surge that really goes out: after the rival has left there is nobody to send it to
+  if (n > 0 && Net.st.status === 'connected' && !d.rivalLeft) {
+    d.sent += n; d.log.push({ t: T, out: n, why });
+    Net.send({ t: 'surge', n, why });
+    msg('SURGE SENT x' + n, 1.4, c ? 0.2 : 0.14, '#7df9ff', 3.2); Sound.play('vssend');
+  }
+  return n;
+}
+function duelIncoming(n, why) {
+  const d = duel; if (!duelLive() || n <= 0) return;
+  const room = DUEL.maxPend - d.pend.reduce((a, p) => a + p.n, 0); n = Math.min(n, Math.max(0, room)); if (!n) return;
+  d.recv += n; d.pend.push({ n, t: DUEL.warn, why }); d.log.push({ t: T, in: n, why });
+  msg('SURGE INCOMING x' + n + '!', 1.6, 0.2, '#ff3d6e', 3.2); Sound.play('vswarn');
+}
+function duelLand(n) {
+  const d = duel; d.landed += n; const N = web.n;
+  const base = randi(0, N - 1), step = Math.max(1, Math.floor(N / Math.max(2, n)));
+  let live = enemies.filter(e => e.surge && !e.dead).length;
+  for (let i = 0; i < n; i++) {
+    const lane = web.closed ? wrapLane(base + i * step) : clamp(base + i * step, 0, N - 1) % N;
+    if (live < DUEL.live && enemies.length < LP.maxActive + DUEL.live) { const e = makeEnemy('flipper', lane, 1); e.surge = true; enemies.push(e); live++; }
+    else pool.unshift({ type: 'flipper', surge: true });
+  }
+  msg('SURGE! x' + n, 1.4, 0.2, '#ff3d6e', 4); Sound.play('vsland'); shake = Math.max(shake, 0.18);
+  window.MoodSticker && window.MoodSticker.event('hit');
+}
+function duelStatus() { return { t: 'st', sc: score, L: level, lv: lives, ph: duel.over ? 'over' : paused ? 'paused' : state === 'warp' ? 'warp' : state === 'dying' ? 'hit' : 'play' }; }
+// real time (runs while paused too): network status, countdown, status packets, surge timers
+function duelTick(dt) {
+  const d = duel; if (!d) return;
+  const ns = Net.st.status;
+  if (d.ui === 'connecting' && ns === 'nogame') duelSet('nogame');
+  if ((d.ui === 'connecting' || d.ui === 'hostwait') && ns === 'error') duelSet('neterr');
+  if (ns === 'error' && !d.rivalLeft && ['ready', 'play', 'wait', 'end'].includes(d.ui)) {
+    d.rivalLeft = true;
+    if (d.ui === 'ready') duelSet('neterr');
+    else if (d.ui === 'play') { msg('RIVAL DISCONNECTED: PLAY ON', 2.6, 0.17, '#ff3d6e', 2.8); d.sig = ''; }
+    else if (d.ui === 'wait') duelSet('end');
+    else d.sig = '';
+  }
+  if (d.ui === 'ready') {
+    // wall clock, not the capped frame dt: both players start together even if one device renders slowly
+    const now = performance.now(); d.countdown -= Math.min(1, Math.max(0, (now - (d.cdNow || now)) / 1000)); d.cdNow = now; const k = Math.ceil(d.countdown);
+    if (k < d.lastTick && k > 0) { d.lastTick = k; Sound.play('select'); d.sig = ''; }
+    if (d.countdown <= 0) duelStart();
+  }
+  if (d.ui === 'play') {
+    if (!d.over && state === 'gameover') {
+      d.over = true; d.pend = [];
+      if (ns === 'connected') { Net.send(duelStatus()); Net.send({ t: 'over', sc: score, L: level }); }
+    }
+    d.stT -= dt; if (d.stT <= 0) { d.stT = DUEL.stEvery; if (ns === 'connected') Net.send(duelStatus()); }
+    if (!paused && !window.__freeze && !d.over) for (const p of d.pend) p.t = Math.max(0, p.t - dt);
+    if (state === 'play' && player.alive && !d.over) while (d.pend.length && d.pend[0].t <= 0) duelLand(d.pend.shift().n);
+  }
+  duelUI();
+}
+// game over in a duel: no initials or continue, go to the result (or wait for the rival)
+function duelGameOver() { const d = duel; toAttract(); duelSet(d.rivalOver || d.rivalLeft ? 'end' : 'wait'); Sound.play(duelResult() > 0 ? 'vswin' : 'vslose'); }
+function duelResult() { const d = duel; if (!d) return 0; if (d.rivalLeft && !d.rivalOver) return 1; if (!d.rivalOver) return 0; return score > d.rival.sc ? 1 : score < d.rival.sc ? -1 : 0; }
+const fmtN = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/* ---- DOM panel (lobby, countdown, wait, result) + attract-screen buttons; works with mouse, touch, keys, pad ---- */
+let duelEl = null, duelBtns = null, duelActs = [];
+function duelBuild() {
+  if (duelEl) return;
+  duelEl = document.createElement('div'); duelEl.id = 'vsui'; document.body.appendChild(duelEl);
+  duelBtns = document.createElement('div'); duelBtns.id = 'vsbtns';
+  duelBtns.innerHTML = '<div class="row"><button type="button" class="vsb" data-a="host">TWO-PLAYER GAME (ONLINE)</button><button type="button" class="vsb alt" data-a="join">JOIN TWO-PLAYER GAME IN PROGRESS</button></div><small></small>';
+  document.body.appendChild(duelBtns);
+  const stop = e => { e.stopPropagation(); };
+  for (const el of [duelEl, ...duelBtns.querySelectorAll('button')]) for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown']) el.addEventListener(ev, stop);
+  duelBtns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); if (b.dataset.a === 'host') duelHost(); else duelJoin(); });
+  duelEl.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; e.preventDefault(); const a = duelActs[+b.dataset.i]; if (a) { Sound.play('tick'); a.fn(); } });
+  duelEl.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') { e.stopPropagation(); if (e.key === 'Enter') { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); if (v.length === 5) duelJoinCode(v); } if (e.key === 'Escape') duelQuit(); } });
+}
+function duelPanel() {
+  const d = duel, st = Net.st, acts = [], P = (t, c) => '<p' + (c ? ' class="' + c + '"' : '') + '>' + t + '</p>';
+  const back = { label: 'BACK', fn: duelQuit, alt: true };
+  let h = '', clear = false;
+  switch (d.ui) {
+    case 'hostwait':
+      h = '<h2>TWO-PLAYER GAME (ONLINE)</h2>' + (st.status === 'waiting'
+        ? P('WAITING FOR A RIVAL...') + P('ON ANOTHER PHONE, TABLET OR COMPUTER, ANYWHERE: OPEN VORTEX AND PICK <b>JOIN TWO-PLAYER GAME IN PROGRESS</b>. NO CODE NEEDED.', 'dim') + (st.code ? P('BACKUP CODE') + '<div class="code">' + st.code + '</div>' : '')
+        : P('OPENING A GAME ON THE MATCHMAKING SERVER...'));
+      h += P('START LEVEL ' + LADDER[clamp(store.get('lastStart', 0) | 0, 0, LADDER.length - 1)][0] + '. EACH OF YOU FLIES YOUR OWN TUBE.', 'dim');
+      acts.push({ label: 'CANCEL', fn: duelQuit, alt: true }); break;
+    case 'connecting':
+      h = '<h2>JOIN TWO-PLAYER GAME</h2>' + P(st.via === 'code' ? 'LOOKING FOR GAME ' + st.code + '...' : 'LOOKING FOR A WAITING GAME...'); acts.push({ label: 'CANCEL', fn: duelQuit, alt: true }); break;
+    case 'nogame':
+      h = '<h2>NO GAME WAITING</h2>' + P(st.error || 'ASK YOUR RIVAL TO PICK TWO-PLAYER GAME (ONLINE) FIRST, THEN TRY AGAIN.', 'dim');
+      acts.push({ label: 'RETRY', fn: duelJoin }, { label: 'ENTER CODE INSTEAD', fn: () => duelSet('code') }, back); break;
+    case 'code':
+      h = '<h2>ENTER THE 5-LETTER CODE</h2>' + P('SHOWN ON YOUR RIVAL\u2019S SCREEN', 'dim') + '<input id="vscode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">';
+      acts.push({ label: 'JOIN', fn: () => { const i = document.getElementById('vscode'), v = i ? i.value.toUpperCase().replace(/[^A-Z]/g, '') : ''; if (v.length === 5) duelJoinCode(v); } }, back); break;
+    case 'neterr':
+      h = '<h2>CONNECTION PROBLEM</h2>' + P(st.error || 'SOMETHING WENT WRONG.', 'dim'); acts.push({ label: 'MENU', fn: duelQuit }); break;
+    case 'ready': {
+      const k = Math.max(1, Math.ceil(d.countdown));
+      h = '<h2>RIVAL CONNECTED</h2><div class="big">' + k + '</div>' + P('HIGHER SCORE WINS. EACH OF YOU FLIES YOUR OWN TUBE.') +
+        P('CLEAR A PACK, CHAIN FUSEBALLS, CLEAN THE TUBE OR CLEAR A LEVEL UNHURT TO SEND SURGE FLIPPERS INTO YOUR RIVAL\u2019S TUBE. SURGE YOU EARN CANCELS SURGE COMING AT YOU.', 'dim') +
+        (st.ping != null ? P('PING ' + st.ping + ' MS', 'dim') : '');
+      break;
+    }
+    case 'play':
+      if (!paused) return null;
+      clear = true; h = '<h2>PAUSED</h2>' + P('YOUR RIVAL KEEPS PLAYING.', 'dim');
+      acts.push({ label: 'RESUME', fn: () => { paused = false; } }, { label: 'LEAVE MATCH', fn: duelQuit, alt: true }); break;
+    case 'wait':
+      h = '<h2>GAME OVER</h2>' + P('YOUR SCORE ' + fmtN(score)) + P(d.rivalLeft ? 'YOUR RIVAL LEFT.' : 'RIVAL STILL PLAYING: ' + fmtN(d.rival.sc) + '  L' + d.rival.L + '  LIVES ' + d.rival.lv, 'dim');
+      acts.push({ label: 'LEAVE', fn: duelQuit, alt: true }); break;
+    case 'end': {
+      const r = duelResult(), res = d.rivalLeft && !d.rivalOver ? 'YOUR RIVAL LEFT' : r > 0 ? 'YOU WIN!' : r < 0 ? 'RIVAL WINS' : 'A TIE!';
+      h = '<h2>' + res + '</h2><table><tr><td></td><td>YOU</td><td>RIVAL</td></tr><tr><td>SCORE</td><td>' + fmtN(score) + '</td><td>' + fmtN(d.rival.sc) + '</td></tr><tr><td>LEVEL</td><td>' + level + '</td><td>' + d.rival.L + '</td></tr></table>' +
+        P('SURGE SENT ' + d.sent + '   COUNTERED ' + d.countered + '   TAKEN ' + d.landed, 'dim');
+      if (!d.rivalLeft && st.status === 'connected') acts.push({ label: d.mineAgain ? (d.theirAgain ? 'STARTING...' : 'WAITING FOR RIVAL...') : (d.theirAgain ? 'REMATCH (RIVAL IS READY)' : 'REMATCH'), fn: () => { if (!d.mineAgain) { d.mineAgain = true; Net.send({ t: 'again' }); duelMaybeRematch(); d.sig = ''; } } });
+      acts.push({ label: 'MENU', fn: duelQuit, alt: true }); break;
+    }
+  }
+  return { h, acts, clear };
+}
+function duelUI() {
+  duelBuild();
+  const menu = !duel && state === 'attract';
+  if (document.body.classList.contains('vsmenu') !== menu) document.body.classList.toggle('vsmenu', menu);
+  if (menu) { const sm = duelBtns.querySelector('small'), t = touch.on ? '' : 'KEYS: 2 = HOST  J = JOIN    PAD: LB = HOST  Y = JOIN'; if (sm.textContent !== t) sm.textContent = t; }
+  const p = duel ? duelPanel() : null;
+  if (!p) { if (duelEl.classList.contains('on')) { duelEl.className = ''; duelEl.innerHTML = ''; duelActs = []; } return; }
+  const sig = duel.ui + '|' + p.h + '|' + p.acts.map(a => a.label).join(',') + '|' + duel.focus;
+  if (sig === duel.sig) return;
+  const keepInput = duel.ui === 'code' && document.getElementById('vscode') && duel.sig.startsWith('code|');
+  duel.sig = sig; duelActs = p.acts; duel.focus = clamp(duel.focus, 0, Math.max(0, p.acts.length - 1));
+  duelEl.className = 'on' + (p.clear ? ' clear' : '');
+  const btns = p.acts.map((a, i) => '<button type="button" class="vsb' + (a.alt ? ' alt' : '') + (i === duel.focus ? ' on' : '') + '" data-i="' + i + '">' + a.label + '</button>').join('');
+  if (keepInput) { duelEl.querySelectorAll('.acts button').forEach((b, i) => b.classList.toggle('on', i === duel.focus)); return; }
+  duelEl.innerHTML = '<div class="vsp">' + p.h + (btns ? '<div class="acts">' + btns + '</div>' : '') + '</div>';
+  if (duel.ui === 'code') { const i = document.getElementById('vscode'); if (i) setTimeout(() => i.focus(), 30); }
+}
+// keyboard / gamepad while a duel panel is up (returns true when it took the key)
+function duelKey(k) {
+  const d = duel; if (!d) return false;
+  if (d.ui === 'play' && !paused) return false;
+  if (d.ui === 'play' && paused && (k === 'KeyP' || k === 'Escape')) return false;   // normal unpause
+  const n = duelActs.length;
+  if (k === 'ArrowLeft' || k === 'ArrowUp') { if (n) { d.focus = (d.focus - 1 + n) % n; Sound.play('tick'); } }
+  else if (k === 'ArrowRight' || k === 'ArrowDown') { if (n) { d.focus = (d.focus + 1) % n; Sound.play('tick'); } }
+  else if (k === 'Enter' || k === 'NumpadEnter' || k === 'Space' || k === 'KeyZ') { const a = duelActs[d.focus]; if (a) { Sound.play('tick'); a.fn(); } }
+  else if (k === 'Escape' || k === 'Backspace') { if (d.ui !== 'play') duelQuit(); }
+  d.sig = ''; return true;
+}
+function drawDuelHUD() {
+  const d = duel; if (!d || d.ui !== 'play') return;
+  const ty = SA.t, y = ty + U * 8.4, sz = U * 1.6, col = '#ff6ad5';
+  const rv = d.rivalLeft ? 'RIVAL LEFT' : 'RIVAL ' + d.rival.sc + '  L' + d.rival.L + (d.rival.ph === 'over' ? '  OUT' : d.rival.ph === 'warp' ? '  WARP' : '');
+  text(rv, W / 2, y, sz, col, 'center', 0.95);
+  if (!d.rivalLeft && d.rival.ph !== 'over') { const n = Math.min(d.rival.lv, 6), w = U * 2.4; for (let i = 0; i < n; i++) drawClawIcon(W / 2 - (n - 1) * w / 2 + i * w, y + U * 2.6, U * 1.9, col); }
+  const tot = d.pend.reduce((a, p) => a + p.n, 0);
+  if (tot > 0 && !d.over) {
+    const tmin = Math.min(...d.pend.map(p => p.t)), pulse = 0.6 + 0.4 * Math.sin(T * 16);
+    text('SURGE x' + tot + (tmin > 0 ? '  IN ' + Math.ceil(tmin) : '  NOW'), W / 2, y + U * 5.6, U * 2.1, '#ff3d6e', 'center', pulse);
+    // the far end of the tube flickers red where they will climb out
+    if (inGame() && web && web.pts) { ctx.save(); ctx.globalAlpha = 0.25 + 0.35 * pulse * (1 - Math.min(1, tmin / DUEL.warn)); ctx.strokeStyle = '#ff3d6e'; ctx.lineWidth = LW(1.4); ctx.beginPath();
+      for (let i = 0; i <= web.n - (web.closed ? 0 : 1); i++) { const q = rail(i), pp = proj(q[0], q[1], LL); if (!pp) continue; if (i === 0) ctx.moveTo(pp[0], pp[1]); else ctx.lineTo(pp[0], pp[1]); }
+      if (web.closed) ctx.closePath(); ctx.stroke(); ctx.restore(); }
+  }
+}
+// surge flippers wear a hot pink diamond so you know where the attack is
+function drawSurgeMarks() {
+  if (!duel) return;
+  let any = false;
+  for (const e of enemies) {
+    if (!e.surge || e.dead || e.spawnT < 0.3) continue;
+    const c = centerOf(e), pp = proj(c[0], c[1], Math.max(0.02, c[2])); if (!pp) continue;
+    if (!any) { any = true; ctx.save(); ctx.strokeStyle = '#ff3d6e'; ctx.lineWidth = LW(1.1); ctx.globalAlpha = 0.85; }
+    const r = Math.max(3 * DPR, laneWidthPx(wrapLane(e.lane), Math.max(0.02, c[2])) * 0.22);
+    ctx.beginPath(); ctx.moveTo(pp[0], pp[1] - r); ctx.lineTo(pp[0] + r, pp[1]); ctx.lineTo(pp[0], pp[1] + r); ctx.lineTo(pp[0] - r, pp[1]); ctx.closePath(); ctx.stroke();
+  }
+  if (any) ctx.restore();
+}
+
 /* ============================== loop ============================== */
 // Rendering resolution: full devicePixelRatio x supersampling (default 2x), capped at
 // ~9.4 MP (~5 MP on phones / tablets, to hold 60 fps) for performance; the browser downsamples the canvas for anti-aliased, crisp lines.
@@ -3686,6 +3941,7 @@ function frame(now) {
 function frameBody(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.1) dt = 0.1; if (dt > 0) fps = lerp(fps, 1 / dt, 0.05);
   pollPad();
+  if (duel) duelTick(dt); else duelUI();
   Music.update(dt);
   if (!SS_FIXED && !document.hidden && dt > 0) {
     // only step down for sustained slowness (fps < 45 for 3 s of real, non-hitch frames); never below native res
@@ -3792,5 +4048,14 @@ window.VORTEX = {
   voice: () => ({ on: Voice.on, ok: Voice.ok, name: Voice.v ? Voice.v.name : null, said: Voice.said, dropped: Voice.dropped, log: Voice.log.slice(), speaking: !!Voice.cur }),
   voiceToggle: () => voiceToggle(),
   gotoLevel(L) { startLevel = L; bonusPending = 0; beginLevel(L); touchSync(); },
+  // ONLINE VS
+  duel: () => duel ? { role: duel.role, ui: duel.ui, rival: Object.assign({}, duel.rival), rivalOver: duel.rivalOver, rivalLeft: duel.rivalLeft, over: duel.over, idx: duel.idx,
+    pend: duel.pend.map(p => ({ n: p.n, t: p.t })), earned: duel.earned, sent: duel.sent, recv: duel.recv, countered: duel.countered, landed: duel.landed, why: Object.assign({}, duel.why),
+    focus: duel.focus, cd: duel.countdown, acts: duelActs.map(a => a.label), result: duelResult(), mineAgain: duel.mineAgain, theirAgain: duel.theirAgain, surgeLive: enemies.filter(e => e.surge && !e.dead).length,
+    surgePool: pool.filter(p => p.surge).length, net: { status: Net.st.status, code: Net.st.code, slot: Net.st.slot, role: Net.st.role } } : null,
+  duelHost: () => duelHost(), duelJoin: () => duelJoin(), duelJoinCode: c => duelJoinCode(c), duelQuit: () => duelQuit(), duelAct(label) { const a = duelActs.find(a => a.label === label); if (!a) throw new Error('no ' + label + ' in ' + duelActs.map(a => a.label).join('|')); a.fn(); if (duel) duel.sig = ''; },
+  duelEarn: (n, why) => duelEarn(n, why || 'test'), duelConst: DUEL,
+  setPaused(v) { paused = !!v; },
+  surgeIds: () => enemies.filter(e => e.surge && !e.dead).map(e => e.id),
 };
 })();
