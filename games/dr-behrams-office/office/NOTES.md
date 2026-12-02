@@ -90,3 +90,11 @@ click; that was the iPhone page-test timeout. Human-timed taps (300 ms after ren
 - Permanent lint: `node tests/answer-length.test.js` (stats in `tests/mcq.js`; `node tests/mcq.js` prints them).
 - Not covered: the SUTURE SELF! "What's next?" quiz uses step names as options (lengths uncontrolled, not a content cue).
   Feud & Delivery has typed answers, no MCQs.
+
+## 2026-12-02: correct answer never the longest (characters)
+- The word-count guard passed, but by characters the correct option was strictly the longest in 34 of 257 Clinic Day
+  items (e.g. "Nutrition therapy, exercise and self-monitoring of fasting and post-meal glucose", "Karyotype and serum
+  testosterone" against 17-23-character distractors). Fixed all 34 by trimming the correct option or making one wrong
+  option a fuller, still-wrong statement; then 20 more correct options got a word or two so "shortest = right" did not
+  become the new cue (shortest share 28% -> 22%, longest 8.5%, within the 15-point rule). Medical content unchanged.
+- tests/answer-length.test.js now also fails if any Clinic Day correct option is strictly the longest in characters.

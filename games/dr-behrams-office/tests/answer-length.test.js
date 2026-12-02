@@ -23,6 +23,10 @@ const nearDup = [];
 for (const q of all) for (let i = 0; i < q.opts.length; i++) for (let j = i + 1; j < q.opts.length; j++) if (ndNear(q.opts[i], q.opts[j])) nearDup.push(q.id + ': ' + q.opts[i] + ' ~ ' + q.opts[j]);
 ok(nearDup.length === 0, 'no near-duplicate options (same words apart from filler) ' + JSON.stringify(nearDup));
 
+// 2026-12-02: in Clinic Day the correct option is never strictly the longest in CHARACTERS either (34 of 257 were;
+// on screen, character length is what the eye sees). Ties are allowed.
+{ const longC = all.filter(q => q.game === 'clinic' && q.opts[0].length > Math.max(...q.opts.slice(1).map(o => o.length))).map(q => q.id);
+  ok(longC.length === 0, 'clinic: correct is never strictly the longest option in characters ' + JSON.stringify(longC)); }
 for (const g of ['clinic', 'surgery']) {
   const s = stats(all.filter(q => q.game === g)), ch = s.chancePct;
   console.log('-- ' + g + ': n=' + s.n + ', chance ' + pct(ch));
