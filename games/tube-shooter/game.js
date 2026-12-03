@@ -1768,14 +1768,27 @@ function updFlipper(e, dt) {
     return;
   }
   e.landT = 0;
+  // PIVOT TELL (2026-12-03): time spent sitting in the lane next to the claw (resets when it or the claw moves away)
+  if (Math.abs(laneDiff(e.lane, pl)) === 1) e.adjT = (e.adjT || 0) + dt; else e.adjT = 0;
   e.pause -= dt;
   if (e.pause <= 0) {
     let d = sgn(laneDiff(e.lane, pl));
     // armed rim mines wall off lanes for enemies too: go the other way round (closed webs) or wait
     if (d && mines.length && mineAt(wrapLane(e.lane + d))) d = web.closed && !mineAt(wrapLane(e.lane - d)) ? -d : 0;
-    if (d) { startFlip(e, d, LP.rimFlipDur); e.pause = LP.rimPause; } else e.pause = LP.rimPause;
+    const into = d && wrapLane(e.lane + d) === pl;
+    if (into && e.adjT < RIM_TELL.wind) { if (!e.told) { e.told = true; RIM_TELL.waits++; } e.pause = 0; return; }   // winding up on the pivot rail
+    if (d) { startFlip(e, d, into ? Math.max(LP.rimFlipDur, RIM_TELL.flip) : LP.rimFlipDur); e.pause = LP.rimPause; e.adjT = 0; e.told = false; if (into) RIM_TELL.flips++; } else e.pause = LP.rimPause;
   }
 }
+/* PIVOT TELL (2026-12-03). Dec 3 bot eval: rim grabs were the #1 death (21 of 50), and 52 of 59 grabs were FLIP grabs:
+   a rim flipper next to the claw flips over the shared rail and grabs half-way through the flip. From L10 up the rim
+   pause (~0.08 s) plus half a 0.09 s flip left ~0.12 s from the adjacency warning to the grab: under human reaction time,
+   so the Day 7/11 telegraphs could be seen but not answered (the settle grab already had a 0.18 s floor; this path did not).
+   Now a rim grabber must sit next to the claw for RIM_TELL.wind s before it may flip INTO the claw's lane, and that one
+   flip takes at least RIM_TELL.flip s. During the wind-up the pivot rail it will swing over charges up orange -> white.
+   Answers: slide off the facing edge (it lands in your lane and the 0.18 s settle window lets you rim-shoot it), step
+   away, JUMP, or ZAP. Flips that are not into the claw's lane, climb speed, grab delay and scoring are unchanged. */
+const RIM_TELL = { wind: 0.24, flip: 0.16, waits: 0, flips: 0 };
 /* PHASER: climbs like a flipper but blinks 2-3 lanes sideways (biased toward the claw). It vanishes (invulnerable),
    a flickering ghost marks the destination lane, then it re-forms there. On the rim it blinks next to a distant claw. */
 function startPhase(e, t, gone) { e.ph = 'out'; e.phT = 0; e.tgt = t; e.goneDur = gone; e.flipping = false; Sound.play('phaseout'); }
@@ -2369,7 +2382,7 @@ function drawShotWarn() {
    lane, > = 2 lanes). In the claw's own lane the rim edge burns hot with the grab countdown. A low 'wup-wup' (+ a pad
    rumble) plays once when it reaches the next lane. It only telegraphs: shooting it in time is still the skill. */
 const GRABBERS = new Set(['flipper', 'pulsar', 'phaser', 'warden', 'layer']), GRAB_WARN_LANES = 2;
-let grabWarnFrames = 0, grabWarnCues = 0, grabWarnCd = 0;
+let grabWarnFrames = 0, grabWarnCues = 0, grabWarnCd = 0; let pivotFrames = 0;
 function isRimGrabber(e) { return !e.dead && GRABBERS.has(e.type) && e.z <= 0 && e.spawnT >= 1 && !e.ph && (e.type !== 'layer' || e.mode === 'climb'); }
 function rimThreats() {
   if (state !== 'play' || !player.alive) return [];
@@ -2418,6 +2431,12 @@ function drawGrabWarn() {
     }
     const r = s < 0 ? e.lane : e.lane + 1;          // the shared rail it will flip over
     const n = near ? 2 : 1, r0 = rail(r), r1 = rail(r + s);
+    if (near && e.adjT > 0) {                       // PIVOT TELL: the rail it will swing over charges up, orange -> white-hot
+      const k = clamp(e.adjT / RIM_TELL.wind, 0, 1), h = LL * (0.04 + 0.16 * k);
+      ctx.globalAlpha = 0.5 + 0.5 * k; ctx.strokeStyle = k >= 1 ? '#ffffff' : (k > 0.6 ? '#ffd27a' : '#ff8a1a');
+      ctx.shadowColor = '#ff5a00'; ctx.shadowBlur = (10 + 16 * k) * DPR; ctx.lineWidth = LW(2 + 2.5 * k);
+      ctx.beginPath(); seg3(r0[0], r0[1], 0, r0[0], r0[1], h); ctx.stroke(); pivotFrames++;
+    }
     let tx = r1[0] - r0[0], ty = r1[1] - r0[1]; const lw = Math.hypot(tx, ty) || 1; tx /= lw; ty /= lw;   // along the rim, toward the claw
     const nx = -ty, ny = tx, a = lw * 0.2, cz = LL * 0.06;   // just inside the rim, so they sit in the lane          // chevrons lie flat on the rim plane, sized to the lane
     ctx.globalAlpha = (near ? 0.95 : 0.55) * pulse; ctx.strokeStyle = '#ff8a1a'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = (near ? 14 : 8) * DPR;
@@ -4004,6 +4023,7 @@ window.VORTEX = {
   params: L => L ? levelParams(L) : Object.assign({}, LP),
   poolCounts: L => poolCounts(L),
   grabStats: () => ({ ...grabStats }),
+  rimTell: () => ({ wind: RIM_TELL.wind, flip: RIM_TELL.flip, waits: RIM_TELL.waits, flips: RIM_TELL.flips, frames: pivotFrames, adj: enemies.filter(e => e.z <= 0 && e.adjT > 0).map(e => ({ id: e.id, lane: e.lane, adjT: +e.adjT.toFixed(3) })) }),
   enemyList: () => enemies.map(e => ({ id: e.id, type: e.type, lane: e.lane, z: e.z, flipping: e.flipping, ft: e.ft, dir: e.dir, landT: e.landT, atRim: e.atRim, rail: e.rail })),
   fire: () => ({ heat: player.heat, overheat: player.overheat, shots: pshots.length, cd: player.fireCd, sputter: heatStats.sputter, overheats: heatStats.overheats, tip: heatStats.tip }),
   deathKind: () => death ? death.kind : null,

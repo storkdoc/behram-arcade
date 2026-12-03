@@ -538,3 +538,26 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   above BACK TO ARCADE, clear of the controls list. vortex-touch ALL PASSED (4 devices + landing); cleantube,
   fusechain, modebtn, msgband, runreport, tips pass. vortex-v4 failed one warden-shield step locally and passed on live
   base, so it is timing (load from parallel suites), not the VS code.
+
+## Day 37 (2026-12-03): PIVOT TELL (rim flip-grabs you can answer)
+- Why: today's bot eval (8 games from L1, sharp + average, PD/BF/WS/CH on) died 50 times; **rim grabs were #1 (21)**, and
+  52 of the 59 grab events were FLIP grabs: a rim flipper sitting next to the claw flips over the shared rail and grabs
+  half-way through the flip, while the claw sits on the edge facing it. That path ignored the Day 11 `grabDelay` floor.
+  From ~L10 the rim pause plus half a flip left 0.15 s (L13) down to 0.065 s (L20+) between the adjacency warning and the
+  grab, so the orange chevrons and the 'wup-wup' could be seen but not answered.
+- What: a rim grabber must sit in the lane next to the claw for `RIM_TELL.wind` = 0.24 s before it may flip INTO the
+  claw's lane, and that one flip takes at least `RIM_TELL.flip` = 0.16 s (grab at its half-way point, so ~0.32 s total).
+  The timer resets whenever it or the claw moves away, so stepping next to a parked flipper is not an instant grab either.
+  While it winds up, the pivot rail it will swing over charges up from the rim (orange -> amber -> white-hot), next to
+  the existing chevrons. Answers: slide off the facing edge (it lands in your lane and the 0.18 s settle window lets you
+  rim-shoot it), step away, JUMP, or ZAP / break free. Other rim hops, climb speed, grab delay and scoring are unchanged.
+- Bot (same seeds, same flags), before -> after: grabs 21 -> 9 of 50 -> 49 deaths; flip-grab events 52 -> 11; the other
+  causes absorbed the difference (shot 7 -> 14, zap 9 -> 13, fuse 13 -> 13), max level 14-17 -> 13-18, score avg
+  103k -> 99k. So the game is not easier overall; the unanswerable deaths moved to ones with a readable tell.
+- Hooks: `VORTEX.rimTell()` -> {wind, flip, waits, flips, frames, adj:[{id, lane, adjT}]}.
+- Test: tests/vortex-pivottell.test.js (desktop 1440x900, iPhone 14, iPhone 14 landscape): 0.15 s next to the claw at
+  L13 it is still winding up (old rule had grabbed by ~0.15 s), the pivot charge is drawn, standing still is still a grab
+  (at ~0.32 s), a flipper 3 lanes away hops at the normal pace, and on desktop a REAL → tap slides off the edge, the
+  flipper lands without grabbing and a REAL Space rim-shot kills it. grabwarn, grabimminent, rimshot, breakfree, jump
+  pass. killcam fails its pulsar-zap step (an enemy shot kills first) on today's base build as well, so that is an
+  existing flake, not this change.
