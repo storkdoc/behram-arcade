@@ -1245,3 +1245,112 @@ since Nov 23 09:46. Today I re-tested all three and shipped them (new hashes bel
 - VORTEX: look at spike deaths (warp-into-spike telegraph at low levels) and teach the bot to step around landing fuseballs, to measure the hop rule fairly.
 - Neuro Arena: consider making text selection score on held-out words only.
 - Run the reactor page test with `$B/games/reactor/` from the start; keep one port per day (189DD).
+
+## 2026-12-03 (day 37): VORTEX PIVOT TELL, MELTDOWN FIRST CALL, Clinic Day Bartholin fix
+Note: there are no log entries for Nov 25 – Dec 2. Those runs shipped code (VORTEX CLEAN TUBE / FUSE CHAIN / CHAIN SIGHT /
+ONLINE VS, Riley's Run gears, Living Board tap fix, Clinic Day answer lengths), but none of them got to this file. For
+"yesterday" I used the Dec 2 run's leftover eval files (`arcade-daily-2026-12-02/_eval`). Today I pushed the code first and
+wrote this entry right after.
+
+### Player feedback
+- `node tools/read-feedback.mjs --json --archive ~/behram-arcade-feedback.jsonl` (Dec 2 ET): **0 submissions**. With
+  `--hours 72 --include-test` there were also 0, and the archive gained 0 records. The last real records are from Nov 28 (phone
+  360x644): Riley's Run OKAY "Only goes one speed." (fixed Dec 1), THE LIVING BOARD SKIP "Won't let my move a pawn" and then
+  OKAY (fixed Nov 30), and **MELTDOWN OKAY after 14 s on the shift screen, with no text**. That last one had not been acted
+  on, and today's MELTDOWN change answers it. I had no suggestions to cluster.
+
+### Evaluation (local :18903, headless Chrome + SwiftShader; load 15–24 while the Neuro Arena runs were going)
+- **Smoke, all 31 game pages + home, desktop 1280x800 + iPhone 390x844 touch:** 64/64 loads, with 0 page errors, 0 console
+  errors and 0 failed local requests. On live after the deploy, VORTEX, MELTDOWN, Dr. Behram's Office and home had 0 console errors.
+- **Congressional OB GYN (Dr. Behram's Office):** office access PASS. The instructor PIN was accepted, wrong PINs were refused,
+  only a salted hash is stored, and student codes were issued, validated and expired as before. Core, bank-cues, answer-length
+  (correct answer never strictly longest), feud access/engine/page, surgery cases/vitals, triage cases/CTG pass. Office page passes.
+  Labs (iPhone "tap closes it"), hub (drive-skip tap race) and triage page timed out at load ~20, then passed on re-run (hub on
+  the 3rd try, as on Dec 2). The copy is still generic ("student name"), with no faces.
+  **Manual audit of 30 seeded items (seed 1203, 257 items / 26 encounters):** I found 1 error. The Bartholin vignette put the
+  mass "at the 5 o'clock position of the posterior right labium majus", while its own explanation says the glands lie at 4 and
+  8 o'clock (5 o'clock is on the patient's left in lithotomy). I fixed it (change 3). The rest checked out: A2GDM neonatal
+  hypoglycemia, ALPS late-preterm steroids, recurrent VVC fluconazole 6 mo, postpartum thyroiditis β-blocker, Carpenter–Coustan,
+  EFW ≥ 4,500 g with diabetes, HT contraindications, Naegele, moderate variability, obesity and endometrial cancer, NICHD Cat II,
+  nonreactive NST → BPP/CST, PFMT first-line for SUI, ARRIVE, LSIL at 23 → repeat cytology, IUDs in nulliparas, acute AUB
+  estrogen, HPV 16/18, ASRM RPL after 2, LNG-IUD + hematology for vWD, PID sequelae, CRC screening at 45, PCOS weight loss,
+  ultrasound misses abruption, clomiphene twins, classical incision and TOLAC, Word catheter, DFM → NST, alendronate dosing,
+  chronic-HTN baseline labs.
+- **Star Raider:** sim and war pass. The page test's Chromium part ran 100 ok / 1 fail; the failing step differed between runs
+  (iPad "warp completes" first, then iPhone "throttle slider"), so it is load timing. The WebKit leg can't run on the box
+  (Playwright WebKit is not installed).
+- **MELTDOWN (`/games/reactor/`):** page, restart and sim pass. Played at 360x644 touch: the title and controls fit, but a fresh
+  Trainee shift had **~45 s with nothing to do** (rods on AUTO, first dispatch at 50–80 s, first fault at 45 s), and the hints
+  named keyboard keys ("Space", "← / →") on the phone. That matches the 14 s OKAY. Fixed in change 2.
+- **VORTEX (Tempest):** Bot run: 8 games from L1, sharp + average, PD/BF/WS/CH flags, fixed seeds, on today's base build.
+  It had 50 deaths: **capture 21, fuse 13, zap 9, shot 7**. Max level was 14/15/17/15 sharp and 14/14/14/16 average, score
+  average 103k, 0 errors. The grab breakdown was **flip 52 / settle 7**. On the Nov 28 build it was shot 16, fuse 10,
+  capture 8, zap 6, spike 4 (44). The rim flip-grab path ignored the Day 11 grabDelay floor: from L10 up there were only
+  0.15 s (L13) down to 0.065 s (L20+) from the adjacency warning to the grab. That is the worst finding today: the warning
+  could be seen but not answered. Fixed in change 1. In regression, grabwarn, grabimminent, rimshot, breakfree and jump pass.
+  killcam fails its pulsar-zap step (an enemy shot kills first) **on the unchanged base build too**, so that is an older flake.
+
+### Changes (pushed 06:59 EST; live at 07:00:25 EST)
+1. `321827c` **VORTEX: PIVOT TELL** (today's Tempest change). A rim grabber next to the claw now has to wind up for 0.24 s
+   before it can flip INTO the claw's lane, and that flip takes at least 0.16 s, so the grab lands at about 0.32 s. While it
+   winds up, the pivot rail it will swing over charges from orange to white-hot. Moving away resets the wind-up. To survive,
+   slide off the facing edge and rim-shoot it in the settle window, step away, JUMP, or ZAP. Nothing else changed.
+   **Same-seed bot, before → after:** grabs 21 → 9, flip-grab events 52 → 11, total deaths 50 → 49 (shot 7 → 14, zap 9 → 13,
+   fuse 13 → 13), max level 13–18, score average 103k → 99k. The game is no easier; the deaths moved to threats that have a
+   readable tell. Test `vortex-pivottell`: desktop with real → and Space keys, plus iPhone 14 portrait and landscape. ALL PASS.
+   https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+2. `3a7a3df` **MELTDOWN: FIRST CALL** (Nov 28 player OKAY). The first shift of a run now gets its first grid dispatch at
+   10–15 s. On Trainee the first fault comes 15 s after that; Operator and up keep 30 s. The first dispatch also says AUTO
+   rods follow the turbine and tells you to keep the green bar on the white demand mark. The shift-start and dispatch hints
+   name the controls of the device in use: keys, the touch buttons (Tap ACK, LOAD − / LOAD +) or the gamepad (A, D-pad).
+   Later shifts, physics and scoring are unchanged. Test `firstcall` (desktop keys, iPhone touch, emulated gamepad): ALL
+   PASSED. Page, restart and sim pass.
+   https://storkdoc.github.io/behram-arcade/games/reactor/
+3. `878d75a` **Clinic Day: Bartholin vignette** now reads "posterior right labium majus, at about the 8 o'clock position of
+   the introitus", which matches its explanation. Core, bank-cues and answer-length pass.
+   https://storkdoc.github.io/behram-arcade/games/dr-behrams-office/
+
+### Live deploy
+- Polled with cache-busting. At 07:00:25 EST Pages served all three files (`game.js` with RIM_TELL, `main.js` with FIRST
+  CALL, `bank.js` with the new vignette). A live Chromium load showed `VORTEX.rimTell().wind = 0.24` and 0 console errors.
+
+### Neuro Arena (seed 1203; 10 rounds × K=4 = 40 gens, Lamarck, 30 s, size 2800, ABL=5; same settings as Dec 2, seed 1202)
+| contest | chance | champ curve (duel acc) | full task vs prior | beyond reflex | reaps | ablate all units (full) | Dec 2 full |
+|---|---|---|---|---|---|---|---|
+| divisor | 8% | 31→84% | 69% vs 66% | +0.03 | 4 | 68% (intact 72%) | 67% |
+| simon | 25% | 47→73%, flat from r6 | 35% vs 26% | +0.09 | 0 | 41% (intact 35%) | 50% |
+| text | 8% | 28→58% | 13% vs 25% (new/fam 25/38%) | −0.12 | 1 | 8% (intact 16%) | 13% |
+| add | 5% | 28→83% | 11% vs 10% | +0.01 | 1 | 10% (intact 8%) | 10% |
+| sub | 10% | 83→100 (r2)→81% (lv 3) | 36% vs 18% | +0.18 | 3 | 31% (intact 33%) | 31% |
+| big | 50% | 68→98% | probe 93% vs prior 78% | +0.20 | 1 | full 92% (intact 98%), probe 100% | probe 71% |
+| pattern | 13% | 85→100% (r2) | probe 100% vs 50% | +0.50 | 2 | probe 100%, full 100% | probe 100% |
+| pong | – | 38→74% | hit 74% vs open-side 38% (END open-side 75%) | −0.27 | 1 | 42% (intact 74%) | hit 80% |
+| evenodd | 50% | 100% from r1 | 100% vs 47% | +0.53 | 1 | 100% | 100% |
+| echo / dots / rps / tug | 13/17/33/50% | 100% from r1–r4 | no probe | – | 1–2 | 100% (dots 92%) | 100% |
+- My read: **big** is the best result today. The probe rose from 71% (Dec 2) to 93%, against a 78% prior, but the ablated
+  probe is 100%, so the probe gain is not unit-based. Only the full task shows a modest unit effect (98% intact vs 92%
+  ablated). **Pong** is the first contest where ablating the learned units hurts a lot (74% → 42%), so the units carry the
+  hit skill. But the end probe (53%) is below its 65% prior, and the end open-side baseline (75%) matches it, so it does not
+  beat the simple baseline. **Text is below baseline for the 11th+ straight run** (13% vs 25%) and still memorizes (familiar
+  38% vs new 25%). **Simon** stalled (flat from round 6) and dropped to 35% from Dec 2's 50%; ablated ≥ intact, so this is no
+  unit understanding. **Divisor, add and sub** are at or above prior, but ablated ≈ intact, so it is reflex wiring. Evenodd,
+  echo, dots, rps and tug hit 100% from round 1, so they no longer measure learning. Duel curves rose in every contest; that
+  is not task understanding.
+
+### Findings (worst first)
+1. **VORTEX flip grabs could not be answered from L10 up** (fixed today). Fuseballs stay #2 (13/49), and shots and zaps rose
+   after the fix, so they are the next things to look at.
+2. **MELTDOWN's first 45 s were dead air on phones, with keyboard-only hints** (fixed today, from the only open player report).
+3. **Neuro Arena:** text stuck below baseline (11+ runs) and memorizing; five contests saturated at 100% with no probe; pong
+   is unit-based but not above baseline. These need design changes: held-out-word selection for text, a probe or a harder
+   level for the saturated contests, ablation-gated fitness. More generations will not fix them.
+4. **No player feedback for 5 days** (since Nov 28).
+5. **Process:** the Nov 25 – Dec 2 runs left no log entries. Harness flakes at load ~20: hub drive-skip tap race, labs iPhone
+   tap, triage page, Star Raider page (a different step each time), VORTEX killcam zap step (also fails on base).
+
+### For tomorrow
+- Re-read feedback, especially any MELTDOWN record (did FIRST CALL change the OKAY?).
+- VORTEX: re-run the same-seed bot and look at the shot/zap rise (pulsar charge cue at L10+?); de-flake killcam's zap step by
+  silencing enemy fire in that case.
+- Neuro Arena: score text selection on held-out words only; give evenodd/echo/dots/rps/tug a probe or a harder level.
+- Write this log right after the push, as today.
