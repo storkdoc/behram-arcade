@@ -62,3 +62,13 @@ xenon x120, decay heat x4, rods ~7x real speed, optional player warp x1/x4/x16.
 - Fairness: while an unrepaired crew-repair fault has the unit off the grid, grid accuracy is not scored
   (g.excusedT, shown on the end screen).
 - Test: `node games/reactor/tests/restart.test.mjs http://localhost:PORT/games/reactor/` (fails on the old code).
+
+## FIRST CALL (2026-12-03)
+- Player report (2026-11-28, phone 360x644, OKAY after 14 s on the shift screen). A fresh shift gave ~45 s (Trainee) of
+  nothing to do: rods on AUTO, first grid dispatch at 50-80 s, first fault at 45 s, and the only instructions named keys
+  ("Space acknowledges alarms", "Ramp with ← / →") even on a phone.
+- Now the first shift of a run gets its first grid dispatch at 10-15 s, and on Trainee the first fault comes 15 s after
+  it (Operator and up keep 30 s). The first dispatch adds one line: AUTO rods follow the turbine; keep the green bar on
+  the white demand mark. Shift-start and dispatch hints name the controls of the device in use: keys, the touch buttons
+  (Tap ACK, LOAD − / LOAD +) or the gamepad (A, D-pad). Later shifts, physics and scoring are unchanged.
+- Test: tests/firstcall.test.mjs (desktop keyboard, iPhone 360x644 touch tap on START SHIFT, emulated gamepad A).

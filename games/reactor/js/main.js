@@ -172,13 +172,24 @@ function historyHTML(k) { const h = C.HISTORY[k]; return h ? `<h4>${h.t}</h4>` +
 function startAttract() {
   s = S.create(); s.rodAuto = true; g = baseG('title'); g.demand = 1; setMode('title'); warpIdx = 0;
 }
+/* FIRST CALL (2026-12-03). Player report (2026-11-28, phone 360x644, OKAY after 14 s on the shift screen): a fresh
+   shift opened with ~45 s (Trainee) / 30 s (others) of nothing to do. Rods are on AUTO, the first grid dispatch came at
+   50-80 s and the first fault at 45 s, and the only instructions were keyboard ones ("Space", "← / →") on a phone.
+   Now the first shift of a run gets its first grid dispatch at 10-15 s (a real ramp you steer with LOAD + / -) and the
+   first fault 15 s after that on Trainee (30 s on the others, unchanged). Shift-start and dispatch hints name the
+   controls of the device you are using (keys, touch buttons or gamepad). Physics, scoring and later timing are unchanged. */
+let lastInput = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'touch' : 'key';
+addEventListener('pointerdown', e => { lastInput = e.pointerType === 'mouse' ? 'mouse' : 'touch'; }, true);
+addEventListener('keydown', () => { lastInput = 'key'; }, true);
+const inputHint = (key, touch, pad) => lastInput === 'pad' ? pad : (lastInput === 'touch' || lastInput === 'mouse') ? touch : key;
 function startShift(keep) {
   const prev = g;
   if (!keep) { s = S.create(); s.rodAuto = true; }
   g = baseG('shift'); g.demand = g.demandTarget = Math.min(1, s.turb.load || 1);
   if (keep && prev) { g.level = prev.level + 1; g.shiftNo = prev.shiftNo + 1; g.nextFault = 20; }
+  else { g.nextDispatch = rnd(10, 15); if (g.diff === 0) g.nextFault = g.nextDispatch + 15; g.firstCall = true; }   // FIRST CALL
   setMode('shift'); show(null); warpIdx = 0;
-  toast(`<b>SHIFT ${g.shiftNo} · ${g.D.t}</b><br>Match generator output to grid demand. Faults will strike. Space acknowledges alarms.`, 'blue', 7000);
+  toast(`<b>SHIFT ${g.shiftNo} · ${g.D.t}</b><br>Match generator output to grid demand. Faults will strike. ${inputHint('Space acknowledges alarms.', 'Tap ACK to acknowledge alarms.', 'Press A to acknowledge alarms.')}`, 'blue', 7000);
 }
 function startDrill(d) {
   drill = d; const opts = d.init ? d.init() : {}; s = S.create(opts); if (s.type.name === 'PWR') s.rodAuto = true; if (d.post) d.post(s);
@@ -280,7 +291,8 @@ function tickDemand(h) {
   else if (g.mode === 'shift' && g.t >= g.nextDispatch) {
     const opts = [0.6, 0.7, 0.8, 0.9, 1.0].filter(v => Math.abs(v - g.demandTarget) > 0.05 && Math.abs(v - g.demandTarget) <= 0.3 + 0.05 * g.level);
     g.demandTarget = opts[Math.floor(Math.random() * opts.length)] || 1; g.nextDispatch = g.t + rnd(60, 110) * Math.pow(0.9, g.level);
-    toast(`GRID DISPATCH: ${Math.round(g.demandTarget * 100)} % (${Math.round(g.demandTarget * 1000)} MWe). Ramp with ← / →.`, 'blue'); AU.sfx('chime');
+    const ramp = inputHint('Ramp with ← / →.', 'Ramp with LOAD − / LOAD +.', 'Ramp with D-pad ← / →.');
+    toast(`GRID DISPATCH: ${Math.round(g.demandTarget * 100)} % (${Math.round(g.demandTarget * 1000)} MWe). ${ramp}${g.firstCall ? ' Rods on AUTO follow the turbine; keep the green bar on the white demand mark.' : ''}`, 'blue', g.firstCall ? 9000 : undefined); AU.sfx('chime'); g.firstCall = false;
   }
   const rate = 0.006 * h; g.demand += clamp(g.demandTarget - g.demand, -rate, rate);
 }
@@ -541,6 +553,7 @@ function pollPad() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : []; const p = pads && Array.from(pads).find(x => x);
   if (!p) return;
   const b = i => p.buttons[i] && p.buttons[i].pressed, edge = i => b(i) && !padPrev[i];
+  if (p.buttons.some(x => x && x.pressed) || p.axes.some(a => Math.abs(a) > 0.5)) lastInput = 'pad';
   const ax = p.axes[1] || 0, lx = p.axes[0] || 0;
   const setH = (k, on) => { if (on) held.add(k); else if (padHeld.has(k)) held.delete(k); if (on) padHeld.add(k); else padHeld.delete(k); };
   setH('out', b(12) || ax < -0.5); setH('in', b(13) || ax > 0.5); setH('loadDn', b(14) || lx < -0.5); setH('loadUp', b(15) || lx > 0.5); setH('borate', b(4)); setH('dilute', b(5));
