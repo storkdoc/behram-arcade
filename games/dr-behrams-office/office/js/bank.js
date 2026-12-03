@@ -1052,7 +1052,7 @@ COB_BANK.push(
       'Lichen sclerosus carries a lifetime risk of vulvar squamous cell carcinoma of about 3\u20135% (differentiated VIN pathway). Examine her regularly (at least yearly), and biopsy any persistent ulcer, plaque or lump.']
     ]},
   { n: 'Jada Wilson', a: 27, cc: 'Painful swelling of the labia',
-    v: 'A 27-year-old G0 has 3 days of a painful, swollen 4-cm fluctuant mass at the 5 o\u2019clock position of the posterior right labium majus. It hurts to walk and sit.',
+    v: 'A 27-year-old G0 has 3 days of a painful, swollen 4-cm fluctuant mass in the posterior right labium majus, at about the 8 o\u2019clock position of the introitus. It hurts to walk and sit.',
     q: [
     ['Diagnosis', 'What is the diagnosis?',
       ['A Bartholin gland duct abscess', 'A Skene gland cyst', 'A Gartner duct cyst', 'An infected epidermal inclusion cyst', 'An inguinal hernia'],
