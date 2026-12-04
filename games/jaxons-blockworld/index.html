@@ -36,6 +36,28 @@
   .chip { display: inline-flex; gap: 4px; }
   .chip button { appearance: none; font: 800 .85em var(--pix); color: #ddd; background: #333; border: 2px solid #000; padding: .45em .75em; cursor: pointer; min-height: 38px; }
   .chip button.on { background: var(--gold); color: #3a2200; }
+  /* online two-player */
+  .btn.mp { background: linear-gradient(#d86bd8, #a83aa8); box-shadow: inset 3px 3px 0 #f0a8f0, inset -3px -3px 0 #6a1a6a; }
+  .btn.mp:hover, .btn.mp:focus-visible { background: linear-gradient(#e88ae8, #b84ab8); }
+  #title .menu .mp-row { width: min(340px, 100%); gap: .5em; }
+  #title .menu .mp-row .btn { width: auto; flex: 1 1 0; font-size: .82em; padding: .7em .5em; }
+  .mppanel { text-align: center; width: min(560px, 100%); }
+  .mppanel .omsg { font-weight: 800; color: #3a2a5a; margin: .4em 0 .8em; line-height: 1.35; }
+  .mppanel .ostat { font: 900 1.05em var(--pix); color: #2a6a1a; margin: .6em 0; min-height: 1.3em; }
+  .mppanel .ocode { font: 900 1.6em var(--pix); letter-spacing: .25em; color: #3a2200; background: #ffd83a; border: 3px solid #000; display: inline-block; padding: .15em .5em; margin: .2em 0 .8em; }
+  .mppanel .ocode:empty { display: none; }
+  .mode { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: .8em 1em; }
+  .mode small { font: 700 .72em var(--ui); text-shadow: none; opacity: .95; line-height: 1.3; }
+  .jrow { display: flex; gap: .5em; justify-content: center; margin: .4em 0 .8em; }
+  .jrow input { font: 900 1.2em var(--pix); letter-spacing: .2em; text-align: center; width: 9em; max-width: 50%; border: 3px solid #000; padding: .3em; text-transform: uppercase; }
+  #mpHud { position: absolute; left: calc(var(--sal) + 10px); top: calc(var(--sat) + 92px); background: rgba(0,0,0,.5); border: 2px solid rgba(0,0,0,.8); padding: 5px 9px; font: 800 .82em var(--pix); line-height: 1.35; display: none; max-width: min(46vw, 330px); }
+  #mpHud.on { display: block; }
+  #mpHud .p1 { color: #ff8a8a; } #mpHud .p2 { color: #ff8af0; }
+  #mpBan { position: absolute; left: 50%; top: calc(var(--sat) + 8px); transform: translateX(-50%); background: rgba(90,20,90,.82); border: 2px solid #000; padding: 5px 12px; font: 900 .85em var(--pix); display: none; text-align: center; max-width: 70vw; }
+  #mpBan.on { display: block; }
+  #tDrop { right: calc(var(--sar) + 186px); bottom: calc(var(--sab) + 20px); width: 58px; height: 58px; border-radius: 14px; }
+  #mpEnd { text-align: center; }
+  @media (max-height: 430px) { #title .menu { gap: .45em; } #title .menu .btn { min-height: 40px; padding: .45em 1em; } }
   /* title */
   #title { background: #0d140a center/cover no-repeat; }
   #title::before { content: ""; position: absolute; inset: 0; background: url(img/cover.webp) center/cover no-repeat; filter: saturate(1.1); }
@@ -135,6 +157,8 @@
   <div id="sense">◆ DIAMONDS NEARBY ◆</div>
   <div id="quest"><div class="qh">QUEST</div><div class="qt" id="qText"></div><div class="qp" id="qProg"></div><div class="qs" id="qSteps"></div></div>
   <div id="topr"><div id="score">0</div><div id="clock">DAY 1</div><div id="gems"></div></div>
+  <div id="mpHud"></div>
+  <div id="mpBan"></div>
   <div id="toasts"></div>
   <div id="tip"></div>
   <div id="held"></div>
@@ -150,6 +174,7 @@
   <div class="tb" id="tCraft"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z M5 5v6h6V5z M13 5v6h6V5z M5 13v6h6v-6z M13 13v6h6v-6z" fill="#fff"/></svg>CRAFT</div>
   <div class="tb" id="tView"><svg viewBox="0 0 24 24"><path d="M12 5c5 0 9 4 10 7-1 3-5 7-10 7S3 15 2 12c1-3 5-7 10-7zm0 3a4 4 0 100 8 4 4 0 000-8z" fill="#fff"/></svg>VIEW</div>
   <div class="tb hide" id="tDown"><svg viewBox="0 0 24 24"><path d="M12 20l-7-8h4V4h6v8h4z" fill="#fff"/></svg>DOWN</div>
+  <div class="tb hide" id="tDrop"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4z M12 2v6 M8 5l4 4 4-4" stroke="#fff" stroke-width="2.5" fill="none"/></svg>DROP</div>
   <div class="tb" id="tPause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff"/></svg></div>
 </div>
 
@@ -162,6 +187,7 @@
     <button class="btn green" id="bQuest">▶ NEW QUEST</button>
     <button class="btn hide" id="bCont">CONTINUE QUEST</button>
     <button class="btn" id="bCreative">CREATIVE BUILD</button>
+    <div class="row mp-row" style="justify-content:flex-start"><button class="btn mp" id="bTwo">👥 TWO-PLAYER (ONLINE)</button><button class="btn mp" id="bJoin">JOIN TWO-PLAYER GAME IN PROGRESS</button></div>
     <button class="btn" id="bHelp">HOW TO PLAY</button>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bSnd">SOUND: ON</button><button class="btn" id="bMus">MUSIC: ON</button></div>
     <div class="lab" id="best"></div>
@@ -176,14 +202,45 @@
   <button class="btn" id="bSaveQuit">SAVE &amp; QUIT TO TITLE</button></div></div></section>
 <section class="scr dim" id="dead"><div style="display:flex;flex-direction:column;gap:16px;align-items:center"><p class="big" style="color:#ff6a6a">JAXON GOT BONKED!</p><p id="deadWhy" style="font-family:var(--pix);font-weight:800"></p><button class="btn green" id="bRespawn">RESPAWN</button></div></section>
 <section class="scr dim" id="win"><div class="panel" style="text-align:center"><div class="medal" id="medal">🏆</div><p class="big" style="color:#ffd83a">BEACON LIT!</p><p style="font-weight:800;margin:.4em 0 1em">Jaxon conquered the Blockworld!</p><div class="stats" id="winStats"></div><div class="row" style="margin-top:14px"><button class="btn gold" id="bKeep">KEEP BUILDING</button><button class="btn green" id="bAgain">NEW WORLD</button><button class="btn" id="bWinTitle">TITLE</button></div></div></section>
+
+<!-- online two-player: mode choice (host) -->
+<section class="scr dim" id="mpMode"><div class="panel mppanel"><h2>TWO-PLAYER (ONLINE)</h2>
+  <p class="omsg">You are <b>Jaxon</b> (Player 1). Pick a mode, then your buddy joins from their own device as <b>Riley</b> (Player 2). You can play while you wait.</p>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="btn green mode" id="bCoop"><span>🤝 CO-OP QUEST</span><small>Build and light the Beacon together. Share the quest, trade items (drop them with G / the DROP button). Night monsters scale up for two players.</small></button>
+    <button class="btn gold mode" id="bRace"><span>💎 DIAMOND RACE</span><small>First to mine 5 diamonds, or first to craft and place their own Beacon, wins! Block tunnels, grab loose drops. No bonking each other.</small></button>
+    <button class="btn" id="bModeBack">BACK</button>
+  </div></div></section>
+
+<!-- online two-player: host waiting overlay-ish panel (only before entering the world) -->
+<section class="scr dim" id="mpHost"><div class="panel mppanel"><h2 id="mpHostTitle">TWO-PLAYER GAME</h2>
+  <p class="omsg">Call your buddy and tell them to hop on their bike and head over. The game is loading… just like the old days.</p>
+  <div class="ostat" id="mpHostStat">OPENING THE LINE…</div>
+  <div class="ocode" id="mpHostCode"></div>
+  <div class="row"><button class="btn green" id="mpHostPlay">▶ PLAY WHILE YOU WAIT</button><button class="btn" id="mpHostCancel">CANCEL</button></div></div></section>
+
+<!-- online two-player: join -->
+<section class="scr dim" id="mpJoin"><div class="panel mppanel"><h2>JOIN TWO-PLAYER GAME</h2>
+  <p class="omsg">You are <b>Riley</b> (Player 2). Joining the game in progress…</p>
+  <div class="ostat" id="mpJoinStat">LOOKING FOR A GAME IN PROGRESS…</div>
+  <div class="jrow"><input id="mpCode" maxlength="5" placeholder="BACKUP CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="mpJoinCode">JOIN BY CODE</button></div>
+  <div class="row"><button class="btn green" id="mpJoinRetry">SEARCH AGAIN</button><button class="btn" id="mpJoinCancel">BACK</button></div></div></section>
+
+<!-- online two-player: result -->
+<section class="scr dim" id="mpEnd"><div class="panel" style="text-align:center"><div class="medal" id="mpEndMedal">🏆</div><p class="big" id="mpEndTitle" style="color:#ffd83a">WINNER!</p><p id="mpEndSub" style="font-weight:800;margin:.4em 0 1em"></p>
+  <div class="row" style="margin-top:14px"><button class="btn gold" id="mpEndKeep">KEEP PLAYING</button><button class="btn" id="mpEndTitleBtn">TITLE</button></div></div></section>
+
 <section class="scr dim" id="help"><div class="panel help"><h2>HOW TO PLAY</h2>
   <p><b>The quest:</b> collect logs, craft planks, a Crafting Table and tools, mine stone, build a Furnace, smelt iron, make an Iron Pickaxe, then dig deep (below layer 15) for <b>5 Diamonds</b>. Smelt sand into Glass and gold ore into Gold Ingots, craft the <b>Beacon</b> at a Crafting Table and place it under open sky to win. The faster you finish, the bigger the score.</p>
   <h3>Keyboard + mouse</h3><p>Click the world to grab the mouse. <kbd>W A S D</kbd> move · <kbd>Space</kbd> jump (double-tap to fly in Creative) · <kbd>Shift</kbd> sneak / fly down · <kbd>Ctrl</kbd> or double-tap <kbd>W</kbd> sprint · <b>Left mouse</b> hold to mine, click to attack · <b>Right mouse</b> place a block, eat food, use a Table/Furnace/Bed · <kbd>1–9</kbd> or wheel pick hotbar · <kbd>E</kbd> inventory + crafting · <kbd>F</kbd> or <kbd>V</kbd> camera view · <kbd>P</kbd>/<kbd>Esc</kbd> pause · <kbd>M</kbd> sound · <kbd>N</kbd> music</p>
   <h3>Touch (phone, tablet, car)</h3><p>Drag on the left half to walk (push to the edge to sprint) · drag on the right half to look · <b>hold</b> still on the right to mine, <b>tap</b> to place or use · or use the MINE / PLACE / JUMP buttons · tap the hotbar to choose · CRAFT opens inventory · VIEW switches camera. Walking into a single block steps up automatically.</p>
   <h3>Gamepad</h3><p>Left stick move · right stick look · RT mine/attack · LT place/use · A jump · B sneak · X craft · Y view · LB/RB hotbar · Start pause</p>
+  <h3>Online two-player</h3><p>Pick <b>TWO-PLAYER (ONLINE)</b>, choose CO-OP QUEST or DIAMOND RACE, and play while you wait. Your buddy, on their own device, picks <b>JOIN TWO-PLAYER GAME IN PROGRESS</b> (no code needed; a backup code is shown just in case). Player 1 is Jaxon, Player 2 is Riley. Each of you sees only your own view. In two-player, press <b>G</b> (or the DROP button) to drop your held item for the other player. If someone disconnects, Player 1 keeps playing and Player 2 can join again.</p>
   <h3>Survival tips</h3><p>Grumblers and Boomshrooms come out in the dark. Torches keep them away and light the caves. Boomshrooms hiss before they burst, so back off fast! Eat apples from leaves or cooked meat to stay full; a full belly heals you. Craft a Bed from 3 Wool + 3 Planks and use it at night to skip to morning. Once you hold an Iron Pickaxe, a chime tells you when diamonds are close.</p>
   <div class="row"><button class="btn green" id="bHelpClose">GOT IT</button></div></div></section>
 
+<script src="peerjs.min.js"></script>
+<script src="js/net.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

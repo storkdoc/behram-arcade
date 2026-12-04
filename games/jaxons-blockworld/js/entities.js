@@ -51,9 +51,12 @@ function cloneModel(proto) {
 
 /* --------------------------------- painters --------------------------------- */
 const JAX = { skin: '#dc9e74', skinD: '#c4875f', hair: '#2e1c10', hairL: '#4a2e1a', eye: '#ffffff', iris: '#5a3419', brow: '#2e1c10', mouth: '#7a2a20', teeth: '#ffffff', red: '#d71f2b', white: '#f4f4f4', char: '#2a2a2e', shorts: '#1d1d22', sock: '#ffffff', cleat: '#e3202a' };
-const stripe = y => [JAX.white, JAX.red, JAX.white, JAX.char][((y / 1) | 0) % 4];
+const stripe = y => [PAL.white, PAL.red, PAL.white, PAL.char][((y / 1) | 0) % 4];
 const shirtRow = (y) => stripe(y);
+let PAL = JAX;
+const RILEY = { ...JAX, hair: '#5a3419', hairL: '#7a4a25', red: '#d6339a', white: '#ffd6f2', char: '#7a1f6a', shorts: '#c2185b', cleat: '#ff5fc8' };
 function jaxonParts() {
+  const JAX = PAL;
   const head = { name: 'head', s: [8, 8, 8], at: [0, 24, 0], off: [0, 4, 0], paint: {
     front: (x, y) => { if (y === 0) return JAX.hair; if (y === 1) return (x === 3 || x === 6) ? JAX.skin : JAX.hair; if (y === 2) return (x < 1 || x > 6) ? JAX.hair : JAX.skin;
       if (y === 3) return (x === 1 || x === 2 || x === 5 || x === 6) ? JAX.brow : JAX.skin;
@@ -138,6 +141,7 @@ function chickenParts() {
 
 export const TYPES = {
   jaxon: { scale: 1.8 / 32, w: 0.3, h: 1.8, hp: 20, parts: jaxonParts },
+  riley: { scale: 1.8 / 32, w: 0.3, h: 1.8, hp: 20, parts: () => { PAL = RILEY; try { return jaxonParts(); } finally { PAL = JAX; } } },
   grumbler: { scale: 1.9 / 32, w: 0.3, h: 1.9, hp: 14, speed: 2.7, hostile: true, parts: grumblerParts, score: 150, name: 'Grumbler' },
   boom: { scale: 1 / 16, w: 0.35, h: 1.25, hp: 8, speed: 2.5, hostile: true, parts: boomParts, score: 200, name: 'Boomshroom' },
   pig: { scale: 1 / 16, w: 0.45, h: 0.9, hp: 8, speed: 1.3, parts: pigParts, drops: [[I.RAW_PORK, 1, 2]], name: 'Pig' },
@@ -210,7 +214,8 @@ export class Drops {
   }
   spawn(id, n, x, y, z) {
     const mesh = new THREE.Mesh(this.geo(id), this.mat.clone()); mesh.position.set(x, y, z); this.scene.add(mesh);
-    this.list.push({ id, n, mesh, pos: mesh.position, vel: new THREE.Vector3((Math.random() - 0.5) * 3, 4, (Math.random() - 0.5) * 3), w: 0.12, h: 0.25, age: 0, onGround: false });
+    const d = { id, n, mesh, pos: mesh.position, vel: new THREE.Vector3((Math.random() - 0.5) * 3, 4, (Math.random() - 0.5) * 3), w: 0.12, h: 0.25, age: 0, onGround: false };
+    this.list.push(d); if (this.onSpawn) this.onSpawn(d);
   }
   clear() { for (const d of this.list) { this.scene.remove(d.mesh); d.mesh.material.dispose(); } this.list = []; }
 }

@@ -10,6 +10,7 @@ import { B, I, BLOCKS, ITEMS, RECIPES, buildAtlas, iconURL, isBlock, nameOf, sta
 import { Mob, TYPES, moveBody, inWater, headInWater, Drops, Particles, makeModel } from './entities.js';
 import { Audio } from './audio.js';
 import { mulberry32 } from './noise.js';
+import { createMP } from './mp.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -91,6 +92,7 @@ const QUEST = [
   { t: 'Place the Beacon under the open sky to light it!', k: 'lit', n: 1 },
 ];
 let G = null; // current game
+let MP = null; // online two-player (js/mp.js), null in solo
 let world = null;
 const keys = new Set();
 const input = { mx: 0, mz: 0, lookX: 0, lookY: 0, jump: false, sneak: false, sprint: false, mine: false, place: false, placePressed: false, minePressed: false };
@@ -174,7 +176,7 @@ function qProgress(k) {
     case 'torches': return q.torches ? 1 : 0;
     case 'iron': return Math.min(3, q.iron || 0);
     case 'ironpick': return countOf(I.IRON_PICK) ? 1 : 0;
-    case 'diamonds': return Math.min(5, G.stats.diamonds);
+    case 'diamonds': return Math.min(5, MP && MP.active && MP.mode === 'coop' && G.mpDiaShared !== undefined ? G.mpDiaShared : G.stats.diamonds);
     case 'beaconparts': return Math.min(3, countOf(B.GLASS)) + Math.min(2, countOf(I.GOLD)) + (q.beaconCrafted ? 5 : 0);
     case 'beacon': return q.beaconCrafted ? 1 : 0;
     case 'lit': return G.won ? 1 : 0;
@@ -183,6 +185,7 @@ function qProgress(k) {
 }
 function questCheck() {
   if (!G || G.mode !== 'quest') return;
+  if (MP && MP.active && MP.questOverride()) return; // online two-player: shared / race progress handled by mp.js
   let moved = false;
   while (G.quest < QUEST.length && qProgress(QUEST[G.quest].k) >= QUEST[G.quest].n) {
     G.quest++; moved = true;
@@ -193,6 +196,7 @@ function questCheck() {
 }
 function renderQuest() {
   const qd = $('quest');
+  if (MP && MP.active && MP.renderQuestPanel(qd)) return;
   if (G.mode !== 'quest') { qd.querySelector('.qh').textContent = 'CREATIVE'; $('qText').textContent = 'Build anything! Double-tap jump to fly.'; $('qProg').textContent = ''; $('qSteps').innerHTML = ''; return; }
   qd.querySelector('.qh').textContent = `QUEST ${Math.min(G.quest + 1, QUEST.length)}/${QUEST.length}`;
   if (G.quest >= QUEST.length) { $('qText').textContent = 'The Beacon is lit! Keep exploring.'; $('qProg').textContent = ''; }
@@ -205,6 +209,7 @@ let dayLight = 1;
 function lightAt(x, y, z) { const s = world.skyAt(x, y, z), b = world.blkAt(x, y, z); return Math.max(0.06, Math.max(Math.pow(0.8, 15 - s) * dayLight, Math.pow(0.8, 15 - b))); }
 function isNight() { return G.time > 0.5 && G.time < 0.985; }
 
+/* ----------------------- online two-player (js/mp.js) ----------------------- */
 /* ----------------------------- loading / starting ----------------------------- */
 async function startGame(mode, opts = {}) {
   Audio.init(); show('loading'); document.body.classList.remove('playing');
@@ -216,6 +221,7 @@ async function startGame(mode, opts = {}) {
   world.generate(); world.lightAll && 0;
   if (save) { world.applyEdits(save.edits); }
   $('loadBar').style.width = '35%'; $('loadTxt').textContent = 'BUILDING CHUNKS…'; await frame();
+  world.onEdit = (i, id) => { if (MP && MP.active) MP.onEdit(i, id); };
   world.initMeshes(scene, mats.o, mats.w);
   const total = NCX * NCZ; const sp = world.findSpawn(); G.spawn = sp;
   // nearest chunks first
@@ -232,7 +238,7 @@ async function startGame(mode, opts = {}) {
     if (mode === 'creative') { const list = [B.GRASS, B.DIRT, B.STONE, B.COBBLE, B.PLANKS, B.LOG, B.GLASS, B.TORCH, B.BRICK]; list.forEach((id, i) => G.inv[i] = { id, n: 64 }); }
     else if (G.diff === 0) { G.inv[0] = { id: I.APPLE, n: 3 }; }
   }
-  spawnAnimals(save ? 30 : 46);
+  if (!(MP && MP.isGuest)) spawnAnimals(save ? 30 : 46); // online guest: mobs come from the host
   renderHotbar(); renderQuest(); barCache = '';
   $('loadBar').style.width = '100%'; await frame();
   G.playing = true; G.paused = false; show(null); document.body.classList.add('playing');
@@ -240,6 +246,7 @@ async function startGame(mode, opts = {}) {
   if (!save) { tip(IS_TOUCH ? 'Drag left to walk, drag right to look. Hold still on a tree to punch it!' : 'Click to look around. WASD to move. Hold left mouse on a tree to punch it!', 7); }
   requestLock();
   window.JB.ready = true;
+  if (MP && MP.active) MP.onGameStarted();
 }
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 
@@ -255,18 +262,19 @@ function spawnAnimals(n) {
 }
 function addMob(type, x, y, z) { const m = new Mob(type, x, y, z); scene.add(m.m.root); G.mobs.push(m); return m; }
 function removeMob(m) { scene.remove(m.m.root); m.m.mat.dispose(); const i = G.mobs.indexOf(m); if (i >= 0) G.mobs.splice(i, 1); }
-const hostileCap = () => [3, 6, 9][G.diff];
+const hostileCap = () => Math.round([3, 6, 9][G.diff] * (MP && MP.twoPlayers() ? 1.6 : 1)); // two players: more night threats
 let spawnT = 0;
 function trySpawnHostile(dt) {
   if (G.mode !== 'quest') return; spawnT -= dt; if (spawnT > 0) return; spawnT = 0.7;
   const hostile = G.mobs.filter(m => m.T.hostile).length; if (hostile >= hostileCap()) return;
   const night = isNight();
+  const around = MP && MP.twoPlayers() && Math.random() < 0.5 ? MP.guestPos() || player.pos : player.pos;
   for (let t = 0; t < 6; t++) {
-    const a = Math.random() * Math.PI * 2, d = 16 + Math.random() * 22; const x = Math.floor(player.pos.x + Math.cos(a) * d), z = Math.floor(player.pos.z + Math.sin(a) * d);
+    const a = Math.random() * Math.PI * 2, d = 16 + Math.random() * 22; const x = Math.floor(around.x + Math.cos(a) * d), z = Math.floor(around.z + Math.sin(a) * d);
     if (x < 1 || z < 1 || x >= SX - 1 || z >= SZ - 1) continue;
     let y;
     if (night && Math.random() < 0.65) { y = world.topY(x, z) + 1; if (world.get(x, y - 1, z) === B.WATER || BLOCKS[world.get(x, y - 1, z)].leaves) continue; }
-    else { y = Math.floor(player.pos.y) + ((Math.random() * 20) | 0) - 10; if (y < 2 || y > SY - 3) continue; if (!SOLID[world.get(x, y - 1, z)] || SOLID[world.get(x, y, z)] || SOLID[world.get(x, y + 1, z)]) continue; if (world.skyAt(x, y, z) > 6) continue; }
+    else { y = Math.floor(around.y) + ((Math.random() * 20) | 0) - 10; if (y < 2 || y > SY - 3) continue; if (!SOLID[world.get(x, y - 1, z)] || SOLID[world.get(x, y, z)] || SOLID[world.get(x, y + 1, z)]) continue; if (world.skyAt(x, y, z) > 6) continue; }
     if (SOLID[world.get(x, y, z)] || SOLID[world.get(x, y + 1, z)] || world.get(x, y, z) === B.WATER) continue;
     if (world.blkAt(x, y, z) >= 8) continue; // torches keep them away
     if (world.skyAt(x, y, z) >= 12 && !night) continue;
@@ -310,6 +318,7 @@ addEventListener('keydown', e => {
   if (k === 'Space') { e.preventDefault(); if (!e.repeat) jumpTap(); }
   if (k === 'KeyW' && !e.repeat) { const now = performance.now(); if (now - player.lastW < 280) player.sprint = true; player.lastW = now; }
   if (k === 'KeyQ' && !e.repeat) { input.placePressed = true; }
+  if (k === 'KeyG' && !e.repeat && MP && MP.active) { MP.dropHeld(); }
   keys.add(k);
 });
 addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyW') player.sprint = false; });
@@ -344,6 +353,7 @@ holdBtn('tDown', () => input.sneak = true, () => input.sneak = false);
 holdBtn('tCraft', () => openCraft());
 holdBtn('tView', () => toggleView());
 holdBtn('tPause', () => pause());
+holdBtn('tDrop', () => { if (MP && MP.active) MP.dropHeld(); });
 
 // gamepad
 const gpPrev = {};
@@ -383,29 +393,33 @@ function rayMob(ox, oy, oz, dx, dy, dz, maxT) {
   return best;
 }
 function blockSound(id) { return (BLOCKS[id] && BLOCKS[id].snd) || 'dirt'; }
-function breakBlock(x, y, z, byPlayer = true) {
+let remoteHarvest = true;
+function breakRemote(x, y, z, hv) { remoteHarvest = hv; breakBlock(x, y, z, true, true); }
+function breakBlock(x, y, z, byPlayer = true, remote = false) {
   const id = world.get(x, y, z); if (!id || id === B.BEDROCK) return;
+  const mpRes = (!remote && MP && MP.active) ? MP.localBreak(x, y, z, id, byPlayer) : null; // online guest: the host spawns the drops
   const d = BLOCKS[id]; world.set(x, y, z, 0);
   const avg = atlas.avg[faceTile(id, 4)] || [1, 1, 1]; parts.burst(x + 0.5, y + 0.5, z + 0.5, avg, 16, 3.5, 0.1, 0.9);
   Audio.dig(blockSound(id), true);
   if (byPlayer) {
     G.stats.mined++;
-    if (G.mode === 'quest' && canHarvest(id)) {
+    const harvest = remote ? remoteHarvest : canHarvest(id);
+    if (G.mode === 'quest' && harvest) {
       let drop = d.drop; let n = 1;
       if (d.leaves) { drop = Math.random() < 0.09 ? I.APPLE : 0; }
       if (id === B.GRAVEL && Math.random() < 0.1) drop = I.STICK;
-      if (drop) drops.spawn(drop, n, x + 0.5, y + 0.5, z + 0.5);
+      if (drop && !(mpRes && mpRes.noDrop)) drops.spawn(drop, n, x + 0.5, y + 0.5, z + 0.5);
       if (id === B.LOG || id === B.BIRCH_LOG) G.qc.logs = (G.qc.logs || 0) + 1;
       if (id === B.STONE || id === B.COBBLE) G.qc.cobble = (G.qc.cobble || 0) + 1;
       if (id === B.IRON_ORE) G.qc.ironOre = (G.qc.ironOre || 0) + 1;
       if (d.xp) { G.stats.ores++; addScore(d.xp); }
-      if (id === B.DIAMOND_ORE) { G.stats.diamonds++; Audio.diamond(); toast(`DIAMOND! ${G.stats.diamonds}/5`, 'dia'); parts.burst(x + 0.5, y + 0.5, z + 0.5, [0.4, 1, 1], 24, 4, 0.08, 1.2, 4, true); MS.event && MS.event('big'); }
-    } else if (G.mode === 'quest' && d.pick) { tip('Too hard to collect: you need a ' + (d.tier >= 3 ? 'Iron' : d.tier >= 2 ? 'Stone' : 'Wooden') + ' Pickaxe for ' + d.name + '.'); }
+      if (id === B.DIAMOND_ORE) { if (remote) MP.guestMinedDiamond(); else G.stats.diamonds++; if (!remote) Audio.diamond(); toast(`DIAMOND! ${G.stats.diamonds}/5`, 'dia'); parts.burst(x + 0.5, y + 0.5, z + 0.5, [0.4, 1, 1], 24, 4, 0.08, 1.2, 4, true); MS.event && MS.event('big'); }
+    } else if (G.mode === 'quest' && d.pick && !remote) { tip('Too hard to collect: you need a ' + (d.tier >= 3 ? 'Iron' : d.tier >= 2 ? 'Stone' : 'Wooden') + ' Pickaxe for ' + d.name + '.'); }
     if (id === B.BEACON && G.beacon && G.beacon[0] === x && G.beacon[1] === y && G.beacon[2] === z) { beam.visible = false; }
   }
   // things that need support
-  const up = world.get(x, y + 1, z); if (up === B.TORCH || BLOCKS[up].shape === 'cross') breakBlock(x, y + 1, z, byPlayer);
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (world.get(x + dx, y, z + dz) === B.TORCH && !torchSupported(x + dx, y, z + dz)) breakBlock(x + dx, y, z + dz, byPlayer);
+  const up = world.get(x, y + 1, z); if (up === B.TORCH || BLOCKS[up].shape === 'cross') breakBlock(x, y + 1, z, byPlayer, remote);
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (world.get(x + dx, y, z + dz) === B.TORCH && !torchSupported(x + dx, y, z + dz)) breakBlock(x + dx, y, z + dz, byPlayer, remote);
   questCheck();
 }
 function torchSupported(x, y, z) { return SOLID[world.get(x, y - 1, z)] && OPAQUE[world.get(x, y - 1, z)] || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => OPAQUE[world.get(x + dx, y, z + dz)]); }
@@ -432,6 +446,7 @@ function useOrPlace() {
   if (id === B.TORCH && (hit.ny === -1 || !torchSupported(x, y, z))) return false;
   if ((d.shape === 'cross') && ![B.GRASS, B.DIRT, B.SNOW].includes(world.get(x, y - 1, z))) return false;
   world.set(x, y, z, id); consumeHeld(); Audio.place(blockSound(id)); player.swing = 1; G.stats.placed++;
+  if (MP && MP.active) MP.localPlace(x, y, z, id);
   if (id === B.TABLE) G.qc.tablePlaced = 1; if (id === B.FURNACE) G.qc.furnacePlaced = 1;
   if (id === B.BED) { G.bed = [x + 0.5, y + 1, z + 0.5]; toast('SPAWN POINT SET'); }
   if (id === B.BEACON) checkBeacon(x, y, z);
@@ -441,13 +456,15 @@ function checkBeacon(x, y, z) {
   let open = true; for (let yy = y + 1; yy < SY; yy++) { const v = world.get(x, yy, z); if (OPAQUE[v] || BLOCKS[v].leaves) { open = false; break; } }
   if (!open) { tip('The Beacon needs open sky above it. Clear the blocks over it!', 5); return; }
   G.beacon = [x, y, z]; beam.position.set(x + 0.5, y + 1, z + 0.5); beam.visible = true; Audio.beacon();
+  if (MP && MP.active && MP.localBeacon(x, y, z)) return; // Diamond Race: your own Beacon wins
   if (G.mode === 'quest' && !G.won) win();
 }
 function trySleep(hit) {
   G.bed = [hit.x + 0.5, hit.y + 1, hit.z + 0.5];
   if (!isNight()) { toast('SPAWN POINT SET'); tip('You can only sleep at night. Your bed is now your respawn point.', 4); return; }
   const near = G.mobs.some(m => m.T.hostile && m.pos.distanceTo(player.pos) < 8); if (near) { tip('You may not rest now: monsters are nearby!', 3); return; }
-  Audio.sleep(); $('fade').style.opacity = 1; G.paused = true;
+  if (MP && MP.isGuest) { MP.guestWantsSleep(); return; } // online guest: ask the host to skip the night
+  Audio.sleep(); $('fade').style.opacity = 1; if (!(MP && MP.active)) G.paused = true;
   setTimeout(() => { G.time = 0.0; G.day++; G.nightsSurvived++; for (const m of [...G.mobs]) if (m.T.hostile) removeMob(m); $('fade').style.opacity = 0; G.paused = false; toast(`DAY ${G.day}`, 'big'); addScore(100, 'GOOD MORNING'); }, 1600);
 }
 
@@ -476,6 +493,7 @@ function doCraft(r) {
   give(r.out, r.n, true); G.stats.crafted++; Audio.craft();
   if (r.out === B.TORCH) G.qc.torches = 1; if (r.out === I.IRON) G.qc.iron = (G.qc.iron || 0) + 1; if (r.out === B.BEACON) G.qc.beaconCrafted = 1;
   if (r.out === B.BEACON) { toast('BEACON CRAFTED!', 'big'); addScore(1000); }
+  if (MP && MP.active) MP.localCraft(r.out);
   questCheck(); return true;
 }
 function openCraft(station) {
@@ -549,6 +567,7 @@ refreshTitle(); MS.screen && MS.screen('title');
 /* ----------------------------------- save ----------------------------------- */
 function saveGame() {
   if (!G || !world) return;
+  if (MP && MP.active) return; // online two-player sessions never overwrite the solo save
   try {
     const s = { v: 1, seed: G.seed, mode: G.mode, diff: G.diff, edits: [...world.edits], time: G.time, day: G.day, score: G.score, elapsed: G.elapsed, deaths: G.deaths, quest: G.quest, qc: G.qc, inv: G.inv, sel: G.sel, stats: G.stats, bed: G.bed, won: G.won, beacon: G.beacon, nights: G.nightsSurvived,
       p: [player.pos.x, player.pos.y, player.pos.z, player.yaw, player.pitch], hp: player.hp, food: player.food };
@@ -573,7 +592,8 @@ function die(why) {
 }
 function respawn() {
   const bedOk = G.bed && world.get(Math.floor(G.bed[0]), Math.floor(G.bed[1] - 1), Math.floor(G.bed[2])) === B.BED; if (G.bed && !bedOk) { G.bed = null; tip('Your bed is gone, so you woke up at the start.', 4); }
-  const p = bedOk ? G.bed : [G.spawn.x, G.spawn.y, G.spawn.z];
+  let p = bedOk ? G.bed : [G.spawn.x, G.spawn.y, G.spawn.z];
+  if (MP && MP.active && MP.mode === 'race') p = MP.fairRespawn(p); // Diamond Race: respawn away from the other player
   player.pos.set(p[0], p[1] + 0.01, p[2]); player.vel.set(0, 0, 0); player.hp = 20; player.food = Math.max(player.food, 14); player.air = 10; player.fallY = null;
   for (const m of [...G.mobs]) if (m.T.hostile && m.pos.distanceTo(player.pos) < 20) removeMob(m);
   G.paused = false; show(null); requestLock();
@@ -586,11 +606,12 @@ function explode(x, y, z, r = 3.2) {
   for (let dy = -R; dy <= R; dy++) for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) {
     const d2 = dx * dx + dy * dy + dz * dz; if (d2 > r * r * (0.7 + Math.random() * 0.35)) continue; const bx = xi + dx, by = yi + dy, bz = zi + dz; const v = world.get(bx, by, bz);
     if (!v || v === B.BEDROCK || v === B.WATER || v === B.BEACON) continue;
-    world.vox[idx(bx, by, bz)] = 0; world.edits.set(idx(bx, by, bz), 0); broken++;
+    world.vox[idx(bx, by, bz)] = 0; world.edits.set(idx(bx, by, bz), 0); broken++; if (world.onEdit) world.onEdit(idx(bx, by, bz), 0);
     if (Math.random() < 0.3 && G.mode === 'quest' && BLOCKS[v].drop && !BLOCKS[v].pick) drops.spawn(BLOCKS[v].drop, 1, bx + 0.5, by + 0.5, bz + 0.5);
   }
   if (broken) { world.relight(xi - 18, xi + 18, zi - 18, zi + 18); for (let cx = Math.floor((xi - 18) / CS); cx <= Math.floor((xi + 18) / CS); cx++) for (let cz = Math.floor((zi - 18) / CS); cz <= Math.floor((zi + 18) / CS); cz++) if (cx >= 0 && cz >= 0 && cx < NCX && cz < NCZ) world.dirty.add(cx + cz * NCX); }
   const pd = Math.hypot(player.pos.x - x, player.pos.y + 0.9 - y, player.pos.z - z); if (pd < 6) { player.hurtT = 0; hurtPlayer(Math.round((6 - pd) * 3.2), 'Blasted by a Boomshroom.', { x, z }); }
+  if (MP && MP.twoPlayers()) { const gp = MP.guestPos(); if (gp) { const gd = Math.hypot(gp.x - x, gp.y + 0.9 - y, gp.z - z); if (gd < 6) MP.hurtGuest(Math.round((6 - gd) * 3.2), 'Blasted by a Boomshroom.'); } }
   for (const m of G.mobs) { const md = m.pos.distanceTo(new THREE.Vector3(x, y, z)); if (md < 5) hurtMob(m, Math.round((5 - md) * 3), { x, z }, false); }
   shake = Math.max(shake, 1);
 }
@@ -693,10 +714,10 @@ function update(dt) {
   const mineHeld = input.mine || (pad && pad.mine) || (lookId !== null && touches.get(lookId) && touches.get(lookId).held);
   if (lookId !== null) { const t = touches.get(lookId); if (t && !t.held && t.moved < 14 && performance.now() - t.t > 330) { t.held = true; } }
   if ((input.minePressed || input.tapAttack && mobHit) && mobHit && attackCd <= 0) {
-    const t = heldTool(); const dmg = t ? t.dmg : 1; const crit = !player.onGround && player.vel.y < 0; hurtMob(mobHit, dmg * (crit ? 1.5 : 1), player.pos); Audio.hit(); Audio.swing(); player.swing = 1; attackCd = 0.38;
+    const t = heldTool(); const dmg = t ? t.dmg : 1; const crit = !player.onGround && player.vel.y < 0; if (MP && MP.isGuest) MP.localMobHit(mobHit, dmg * (crit ? 1.5 : 1)); else hurtMob(mobHit, dmg * (crit ? 1.5 : 1), player.pos); Audio.hit(); Audio.swing(); player.swing = 1; attackCd = 0.38;
     if (crit) parts.burst(mobHit.pos.x, mobHit.pos.y + mobHit.h * 0.7, mobHit.pos.z, [1, 1, 0.6], 8, 3, 0.06, 0.5, 2, true);
     input.placePressed = false;
-  } else if (mineHeld && mobHit && attackCd <= 0) { hurtMob(mobHit, (heldTool() ? heldTool().dmg : 1), player.pos); Audio.hit(); player.swing = 1; attackCd = 0.45; }
+  } else if (mineHeld && mobHit && attackCd <= 0) { if (MP && MP.isGuest) MP.localMobHit(mobHit, (heldTool() ? heldTool().dmg : 1)); else hurtMob(mobHit, (heldTool() ? heldTool().dmg : 1), player.pos); Audio.hit(); player.swing = 1; attackCd = 0.45; }
   else if (mineHeld && target && !mobHit) {
     const key = target.x + ',' + target.y + ',' + target.z;
     if (mineState.key !== key) { mineState = { key, prog: 0, sndT: 0 }; }
@@ -714,11 +735,10 @@ function update(dt) {
   input.placePressed = false;
   // time of day
   const rate = (G.time < 0.5 ? 0.5 / DAY_LEN : 0.5 / NIGHT_LEN) * (G.mode === 'creative' ? 0.5 : 1);
-  const wasNight = isNight(); G.time += dt * rate; if (G.time >= 1) { G.time -= 1; G.day++; G.nightsSurvived++; toast(`DAY ${G.day}`, 'big'); if (G.mode === 'quest') addScore(150, 'SURVIVED THE NIGHT'); }
+  const wasNight = isNight(); if (!(MP && MP.isGuest)) G.time += dt * rate; // online guest: time comes from the host if (G.time >= 1) { G.time -= 1; G.day++; G.nightsSurvived++; toast(`DAY ${G.day}`, 'big'); if (G.mode === 'quest') addScore(150, 'SURVIVED THE NIGHT'); }
   if (!wasNight && isNight() && G.mode === 'quest') { toast('NIGHT FALLS…'); tip('Monsters come out at night. Build a shelter, light torches, or sleep in a Bed!', 5); }
   // mobs
-  updateMobs(dt);
-  trySpawnHostile(dt);
+  if (MP && MP.isGuest) { /* host-owned mobs, moved by snapshots */ } else { updateMobs(dt); trySpawnHostile(dt); }
   if (G.mode === 'quest' || true) { G._animT = (G._animT || 0) - dt; if (G._animT <= 0) { G._animT = 20; const animals = G.mobs.filter(m => !m.T.hostile).length; if (animals < 28 && !isNight()) spawnAnimals(3); } }
   // drops
   updateDrops(dt);
@@ -729,6 +749,7 @@ function update(dt) {
   Audio.setSong(G.won ? 'title' : under ? 'cave' : isNight() ? 'night' : 'day');
   if (fireworks > 0) { fireworks -= dt; if (Math.random() < dt * 5 && G.beacon) { const c = [[1, 0.3, 0.5], [0.4, 1, 1], [1, 0.85, 0.3], [0.6, 1, 0.4]][Math.random() * 4 | 0]; parts.burst(G.beacon[0] + 0.5 + (Math.random() - 0.5) * 10, G.beacon[1] + 14 + Math.random() * 10, G.beacon[2] + 0.5 + (Math.random() - 0.5) * 10, c, 30, 12, 0.18, 1.4, 3, true); Audio.boom(25); } }
   G.lastSave += dt; if (G.lastSave > 25) { G.lastSave = 0; saveGame(); }
+  if (MP && MP.active) MP.tick(dt);
   if (tipT > 0) { tipT -= dt; if (tipT <= 0) $('tip').style.opacity = 0; }
 }
 let senseT = 0;
@@ -744,20 +765,23 @@ function updateMobs(dt) {
   for (const m of [...G.mobs]) {
     m.age += dt;
     if (m.dead) { m.deathT += dt; m.m.root.rotation.z = Math.min(Math.PI / 2, m.deathT * 6); m.m.mat.color.setRGB(1, 0.4, 0.4); if (m.deathT > 0.7) removeMob(m); continue; }
-    const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z, dy = player.pos.y - m.pos.y, dist = Math.hypot(dx, dz);
-    if (dist > 80) { removeMob(m); continue; }
+    let tgt = player, tgtGuest = false;
+    if (MP && MP.twoPlayers() && m.T.hostile) { const gp = MP.guestPos(); if (gp && (player.hp <= 0 || Math.hypot(gp.x - m.pos.x, gp.z - m.pos.z) < Math.hypot(player.pos.x - m.pos.x, player.pos.z - m.pos.z))) { tgt = { pos: gp, hp: 20 }; tgtGuest = true; } }
+    const dx = tgt.pos.x - m.pos.x, dz = tgt.pos.z - m.pos.z, dy = tgt.pos.y - m.pos.y, dist = Math.hypot(dx, dz);
+    const dLocal = Math.hypot(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
+    if (dist > 80 && dLocal > 80) { removeMob(m); continue; }
     const water = inWater(world, m);
     let wantX = 0, wantZ = 0, spd = m.T.speed;
     m.think -= dt; m.atkCd -= dt; m.hurt -= dt; m.flee -= dt;
     if (m.T.hostile) {
       const sun = !night && world.skyAt(m.pos.x, m.pos.y + m.h - 0.1, m.pos.z) >= 14;
       if (sun) { m.burn += dt; if (Math.random() < dt * 12) parts.burst(m.pos.x, m.pos.y + m.h * 0.8, m.pos.z, [1, 0.55, 0.15], 2, 1.5, 0.08, 0.5, -2, true); if (m.burn > 0.6) { m.burn = 0; hurtMob(m, 2, null, false); } }
-      const chase = G.mode === 'quest' && dist < (m.type === 'boom' ? 16 : 22) && Math.abs(dy) < 10 && player.hp > 0;
+      const chase = G.mode === 'quest' && dist < (m.type === 'boom' ? 16 : 22) && Math.abs(dy) < 10 && tgt.hp > 0;
       if (chase) { wantX = dx / (dist || 1); wantZ = dz / (dist || 1); m.yaw = Math.atan2(dx, dz); }
       else { if (m.think <= 0) { m.think = 2 + Math.random() * 4; m.moving = Math.random() < 0.5; m.dir = Math.random() * Math.PI * 2; } if (m.moving) { wantX = Math.sin(m.dir); wantZ = Math.cos(m.dir); m.yaw = m.dir; spd *= 0.4; } }
       if (m.type === 'grumbler') {
         if (Math.random() < dt * 0.15 && dist < 24) Audio.groan(0.12 * (1 - dist / 24));
-        if (dist < 1.25 && Math.abs(dy) < 1.6 && m.atkCd <= 0) { m.atkCd = 1.0; hurtPlayer(3, 'Caught by a Grumbler.', m.pos); m.swing = 1; }
+        if (dist < 1.25 && Math.abs(dy) < 1.6 && m.atkCd <= 0) { m.atkCd = 1.0; if (tgtGuest) MP.hurtGuest(3, 'Caught by a Grumbler.'); else hurtPlayer(3, 'Caught by a Grumbler.', m.pos); m.swing = 1; }
         spd *= [0.8, 1, 1.15][G.diff];
       } else if (m.type === 'boom') {
         if (dist < 2.6 && Math.abs(dy) < 2.5 && chase) { if (m.fuse === 0) Audio.hiss(); m.fuse += dt; wantX *= 0.2; wantZ *= 0.2; }
@@ -793,17 +817,27 @@ function updateMobs(dt) {
     if (m.hurt > 0) m.m.mat.color.setRGB(1, 0.35, 0.35); else if (m._flash) m.m.mat.color.setRGB(2, 2, 2); else m.m.mat.color.setRGB(L, L, L);
   }
 }
+function removeDrop(i) { const d = drops.list[i]; scene.remove(d.mesh); d.mesh.material.dispose(); drops.list.splice(i, 1); }
 function updateDrops(dt) {
   for (let i = drops.list.length - 1; i >= 0; i--) {
     const d = drops.list[i]; d.age += dt;
-    const dx = player.pos.x - d.pos.x, dy = player.pos.y + 0.8 - d.pos.y, dz = player.pos.z - d.pos.z, dist = Math.hypot(dx, dy, dz);
+    if (MP && MP.isGuest) { // online guest: the host owns drops; positions follow its snapshots (MP.tick)
+      if (d.localOnly) { d.vel.y -= 20 * dt; moveBody(world, d, dt); }
+      d.mesh.rotation.y += dt * 2; continue;
+    }
+    const pick = MP && MP.active ? MP.dropPicker(d, dt) : undefined; // undefined = solo
+    const tp = pick === undefined ? player.pos : pick ? pick.pos : null;
+    let dist = 1e9, dx = 0, dy = 0, dz = 0;
+    if (tp) { dx = tp.x - d.pos.x; dy = tp.y + 0.8 - d.pos.y; dz = tp.z - d.pos.z; dist = Math.hypot(dx, dy, dz); }
     if (d.age > 0.4 && dist < 3) { d.vel.x += dx / dist * 30 * dt; d.vel.y += dy / dist * 30 * dt; d.vel.z += dz / dist * 30 * dt; }
     else { d.vel.y -= 20 * dt; d.vel.x *= Math.pow(0.1, dt); d.vel.z *= Math.pow(0.1, dt); }
     if (d.age > 0.4 && dist < 3) { d.pos.addScaledVector(d.vel, dt); } else moveBody(world, d, dt);
     d.mesh.rotation.y += dt * 2; d.mesh.position.y = d.pos.y; 
     const L = lightAt(d.pos.x, d.pos.y + 0.2, d.pos.z); d.mesh.material.color.setRGB(L, L, L);
-    if (d.age > 0.4 && dist < 1.1) { const got = give(d.id, d.n); if (got) { Audio.pickup(); scene.remove(d.mesh); d.mesh.material.dispose(); drops.list.splice(i, 1); if (d.id === I.APPLE && !G._appleTip) { G._appleTip = 1; tip('An apple! Select it and press PLACE (right-click) to eat.', 4); } } }
-    else if (d.age > 300) { scene.remove(d.mesh); drops.list.splice(i, 1); }
+    if (d.age > 0.4 && dist < 1.1) {
+      if (pick && pick.k === 'g') { MP.remoteGotDrop(d); removeDrop(i); continue; } // online: the guest picked it up
+      const got = give(d.id, d.n); if (got) { Audio.pickup(); if (MP && MP.active) MP.localGotDrop(d); removeDrop(i); if (d.id === I.APPLE && !G._appleTip) { G._appleTip = 1; tip('An apple! Select it and press PLACE (right-click) to eat.', 4); } } }
+    else if (d.age > 300) { removeDrop(i); }
   }
 }
 
@@ -880,6 +914,8 @@ function updateHUD() {
 
 /* ------------------------------------- loop ------------------------------------- */
 let last = performance.now(), fpsAcc = 0, fpsN = 0;
+// online two-player: the pause menu / death screen only covers this device; the shared world keeps running
+function mpMenuOnly() { return !!(MP && MP.active && ($('pause').classList.contains('on') || $('dead').classList.contains('on')) && !$('craft').classList.contains('on')); }
 const stats = { fps: 0, frames: 0 };
 function loop(now) {
   requestAnimationFrame(loop);
@@ -887,7 +923,7 @@ function loop(now) {
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { stats.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
   stats.frames++;
   if (G && world && world.meshes.length && (G.playing || G.won)) {
-    if (G.playing && !G.paused) update(dt);
+    if (G.playing && (!G.paused || mpMenuOnly())) { if (mpMenuOnly() && player.hp <= 0) { MP.tick(dt); updateMobs(dt); trySpawnHostile(dt); updateDrops(dt); } else update(dt); }
     world.flushDirty(4);
     U.uTime.value = now / 1000;
     updateSky(); updateCamera(dt); cullChunks();
@@ -903,7 +939,15 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 /* -------------------------------- test hooks -------------------------------- */
+MP = createMP({
+  $, B, I, BLOCKS, SOLID, scene, player, drops, beam, Audio, THREE, SX, SZ, SY, idx,
+  QUEST, get G() { return G; }, get world() { return world; },
+  startGame, give, take, renderHotbar, renderQuest, questCheckRaw: questCheck, toast, tip, show, toTitle, addMob, removeMob, hurtMob, hurtPlayer,
+  breakRemote, canHarvest, checkBeacon, aabbHitsCell, lightAt, makeModel, nameOf, mineState: () => mineState, diff: () => diff,
+});
+drops.onSpawn = d => { if (MP && MP.active) MP.onDropSpawn(d); };
 window.JB = {
+  get MP() { return MP; }, Net: window.Net,
   get G() { return G; }, get world() { return world; }, player, stats, B, I, RECIPES, start: startGame, ready: false,
   give: (id, n) => give(id, n, true), craft: (out) => { const r = RECIPES.find(r => r.out === out); return r ? doCraft(r) : false; },
   breakAt: (x, y, z) => breakBlock(x, y, z), place: useOrPlace, setTime: t => { G.time = t; }, look: (yaw, pitch) => { player.yaw = yaw; player.pitch = pitch; },

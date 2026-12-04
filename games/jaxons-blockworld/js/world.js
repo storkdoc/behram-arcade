@@ -175,6 +175,7 @@ export class World {
   set(x, y, z, id, record = true) {
     if (!this.inb(x, y, z)) return false; const i = idx(x, y, z); if (this.vox[i] === id) return false;
     this.vox[i] = id; if (record) this.edits.set(i, id);
+    if (this.onEdit) this.onEdit(i, id);
     const R = 15; this.relight(x - R, x + R, z - R, z + R);
     const ccx = Math.floor(x / CS), ccz = Math.floor(z / CS);
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
