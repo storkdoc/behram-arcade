@@ -252,3 +252,4 @@ const Net = (() => {
   function reopen() { if (st.role !== 'host' || conn) return; if (!peers.length) return host(); dropGuest(); }
   return { st, host, join, joinAny, send, sendFast, leave, reopen, set onMessage(f) { onMsg = f; }, set onClose(f) { onClose = f; }, ALPH, SLOTS, SLOT, CODEID };
 })();
+window.Net = Net;

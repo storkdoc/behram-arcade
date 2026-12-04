@@ -1,3 +1,4 @@
+const Net = new Proxy({}, { get: (_, k) => { const n = window.Net; const v = n[k]; return typeof v === 'function' ? v.bind(n) : v; }, set: (_, k, v) => { window.Net[k] = v; return true; } });
 /* ==========================================================================
    JAXON'S BLOCKWORLD — mp.js
    Online two-player (PeerJS, js/net.js). One shared world:
@@ -14,7 +15,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 const r2 = v => Math.round(v * 100) / 100;
 
 export function createMP(H) {
-  const Net = window.Net;
+
   const { $, B, I, BLOCKS, SOLID } = H;
   const S = {
     on: false,            // an online session exists (host waiting counts)
@@ -399,8 +400,12 @@ export function createMP(H) {
         if (m.id === B.TABLE) G.qc.tablePlaced = 1; if (m.id === B.FURNACE) G.qc.furnacePlaced = 1;
         H.Audio.place('dirt'); flushEdits(); H.questCheck();
       } else if (m.k === 'bcn') {
-        const cur = w.get(m.x, m.y, m.z);
-        if (cur !== B.BEACON) return;
+        let cur = w.get(m.x, m.y, m.z);
+        if (cur !== B.BEACON) { // the guest's placement may still be in flight or lost a race: accept it if the spot is free
+          const free = !cur || cur === B.WATER || (BLOCKS[cur] && BLOCKS[cur].replaceable);
+          if (!free) { Net.send({ t: 'ed', e: [[H.idx(m.x, m.y, m.z), cur]] }); return; }
+          w.set(m.x, m.y, m.z, B.BEACON); flushEdits();
+        }
         if (S.mode === 'race') { if (skyOpen(m.x, m.y, m.z)) raceWin('g', 'lit their own Beacon'); }
         else if (skyOpen(m.x, m.y, m.z)) coopWin('g');
       } else if (m.k === 'hit') {

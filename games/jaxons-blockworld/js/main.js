@@ -292,7 +292,7 @@ let locked = false, dragLook = false;
 function requestLock() { if (IS_TOUCH) return; const c = $('gl'); try { const p = c.requestPointerLock && c.requestPointerLock(); if (p && p.catch) p.catch(() => { dragLook = true; }); } catch (e) { dragLook = true; } }
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === $('gl'); if (!locked && G && G.playing && !G.paused && !uiOpen() && !IS_TOUCH && !dragLook) pause(); });
 document.addEventListener('pointerlockerror', () => { dragLook = true; });
-const uiOpen = () => ['craft', 'pause', 'dead', 'win', 'help'].some(id => $(id).classList.contains('on'));
+const uiOpen = () => ['craft', 'pause', 'dead', 'win', 'help', 'mpEnd', 'mpJoin', 'mpHost', 'mpMode'].some(id => $(id).classList.contains('on'));
 const gl = $('gl'); let mouseDrag = null;
 gl.addEventListener('mousedown', e => {
   if (!G || !G.playing || G.paused || IS_TOUCH) return; Audio.init();
@@ -565,7 +565,7 @@ function guestSleepFx(day) { Audio.sleep(); $('fade').style.opacity = 1; setTime
 $('bKeep').onclick = () => { show(null); G.paused = false; requestLock(); };
 $('bAgain').onclick = () => { localStorage.removeItem('jbw.save.quest'); startGame('quest', { diff: G.diff }); };
 $('bWinTitle').onclick = () => { saveGame(); toTitle(); };
-function toTitle() { if (G) G.playing = false; document.body.classList.remove('playing'); if (document.exitPointerLock && locked) document.exitPointerLock(); show('title'); refreshTitle(); Audio.setSong('title'); MS.screen && MS.screen('title'); }
+function toTitle() { if (MP && MP.active) MP.leaveSession(); if (G) G.playing = false; document.body.classList.remove('playing'); if (document.exitPointerLock && locked) document.exitPointerLock(); show('title'); refreshTitle(); Audio.setSong('title'); MS.screen && MS.screen('title'); }
 function refreshTitle() { $('bCont').classList.toggle('hide', !loadSave('quest')); const best = +(localStorage.getItem('jbw.best') || 0); $('best').textContent = best ? `BEST SCORE ${best.toLocaleString()}` : ''; }
 refreshTitle(); MS.screen && MS.screen('title');
 
@@ -948,7 +948,7 @@ requestAnimationFrame(loop);
 MP = createMP({
   $, B, I, BLOCKS, SOLID, scene, player, drops, beam, Audio, THREE, SX, SZ, SY, idx,
   QUEST, get G() { return G; }, get world() { return world; },
-  startGame, give, take, renderHotbar, renderQuest, questCheckRaw: () => questCheck(), toast, tip, show, toTitle, addMob, removeMob, hurtMob, hurtPlayer,
+  startGame, give, take, countOf, renderHotbar, renderQuest, questCheck, questCheckRaw: () => questCheck(), toast, tip, show, toTitle, addMob, removeMob, hurtMob, hurtPlayer,
   guestSleepFx, breakRemote, canHarvest, checkBeacon, aabbHitsCell, lightAt, makeModel, nameOf, mineState: () => mineState, diff: () => diff,
 });
 drops.onSpawn = d => { if (MP && MP.active) MP.onDropSpawn(d); };
