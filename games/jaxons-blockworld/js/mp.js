@@ -56,11 +56,11 @@ export function createMP(H) {
     g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(text, 128, 34); g.fillStyle = color; g.fillText(text, 128, 34);
     const t = new THREE.CanvasTexture(c); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
-    s.scale.set(2.2, 0.55, 1); return s;
+    s.scale.set(1.6, 0.4, 1); return s;
   }
   function makeAvatar(kind) {
     const m = H.makeModel(kind); H.scene.add(m.root);
-    const tag = nameTag(kind === 'riley' ? 'RILEY' : 'JAXON', kind === 'riley' ? '#ff9af0' : '#ffb0a0'); tag.position.y = 2.25; m.root.add(tag);
+    const tag = nameTag(kind === 'riley' ? 'RILEY' : 'JAXON', kind === 'riley' ? '#ff9af0' : '#ffb0a0'); tag.position.y = 2.35; m.root.add(tag);
     return { kind, m, tag, buf: [], pos: new THREE.Vector3(), yaw: 0, pitch: 0, walk: 0, swing: 0, mining: false, dead: false, shown: false, lastSwing: 0 };
   }
   function showOther(on) { if (S.other) { S.other.m.root.visible = on; S.other.shown = on; } }
