@@ -28,7 +28,7 @@ export function createMP(H) {
     mine: { h: 0, g: 0 }, // per-player diamonds mined (race)
     got: { h: 0, g: 0 },  // per-player diamonds picked up (race)
     over: null,           // 'h' | 'g' winner key
-    guestQc: {}, guestWin: false, guestBeaconCrafted: 0,
+    guestQc: {}, guestFlags: {}, guestWin: false, guestBeaconCrafted: 0,
     saved: null,          // host: guest profile kept for rejoin
     pendingWorld: null,   // guest: world message before loading starts
     tSend: 0, tSnap: 0, tEd: 0, tQc: 0,
@@ -136,7 +136,7 @@ export function createMP(H) {
   function localBeacon(x, y, z) {
     if (!S.on) return false;
     // race: your own beacon wins; coop: shared win (host decides)
-    if (S.role === 'guest') { Net.send({ t: 'act', k: 'bcn', x, y, z }); return S.mode === 'race'; }
+    if (S.role === 'guest') { Net.send({ t: 'act', k: 'bcn', x, y, z }); return true; } // the host decides the win
     if (S.mode === 'race') { raceWin('h', 'lit their own Beacon'); return true; }
     return false;
   }
@@ -146,6 +146,31 @@ export function createMP(H) {
   function guestMinedDiamond() { // host: the guest broke a diamond ore with a good pickaxe
     S.mine.g++; Net.send({ t: 'ev', k: 'diam', who: 'g', n: S.mine.g }); checkRace(); hud();
   }
+  function hostDoSleep() {
+    const G = H.G;
+    G.time = 0.0; G.day++; G.nightsSurvived++; for (const m of [...G.mobs]) if (m.T.hostile) H.removeMob(m);
+    H.toast(`DAY ${G.day}`, 'big'); if (S.linked) Net.send({ t: 'ev', k: 'sleep', day: G.day });
+  }
+  function guestWantsSleep() { if (S.linked) { Net.send({ t: 'act', k: 'sleep' }); H.Audio.sleep(); H.tip('You asked to sleep… waiting for morning.', 3); } else H.tip('You are offline: the night goes on.', 3); }
+  function fairRespawn(p) {
+    // respawn at least 28 blocks from the other player, on solid ground
+    const a = S.other; if (!a || !a.buf.length) return p;
+    const w = H.world; let best = null, bd = -1;
+    for (let t = 0; t < 40; t++) {
+      const ang = Math.random() * Math.PI * 2, d = 28 + Math.random() * 22;
+      const x = Math.floor(a.pos.x + Math.cos(ang) * d), z = Math.floor(a.pos.z + Math.sin(ang) * d);
+      if (x < 3 || z < 3 || x >= H.SX - 3 || z >= H.SZ - 3) continue;
+      const y = w.topY(x, z); if (w.get(x, y, z) === B.WATER) continue;
+      const dd = Math.hypot(x - a.pos.x, z - a.pos.z); if (dd > bd) { bd = dd; best = [x + 0.5, y + 1, z + 0.5]; }
+    }
+    return best || p;
+  }
+  function sharedFlags() {
+    const c = id => H.countOf(id); const mine = { woodpick: c(I.WOOD_PICK) || c(I.STONE_PICK) || c(I.IRON_PICK) ? 1 : 0, ironpick: c(I.IRON_PICK) ? 1 : 0 };
+    if (S.role === 'host') return { woodpick: Math.max(mine.woodpick, S.guestFlags.woodpick || 0), ironpick: Math.max(mine.ironpick, S.guestFlags.ironpick || 0) };
+    const h = S.sharedFromHost || {}; return { woodpick: Math.max(mine.woodpick, h.woodpick || 0), ironpick: Math.max(mine.ironpick, h.ironpick || 0) };
+  }
+  function guestFlags() { const c = id => H.countOf(id); return { woodpick: c(I.WOOD_PICK) || c(I.STONE_PICK) || c(I.IRON_PICK) ? 1 : 0, ironpick: c(I.IRON_PICK) ? 1 : 0, beaconparts: Math.min(3, c(B.GLASS)) + Math.min(2, c(I.GOLD)) }; }
   function guestPos() { return S.linked && S.guestPose ? new THREE.Vector3(S.guestPose[0], S.guestPose[1], S.guestPose[2]) : null; }
   function hurtGuest(n, why) { if (S.linked) Net.send({ t: 'ev', k: 'hurt', n, why }); }
   function localCraft(out) {
@@ -171,8 +196,8 @@ export function createMP(H) {
     const fx = -Math.sin(p.yaw) * cp, fy = Math.sin(p.pitch), fz = -Math.cos(p.yaw) * cp;
     const x = p.pos.x + fx * 1.2, y = p.pos.y + 1.3 + fy * 1.2, z = p.pos.z + fz * 1.2;
     const id = s.id, n = s.n; G.inv[G.sel] = null; H.renderHotbar();
-    if (S.role === 'guest') Net.send({ t: 'act', k: 'drop', id, n, x: r2(x), y: r2(y), z: r2(z), dx: r2(fx * 4), dy: r2(fy * 4 + 2), dz: r2(fz * 4) });
-    else { const d = spawnDropAt(id, n, x, y, z, null, 0); d.vel.set(fx * 4, fy * 4 + 2, fz * 4); }
+    if (S.role === 'guest') { Net.send({ t: 'act', k: 'drop', id, n, x: r2(x), y: r2(y), z: r2(z), dx: r2(fx * 4), dy: r2(fy * 4 + 2), dz: r2(fz * 4) }); const d = spawnDropAt(id, n, x, y, z, 'g', 1.5); d.vel.set(fx * 4, fy * 4 + 2, fz * 4); d.localOnly = true; }
+    else { const d = spawnDropAt(id, n, x, y, z, 'h', 1.5); d.vel.set(fx * 4, fy * 4 + 2, fz * 4); }
     H.Audio.click(); H.toast(`DROPPED ${n} ${H.nameOf(id).toUpperCase()}`, '');
   }
   // called from updateDrops for each drop: return the pickup target or null = nobody
@@ -200,39 +225,44 @@ export function createMP(H) {
 
   /* ------------------------------ quest merging ------------------------------ */
   const QC_KEYS = ['logs', 'cobble', 'ironOre', 'iron', 'torches', 'tablePlaced', 'furnacePlaced', 'beaconCrafted'];
+  /* co-op quest: each side keeps its OWN counters (selfQc) and the shared view is host-own + guest-own */
+  function trackSelf(G) {
+    if (!S.selfQc) S.selfQc = {};
+    for (const k of new Set([...Object.keys(G.qc), ...Object.keys(S.selfQc)])) {
+      const cur = G.qc[k] || 0, shown = S.lastShown ? (S.lastShown[k] || 0) : cur;
+      S.selfQc[k] = (S.selfQc[k] || 0) + Math.max(0, cur - shown);
+      if (!S.lastShown) S.selfQc[k] = cur;
+    }
+  }
   function mergedQc() {
-    const q = { ...(S.hostSelf || H.G.qc) };
+    const q = { ...(S.selfQc || {}) };
     for (const k of QC_KEYS) { const a = q[k] || 0, b = S.guestQc[k] || 0; q[k] = (k === 'logs' || k === 'cobble' || k === 'iron') ? a + b : Math.max(a, b); }
     return q;
   }
   function hostQuestState() {
-    const q = mergedQc();
-    return { qc: q, diamonds: S.mine.h + S.mine.g, won: H.G.won };
+    return { qc: mergedQc(), diamonds: Math.max(H.G.stats.diamonds, S.mine.h) + S.mine.g, won: H.G.won };
   }
-  /** host: before the solo questCheck logic runs, swap in the shared co-op progress */
   /** returns true if mp handled the quest check (caller returns) */
   function questOverride() {
     const G = H.G;
+    trackSelf(G);
     if (S.mode === 'race') { H.renderQuest(); checkRace(); return true; }
-    if (S.role === 'guest') {
-      if (G.mpQc) { G.qc = { ...G.qc, ...G.mpQc }; G.stats.diamonds = Math.max(G.stats.diamonds, G.mpDia || 0); if (G.mpQuest !== undefined && G.mpQuest > G.quest) G.quest = G.mpQuest; }
-      return false; // run the normal step logic on the shared numbers
-    }
-    if (S.guestSeen) {
-      // split the host's own progress out of G.qc (which holds the merged view between checks)
-      if (!S.hostSelf) S.hostSelf = {};
-      for (const k of new Set([...Object.keys(G.qc), ...Object.keys(S.hostSelf)])) {
-        const cur = G.qc[k] || 0, last = S.lastMerged ? (S.lastMerged[k] || 0) : (S.hostSelf[k] || 0);
-        S.hostSelf[k] = Math.max(S.hostSelf[k] || 0, (S.hostSelf[k] || 0) + Math.max(0, cur - last));
-      }
-      G.qc = mergedQc(); S.lastMerged = { ...G.qc }; G.mpDiaShared = S.mine.h + S.mine.g;
-    }
+    if (!S.guestSeen && S.role === 'host') { S.lastShown = { ...G.qc }; return false; } // host alone: solo behaviour
+    let shared;
+    if (S.role === 'host') shared = mergedQc();
+    else { if (!S.sharedFromHost) { S.lastShown = { ...G.qc }; return false; } shared = { ...S.sharedFromHost }; }
+    G.qc = shared; S.lastShown = { ...shared };
+    G.mpDiaShared = S.sharedDia !== undefined ? S.sharedDia : (S.mine.h + S.mine.g);
     return false;
   }
-  function pickSelf(qc) { const o = {}; for (const k of Object.keys(qc)) if (!QC_KEYS.includes(k)) o[k] = qc[k]; return o; }
-  function renderRaceQuest() { H.renderQuest(); }
-
-  /* ------------------------------ mode results ------------------------------ */
+  function renderQuestPanel(qd) {
+    if (S.mode !== 'race') { if (S.guestSeen || S.role === 'guest') qd.querySelector('.qh').textContent = `CO-OP QUEST ${Math.min(H.G.quest + 1, H.QUEST.length)}/${H.QUEST.length}`; return false; }
+    qd.querySelector('.qh').textContent = '💎 DIAMOND RACE';
+    $('qText').textContent = 'First to mine 5 diamonds, or to craft + place a Beacon, wins!';
+    $('qProg').textContent = `JAXON ${S.mine.h}/5 · RILEY ${S.mine.g}/5`;
+    $('qSteps').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < S.mine[me()] ? 'd' : ''}"></i>`).join('');
+    return true;
+  }
   function checkRace() {
     if (S.mode !== 'race' || S.over) return;
     if (S.mine.h >= 5) raceWin('h', 'mined 5 diamonds');
@@ -243,18 +273,11 @@ export function createMP(H) {
     if (S.role === 'host' && S.linked) Net.send({ t: 'ev', k: 'over', w: k, why });
     showEnd(k, why);
   }
-  function coopWin(k) {
+  function raceBeacon(k) { raceWin(k, 'lit their own Beacon'); }
+  function coopWin() {
     if (S.over) return; S.over = 'both';
     if (S.role === 'host' && S.linked) Net.send({ t: 'ev', k: 'over', w: 'both', why: 'lit the Beacon together' });
     showEnd('both', 'lit the Beacon together');
-  }
-  function renderQuestPanel(qd) {
-    if (S.mode !== 'race') { if (S.guestSeen || S.role === 'guest') qd.querySelector('.qh').textContent = `CO-OP QUEST ${Math.min(H.G.quest + 1, H.QUEST.length)}/${H.QUEST.length}`; return false; }
-    qd.querySelector('.qh').textContent = '💎 DIAMOND RACE';
-    $('qText').textContent = 'First to mine 5 diamonds, or to craft + place a Beacon, wins!';
-    $('qProg').textContent = `JAXON ${S.mine.h}/5 · RILEY ${S.mine.g}/5`;
-    $('qSteps').innerHTML = [0, 1, 2, 3, 4].map(i => `<i class="${i < S.mine[me()] ? 'd' : ''}"></i>`).join('');
-    return true;
   }
   function showEnd(k, why) {
     const won = k === 'both' || k === me();
@@ -303,12 +326,13 @@ export function createMP(H) {
       // drops
       const ds = new Set();
       for (const [nid, id, n, x, y, z] of m.d) {
-        ds.add(nid); let d = null; for (const dd of H.drops.list) if (dd.nid === nid) { d = dd; break; }
+        ds.add(nid); let d = null; for (const dd of H.drops.list) if (dd.nid === nid || (dd.localOnly && dd.id === id && Math.hypot(dd.pos.x - x, dd.pos.y - y, dd.pos.z - z) < 2.5)) { d = dd; break; }
+        if (d && d.localOnly) { d.localOnly = false; d.nid = nid; }
         if (!d) { H.drops.spawn(id, n, x, y, z); d = H.drops.list[H.drops.list.length - 1]; d.nid = nid; d.tx = x; d.ty = y; d.tz = z; }
         else { d.tx = x; d.ty = y; d.tz = z; d.n = n; }
       }
       for (let i = H.drops.list.length - 1; i >= 0; i--) { const d = H.drops.list[i]; if (d.nid && !ds.has(d.nid) && !d.localOnly) { H.scene.remove(d.mesh); d.mesh.material.dispose(); H.drops.list.splice(i, 1); } }
-      if (m.qs) { G.mpQc = m.qs.qc; G.mpQuest = m.qs.quest; G.mpDia = m.qs.dia; H.renderQuest(); }
+      if (m.qs && S.mode === 'coop') { trackSelf(G); S.sharedFromHost = m.qs.qc; S.sharedDia = m.qs.dia; questOverride(); H.questCheckRaw(); }
       if (m.race) { S.mine.h = m.race.h; S.mine.g = m.race.g; }
       if (m.bcn && !G.beacon) { G.beacon = m.bcn; H.beam.position.set(m.bcn[0] + 0.5, m.bcn[1] + 1, m.bcn[2] + 0.5); H.beam.visible = true; }
       hud();
@@ -378,7 +402,7 @@ export function createMP(H) {
         const cur = w.get(m.x, m.y, m.z);
         if (cur !== B.BEACON) return;
         if (S.mode === 'race') { if (skyOpen(m.x, m.y, m.z)) raceWin('g', 'lit their own Beacon'); }
-        else H.checkBeacon(m.x, m.y, m.z);
+        else if (skyOpen(m.x, m.y, m.z)) coopWin('g');
       } else if (m.k === 'hit') {
         const mo = G.mobs.find(x => x.id === m.id); if (mo) H.hurtMob(mo, Math.min(15, m.d), S.other ? S.other.pos : null, true);
       } else if (m.k === 'drop') {
@@ -391,11 +415,11 @@ export function createMP(H) {
       } else if (m.k === 'craft') {
         if (m.out === B.BEACON) S.guestQc.beaconCrafted = 1; if (m.out === B.TORCH) S.guestQc.torches = 1; if (m.out === I.IRON) S.guestQc.iron = (S.guestQc.iron || 0) + 1;
       } else if (m.k === 'qc') {
-        S.guestQc = m.qc || {}; S.guestQuest = m.quest || 0; S.guestDia = m.dia || 0; if (S.mode === 'coop') H.questCheck();
+        S.guestQc = m.qc || {}; S.guestFlags = m.flags || {}; if (S.mode === 'coop') H.questCheck();
       } else if (m.k === 'diam') {
         S.mine.g = Math.max(S.mine.g, m.n | 0); checkRace(); hud();
       } else if (m.k === 'sleep') {
-        H.hostSleep(true);
+        hostDoSleep();
       }
     }
   }
@@ -472,7 +496,7 @@ export function createMP(H) {
       guestInterp(dt);
       if (S.linked) {
         S.tSend += dt; if (S.tSend > 0.08) { S.tSend = 0; Net.sendFast({ t: 'me', p: myPose() }); }
-        S.tQc += dt; if (S.tQc > 1.0) { S.tQc = 0; Net.send({ t: 'act', k: 'qc', qc: G.qc, quest: G.quest, dia: G.stats.diamonds }); Net.send({ t: 'prof', p: guestProfile() }); }
+        S.tQc += dt; if (S.tQc > 1.0) { S.tQc = 0; trackSelf(G); Net.send({ t: 'act', k: 'qc', qc: S.selfQc, flags: guestFlags() }); Net.send({ t: 'prof', p: guestProfile() }); }
       }
     }
   }
@@ -571,8 +595,8 @@ export function createMP(H) {
   }
 
   return {
-    S, tick, onEdit, localBreak, localPlace, localBeacon, localMobHit, localCraft, onDropSpawn, dropHeld, guestMinedDiamond, guestPos, hurtGuest, dropPicker, remoteGotDrop, localGotDrop,
-    onGameStarted, leaveSession, hud, banner, hostQuestState, coopWin, checkRace, questOverride, renderQuestPanel,
+    S, tick, onEdit, localBreak, localPlace, localBeacon, localMobHit, localCraft, onDropSpawn, dropHeld, guestMinedDiamond, guestPos, hurtGuest, guestWantsSleep, fairRespawn, dropPicker, remoteGotDrop, localGotDrop,
+    onGameStarted, leaveSession, hud, banner, hostQuestState, coopWin, raceBeacon, checkRace, questOverride, renderQuestPanel, sharedFlags,
     get active() { return S.on; }, get role() { return S.role; }, get isGuest() { return S.on && S.role === 'guest'; }, get isHost() { return S.on && S.role === 'host'; },
     get linked() { return S.linked; }, get mode() { return S.mode; },
     twoPlayers: () => S.on && S.linked,

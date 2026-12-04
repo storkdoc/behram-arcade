@@ -167,6 +167,10 @@ function addScore(n, why) { if (G.mode !== 'quest') return; G.score = Math.max(0
 /* ---------------------------------- quest ---------------------------------- */
 function qProgress(k) {
   const q = G.qc;
+  if (MP && MP.active && MP.mode === 'coop') { const f = MP.sharedFlags(); if (f && (k === 'woodpick' || k === 'ironpick') && f[k]) return 1; }
+  return baseProgress(k, q);
+}
+function baseProgress(k, q) {
   switch (k) {
     case 'logs': return q.logs || 0;
     case 'table': return q.tablePlaced ? 1 : 0;
@@ -557,6 +561,7 @@ $('bCreative').onclick = () => { const s = loadSave('creative'); startGame('crea
 $('bCont').onclick = () => { const s = loadSave('quest'); if (s) startGame('quest', { save: s }); };
 $('bSaveQuit').onclick = () => { saveGame(); toTitle(); };
 $('bRespawn').onclick = respawn;
+function guestSleepFx(day) { Audio.sleep(); $('fade').style.opacity = 1; setTimeout(() => { $('fade').style.opacity = 0; toast(`DAY ${day}`, 'big'); }, 1600); }
 $('bKeep').onclick = () => { show(null); G.paused = false; requestLock(); };
 $('bAgain').onclick = () => { localStorage.removeItem('jbw.save.quest'); startGame('quest', { diff: G.diff }); };
 $('bWinTitle').onclick = () => { saveGame(); toTitle(); };
@@ -632,6 +637,7 @@ function hurtMob(m, dmg, from, byPlayer = true) {
 /* ------------------------------------ win ------------------------------------ */
 function win() {
   G.won = true; G.qc.lit = 1; questCheck(); Audio.fanfare(); MS.event && MS.event('win');
+  if (MP && MP.active && MP.role === 'host') { if (MP.mode === 'coop') MP.coopWin(); else MP.raceBeacon('h'); return; }
   const tBonus = Math.max(0, Math.round(20000 - G.elapsed * 8));
   const mult = [0.8, 1, 1.4][G.diff];
   const base = 10000, dia = G.stats.diamonds * 500;
@@ -942,8 +948,8 @@ requestAnimationFrame(loop);
 MP = createMP({
   $, B, I, BLOCKS, SOLID, scene, player, drops, beam, Audio, THREE, SX, SZ, SY, idx,
   QUEST, get G() { return G; }, get world() { return world; },
-  startGame, give, take, renderHotbar, renderQuest, questCheckRaw: questCheck, toast, tip, show, toTitle, addMob, removeMob, hurtMob, hurtPlayer,
-  breakRemote, canHarvest, checkBeacon, aabbHitsCell, lightAt, makeModel, nameOf, mineState: () => mineState, diff: () => diff,
+  startGame, give, take, renderHotbar, renderQuest, questCheckRaw: () => questCheck(), toast, tip, show, toTitle, addMob, removeMob, hurtMob, hurtPlayer,
+  guestSleepFx, breakRemote, canHarvest, checkBeacon, aabbHitsCell, lightAt, makeModel, nameOf, mineState: () => mineState, diff: () => diff,
 });
 drops.onSpawn = d => { if (MP && MP.active) MP.onDropSpawn(d); };
 window.JB = {
