@@ -43,6 +43,7 @@ Play: https://storkdoc.github.io/behram-arcade/games/apex-gp/
 ## Online two-player
 1. One player taps **Host Two-Player Online** and picks the circuit.
 2. The buddy taps **Join Two-Player Game in Progress**. No code is needed; a backup code is shown if the scan can't find the game.
+3. **Practice while you wait** (2026-12-04): the host can run practice qualifying laps on the chosen circuit while still hosting (the slot and backup code stay open; the HUD shows PRACTICE - HOSTING and the code). Laps loop; the pause menu's BACK TO LOBBY returns to the host screen. The moment the buddy joins, practice ends and the head-to-head race starts on both screens. Test: `tests/practice.test.js` (desktop click + iPhone landscape tap).
 
 You race head-to-head for 3 laps on the same grid with 6 CPU cars, and your rival is the yellow car.
 - **State:** the host owns the race state (start, CPU cars, finishing order). The guest predicts locally and smooths.

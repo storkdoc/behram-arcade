@@ -133,6 +133,16 @@
   /* ---------------- online versus (host-authoritative race state) ---------------- */
   function vsNew(role) { App.vs = { role, rivalFin: 0, myFin: 0, res: null, rivalLeft: false, mineAgain: false, theirAgain: false, sentT: 0, laps: 3, circuit: App.circuit, hostPh: '' }; }
   function hostOnline() { Sound.unlock(); vsNew('host'); Net.host(); go('hostwait'); }
+  // PRACTICE WHILE YOU WAIT (player report 2026-12-03: 8 min on the host screen, nobody joined, nothing to do).
+  // The host keeps its slot + backup code open and runs untimed-feel qualifying laps on the chosen circuit; when the
+  // buddy's hello arrives the practice lap is dropped and the head-to-head race starts at once (join in progress).
+  function practiceWait() {
+    const v = App.vs; if (!v || v.role !== 'host') return; Sound.unlock(); v.practice = true; v.practiceN = (v.practiceN || 0) + 1;
+    App.demo = false; App.result = null; App.circuit = v.circuit;
+    G = Sim.newRace({ circuit: v.circuit, mode: 'qualify', diff: App.diff }); Rn.setTrack(Sim.T); if (Rn.reset) Rn.reset();
+    go('play'); App.msg = null; handleEvents(); banner('PRACTICE LAP', 2.6, C.cyan, 'STILL HOSTING - YOUR BUDDY CAN JOIN ANY TIME');
+  }
+  function toLobby() { Sound.silence(); exitLock(); const v = App.vs; if (v) v.practice = false; if (v && Net.st.status !== 'connected') { go('hostwait'); demoWorld(v.circuit); } else toTitle(); }
   function joinOnline() { Sound.unlock(); vsNew('guest'); Net.joinAny(); go('connecting'); }
   function joinCode(c) { Sound.unlock(); vsNew('guest'); Net.join(c); go('connecting'); }
   function vsGo(seed, circuit, laps) {
@@ -144,7 +154,7 @@
   }
   Net.onMessage = m => {
     const v = App.vs; if (!v || !m) return;
-    if (m.t === 'hello') { if (v.role === 'host') { const seed = (Math.random() * 1e9) | 0; Net.send({ t: 'go', seed, c: v.circuit, laps: v.laps }); vsGo(seed, v.circuit, v.laps); } return; }
+    if (m.t === 'hello') { if (v.role === 'host') { if (v.practice) { v.practice = false; Sound.play('extend'); } const seed = (Math.random() * 1e9) | 0; Net.send({ t: 'go', seed, c: v.circuit, laps: v.laps }); vsGo(seed, v.circuit, v.laps); } return; }
     if (m.t === 'go') { const c = CIRC.find(x => x.id === m.c) ? m.c : 'fuji'; vsGo(m.seed | 0, c, clamp(m.laps | 0, 1, 5)); return; }
     if (!G || G.mode !== 'versus') return;
     if (m.t === 'sn' && v.role === 'guest') { applySnap(m); return; }
@@ -307,7 +317,7 @@
   // mouse / trackpad steering via Pointer Lock (desktop option)
   const wantLock = () => App.opts.mouse && !App.touch && playing();
   function exitLock() { if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) { } mouse.on = false; mouse.gas = mouse.brake = false; }
-  document.addEventListener('pointerlockchange', () => { mouse.on = document.pointerLockElement === hudC; if (mouse.on) mouse.w = 0; else { mouse.gas = mouse.brake = false; if (playing() && App.opts.mouse && G.phase === 'run' && !App.vs) App.paused = true; } });
+  document.addEventListener('pointerlockchange', () => { mouse.on = document.pointerLockElement === hudC; if (mouse.on) mouse.w = 0; else { mouse.gas = mouse.brake = false; if (playing() && App.opts.mouse && G.phase === 'run' && !(App.vs && G.mode === 'versus')) App.paused = true; } });
   addEventListener('mousemove', e => { if (mouse.on) mouse.w = clamp(mouse.w + (e.movementX || 0) / 260, -1, 1); });
 
   // tilt steering (DeviceOrientation; iOS asks permission from a tap)
@@ -373,7 +383,7 @@
 
   /* ---------------- end of game / initials / code entry ---------------- */
   function endGame() {
-    if (!G || App.demo) return; window.MoodSticker && window.MoodSticker.event(G.finished && G.pos && G.pos <= 3 ? 'win' : 'lose'); Sound.silence(); exitLock();
+    if (!G || App.demo) return; if (App.vs && App.vs.practice) { practiceWait(); return; } window.MoodSticker && window.MoodSticker.event(G.finished && G.pos && G.pos <= 3 ? 'win' : 'lose'); Sound.silence(); exitLock();
     const circ = CIRC.find(c => c.id === App.circuit) || CIRC[0];
     App.result = { score: G.score, circuit: circ.name, grid: G.mode === 'race' ? G.grid : 0, pos: G.finished ? G.pos : 0, passes: G.passes, best: G.best, reason: G.reason, mode: G.mode, rec: LAPS[App.circuit], qual: G.qualTime || 0 };
     if (qualifies(G.score)) { App.initials = { s: lastName().padEnd(3, 'A').slice(0, 3).split(''), i: 0 }; go('initials'); } else go('results');
@@ -519,6 +529,7 @@
     const cw = 84; CIRC.forEach((c, i) => button('h-' + c.id, c.name.split(' ')[0], y0 + 28, { x: 160 - (cw * 3 + 8) / 2 + i * (cw + 4), w: cw, on: v.circuit === c.id, fn: () => { v.circuit = c.id; } }));
     T('3 LAPS - HEAD TO HEAD WITH 6 CPU CARS', 160, y0 + 48, 1, C.dim, 'center');
     const dots = '.'.repeat(1 + ((R.time * 2) | 0) % 3); T('WAITING FOR YOUR BUDDY' + dots, 160, y0 + 64, 1, C.gold, 'center');
+    if (st.status === 'waiting') button('practice', 'PRACTICE WHILE YOU WAIT', 182, { w: 200, col: '#3ee0ff', fn: practiceWait });
     button('cancel', 'CANCEL', 204, { w: 120, fn: toTitle });
   }
   function scrConnecting() {
@@ -556,9 +567,10 @@
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, R.W, R.H); panel(80, 60, 160, 120);
     T('PAUSED', 160, 72, 1.6, C.yellow, 'center');
     button('resume', 'RESUME', 96, { w: 120, fn: () => { App.paused = false; } });
-    button('restart', App.vs ? 'LEAVE RACE' : 'RESTART', 114, { w: 120, fn: App.vs ? toTitle : startQualify });
+    const pr = App.vs && App.vs.practice;
+    button('restart', pr ? 'BACK TO LOBBY' : App.vs ? 'LEAVE RACE' : 'RESTART', 114, { w: 120, fn: pr ? toLobby : App.vs ? toTitle : startQualify });
     button('quit', 'QUIT TO MENU', 132, { w: 120, fn: toTitle });
-    if (App.vs) T('ONLINE RACE KEEPS RUNNING', 160, 156, 1, C.dim, 'center'); else if (!App.touch) T('P TO RESUME', 160, 156, 1, C.dim, 'center');
+    if (pr) T('STILL HOSTING - CODE ' + (Net.st.code || '-----'), 160, 156, 1, C.cyan, 'center'); else if (App.vs) T('ONLINE RACE KEEPS RUNNING', 160, 156, 1, C.dim, 'center'); else if (!App.touch) T('P TO RESUME', 160, 156, 1, C.dim, 'center');
   }
 
   /* ---------------- HUD (drawn at native device pixels, all snapped to whole pixels) ---------------- */
@@ -651,6 +663,11 @@
       const h = App.touch ? (tilt.on ? 'TILT TO STEER - HOLD GAS' : '◀ ▶ STEER - HOLD GAS') : '◀ ▶ STEER - ▲ GAS - ▼ BRAKE - SPACE GEAR';
       let hu = u; while (hu > 1 && Font.width(h, hu) > vw * 0.9) hu--; Tpx(h, cx, vy + Math.round(vh * 0.42), hu, C.cyan, 'center');
     }
+    // practice-while-hosting readout
+    if (App.vs && App.vs.practice && G.mode === 'qualify') {
+      const dots = '.'.repeat(1 + ((R.time * 2) | 0) % 3), y = vy + m + lh * 3 + u * 6;
+      Tpx('PRACTICE - HOSTING' + dots, cx, y, u, C.cyan, 'center'); Tpx('CODE ' + (Net.st.code || '-----'), cx, y + lh, u, C.dim, 'center');
+    }
     // versus readouts
     if (G.mode === 'versus' && G.remote) {
       const gap = Math.round(G.remote.dist - car.dist), y = vy + m + lh * 3 + u * 6;
@@ -698,7 +715,7 @@
   }
   function stage() {
     if (!G || App.demo || App.screen !== 'play') return;
-    if (G.mode === 'qualify' && G.phase === 'done' && G.phaseT <= 0) { App.firstRun = false; startRace(G.grid, G.score); return; }
+    if (G.mode === 'qualify' && G.phase === 'done' && G.phaseT <= 0) { App.firstRun = false; if (App.vs && App.vs.practice) { practiceWait(); return; } startRace(G.grid, G.score); return; }
     if (G.mode === 'race' && G.phase === 'finish' && G.phaseT <= 0) { endGame(); return; }
     if (G.mode === 'versus') {
       const v = App.vs;
@@ -755,7 +772,7 @@
     go, toTitle, startQualify, startRace, endGame, input, setLevel: l => Rn.setLevel && Rn.setLevel(l), get level() { return Rn.Q ? Rn.Q.level : 0; }, get fps() { return R.fps; },
     hits: () => App.hits.map(b => ({ id: b.id, label: b.label, x: b.x / R.dpr, y: b.y / R.dpr, w: b.w / R.dpr, h: b.h / R.dpr })),
     controls: () => { const o = {}; for (const [k, b] of Object.entries(L.btn)) o[k] = b.r ? { x: b.cx / R.dpr, y: b.cy / R.dpr, r: b.r / R.dpr } : { x: (b.x + b.w / 2) / R.dpr, y: (b.y + b.h / 2) / R.dpr, w: b.w / R.dpr, h: b.h / R.dpr }; return o; },
-    hi: () => HI, laps: () => LAPS, qual: () => QUAL, vs: () => App.vs, hostOnline, joinOnline, joinCode,
+    hi: () => HI, laps: () => LAPS, qual: () => QUAL, vs: () => App.vs, hostOnline, joinOnline, joinCode, practiceWait, toLobby,
   };
 
   doResize(); applyQuality(); demoWorld('fuji');
