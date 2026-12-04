@@ -1734,7 +1734,7 @@ function drawShotCharge() {
   ctx.restore();
 }
 const grabStats = { flip: 0, settle: 0 };
-function rimGrab(e, how) { if (how && e.type !== 'pulsar') grabStats[how]++; if (e.type === 'pulsar') killPlayer('zap', null, e); else killPlayer('capture', e); }
+function rimGrab(e, how) { if (how && e.type !== 'pulsar') grabStats[how]++; if (e.type === 'pulsar') zapKill.rim++; if (e.type === 'pulsar') killPlayer('zap', null, e); else killPlayer('capture', e); }
 function updFlipper(e, dt) {
   const pl = player.lane;
   if (e.flipping) {
@@ -1743,7 +1743,7 @@ function updFlipper(e, dt) {
     // (sub-position facing the incoming flipper) it is grabbed as soon as the flipper swings past vertical
     if (e.z <= 0 && player.alive && state === 'play' && e.ft >= 0.5 && wrapLane(e.lane + e.dir) === pl && player.sub === -e.dir) { rimGrab(e, 'flip'); return; }
     if (e.z > 0) e.z = Math.max(0, e.z - (e.type === 'pulsar' ? LP.pulsarSpeed : LP.flipSpeed) * e.spMul * dt * 0.35);
-    if (e.ft >= 1) { e.flipping = false; e.lane = wrapLane(e.lane + e.dir); e.ft = 0; e.landT = 0; if (e.z <= 0) e.pause = LP.rimPause; if (e.z <= 0) Sound.play('flip'); }
+    if (e.ft >= 1) { e.flipping = false; e.lane = wrapLane(e.lane + e.dir); e.ft = 0; e.landT = 0; e.flipEndT = pulseT; if (e.z <= 0) e.pause = LP.rimPause; if (e.z <= 0) Sound.play('flip'); }
     return;
   }
   if (e.z > 0) {
@@ -2063,6 +2063,15 @@ function updShots(dt) {
    a rising whine plays at charge start ('zapcharge', + light rumble), the claw's rim segment fills with a yellow-to-white
    charge bar, and a STEP ASIDE arrow points to the nearest pulsar-free lane. Lethal window and rules are unchanged. */
 const PULSE_CHARGE = 0.45;
+/* Day 38 (2026-12-04): PULSE FAIRNESS. Same-seed bot today: zaps were the #1 killer (16 of 54 deaths). Classifying them
+   (VORTEX.zapKill) showed most had no answerable tell: 'landed' = a pulsar finished a flip into the claw's lane while its
+   pulse was already live (instant death, no charge cue), 'walked' = the claw died the very frame it slid THROUGH a live
+   lane on its way to a safe one. Now (1) a pulsar that lands mid-pulse comes in COLD: its lane stays dim and harmless until
+   that pulse ends, so it must charge in your lane (zapcharge whine + rim bar + STEP ASIDE) before it can kill; (2) the
+   claw may cross a live lane: it dies only after ZAP_DWELL s inside it (a deliberate stop still dies). Staying in a
+   charged lane is exactly as lethal as before. */
+const ZAP_DWELL = 0.1;
+let zapKill = { warned: 0, walked: 0, landed: 0, rim: 0 }, zapSpare = { cold: 0, crossed: 0 }, plLaneT = { lane: -1, t: 0 }, crossLane = -1;
 let zapCharge = { cues: 0, lead: [], startT: -1, prog: 0, safe: 0, label: '', drawn: 0 };
 function updPulse(dt) {
   const hasP = enemies.some(e => e.type === 'pulsar');
@@ -2073,7 +2082,16 @@ function updPulse(dt) {
     else if (ph >= 0.8) { pulseAmt = 1; pulsing = true; }
   }
   Sound.hum(hasP ? pulseAmt * 0.07 : 0);
-  if (pulsing && player.alive && state === 'play') for (const e of enemies) if (e.type === 'pulsar' && !e.flipping && e.spawnT >= 1 && e.lane === player.lane && e.z < 0.8) { killPlayer('zap', null, e); break; }
+  if (player.lane !== plLaneT.lane) { plLaneT.lane = player.lane; plLaneT.t = pulseT; }
+  if (!pulsing) { for (const e of enemies) if (e.cold) e.cold = false; crossLane = -1; }
+  if (pulsing && player.alive && state === 'play') {
+    const pStart = pulseT - (ph - 0.8) * LP.pulsePeriod;
+    for (const e of enemies) if (e.type === 'pulsar' && !e.flipping && !e.cold && e.spawnT >= 1 && (e.flipEndT || -1) >= pStart - 1e-6) { e.cold = true; if (e.lane === player.lane && e.z < 0.8) zapSpare.cold++; }
+    for (const e of enemies) if (e.type === 'pulsar' && !e.flipping && !e.cold && e.spawnT >= 1 && e.lane === player.lane && e.z < 0.8) {
+      const walkedIn = plLaneT.t > pStart + 1e-6 && !zapCharge.armed;
+      if (walkedIn && pulseT - plLaneT.t < ZAP_DWELL) { if (crossLane !== player.lane) { crossLane = player.lane; zapSpare.crossed++; } break; }
+      killPlayer('zap', null, e); if (!player.alive) zapKill[walkedIn ? 'walked' : 'warned']++; break; }
+  }
 }
 function updEnemies(dt) {
   grabWarnUpdate(dt);
@@ -2577,7 +2595,7 @@ function zapWarnUpdate(dt) {
   if (state !== 'play' || !player.alive) { zapWarnArmed = false; return; }
   let threat = false;
   for (const e of enemies) {
-    if (e.dead || e.type !== 'pulsar' || e.flipping || e.spawnT < 1) continue;
+    if (e.dead || e.type !== 'pulsar' || e.flipping || e.cold || e.spawnT < 1) continue;
     if (e.lane === player.lane && e.z < 0.8 && pulseAmt > 0) { threat = true; break; }
   }
   if (!threat) { zapWarnArmed = false; zapCharge.prog = 0; zapCharge.armed = false; return; }
@@ -2623,11 +2641,11 @@ function drawPulseLanes() {
   if (pulseAmt <= 0) return;
   for (const e of enemies) {
     if (e.type !== 'pulsar' || e.flipping || e.spawnT < 1) continue;
-    const a = rail(e.lane), b = rail(e.lane + 1), z = e.z * LL;
-    ctx.globalAlpha = pulsing ? (0.6 + 0.4 * Math.sin(T * 60)) : pulseAmt * 0.6;
-    ctx.strokeStyle = pulsing ? '#ffffff' : pal.pulsar; ctx.lineWidth = LW(pulsing ? 1.8 : 1.2);
+    const a = rail(e.lane), b = rail(e.lane + 1), z = e.z * LL, live = pulsing && !e.cold;
+    ctx.globalAlpha = live ? (0.6 + 0.4 * Math.sin(T * 60)) : e.cold ? 0.18 : pulseAmt * 0.6;
+    ctx.strokeStyle = live ? '#ffffff' : pal.pulsar; ctx.lineWidth = LW(live ? 1.8 : 1.2);
     ctx.beginPath(); seg3(a[0], a[1], 0, a[0], a[1], z); seg3(b[0], b[1], 0, b[0], b[1], z); seg3(a[0], a[1], 0, b[0], b[1], 0);
-    if (pulsing) { // electrified zigzag down the lane
+    if (live) { // electrified zigzag down the lane
       const N = 14; let prev = null;
       for (let k = 0; k <= N; k++) { const t = k / N, u = (k % 2 ? 0.25 : 0.75) + rand(-0.08, 0.08); const pt = proj(lerp(a[0], b[0], u), lerp(a[1], b[1], u), z * t); if (!pt) continue; if (prev) { ctx.moveTo(prev[0], prev[1]); ctx.lineTo(pt[0], pt[1]); } prev = pt; }
     }
@@ -2754,7 +2772,7 @@ function drawEnemy(e) {
     } else {
       const amp = 0.012 + 0.03 * pulseAmt, pts = [];
       for (let k = 0; k <= 8; k++) pts.push([k / 8, k === 0 || k === 8 ? 0 : (k % 2 ? -amp : amp)]);
-      if (pulsing) ctx.strokeStyle = Math.sin(T * 50) > 0 ? '#ffffff' : pal.pulsar;
+      if (pulsing && !e.cold) ctx.strokeStyle = Math.sin(T * 50) > 0 ? '#ffffff' : pal.pulsar;
       shape(A, B, e.z, pts, false, sp);
     }
     ctx.stroke();
@@ -4047,6 +4065,7 @@ window.VORTEX = {
   fuseLock: () => Object.assign({ window: FUSE_OPEN.slice() }, fuseLock),
   fuseOpen: id => { const e = enemies.find(e => e.id === id); return !!(e && fuseOpen(e)); },
   fuseWarn: () => ({ threats: fuseThreats().map(t => ({ id: t.e.id, type: t.e.type, d: t.d, jump: !!t.jump, landing: !!t.landing, climbing: !!t.climbing })), frames: fuseWarnFrames, cues: fuseWarnCues, landFrames: fuseLandFrames, landCues: fuseLandCues, grace: FUSE_LAND_GRACE, landZ: FUSE_LAND_Z }),
+  zapKill: () => Object.assign({}, zapKill), zapSpare: () => Object.assign({ dwell: ZAP_DWELL }, zapSpare),
   zapWarn: () => ({ cues: zapWarnCues, pulsing, pulseAmt, armed: zapWarnArmed, chargeCues: zapCharge.cues, lead: zapCharge.lead.slice(), prog: zapCharge.prog, safe: zapCharge.safe, label: zapCharge.label, drawn: zapCharge.drawn, period: LP && LP.pulsePeriod, chargeFrac: PULSE_CHARGE }),
   addEShot(lane, z) { eshots.push({ lane, z, pz: z, spin: 0 }); },
   messages: () => msgs.map(m => m.text),

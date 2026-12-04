@@ -561,3 +561,23 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   flipper lands without grabbing and a REAL Space rim-shot kills it. grabwarn, grabimminent, rimshot, breakfree, jump
   pass. killcam fails its pulsar-zap step (an enemy shot kills first) on today's base build as well, so that is an
   existing flake, not this change.
+
+## Day 38 (2026-12-04): PULSE FAIRNESS (no zap without a tell)
+- Why: today's bot eval (8 games from L1, sharp + average, PD/BF/WS/CH on) had **zaps as the #1 killer (16 of 54)**. A
+  new hook, `VORTEX.zapKill()`, sorted them on a second run (13 zaps): 5 `warned` (a pulsar charged in the claw's lane
+  with the zapcharge whine + rim bar + STEP ASIDE, and the claw stayed), 6 `walked` (the claw died the very frame it slid
+  THROUGH a live lane on its way somewhere else) and 3 `landed` (a pulsar finished a flip into the claw's lane while its
+  pulse was already live: instant death, no cue at all). Only the first kind can be answered.
+- What: (1) a pulsar that lands mid-pulse comes in COLD: its lane is drawn dim and is harmless until that pulse ends, so it
+  has to charge in your lane (with every Day 20 cue) before it can kill. (2) The claw may cross a live lane: it dies only
+  after `ZAP_DWELL` = 0.1 s inside it, so a deliberate stop in a live lane still dies. Sitting in a charged lane is exactly
+  as lethal as before. Pulse period, charge share and everything else are unchanged.
+- Bot, before -> after (same seeds and flags; two unchanged-code runs gave 54 and 48 deaths, so expect about +/-6 noise):
+  zap deaths 16 / 13 -> 7; `landed` 3 -> 0, `walked` 6 -> 3, `warned` 5 -> 5; total deaths 54 / 48 -> 52 (fuse 15 / 17 -> 23,
+  shot 13 / 10 -> 13, capture 10 / 7 -> 9); max level 12-17 -> 13-18; score avg 108k / 103k -> 102k. Not easier overall:
+  the deaths moved to threats with a readable tell (fuseballs are now #1 and are the next thing to look at).
+- Hooks: `VORTEX.zapKill()` -> {warned, walked, landed, rim} (real zap deaths only), `VORTEX.zapSpare()` -> {dwell, cold, crossed}.
+- Test: tests/vortex-pulsefair.test.js (desktop 1440x900, iPhone 14, iPhone 14 landscape; L9 / L20 / L40): a pulsar landing
+  mid-pulse is cold for that pulse, then cues and kills on the next one; sliding through a live lane in 4 frames survives;
+  stopping in it dies within 0.2 s; sitting in a charged lane still dies. zapcharge, shortcircuit, pivottell, grabwarn,
+  rimshot, fusewarn, jump and vs pass.
