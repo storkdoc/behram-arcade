@@ -82,11 +82,11 @@ ok((await W(Bp, () => JB.MP.S.other.kind)) === 'jaxon' && (await W(A, () => JB.M
 ok(await W(A, () => JB.G.cam === 'first') && await W(Bp, () => JB.G.cam === 'first'), 'each device is in its own first-person view');
 
 say('== TRADE / DROP ITEMS');
-await W(A, (bp) => { JB.player.pos.set(bp[0] + 1.6, bp[1], bp[2]); JB.look(-Math.PI / 2, -0.3); }, bpos); // stand beside Riley and look toward her
+await W(A, (bp) => { JB.player.pos.set(bp[0] + 1.6, bp[1], bp[2]); JB.look(Math.PI / 2, -0.3); }, bpos); // stand beside Riley (-x of Jaxon) and look toward her
 await W(A, () => { JB.give(JB.B.PLANKS, 5); const i = JB.G.inv.findIndex(s => s && s.id === JB.B.PLANKS); JB.G.sel = i; });
 const before = await W(Bp, () => JB.countOf(JB.B.PLANKS));
 await A.keyboard.press('KeyG');
-await Bp.waitForFunction((b) => JB.countOf(JB.B.PLANKS) > b, before, { timeout: 15000 }).then(async () => ok(true, 'host dropped planks (G) and the guest picked them up (' + before + ' -> ' + await W(Bp, () => JB.countOf(JB.B.PLANKS)) + ')'), () => ok(false, 'drop/trade to guest'));
+await Bp.waitForFunction((b) => JB.countOf(JB.B.PLANKS) > b, before, { timeout: 15000 }).then(async () => ok(true, 'host dropped planks (G) and the guest picked them up (' + before + ' -> ' + await W(Bp, () => JB.countOf(JB.B.PLANKS)) + ')'), async () => ok(false, 'drop/trade to guest ' + JSON.stringify({ hostDrops: await W(A, () => JB.drops()), riley: await W(A, () => JB.MP.S.other.pos.toArray()), guest: await W(Bp, () => JB.player.pos.toArray()) })));
 
 say('== CO-OP SHARED QUEST + WIN');
 await W(Bp, () => { JB.G.qc.logs = (JB.G.qc.logs || 0) + 3; });
