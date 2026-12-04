@@ -1354,3 +1354,99 @@ wrote this entry right after.
   silencing enemy fire in that case.
 - Neuro Arena: score text selection on held-out words only; give evenodd/echo/dots/rps/tug a probe or a harder level.
 - Write this log right after the push, as today.
+
+## 2026-12-04 (day 38): Apex GP PRACTICE WHILE YOU WAIT, VORTEX PULSE FAIRNESS
+### Player feedback
+- `node tools/read-feedback.mjs --json --archive ~/behram-arcade-feedback.jsonl` (Dec 3 ET): **1 real submission** (archive +1).
+  **Apex Grand Prix: FUN**, no text, phone 360x644 touch, session started Dec 3 7:49 PM EST, 7m52s, last screen `hostwait`,
+  trail title > hostwait > title > hostwait > title > hostwait, stall 5, big/win/lose 0. Reading: the player hosted an
+  online race three times, nobody joined, and spent ~8 minutes on a waiting screen with nothing to do (never drove).
+  No suggestion text to cluster. Acted on it (change 1). No MELTDOWN record yet, so FIRST CALL (Dec 3) is still unrated.
+
+### Evaluation (local :18904, headless Chrome + SwiftShader; load 15-29 while Neuro Arena + bots ran)
+- **Smoke, all 31 cabinets + home, desktop 1280x800 + iPhone 390x844 touch:** 64/64 loads, 0 page errors, 0 console
+  errors, 0 failed local requests. Games other than the four priority ones (and Apex, Neuro Arena) got smoke only today.
+- **Congressional OB GYN (Dr. Behram's Office):** office access PASS (instructor PIN accepted, 5 wrong PINs refused, only a
+  salted SHA-256 hash stored, student codes issue / validate / expire at 42 days, tamper + random codes rejected). Core,
+  bank-cues, answer-length (correct never strictly longest), feud access/engine/page, surgery cases/vitals, triage
+  cases/CTG/page, office page, labs pass; hub failed once at load ~25 (8 s wait) and passed on re-run. Copy still generic,
+  no faces. **Manual audit of 30 seeded items (seed 1204, 257 items / 26 encounters): 0 errors found** (HELLP dx + delivery
+  after steroids, GBS 36 0/7-37 6/7, classical scar vs TOLAC, misoprostol avoided in TOLAC, dermoid torsion, aneuploidy
+  as the main cause of loss, BPP 6/10 + oligo at 36 wk, bisphosphonate ONJ/AFF, molar suction D&C, fezolinetant, late
+  decels, LSIL at 23, LDCT lung screening, CAIS gonadectomy timing, Tdap + flu at 28 wk in September, Bartholin GC/CT,
+  preterm-labor steroids, fetal-movement counseling, PID with IUD in place, ALPS, palpable breast mass imaging, 1-h GCT ->
+  3-h OGTT, CDC 2021 PID regimen, preeclampsia warning symptoms, GSM vaginal estrogen, vWD labs, DFM -> NST, nonreactive NST
+  -> BPP/CST, EIN -> hysterectomy). In the sample the long, explained options are distractors, not keys.
+- **Star Raider:** sim, war pass. Page test (Chromium) failed 1 step each run: iPad "warp completes" first, then desktop
+  "torpedo kill" on re-run, a different step each time, same as Dec 3 (load timing).
+- **MELTDOWN:** page, restart, sim pass; no new player data on FIRST CALL.
+- **VORTEX (Tempest):** same-seed bot (8 games from L1, sharp + average, PD/BF/WS/CH) on today's base: 54 deaths, **zap 16**,
+  fuse 15, shot 13, capture 10; max level 12-17; 0 errors. Zaps became #1 after Dec 3's PIVOT TELL. A new hook classified
+  the zaps (second run, 13 zaps): **warned 5 / walked-through 6 / landed-mid-pulse 3**. Only "warned" had a tell: a pulsar
+  finishing a flip into your lane during a live pulse killed instantly, and so did sliding THROUGH a live lane for one
+  frame. Fixed in change 2.
+- **Apex GP:** the host screen had no activity at all while waiting (matches the FUN-but-8-min-idle record). Fixed in change 1.
+  mp.test: 1 check ("both cars are racing" > 20 m after 4 s autopilot) fails on base and on the change alike at this load;
+  game.test's "landing page lists Apex first" check is stale (Potomac is first now), not a game bug.
+
+### Changes (pushed 07:17 EST; live at 07:18:04 EST)
+1. `28b3ea8` **Apex GP: PRACTICE WHILE YOU WAIT** (Dec 3 player record). The host screen has a PRACTICE WHILE YOU WAIT
+   button: practice qualifying laps on the circuit you picked, while the slot and backup code stay open (HUD: PRACTICE -
+   HOSTING + the code). Finished or timed-out laps loop into another practice lap (never a CPU race or results screen); the
+   pause menu's BACK TO LOBBY returns to the host screen still hosting. When the buddy joins, practice ends and the head-to-
+   head race starts at once on both screens (still true online join-in-progress, separate screens). Test
+   `practice.test.js` (desktop real click, iPhone 14 landscape real tap, fake PeerJS broker): ALL PASSED locally and against
+   the live site. https://storkdoc.github.io/behram-arcade/games/apex-gp/
+2. `5e4bfad` **VORTEX: PULSE FAIRNESS** (today's Tempest change). A pulsar that lands in the claw's lane mid-pulse comes in
+   cold (dim lane, harmless) until that pulse ends, so it must charge with the zapcharge whine + rim bar + STEP ASIDE before
+   it can kill. The claw may slide through a live lane; it dies after 0.1 s inside it. Sitting in a charged lane is as lethal
+   as before. **Bot after (same seeds):** zaps 16 / 13 -> 7 (landed 3 -> 0, walked 6 -> 3, warned 5 -> 5); total deaths
+   54 / 48 -> 52 (two unchanged runs differed by 6, so that is within noise); fuse 15 / 17 -> 23 is now #1; max level 13-18;
+   score avg 108k / 103k -> 102k. Not easier, just answerable. Test `vortex-pulsefair` (desktop, iPhone 14 portrait +
+   landscape, L9/20/40): ALL PASSED. zapcharge, shortcircuit, pivottell, grabwarn, rimshot, fusewarn, jump pass; vs failed
+   twice at load ~20 at different steps, passed on the 3rd run, and passes on base.
+   https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+- `games.js`: Apex card mentions Practice While You Wait.
+
+### Live deploy
+- Polled with cache-busting: at 07:18:04 EST Pages served `game.js` with ZAP_DWELL, Apex `main.js` with PRACTICE WHILE YOU
+  WAIT and the new `games.js`. Live Chromium loads: VORTEX `zapSpare().dwell = 0.1`, Apex `AGP.practiceWait` present, home
+  OK, 0 console errors on all three.
+
+### Neuro Arena (seed 1204; 10 rounds x K=4 = 40 gens, Lamarck, 30 s, size 2800, ABL=5; same settings as Dec 3, seed 1203)
+| contest | chance | champ curve (duel acc) | full task vs prior (end) | beyond reflex | reaps | ablate all units (full) | Dec 3 |
+|---|---|---|---|---|---|---|---|
+| divisor | 8% | 33->68%, flat from r6 | 48% vs 66% | -0.24 | 2 | 41% | 69% vs 66% |
+| simon | 25% | 43->82% (r9), 68% r10 | 46% vs 26% | +0.24 | 1 | 45% (probe 53% -> 65% ablated) | 35% |
+| text | 8% | 26->40%, 30% r10 | 11-16% vs 25% (new/fam 30/32%) | -0.09 | 2 | 7% | 13% (25/38) |
+| add | 5% | 33->78%, 61% r10 | 6% vs 10% | -0.04 | 1 | 7% | 11% |
+| sub | 10% | 75->100 (r5)->77% (lv 2) | 29% vs 18% | -0.04 | 0 | 24% | 36% |
+| big | 50% | 69->83% | 83% vs 78%; probe 36% (64% ablated) | +0.06 | 1 | 79% | probe 93% |
+| pattern | 12% | 55->100% (r3) | probe 100% vs 50% | +0.50 | 1 | full 90%, probe 100% | 100% |
+| pong | - | 32->40%, 1 champ change | hit 40% vs open-side 56-67%, prior 65% | +0.02 | 0 | 24% (intact 40%) | hit 74% |
+| evenodd | 50% | 100% from r1 | 100% vs 47% | +0.53 | 0 | 100% | 100% |
+| echo / dots / rps / tug | 12/17/33/50% | 100% from r1-r2 | no probe | - | 0-3 | 100% | 100% |
+- Read: a **worse day than Dec 3** on the same settings with a new seed, which says the Dec 3 gains were mostly seed luck.
+  **Simon** is the only contest clearly above prior with some unit role (46% vs 26%, ablating units -1 pt), and its probe
+  rises when units are ablated (53 -> 65%), so the probe skill isn't unit-based. **Pong** units matter (40% -> 24% ablated)
+  but the hit rate (40%) is below the open-side baseline: 1 champion change in 40 gens = stagnation. **Text** is below
+  baseline for the 12th+ run, but the memorization gap nearly closed (new 30% vs familiar 32%, Dec 3 25 vs 38). **Divisor,
+  add** ended below prior; **big**'s probe beats nothing (ablated 64% > intact 36%). Evenodd/echo/dots/rps/tug are saturated
+  from round 1 and measure nothing. Duel curves rose everywhere; that is not task understanding.
+
+### Findings (worst first)
+1. **Apex GP online host had ~8 minutes of dead air** for a real player (fixed today).
+2. **VORTEX zaps without a tell** (landed mid-pulse, one-frame crossings) were the #1 killer (fixed today). **Fuseballs are
+   now #1 (23/52)**, mostly `arrive` (16): next target.
+3. **Neuro Arena:** seed-to-seed variance swamps day-to-day changes; text below baseline 12+ runs; pong stagnant; 5 contests
+   saturated. Design work needed (held-out-word fitness for text, harder levels/probes for saturated contests, multi-seed
+   reporting), not more generations.
+4. **Feedback volume is tiny** (1 record in 6 days).
+5. **Harness flakes at load 20+:** hub, Star Raider page (different step each run), VORTEX vs (base passes), Apex mp
+   (fails on base too); Apex game.test has a stale "Apex listed first" check.
+
+### For tomorrow
+- Re-read feedback (Apex practice? MELTDOWN FIRST CALL?).
+- VORTEX: look at fuseball `arrive` deaths (16 of 23) with the same-seed bot.
+- Neuro Arena: report 2 seeds per contest so a single seed doesn't drive the read; give saturated contests a harder level.
+- Fix the stale Apex game.test landing-page check; widen Apex mp "both cars racing" timing for loaded boxes.
