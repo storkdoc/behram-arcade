@@ -434,6 +434,7 @@ export function createMP(H) {
       else { S.pendingWorld = m; S.mode = m.mode; startGuestWorld(m); }
       return;
     }
+    if (!H.G || !H.G.playing || !H.world) return; // still loading the world: everything else waits for the next snapshot
     if (m.t === 'ed') { applyEdits(m.e); if (m.refund) { H.give(m.refund, 1, true); H.tip('That spot was already taken.', 2); } return; }
     if (m.t === 'sn') { if (S.other && m.h) { /* pose */ } guestSnapshot(m); return; }
     if (m.t === 'got') { H.give(m.id, m.n); H.Audio.pickup(); if (S.mode === 'race' && m.id === I.DIAMOND) { S.got.g += m.n; hud(); } return; }
@@ -475,6 +476,7 @@ export function createMP(H) {
     S.linked = false;
     if (S.role === 'host') {
       if (S.guestPose) S.saved = Object.assign(S.saved || {}, { p: S.guestPose });
+      S.guestPose = null; if (S.other) S.other.buf = []; // stale pose must not attract mobs / damage
       showOther(false); banner('RILEY DISCONNECTED — KEEP PLAYING! Riley can pick JOIN to come back.', 6);
       Net.reopen();
     } else {

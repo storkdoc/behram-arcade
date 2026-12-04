@@ -741,7 +741,8 @@ function update(dt) {
   input.placePressed = false;
   // time of day
   const rate = (G.time < 0.5 ? 0.5 / DAY_LEN : 0.5 / NIGHT_LEN) * (G.mode === 'creative' ? 0.5 : 1);
-  const wasNight = isNight(); if (!(MP && MP.isGuest)) G.time += dt * rate; // online guest: time comes from the host if (G.time >= 1) { G.time -= 1; G.day++; G.nightsSurvived++; toast(`DAY ${G.day}`, 'big'); if (G.mode === 'quest') addScore(150, 'SURVIVED THE NIGHT'); }
+  const wasNight = isNight(); if (!(MP && MP.isGuest)) G.time += dt * rate; // online guest: time comes from the host
+  if (G.time >= 1) { G.time -= 1; G.day++; G.nightsSurvived++; toast(`DAY ${G.day}`, 'big'); if (G.mode === 'quest') addScore(150, 'SURVIVED THE NIGHT'); }
   if (!wasNight && isNight() && G.mode === 'quest') { toast('NIGHT FALLS…'); tip('Monsters come out at night. Build a shelter, light torches, or sleep in a Bed!', 5); }
   // mobs
   if (MP && MP.isGuest) { /* host-owned mobs, moved by snapshots */ } else { updateMobs(dt); trySpawnHostile(dt); }

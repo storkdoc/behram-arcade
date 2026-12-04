@@ -82,7 +82,7 @@ ok((await W(Bp, () => JB.MP.S.other.kind)) === 'jaxon' && (await W(A, () => JB.M
 ok(await W(A, () => JB.G.cam === 'first') && await W(Bp, () => JB.G.cam === 'first'), 'each device is in its own first-person view');
 
 say('== TRADE / DROP ITEMS');
-await W(A, (bp) => { JB.player.pos.set(bp[0] + 1.0, bp[1], bp[2]); }, bpos);
+await W(A, (bp) => { JB.player.pos.set(bp[0] + 1.6, bp[1], bp[2]); JB.look(-Math.PI / 2, -0.3); }, bpos); // stand beside Riley and look toward her
 await W(A, () => { JB.give(JB.B.PLANKS, 5); const i = JB.G.inv.findIndex(s => s && s.id === JB.B.PLANKS); JB.G.sel = i; });
 const before = await W(Bp, () => JB.countOf(JB.B.PLANKS));
 await A.keyboard.press('KeyG');
