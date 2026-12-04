@@ -191,9 +191,9 @@ ${slots}
     const mqH = H * 58 / 560;
     refs.forEach(r => {
       const two = r.title.textContent.indexOf('\n') >= 0;
-      let fs = mqH * (two ? 0.4 : 0.58);
+      let fs = mqH * (two ? 0.42 : 0.6);
       r.title.style.fontSize = fs.toFixed(2) + 'px';
-      const avail = r.mq.clientWidth * 0.92, w = r.title.scrollWidth;
+      const avail = r.mq.clientWidth * 0.86, w = r.title.scrollWidth;
       if (w > avail) { fs *= avail / w; r.title.style.fontSize = fs.toFixed(2) + 'px'; }
     });
   }
@@ -325,6 +325,7 @@ ${slots}
       r.shades[r.shades.length - 1].style.opacity = shade.toFixed(3);
       r.shades[0].style.opacity = r.shades[1].style.opacity = (0.35 + shade * 0.6).toFixed(3);
       r.el.style.setProperty('--vis', vis.toFixed(3));
+      r.mq.style.setProperty('--mqb', (1 - Math.min(0.3, shade * 0.32)).toFixed(3));   // side marquees stay lit, only slightly dimmer
     }
     const c = mod(Math.round(pos), n);
     if (c !== centerShown) { if (centerShown >= 0 && started) sfx.tick(); centerShown = c; }
