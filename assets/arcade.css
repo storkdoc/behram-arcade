@@ -93,34 +93,23 @@ footer #count{margin-left:auto}
 .cab .side .shade{opacity:.35}
 .cab .body{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-/* marquee (backlit glass): an evenly lit light box behind bold, heavily outlined letters */
+/* marquee (backlit glass): dark tinted glass lit from behind, bright neon lettering in the cabinet's accent */
 .mq{position:absolute;left:6.667%;top:2.321%;width:86.667%;height:10.357%;overflow:hidden;border-radius:2px;z-index:6;
-  display:flex;align-items:center;justify-content:center;background:#fff;filter:brightness(var(--mqb,1));
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), inset 0 0 calc(var(--cw)*.03) rgba(255,255,255,.55)}
+  display:flex;align-items:center;justify-content:center;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background:radial-gradient(75% 110% at 50% 50%, color-mix(in srgb, var(--ac) 34%, #0a0614) 0%, color-mix(in srgb, var(--ac-d) 55%, #05030a) 70%, #040209 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10), inset 0 0 calc(var(--cw)*.05) rgba(0,0,0,.7)}
 .mq::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
-  background:linear-gradient(176deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.06) 34%, transparent 36%)}
-.mq-t{position:relative;z-index:1;white-space:pre;text-align:center;line-height:.95;letter-spacing:.04em;margin-right:-.04em;font-weight:900;padding:0 4%;
-  font-family:"Arial Black","Helvetica Neue","Avenir Next Heavy","DejaVu Sans",sans-serif;color:#fff}
-/* dark outline layer under the fill: guarantees contrast on any panel */
-.mq-t::before{content:attr(data-t);position:absolute;inset:0;padding:inherit;z-index:-1;color:#07030f;
-  -webkit-text-stroke:.17em #07030f;text-shadow:0 .04em 0 #07030f,0 0 .14em rgba(7,3,15,.9)}
-/* style 0: neon on a bright tinted light box */
-.mq-0{background:radial-gradient(90% 140% at 50% 50%, #ffffff 0%, var(--ac-l) 55%, var(--ac) 100%)}
-.mq-0 .mq-t{color:#fff;text-shadow:0 0 .12em #fff}
-/* style 1: chrome on a soft sunburst */
-.mq-1{background:radial-gradient(80% 120% at 50% 50%, rgba(255,255,255,.85), rgba(255,255,255,0) 75%),
-  repeating-conic-gradient(from 0deg at 50% 130%, var(--ac-l) 0 5deg, var(--ac) 5deg 10deg)}
-.mq-1 .mq-t{font-style:italic;background:linear-gradient(180deg,#ffffff 0%,#f2f4ff 48%,#d6ddff 52%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-/* style 2: sunset stripes */
-.mq-2{background:linear-gradient(#ffd27a 0 50%, #ff9a52 50% 56%, #ffc070 56% 63%, #ff8a5c 63% 66%, #ffb07a 66%)}
-.mq-2 .mq-t{font-style:italic;background:linear-gradient(180deg,#ffffff 0%,#fffbd0 45%,#fff07a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-/* style 3: bold block letters on lit colour */
-.mq-3{background:linear-gradient(180deg, #fff 0%, var(--ac-l) 40%, var(--ac) 100%)}
-.mq-3 .mq-t{font-family:var(--mono);font-weight:900;color:#fff}
-.mq-3 .mq-t::before{text-shadow:.05em .07em 0 #07030f,0 0 .14em rgba(7,3,15,.9)}
-.cab.is-center .mq{animation:mqglow 3.2s ease-in-out infinite}
-@keyframes mqglow{0%,100%{filter:brightness(1.04)}50%{filter:brightness(.96)}}
-@media (prefers-reduced-motion: reduce){ .cab.is-center .mq,.sign-bottom{animation:none} }
+  background:linear-gradient(176deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.03) 34%, transparent 36%),
+             linear-gradient(90deg, rgba(0,0,0,.35), transparent 16%, transparent 84%, rgba(0,0,0,.35))}
+.mq-t{position:relative;z-index:1;white-space:pre;text-align:center;line-height:.98;letter-spacing:.07em;margin-right:-.07em;font-weight:800;padding:0 4%;
+  font-family:var(--mono);color:#fff;
+  text-shadow:0 1px 1px rgba(0,0,0,.5),0 0 .25em var(--ac-l),0 0 .7em var(--ac)}
+.mq-t::before{content:none}
+/* side-cabinet dimming as a flat overlay (no filter on text: keeps iOS WebKit crisp) */
+.mq-dim{position:absolute;inset:0;z-index:3;pointer-events:none;background:#000;opacity:var(--mqd,0)}
+.cab.is-center .mq::after{animation:mqglow 3.6s ease-in-out infinite}
+@keyframes mqglow{0%,100%{opacity:1}50%{opacity:.6}}
+@media (prefers-reduced-motion: reduce){ .cab.is-center .mq::after,.sign-bottom{animation:none} }
 .badge{position:absolute;right:4%;top:.2%;z-index:2;font:800 calc(var(--cw)*.042)/1 var(--mono);letter-spacing:.14em;padding:.32em .45em .3em .55em;border-radius:3px;
   color:#000;background:var(--yellow);box-shadow:0 0 0 1px #000,0 0 10px rgba(255,232,26,.8);animation:blink 1.2s steps(1) infinite}
 
@@ -145,10 +134,8 @@ footer #count{margin-left:auto}
 
 /* unplugged COMING SOON cabinet */
 .cab.soon{cursor:default}
-.soon .mq{background:linear-gradient(#0b0a10,#060509)}
-.soon .mq{filter:none;box-shadow:inset 0 0 0 1px #000}
-.soon .mq-t{font-family:var(--mono);color:#cfc9de;text-shadow:none}
-.soon .mq-t::before{-webkit-text-stroke:.1em #07030f}
+.soon .mq{background:radial-gradient(75% 110% at 50% 50%,#2a2838,#0a0910 75%)}
+.soon .mq-t{color:#eceaf4;text-shadow:0 1px 1px #000,0 0 .2em #9a96b8,0 0 .5em #5c5878}
 .soon .scr{background:radial-gradient(ellipse at 38% 32%, #1b2427 0%, #0a0f10 55%, #030505 100%);box-shadow:0 0 0 1px #000}
 .note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);z-index:2;background:#f1ead0;color:#1b1722;
   font:800 calc(var(--cw)*.046)/1.25 var(--mono);letter-spacing:.08em;text-align:center;padding:.6em .8em;white-space:pre;

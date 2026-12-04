@@ -160,7 +160,7 @@ ${slots}
   <div class="face side r"><div class="art"></div><div class="shade"></div></div>
   <div class="face front">
     ${cabSVG('c' + i, it)}
-    <div class="mq mq-${it.style}"><span class="mq-t" data-t="${esc(t)}">${esc(t)}</span></div>
+    <div class="mq mq-${it.style}"><span class="mq-t" data-t="${esc(t)}">${esc(t)}</span><i class="mq-dim"></i></div>
     ${it.isNew ? '<span class="badge">NEW</span>' : ''}
     <div class="scr">${it.soon ? '<div class="note">A NEW GAME\nEVERY DAY</div>'
       : `<img src="${esc(it.thumb)}" alt="" draggable="false" decoding="async"><span class="ns">NO SIGNAL</span>`}</div>
@@ -325,7 +325,7 @@ ${slots}
       r.shades[r.shades.length - 1].style.opacity = shade.toFixed(3);
       r.shades[0].style.opacity = r.shades[1].style.opacity = (0.35 + shade * 0.6).toFixed(3);
       r.el.style.setProperty('--vis', vis.toFixed(3));
-      r.mq.style.setProperty('--mqb', (1 - Math.min(0.3, shade * 0.32)).toFixed(3));   // side marquees stay lit, only slightly dimmer
+      r.mq.style.setProperty('--mqd', Math.min(0.3, shade * 0.32).toFixed(3));   // side marquees stay lit, only slightly dimmer
     }
     const c = mod(Math.round(pos), n);
     if (c !== centerShown) { if (centerShown >= 0 && started) sfx.tick(); centerShown = c; }
