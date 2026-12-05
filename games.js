@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'silverball-legends',
+    title: 'SILVERBALL LEGENDS',
+    marquee: 'neon',
+    tagline: 'Three real-feel pinball tables from 1981, 1993 and 2001. Feed the T. rex, banish the ghost, fly through hyperspace.',
+    description: "Pinball with real physics in 3D, built as tributes to the machines of the 80s, 90s and 2000s. Every table has its own layout, rules, art, music and callouts. PRIMEVAL PARK (2001) is a toy-heavy dinosaur park: knock down the escaped-raptor targets, feed the giant T. rex (its jaw opens and it roars), ride the Jeep Tour ramp, lock balls on the helipad for PARK ESCAPE multiball, charge the electric fence kickback, and survive the tropical storm. MIDNIGHT MANOR (1993) is a wide-body haunted house with a dot-matrix display, two ramps, the Crypt scoop with mystery awards, a ghost that floats down onto the playfield, a poltergeist magnet and SEANCE multiball. NOVA FRONTIER (1981) is a solid-state space classic with STAR drop targets, a Hyperspace saucer, a comet spinner, loops and BLACK HOLE multiball. The ball runs on a fixed-timestep simulation at 1,200 steps a second, so it never passes through walls, and the flippers really hit the ball: hold a flipper to trap it, then aim. You also get skill shots, lane change, bonus multipliers, timed modes that stack, jackpots and super jackpots, extra balls, replays, a wizard mode on every table, nudging with DANGER and TILT, ball save and the match at the end. There's an animated dot-matrix display, a chrome ball with live reflections, flashers, and synthesized sound with flipper clacks, bumper thunks and the knocker. Each table keeps its own high-score list with initials and a Grand Champion. TWO-PLAYER DUEL (ONLINE): Player 1 hosts and can practise while waiting, and Player 2 joins from another device with JOIN TWO-PLAYER GAME IN PROGRESS. Both play the same table at once, each on their own screen. You only see your rival's score, and you fire the attacks you earn at them: Drain Gremlin, Flipper Freeze and Lights Out. A skill shot raises a shield that blocks the next attack.",
+    controls: 'Left flipper Left Shift / Z / ← · right flipper Right Shift / / / → · hold SPACE or ENTER to pull the plunger, let go to launch · nudge X (left) . (right) ↑ or V (forward) · A fire attack (duel) · C camera · P/ESC pause · M sound · N music · gamepad: LB/LT + RB/RT flippers, A plunger, B nudge, Y attack, Start pause',
+    touch: 'hold the left or right half of the screen for each flipper · drag the PULL knob down and let go to plunge · flick upward to nudge · ATTACK! button in a duel · portrait and landscape on iPhone, iPad and the car screen',
+    thumb: 'games/silverball-legends/thumb.webp',
+    added: '2026-12-04',
+    genre: 'PINBALL',
+    year: '80s · 90s · 2000s',
+    accent: '#ffd23b'
+  },
+  {
     slug: 'potomac',
     title: 'POTOMAC QUEST',
     marquee: 'chrome',

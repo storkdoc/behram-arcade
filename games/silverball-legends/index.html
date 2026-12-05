@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SILVERBALL LEGENDS</title>
+<style>
+:root { --acc: #ffd23b; --acc2: #ff5a1a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #040408; color: #fff; overflow: hidden; font-family: "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
+#gl { position: fixed; display: block; }
+#dmd { position: fixed; background: #000; border-radius: 6px; box-shadow: 0 0 0 3px #222, 0 0 0 5px #555, 0 6px 30px rgba(0,0,0,.8); z-index: 3; }
+#side { position: fixed; display: none; flex-direction: column; gap: 12px; z-index: 2; pointer-events: none; }
+#bglass { width: 100%; aspect-ratio: 4/3; border-radius: 8px; box-shadow: 0 0 0 3px #333, 0 0 40px color-mix(in srgb, var(--acc) 35%, transparent); }
+#home { position: fixed; right: 10px; top: 8px; z-index: 20; color: #fff; text-decoration: none; font: 900 13px "Arial Black", Arial; letter-spacing: 1px; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.25); }
+body.portrait #home { top: auto; bottom: 8px; right: auto; left: 8px; }
+body[data-screen="play"] #home { display: none; }
+#touch { position: fixed; inset: 0; z-index: 4; }
+.screen { position: fixed; inset: 0; display: none; z-index: 10; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 16px; background: radial-gradient(ellipse at center, rgba(0,0,0,.35), rgba(0,0,0,.78)); }
+.screen.on { display: flex; }
+#play.screen, #play.screen.on { display: none; }
+.panel { background: rgba(8,8,16,.86); border: 2px solid color-mix(in srgb, var(--acc) 60%, #000); border-radius: 18px; padding: 18px 22px; max-width: min(560px, 94vw); max-height: 92vh; overflow: auto; box-shadow: 0 0 50px color-mix(in srgb, var(--acc) 30%, transparent), inset 0 0 30px rgba(0,0,0,.6); }
+h1.logo { margin: 0 0 6px; font: 900 clamp(26px, 6vw, 54px)/1 "Arial Black", Impact, Arial; letter-spacing: 2px; background: linear-gradient(180deg, #fff 0%, #dfe6f0 35%, #8a96a8 52%, #f5f7fa 70%, #9aa4b4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--acc) 70%, transparent)) drop-shadow(0 3px 0 #000); }
+.sub { font: 700 12px Arial; letter-spacing: 3px; color: #bbb; margin-bottom: 12px; }
+.carousel { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
+.carousel .arrow { font: 900 26px Arial; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--acc); background: rgba(0,0,0,.4); color: var(--acc); cursor: pointer; }
+.tcard { flex: 1; min-width: 0; }
+#tname { font: 900 clamp(20px, 4.5vw, 34px) "Arial Black", Impact, Arial; color: var(--acc); text-shadow: 0 0 16px var(--acc); }
+#tyear { display: inline-block; font: 900 12px Arial; letter-spacing: 2px; padding: 2px 8px; border-radius: 10px; background: var(--acc2); color: #000; margin: 4px 0; }
+#tdesc { font: 13px/1.35 Arial; color: #ddd; margin: 4px 0 0; }
+#gc { font: 900 12px "Courier New", monospace; color: #ffe08a; letter-spacing: 1px; margin: 8px 0 4px; }
+.btns { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+button.b { font: 900 15px "Arial Black", Arial; letter-spacing: 1px; padding: 12px 14px; border-radius: 12px; border: 2px solid color-mix(in srgb, var(--acc) 80%, #fff); background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 35%, #111), #0b0b12); color: #fff; cursor: pointer; text-shadow: 0 2px 0 #000; }
+button.b:hover, button.b:focus-visible { filter: brightness(1.25); outline: none; }
+button.b.main { font-size: 19px; background: linear-gradient(180deg, var(--acc), color-mix(in srgb, var(--acc) 50%, #000)); color: #000; text-shadow: none; }
+button.s { font: 700 11px Arial; letter-spacing: 1px; padding: 7px 9px; border-radius: 9px; border: 1px solid #555; background: #111; color: #ccc; cursor: pointer; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+#hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: none; }
+#hud.on { display: block; }
+#hud .tools { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; pointer-events: auto; }
+body.portrait #hud .tools { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); }
+#hud .tools button { font: 900 14px Arial; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.5); color: #fff; }
+#rival { position: absolute; right: 8px; top: 56px; display: none; text-align: right; padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,.65); border: 2px solid #6cf0ff; font-family: "Courier New", monospace; }
+body.portrait #rival { top: auto; bottom: 60px; right: 8px; }
+#rival.on { display: block; } #rival.ahead { border-color: #ff5050; }
+#rivalName { font: 900 11px Arial; letter-spacing: 2px; color: #6cf0ff; } #rival.ahead #rivalName { color: #ff7070; }
+#rivalScore { font: 900 22px "Courier New", monospace; } #rivalBall { font: 700 11px Arial; color: #bbb; }
+#atk { position: absolute; left: 8px; bottom: 10px; display: none; pointer-events: auto; align-items: center; gap: 8px; max-width: 46vw; }
+#atk.on { display: flex; }
+body.portrait #atk { bottom: 60px; }
+#atkList span { display: inline-block; font-size: 20px; width: 34px; height: 34px; line-height: 30px; text-align: center; border: 2px solid #fff; border-radius: 50%; background: rgba(0,0,0,.6); margin-right: 3px; }
+#atkList .sh { border-color: #7dff8a; } #atkList i { font: 700 9px Arial; color: #aaa; font-style: normal; }
+#atkBtn { font: 900 13px "Arial Black", Arial; padding: 10px 12px; border-radius: 12px; border: 2px solid #ff5050; background: #400; color: #fff; }
+#atkBtn:disabled { opacity: .35; }
+#atkFx { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font: 900 16px "Arial Black", Arial; text-shadow: 0 2px 4px #000; display: flex; flex-direction: column; gap: 4px; text-align: center; }
+#toast { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -10px); z-index: 30; font: 900 clamp(14px, 3.5vw, 22px) "Arial Black", Arial; text-shadow: 0 2px 6px #000, 0 0 18px currentColor; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; text-align: center; max-width: 92vw; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+#plunger { position: fixed; right: 10px; bottom: 16px; width: 74px; height: 150px; z-index: 7; display: none; border-radius: 37px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 2px dashed rgba(255,255,255,.35); touch-action: none; }
+#plunger.on { display: block; }
+#plunger::after { content: 'PULL'; position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--acc2) 45%, #300); box-shadow: 0 4px 12px #000; font: 900 11px Arial; color: #fff; line-height: 58px; text-align: center; text-shadow: 0 1px 2px #000; }
+#count { font: 900 120px "Arial Black", Impact; color: var(--acc); text-shadow: 0 0 40px var(--acc); }
+#hslist { list-style: none; padding: 0; margin: 10px 0; font-family: "Courier New", monospace; text-align: left; min-width: min(420px, 86vw); }
+#hslist li { display: grid; grid-template-columns: 1fr 60px auto; gap: 10px; padding: 5px 4px; border-bottom: 1px solid #222; font-size: 14px; }
+#hslist li.gc { color: #ffe08a; font-size: 16px; font-weight: 900; }
+#hslist em { font-style: normal; text-align: right; } #hslist b { color: var(--acc); }
+.tab { font: 900 11px Arial; padding: 6px 10px; border-radius: 8px; border: 1px solid #555; background: #111; color: #bbb; cursor: pointer; } .tab.on { border-color: var(--acc); color: var(--acc); }
+#ini { font: 900 64px "Courier New", monospace; letter-spacing: 14px; margin: 10px 0; } #ini .cur { color: var(--acc); text-decoration: underline; animation: blink .5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.help { text-align: left; font: 13px/1.45 Arial; color: #ddd; } .help h3 { margin: 12px 0 4px; color: var(--acc); font: 900 14px "Arial Black", Arial; } .help b { color: #fff; }
+.big { font: 900 clamp(28px, 7vw, 52px) "Arial Black", Impact, Arial; color: var(--acc); text-shadow: 0 0 20px var(--acc); }
+.mono { font: 900 26px "Courier New", monospace; }
+.msg { font: 700 12px/1.4 Arial; color: #ffd; margin: 10px 0; letter-spacing: .5px; }
+</style>
+</head>
+<body data-screen="menu">
+<canvas id="gl"></canvas>
+<div id="side"><canvas id="bglass"></canvas></div>
+<canvas id="dmd" width="512" height="128"></canvas>
+<div id="touch"></div>
+<div id="plunger" aria-label="plunger"></div>
+<a id="home" href="../../">◀ ARCADE</a>
+
+<div id="hud">
+  <div class="tools"><button id="hPause" title="pause (P)">❚❚</button><button id="hCam" title="camera (C)">🎥</button><button id="hMute" title="sound (M)">♪</button></div>
+  <div id="rival"><div id="rivalName">RIVAL</div><div id="rivalScore">0</div><div id="rivalBall">BALL 1</div></div>
+  <div id="atk"><button id="atkBtn">ATTACK!</button><div id="atkList"></div></div>
+  <div id="atkFx"></div>
+</div>
+<div id="toast"></div>
+
+<div id="menu" class="screen on"><div class="panel">
+  <h1 class="logo">SILVERBALL LEGENDS</h1>
+  <div class="sub">THREE TABLES · THREE DECADES OF PINBALL</div>
+  <div class="carousel"><button class="arrow" id="tPrev" aria-label="previous table">◀</button><div class="tcard"><div id="tname">PRIMEVAL PARK</div><div id="tyear">2001</div><p id="tdesc"></p></div><button class="arrow" id="tNext" aria-label="next table">▶</button></div>
+  <div id="gc"></div>
+  <div class="btns">
+    <button class="b main" id="bPlay">PLAY</button>
+    <button class="b" id="bDuel">TWO-PLAYER DUEL (ONLINE)</button>
+    <button class="b" id="bJoin">JOIN TWO-PLAYER GAME IN PROGRESS</button>
+    <button class="b" id="bScores">HIGH SCORES</button>
+    <button class="b" id="bHelp">HOW TO PLAY</button>
+  </div>
+  <div class="row"><button class="s" id="sSound">SOUND</button><button class="s" id="sMusic">MUSIC</button><button class="s" id="sQual">GRAPHICS</button><button class="s" id="sCam">CAMERA</button></div>
+</div></div>
+
+<div id="play" class="screen"></div>
+<div id="pause" class="screen"><div class="panel"><div class="big">PAUSED</div><div class="btns"><button class="b main" id="pResume">RESUME</button><button class="b" id="pQuit">QUIT TO MENU</button></div></div></div>
+<div id="over" class="screen"><div class="panel"><div class="big">GAME OVER</div><div class="mono" id="overScore">0</div><div id="overRank" class="msg"></div><div id="overMatch" class="msg"></div><div class="btns"><button class="b main" id="oAgain">PLAY AGAIN</button><button class="b" id="oMenu">MENU</button></div></div></div>
+<div id="initials" class="screen"><div class="panel"><div class="big">HIGH SCORE!</div><div class="mono" id="iniScore">0</div><div class="msg">ENTER YOUR INITIALS · FLIPPERS CHANGE THE LETTER · PLUNGER / ENTER CONFIRMS · OR JUST TYPE</div><div id="ini"></div><div class="row"><button class="b" id="iniDown">▼</button><button class="b" id="iniUp">▲</button><button class="b main" id="iniOk">OK</button></div></div></div>
+<div id="hs" class="screen"><div class="panel"><div class="big">HIGH SCORES</div><div class="row"><button class="tab" data-t="park">PRIMEVAL PARK</button><button class="tab" data-t="manor">MIDNIGHT MANOR</button><button class="tab" data-t="nova">NOVA FRONTIER</button></div><ol id="hslist"></ol><button class="b back">BACK</button></div></div>
+<div id="help" class="screen"><div class="panel help">
+  <div class="big" style="text-align:center">HOW TO PLAY</div>
+  <h3>CONTROLS</h3>
+  <b>Keyboard:</b> Left flipper = Left Shift, Z or ←. Right flipper = Right Shift, / or →. Plunger = hold Space or Enter and let go (longer pull = harder shot). Nudge = X (from the left), . (from the right), ↑ or V (forward). A = fire an attack in a duel. C = camera. P / Esc = pause. M = sound, N = music.<br>
+  <b>Touch:</b> tap and hold the left or right half of the screen for each flipper. Drag the PULL knob down and let go to plunge. Flick a finger upward to nudge. In a duel, tap ATTACK!<br>
+  <b>Gamepad:</b> LB/LT and RB/RT flippers, A plunger, B nudge, D-pad side nudges, Y attack, Start pause.
+  <h3>THE BASICS</h3>
+  Plunge into the flashing top lane for the SKILL SHOT. The flippers move the lit top lanes (lane change); light them all for a higher bonus multiplier. Hold a flipper up to trap the ball, then let go and flip when it rolls to the right spot to aim. Nudge to save a ball, but too much brings DANGER warnings and then TILT, which kills the flippers and your bonus. A ball that drains quickly is saved. Every table has timed modes (several can run at once), ball locks and multiball with jackpots and a super jackpot, extra balls, replays and a wizard mode once every mode is finished. At the end of the game, a match can win a free game.
+  <h3>THE TABLES</h3>
+  <b>PRIMEVAL PARK (2001):</b> knock down the RAPTOR drop targets to light an exhibit, then shoot the T. rex's mouth to start it. The JEEP TOUR ramp lights the HELIPAD ramp to lock balls. Two locks start PARK ESCAPE multiball; collect jackpots on the ramps and orbits, then feed the T. rex for the super jackpot. Spin the electric fence to charge the left outlane KICKBACK. Finish all five exhibits for EXTINCTION EVENT.<br>
+  <b>MIDNIGHT MANOR (1993):</b> knock down B-O-O to light a haunt at the CRYPT. Every two ramps lights a lock at the Crypt; three locks start SEANCE multiball. Hit all four jackpot shots and the GHOST drops for the super jackpot. Banish the roaming ghost with three hits. Unlit Crypt shots give mystery awards. Finish all haunts for MIDNIGHT MADNESS.<br>
+  <b>NOVA FRONTIER (1981):</b> spell S-T-A-R on the drop targets to light a mission at HYPERSPACE. I-O-N lights a lock; two locks start BLACK HOLE multiball with jackpots on the loops and the super at Hyperspace. The WARP target climbs a ladder of awards. Finish all four missions for SUPERNOVA.
+  <h3>TWO-PLAYER DUEL (ONLINE)</h3>
+  Player 1 picks TWO-PLAYER DUEL and waits, and can practise while waiting. Player 2, on another device anywhere, picks JOIN TWO-PLAYER GAME IN PROGRESS. Both play the same table at the same time, each on their own screen, and you only see your rival's score. Jackpots, finished modes, multiball, extra balls, big combos and wizard mode earn ATTACKS. Fire them at your rival: DRAIN GREMLIN (a magnet pulls their ball toward the drain), FLIPPER FREEZE (sluggish flippers) and LIGHTS OUT (their table goes dark). A skill shot raises a SHIELD that blocks the next attack. The higher score after three balls wins. If someone drops, Player 1 keeps playing and Player 2 can join again to pick up where they left off.
+  <div style="text-align:center;margin-top:12px"><button class="b back">BACK</button></div>
+</div></div>
+<div id="mpHost" class="screen"><div class="panel"><div class="big">DUEL</div><div class="msg" id="mpTable"></div><div class="mpStatus msg" style="font-size:15px"></div><div class="msg">CALL YOUR BUDDY AND TELL THEM TO HOP ON THEIR BIKE AND HEAD OVER. THE GAME IS LOADING... JUST LIKE THE OLD DAYS.</div><div class="msg">ON THE OTHER DEVICE: OPEN SILVERBALL LEGENDS AND PICK <b>JOIN TWO-PLAYER GAME IN PROGRESS</b>.</div><div class="msg" id="mpCode"></div><div class="btns"><button class="b" id="practice">PRACTICE WHILE YOU WAIT</button><button class="b back">CANCEL</button></div></div></div>
+<div id="mpJoin" class="screen"><div class="panel"><div class="big">JOIN DUEL</div><div class="mpStatus msg" style="font-size:15px"></div><div class="btns"><button class="b" id="joinRetry">TRY AGAIN</button><button class="b" id="joinCode">ENTER A BACKUP ROOM CODE</button><button class="b back">CANCEL</button></div></div></div>
+<div id="mpCount" class="screen"><div class="msg">DUEL STARTS IN</div><div id="count">3</div><div class="msg">3 BALLS EACH · HIGHEST SCORE WINS · ATTACK YOUR RIVAL!</div></div>
+<div id="mpWait" class="screen"><div class="panel"><div class="big">YOUR GAME IS OVER</div><div class="mono" id="waitScore">0</div><div class="msg">WAITING FOR YOUR RIVAL TO FINISH…</div><div class="mono" id="waitRival" style="color:#6cf0ff">0</div><button class="b back">QUIT TO MENU</button></div></div>
+<div id="mpResult" class="screen"><div class="panel"><div class="big" id="resTitle">YOU WIN!</div><div class="msg">YOU</div><div class="mono" id="resMe">0</div><div class="msg">RIVAL</div><div class="mono" id="resThem" style="color:#6cf0ff">0</div><div class="btns"><button class="b main" id="rematch">REMATCH</button><button class="b back">MENU</button></div></div></div>
+
+<script>window.MOOD_STICKER_CONFIG = { corner: 'tl' };</script>
+<script src="../../assets/js/mood-sticker.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="js/net.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
