@@ -80,7 +80,7 @@ function frame(dt) {
   if (consumed || G.menu || uiOpen) inp = { mx: 0, mz: 0 };
   R.orbit(f.orb.dx, f.orb.dy, f.orb.zoom); if (Math.abs(f.orb.dx) + Math.abs(f.orb.dy) > 0.0005) R.view.idle = 0;
   stepSim(dt, inp);
-  const ev = G.ev.splice(0); R.events(ev); audio.events(ev); if (ev.some(e => e.t === 'teleport')) hud.ui = null;
+  const ev = G.ev.splice(0); R.events(ev); audio.events(ev); mood(ev); if (ev.some(e => e.t === 'teleport')) hud.ui = null;
   R.render(dt); hud.draw(dt, R);
   // audio ambience
   const p = G.p; let chase = false; for (const n of G.npcs) if (n.kind === 'ranger' && n.state === 'chase') chase = true;
@@ -88,6 +88,34 @@ function frame(dt) {
   audio.update(dt, { wind: G.weather.wind, alt: p.y, rain: G.weather.rain, water: (p.swim || p.canoe || W.H(p.x, p.z) < 1.5) ? 1 : 0, fire: clamp(1 - fireD / 12, 0, 1), day: S.sunHeight() > 0 ? 1 : 0, chase });
   saveT += dt; if (saveT > 20) { saveT = 0; save(); }
 }
+// ---- player-feedback sticker hooks (2026-12-05): real screen names + reactions, so ratings show where players were
+// (a Dec 4 FUN rating recorded only the page title as its last screen). Purely reports; never changes play.
+const MS = () => window.MoodSticker;
+let moodScreen = '';
+function moodScreenNow() {
+  if (mode !== 'play') return mode;
+  const G = S.G; if (!G) return 'play';
+  if (G.caught) return 'caught'; if (G.party) return 'party'; if (G.fish) return 'fishing';
+  if (hud.ui) return hud.ui === 'pause' || hud.ui === 'help' ? 'paused' : 'menu-' + hud.ui;
+  if (G.menu) return 'shop-' + (G.menu.k || 'talk');
+  for (const n of G.npcs) if (n.kind === 'ranger' && n.state === 'chase') return 'chase';
+  return 'play';
+}
+function mood(ev) {
+  const m = MS(); if (!m) return;
+  for (const e of ev) {
+    if (e.t !== 'sfx') continue;
+    const k = { caught: 'lose', fanfare: 'win', catch: 'big', quest: 'big', grab: 'big', spotted: 'hit', snap: 'hit' }[e.name];
+    if (k) try { m.event(k); } catch (er) { }
+  }
+}
+function moodTick() {
+  const m = MS(); if (!m) return; const sc = moodScreenNow();
+  if (sc !== moodScreen) { moodScreen = sc; try { m.screen(sc); } catch (er) { } }
+}
+setInterval(moodTick, 250);
+if (window.MoodSticker && window.MoodSticker.bindPause) window.MoodSticker.bindPause({ pause() { if (mode === 'play' && S.G && !hud.ui && !S.G.fish && !S.G.caught) hud.ui = 'pause'; }, resume() { } });
+
 function stepSim(dt, inp) {
   if (!S.G) return; pend = mergeEdges(pend, inp); acc += dt; let n = 0;
   while (acc >= S.DT && n < 6) { S.update(S.DT, pend); acc -= S.DT; n++; if (n === 1) { const keep = pend; pend = { ...keep }; for (const k of EDGE) pend[k] = false; } }
@@ -97,7 +125,7 @@ function stepSim(dt, inp) {
 
 // ---- debug / test hooks
 window.JAX = {
-  S, W, hud, input, audio, get R() { return R; }, get mode() { return mode; }, get fatal() { return fatal; },
+  S, W, hud, input, audio, get R() { return R; }, get mode() { return mode; }, get fatal() { return fatal; }, get moodScreen() { return moodScreenNow(); },
   start: (fresh = true, skipIntro = true) => { hud.cb.start(fresh); if (skipIntro && hud.mode === 'intro') { hud.introI = 99; hud.nextIntro(); } },
   step: (sec, inp = {}) => { const n = Math.round(sec / S.DT); for (let i = 0; i < n; i++) S.update(S.DT, i === 0 ? inp : { ...inp, action: false, interact: false, fishDown: false, jump: false, crouchToggle: false, bike: false, cancel: false }); },
   tp: (x, z, rot) => { const p = S.G.p; p.x = x; p.z = z; p.y = W.ground(x, z); if (rot != null) p.rot = rot; p.swim = false; p.canoe = false; if (R) R.view.init = false; },
