@@ -428,7 +428,7 @@ window.ARCADE_GAMES = [
     added: '2026-10-24',             // YYYY-MM-DD
     genre: 'SHOOTER',
     year: '1981 STYLE',
-    controls: 'mouse aims around the rim (click fire, right-click zap) · ← → move · SPACE fire (hold) · ENTER superzapper · F smart autofire · gamepad stick · P pause · M sound/music · V announcer · online VS: 2 = host, J = join (pad LB / Y)',
+    controls: 'mouse aims around the rim (click fire, right-click zap) · ← → move · SPACE fire (hold) · ENTER superzapper · F smart autofire · gamepad stick · P pause · M sound/music · V announcer · B stereo threat radar (warning chirps come from the side the danger is on) · online VS: 2 = host, J = join (pad LB / Y)',
     touch: 'drag along the rim or spin the knob · hold the FIRE zone · AUTO fire · ZAP · ◀ ▶ arrow mode · ‖ pause · hold 🔊 for the announcer',
     accent: '#ff47e6'
   },

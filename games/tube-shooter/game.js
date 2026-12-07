@@ -210,6 +210,16 @@ const wrapRail = r => web.closed ? ((r % web.n) + web.n) % web.n : clamp(r, 0, w
 const rail = i => web.pts[web.closed ? ((i % web.n) + web.n) % web.n : clamp(i, 0, web.n)];
 function laneDiff(a, b) { let d = b - a; if (web.closed) { d = ((d % web.n) + web.n) % web.n; if (d > web.n / 2) d -= web.n; } return d; }
 function railF(f) { const i = Math.floor(f), t = f - i, a = rail(i), b = rail(i + 1); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; }
+function threatPan(f) {   // f = rail position of the threat (lane centre = lane + 0.5). Left ear = the threat lies the way
+  // the LEFT key (◀ / ArrowLeft, higher lane index) moves the claw; right ear = the way the RIGHT key moves it. Louder to
+  // one side the closer it is along the rim; a threat in the claw's own lane is centred. (Screen-x panning was tried
+  // first and rejected: at the side of a round tube both neighbours are on the same side of the screen.)
+  if (!web || !web.n) return 0;
+  const c = player.pos != null ? player.pos : player.lane + 0.5;
+  let d = f - c; if (web.closed) { const n = web.n; d = ((d % n) + n) % n; if (d > n / 2) d -= n; }
+  if (Math.abs(d) < 0.75) return 0;
+  return -Math.sign(d) * Math.min(0.85, 0.3 + 0.22 * Math.abs(d));
+}
 function laneMid(l) { const a = rail(l), b = rail(l + 1); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
 function inwardF(f) { const i = Math.floor(f), t = f - i; const a = web.inward[wrapLane(i)], b = web.inward[wrapLane(i + 1)] || a; let x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t); const l = Math.hypot(x, y) || 1; return [x / l, y / l]; }
 
@@ -306,7 +316,7 @@ const Sound = {
     const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
     o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g); g.connect(this.dest || this.out); o.start(t); o.stop(t + dur + 0.05);
   },
   // noise burst into an arbitrary node (used by the layered superzapper / spark sounds)
   nz(dest, t, dur, vol, type, f0, f1, q = 1) {
@@ -363,7 +373,7 @@ const Sound = {
     const s = ac.createBufferSource(); s.buffer = this.noiseBuf;
     const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.out); s.start(t, Math.random() * 1.0); s.stop(t + dur + 0.05);
+    s.connect(f); f.connect(g); g.connect(this.dest || this.out); s.start(t, Math.random() * 1.0); s.stop(t + dur + 0.05);
   },
   // bonus-warp gate: a bright chime that climbs a pentatonic scale with the streak (Tempest 2000 bonus round)
   gate(k) {
@@ -378,6 +388,19 @@ const Sound = {
     if (!this.ac || this.muted) return;
     const f = 520 * Math.pow(2, 1.6 * k);
     this.tone('triangle', f, f * 1.03, 0.05, 0.075); this.tone('sine', f * 2, f * 2, 0.03, 0.03);
+  },
+  /* THREAT RADAR AUDIO (2026-12-05): rim warning cues are panned (StereoPannerNode) to the ear on the side of the
+     move key that leads TOWARD the threat along the rim (left ear = toward ◀, right ear = toward ▶), stronger when
+     closer; same-lane threats stay centred. With headphones or stereo speakers the chirp says which way to dodge.
+     Plain centred cue where StereoPanner is missing or when turned off (B key / VORTEX.panOn). */
+  dest: null, panLog: [], panOn: store.get('pan3d', true),
+  playAt(n, pan) {
+    pan = Math.max(-1, Math.min(1, +pan || 0)); let node = false;
+    if (this.ac && !this.muted && this.panOn && this.ac.createStereoPanner && Math.abs(pan) > 0.02) {
+      try { const p = this.ac.createStereoPanner(); p.pan.value = pan; p.connect(this.out); this.dest = p; node = true; setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 1600); } catch (e) { this.dest = null; }
+    }
+    try { this.play(n); } finally { this.dest = null; }
+    this.panLog.push({ n, pan: +pan.toFixed(2), node }); if (this.panLog.length > 40) this.panLog.shift();
   },
   play(n) {
     Haptics.fire(n);
@@ -1181,6 +1204,7 @@ const INITIAL_SET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ .-'.split('');
 function onPress(k) {
   if (k === 'KeyM') { Sound.toggle(); return; }
   if (k === 'KeyV') { voiceToggle(); return; }
+  if (k === 'KeyB') { Sound.panOn = !Sound.panOn; store.set('pan3d', Sound.panOn); if (inGame()) msg(Sound.panOn ? 'STEREO RADAR ON' : 'STEREO RADAR OFF', 1.2, 0.68, '#9ff', 2.6); return; }
   if (k === 'KeyH') { const on = Haptics.toggle(); if (inGame()) msg(on ? 'RUMBLE ON' : 'RUMBLE OFF', 1.2, 0.68, '#9ff', 2.6); return; }
   if (k === 'KeyF' && inGame()) { autofire = !autofire; store.set('autofire2', autofire); msg(autofire ? 'AUTOFIRE ON' : 'AUTOFIRE OFF', 1.2, 0.68, '#9ff', 2.6); return; }
   if (duel && duelKey(k)) return;
@@ -1336,7 +1360,7 @@ function handleMove(dt) {
   if (cp !== np) player.aim = cp;
   player.pos = cp;
   if (web.closed && Math.abs(player.pos) > web.n * 4) { const s = Math.round(player.pos / web.n) * web.n; player.pos -= s; player.aim -= s; }
-  player.lane = laneOfPos(player.pos);
+  { const nl = laneOfPos(player.pos); if (nl !== player.lane) player.laneAt = gameClock; player.lane = nl; }
   updateVis();
 }
 function updateVis() {
@@ -1958,13 +1982,13 @@ function updFuse(e, dt) {
   if (e.jumping) {
     const was = fuseOpen(e);
     e.jt += dt / e.jumpDur;
-    if (!was && fuseOpen(e)) { fuseLock.opens++; if (player.alive && Math.abs(laneDiff(fuseOpenLane(e), pl)) <= 1) { fuseLock.cues++; Sound.play('fuselock'); } chainHint(e); }
+    if (!was && fuseOpen(e)) { fuseLock.opens++; if (player.alive && Math.abs(laneDiff(fuseOpenLane(e), pl)) <= 1) { fuseLock.cues++; Sound.playAt('fuselock', threatPan(fuseOpenLane(e) + 0.5)); } chainHint(e); }
     if (e.atRim && player.alive && e.jt > 0.42 && e.jt < 0.58) {
       const lane = e.jdir > 0 ? e.rail : wrapLane(e.rail - 1);
       if (lane === pl) { killPlayer('fuse', null, e); if (!player.alive) fuseDeaths.rimjump++; return; }   // count real deaths only (not jump dodges / respawn grace)
     }
     if (e.jt >= 1) {
-      e.jumping = false; e.rail = wrapRail(e.rail + e.jdir); e.jt = 0;
+      e.jumping = false; e.rail = wrapRail(e.rail + e.jdir); e.jt = 0; e.hopAt = gameClock;
       // ONE HOP, THEN DROP: outside the end-of-round hunt a rim fuseball crosses one lane, lingers briefly, then goes back down
       if (e.atRim) { e.rimHops = (e.rimHops || 0) + 1; if (!fuseHunt() && e.rimHops >= FUSE_HOP.hops) { e.rimTimer = Math.min(e.rimTimer, FUSE_HOP.linger); e.dropping = true; } }
     }
@@ -1973,16 +1997,17 @@ function updFuse(e, dt) {
   if (!e.atRim) {
     e.z += e.mdir * LP.fuseSpeed * dt;
     if (e.z >= 1) { e.z = 1; e.mdir = -1; }
-    if (e.z <= 0) { e.z = 0; e.atRim = true; e.rimAge = 0; e.rimTimer = rand(3, 5); e.pause = LP.fuseRimPause; Sound.play('fuse'); return; }
+    if (e.z <= 0) { e.z = 0; e.landSat = player.alive && fuseRailDist(e) === 0; e.landWarn = e.warnT || 0; e.warnT = 0; e.atRim = true; e.rimAge = 0; if (e.landSat && e.landWarn + FUSE_LAND_GRACE < FUSE_MIN_TELL) { e.rimAge = e.landWarn + FUSE_LAND_GRACE - FUSE_MIN_TELL; fuseFair.extended++; } e.rimTimer = rand(3, 5); e.pause = LP.fuseRimPause; Sound.playAt('fuse', threatPan(e.rail)); return; }
     if (e.retreat && (e.z >= e.retreat || fuseHunt())) e.retreat = 0;   // a dropped fuseball really goes back down before it may climb again
-    if (Math.random() < 0.9 * dt) startJump(e, Math.random() < 0.5 ? -1 : 1);
+    if (Math.random() < 0.9 * dt) { const d = Math.random() < 0.5 ? -1 : 1; if (lateHopOntoClaw(e, d)) fuseFair.lateHops++; else startJump(e, d); }
     else if (Math.random() < 0.3 * dt && e.z < 0.85 && !e.retreat) e.mdir = -e.mdir;
     return;
   }
   // on the rim
   // landing flare: a fuseball that has just reached the rim needs FUSE_LAND_GRACE s to settle before it is lethal
   e.rimAge = (e.rimAge || 0) + dt;
-  if (player.alive && e.rimAge >= FUSE_LAND_GRACE && (e.rail === pl || e.rail === wrapRail(pl + 1))) { const k = e.rimAge < FUSE_LAND_GRACE + 0.05 ? 'arrive' : 'chase'; killPlayer('fuse', null, e); if (!player.alive) fuseDeaths[k]++; return; }
+  const gr = FUSE_LAND_GRACE;
+  if (player.alive && e.rimAge >= gr && (e.rail === pl || e.rail === wrapRail(pl + 1))) { const k = e.rimAge < gr + 0.05 ? 'arrive' : 'chase'; killPlayer('fuse', null, e); if (!player.alive) { fuseDeaths[k]++; if (k === 'chase') { const ck = gameClock - (e.hopAt || -9) < 0.05 ? 'hopon' : gameClock - (player.laneAt || -9) < 0.12 ? 'walkin' : 'sat'; fuseChase[ck]++; } if (k === 'arrive') fuseArrive.push({ sat: !!e.landSat, warn: +(e.landWarn || 0).toFixed(2), L: level, spd: +LP.fuseSpeed.toFixed(2) }); } return; }
   e.rimTimer -= dt;
   if (e.rimTimer <= 0) { if (e.dropping) { FUSE_HOP.drops++; e.retreat = rand(FUSE_HOP.retreat[0], FUSE_HOP.retreat[1]); } e.atRim = false; e.mdir = 1; e.z = 0.01; e.rimHops = 0; e.dropping = false; return; }
   if (e.dropping && fuseHunt()) { e.dropping = false; e.rimTimer = Math.max(e.rimTimer, rand(2, 3.5)); }   // the round just ended: it hunts after all
@@ -2052,7 +2077,7 @@ function updShots(dt) {
     s.pz = s.z; s.z -= LP.eshotSpeed * dt; s.spin += dt * 9;
     if (s.z <= 0) { s.dead = true; if (state === 'play' && player.alive && s.lane === player.lane) killPlayer('shot', null, { lane: s.lane, z: 0, shot: true }); }
     // day 3: the red-rim warning also beeps and buzzes once per shot, so you can hear/feel it without looking at the rim
-    else if (!s.warned && state === 'play' && player.alive && s.lane === player.lane && s.z < SHOT_WARN_Z) { s.warned = true; shotWarnCues++; Sound.play('shotwarn'); }
+    else if (!s.warned && state === 'play' && player.alive && s.lane === player.lane && s.z < SHOT_WARN_Z) { s.warned = true; shotWarnCues++; Sound.playAt('shotwarn', 0); }
   }
   eshots = eshots.filter(s => !s.dead);
 }
@@ -2244,6 +2269,7 @@ function packKill(e, zapped) {
 
 /* ============================== state updates ============================== */
 function update(dt) {
+  gameClock += dt;
   T += dt;
   if (graceT > 0) graceT = Math.max(0, graceT - dt);
   if (state === 'play' && player.alive && player.z > 0) player.z = Math.max(0, player.z - dt * 3.2);   // break-free spring back to the rim
@@ -2416,12 +2442,12 @@ function grabWarnUpdate(dt) {
     if (!isRimGrabber(e)) { e.gwarned = false; e.gimminent = false; continue; }
     const d = Math.abs(laneDiff(player.lane, e.lane));
     if (d >= 2) { e.gwarned = false; e.gimminent = false; continue; }
-    if (!e.gwarned) { e.gwarned = true; if (grabWarnCd <= 0) { grabWarnCd = 0.35; grabWarnCues++; Sound.play('grabwarn'); } }
+    if (!e.gwarned) { e.gwarned = true; if (grabWarnCd <= 0) { grabWarnCd = 0.35; grabWarnCues++; Sound.playAt('grabwarn', threatPan(e.lane + 0.5)); } }
     // Day 11: same-lane grabbers past 40% of grabDelay get a sharper cue + haptic. Captures were the #1/#2 killer
     // after the shot charge-up (16 of ~51 deaths in the day-10 bot). The soft wup-wup alone was easy to miss.
     if (d === 0 && e.landT > 0) {
       const k = e.landT / Math.max(0.01, LP.grabDelay);
-      if (k >= 0.4 && !e.gimminent) { e.gimminent = true; grabImminentCues++; Sound.play('grabimminent'); }
+      if (k >= 0.4 && !e.gimminent) { e.gimminent = true; grabImminentCues++; Sound.playAt('grabimminent', threatPan(e.lane + 0.5)); }
       if (k < 0.25) e.gimminent = false;   // reset if they leave and return
     } else e.gimminent = false;
   }
@@ -2482,12 +2508,34 @@ const FUSE_WARN_RAILS = 2;
    pulsing landing ring on the rim and fires the fusewarn chirp, and on landing it flares for FUSE_LAND_GRACE s before
    it is lethal. Fuseballs elsewhere, and rim chases (already warned above), are unchanged. */
 const FUSE_LAND_Z = 0.3, FUSE_LAND_GRACE = 0.2;
+/* FUSEBALL FAIR TELL (2026-12-06). Today's same-seed bot (8 games from L1, reacting to the landing streak): fuseballs
+   were again the #1 killer (24 of 56 deaths), 13 of them ARRIVALS, and 5 of those 13 had shown the landing streak for
+   0.25 s or less (0.00-0.24 s). Two causes: (1) a fuseball inside the last FUSE_LAND_Z of the tube could still hop
+   sideways ONTO one of the claw's rails a few frames before reaching the rim, so the streak and chirp came too late
+   to react to; (2) a landing on a lethal rail with a short streak got only the 0.2 s flare. Now (1) a climbing fuseball in
+   the landing stretch never hops onto a rail of the claw (it may still hop elsewhere, and still lands on the claw's rail
+   if it was already climbing it, with the full streak), and (2) a landing on the claw's rail always gives at least
+   FUSE_MIN_TELL s of warning in total (streak + flare): a short streak gets a longer flare. Standing on the rail still
+   dies; this only makes every arrival answerable. VORTEX.fuseFair() counts blocked hops / lengthened flares. */
+const FUSE_MIN_TELL = 0.55, fuseFair = { lateHops: 0, extended: 0 };
+function lateHopOntoClaw(e, d) {
+  if (!player.alive || e.atRim || e.mdir >= 0 || e.z > FUSE_LAND_Z + 0.05) return false;
+  let t = e.rail + d; if (!web.closed && (t < 0 || t > web.n)) t = e.rail - d;   // startJump bounces off the ends of an open web
+  t = wrapRail(t);
+  const pl = player.lane; return t === pl || t === wrapRail(pl + 1);
+}
+/* FUSE DEATH SORTING (2026-12-05, diagnostics only): VORTEX.fuseArrive() lists arrival deaths ({sat: claw was on the
+   lethal edge when it landed, warn: seconds of landing streak it had shown, L, spd}); VORTEX.fuseChase() splits rim
+   'chase' deaths into hopon (it hopped onto the claw's edge), walkin (the claw moved onto its rail) and sat. Today's
+   human-like bot (reacts to the landing streak) showed most arrivals had a full >= 0.6 s tell, so rules are unchanged. */
 let fuseLandFrames = 0, fuseLandCues = 0;
 function isLandingFuse(e) {
   return !e.dead && e.type === 'fuseball' && e.spawnT >= 1 && !e.atRim && !e.jumping && e.mdir < 0 && e.z <= FUSE_LAND_Z && fuseRailDist(e) === 0;
 }
 let fuseWarnFrames = 0, fuseWarnCues = 0, fuseWarnCd = 0;
 const fuseDeaths = { arrive: 0, chase: 0, rimjump: 0 };
+const fuseArrive = [], fuseChase = { hopon: 0, walkin: 0, sat: 0 };
+let gameClock = 0;
 function fuseRailDist(e) {
   // fuseball kills when its rail equals the claw's left or right rim rail
   const pl = player.lane, r0 = pl, r1 = wrapRail(pl + 1);
@@ -2520,11 +2568,11 @@ function fuseWarnUpdate(dt) {
   fuseWarnCd = Math.max(0, fuseWarnCd - dt);
   if (state !== 'play' || !player.alive) return;
   for (const e of enemies) {
-    if (isLandingFuse(e)) { if (!e.fwarned) { e.fwarned = true; fuseLandCues++; if (fuseWarnCd <= 0) { fuseWarnCd = 0.4; fuseWarnCues++; Sound.play('fusewarn'); } } continue; }
+    if (isLandingFuse(e)) { e.warnT = (e.warnT || 0) + dt; if (!e.fwarned) { e.fwarned = true; fuseLandCues++; if (fuseWarnCd <= 0) { fuseWarnCd = 0.4; fuseWarnCues++; Sound.playAt('fusewarn', threatPan(e.rail)); } } continue; }
     if (!isRimFuse(e)) { e.fwarned = false; continue; }
     const d = e.jumping ? (fuseJumpLane(e) === player.lane ? 0 : 99) : fuseRailDist(e);
     if (d > 1) e.fwarned = false;
-    else if (!e.fwarned) { e.fwarned = true; if (fuseWarnCd <= 0) { fuseWarnCd = 0.4; fuseWarnCues++; Sound.play('fusewarn'); } }
+    else if (!e.fwarned) { e.fwarned = true; if (fuseWarnCd <= 0) { fuseWarnCd = 0.4; fuseWarnCues++; Sound.playAt('fusewarn', threatPan(e.jumping ? fuseJumpLane(e) + 0.5 : e.rail)); } }
   }
 }
 function drawFuseWarn() {
@@ -4061,6 +4109,8 @@ window.VORTEX = {
   grabWarn: () => ({ threats: rimThreats().map(t => ({ id: t.e.id, type: t.e.type, d: t.d, landT: t.e.landT, imminent: !!t.e.gimminent })), frames: grabWarnFrames, cues: grabWarnCues, imminent: grabImminentCues }),
   deathTips: () => Object.assign({}, deathTipCount),
   fuseDeaths: () => Object.assign({}, fuseDeaths),
+  fuseFair: () => Object.assign({ minTell: FUSE_MIN_TELL }, fuseFair),
+  fuseArrive: () => fuseArrive.slice(), panLog: () => Sound.panLog.slice(), threatPan: f => threatPan(f), panOn: v => { if (v != null) { Sound.panOn = !!v; store.set('pan3d', Sound.panOn); } return Sound.panOn; }, audioReady: () => !!(Sound.ac && Sound.ac.createStereoPanner), fuseChase: () => Object.assign({}, fuseChase),
   fuseHop: () => ({ hops: FUSE_HOP.hops, linger: FUSE_HOP.linger, drops: FUSE_HOP.drops, hunts: FUSE_HOP.hunts, told: FUSE_HOP.toldL === level, hunting: fuseHunt() }),
   fuseLock: () => Object.assign({ window: FUSE_OPEN.slice() }, fuseLock),
   fuseOpen: id => { const e = enemies.find(e => e.id === id); return !!(e && fuseOpen(e)); },
