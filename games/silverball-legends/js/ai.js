@@ -23,7 +23,10 @@ export class AutoPlayer {
       if (S.s === 'drop') { const go = t - S.t >= S.d && t - S.t < S.d + 0.3; g.flip(f.side, go); if (t - S.t > S.d + 0.3) S.s = 'idle'; continue; }
       if (S.s === 'shot') { g.flip(f.side, true); if (t - S.t > 0.22) S.s = 'idle'; continue; }
       if (multi) { // reactive: flip when a ball reaches the sweet spot
-        if (on.some(([b, c]) => c.u > 0.35) || coming.some(b => b.y < f.py + 0.05)) { S.s = 'shot'; S.t = t; g.flip(f.side, true); } else g.flip(f.side, false); continue; }
+        // 2026-12-07: only MOVING balls trigger a reactive flip. Balls that came to rest on the raised flipper used to re-trigger
+        // it every 0.22 s, so the demo cradled the whole multiball forever (a headless Primeval Park game never ended; the
+        // attract demo could freeze the same way). Resting balls now get the flipper dropped so they roll into the sweet spot.
+        if (on.some(([b, c]) => c.u > 0.35 && Math.hypot(b.vx, b.vy) > 0.08) || coming.some(b => b.y < f.py + 0.05)) { S.s = 'shot'; S.t = t; g.flip(f.side, true); } else g.flip(f.side, false); continue; }
       if (S.s === 'idle') {
         if (on.some(([b, c]) => c.u > 0.5 && Math.hypot(b.vx, b.vy) > 0.15)) { S.s = 'shot'; S.t = t; g.flip(f.side, true); continue; }
         if (coming.length || on.some(([b, c]) => c.u <= 0.5)) { S.s = 'hold'; S.t = t; }
