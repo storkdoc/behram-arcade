@@ -184,7 +184,7 @@ let fails = 0; const check = (ok, msg, extra) => { if (!ok) fails++; say(ok ? ' 
     const p = await open({ viewport: { width: 1280, height: 800 } }, BASE + g); await p.waitForTimeout(600);
     const st = await p.evaluate(() => document.title);
     check(p.errs.length === 0, (g || 'landing page') + ' loads, no console errors (' + st + ')', p.errs.slice(0, 2));
-    if (!g) { const first = await p.evaluate(() => window.ARCADE_GAMES && window.ARCADE_GAMES[0].slug); check(first === 'apex-gp', 'landing page lists Apex Grand Prix first', first); }
+    if (!g) { const listed = await p.evaluate(() => !!(window.ARCADE_GAMES && window.ARCADE_GAMES.some(x => x.slug === 'apex-gp'))); check(listed, 'landing page lists Apex Grand Prix', listed); }   // 2026-12-05: was 'listed first'; newer cabinets are listed ahead of it now
     await p.context().close();
   }
 
