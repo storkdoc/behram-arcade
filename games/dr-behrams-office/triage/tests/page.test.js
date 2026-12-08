@@ -75,7 +75,7 @@ async function playCase(pg, id, smart, shot) {
       await pg.waitForSelector('#debrief:not(.hidden)'); ok(await pg.$$eval('#d-paper img.row', a => a.length) >= 1, 'history re-opens a debrief with its strip rebuilt by replay');
       ok(await vis(pg, '#d-print'), 'print / save PDF button present'); await press(pg, '#d-board');
       // pause with Esc mid-case
-      await press(pg, '.case[data-id="quiet"]'); await pg.waitForFunction(() => OBT.screen === 'desk'); await pg.keyboard.press(' '); await pg.waitForFunction(() => OBT.reveal == null); await pg.waitForTimeout(300); await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
+      await press(pg, '.case[data-id="quiet"]'); await pg.waitForFunction(() => OBT.screen === 'desk'); await pg.keyboard.press(' '); await pg.waitForFunction(() => OBT.reveal == null); await pg.waitForTimeout(300); await pg.keyboard.press('Escape'); await pg.waitForFunction(() => { const e = document.querySelector('#pause'); return e && getComputedStyle(e).display !== 'none' && e.offsetParent !== null; }, null, { timeout: 4000 }).catch(() => {});   // was a fixed 100 ms: flaky on a loaded box
       ok(await vis(pg, '#pause'), 'Esc pauses'); const t1 = await pg.evaluate(() => OBT.sim.t); await pg.waitForTimeout(800); ok(await pg.evaluate(() => OBT.sim.t) === t1, 'paused: the strip stops');
       await pg.keyboard.press(' '); ok(!(await vis(pg, '#pause')), 'Space resumes'); await pg.waitForTimeout(200); await pg.keyboard.press('Escape'); await pg.waitForSelector('#pause:not(.hidden)', { timeout: 3000 }); await pg.click('#pa-quit');
       // shift mode: triage 3 monitors
