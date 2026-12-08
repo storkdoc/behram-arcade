@@ -581,3 +581,22 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   mid-pulse is cold for that pulse, then cues and kills on the next one; sliding through a live lane in 4 frames survives;
   stopping in it dies within 0.2 s; sitting in a charged lane still dies. zapcharge, shortcircuit, pivottell, grabwarn,
   rimshot, fusewarn, jump and vs pass.
+
+## Day 42 (2026-12-08): FUSEBALL HOP TELL (no hop onto the claw without a coil)
+- Why: Dec 7's same-seed bot had fuseballs as the #1 killer (27 of 53), 13 of them rim CHASES and 7 of those 'hopon': a rim
+  fuseball one rail off the claw's edge hopped straight onto it after only the rim pause (0.3 s at L1, 0.12 s from L23),
+  so the hop itself was the first and only tell.
+- What: a rim hop that would LAND ON one of the claw's rails first coils for `FUSE_HOP_TELL.wind` = 0.26 s: a cyan arc
+  charges (cyan -> white-hot) from the fuseball to a pulsing landing ring on the target rail, with a rising 'fusehop' boing
+  panned to that side (stereo threat radar). Step one lane away and the coil is cancelled; it re-coils if you come back.
+  Hops elsewhere, ONE HOP THEN DROP, the end-of-round hunt (it coils before each hop onto you) and the kill on landing
+  are unchanged.
+- Bot (same seeds/flags, 8 games from L1): base 51 deaths (fuse 24: arrive 15, chase 9 [hopon 4, walkin 5]) -> two runs
+  after: 46 (fuse 18) and 49 (fuse 23: arrive 18, chase 11 [hopon 2, both coiled, walkin 9]). The bot does not react to
+  the coil specifically, so this is a readability change; totals are within the usual +/-6 noise. New diagnostic:
+  `VORTEX.fuseChase()` now also splits hopon into hopCoiled / hopUncoiled.
+- Hooks: `VORTEX.fuseHopTell()` -> {wind, waits, hops, frames, coiling:[{id, rail, to, w}]}.
+- Test: tests/vortex-hoptell.test.js (desktop 1440x900, iPhone 14, iPhone 14 landscape): coils >= 0.26 s before hopping onto
+  the claw's rail, arc drawn + cued once, standing still still dies (0.70 s), stepping away mid-coil survives and cancels
+  it, a hop landing off the claw's rails is not delayed. threatpan, fusetell, fusewarn, fuseland, grabwarn, grabimminent,
+  zapcharge, pulsefair, fuselock, jump, rimshot, vs and touch pass.

@@ -442,6 +442,7 @@ const Sound = {
       case 'shotwarn': this.tone('square', 980, 620, 0.07, 0.06); this.tone('square', 980, 620, 0.07, 0.05, 0.085); break;   // incoming shot in your lane
       case 'grabwarn': this.tone('sawtooth', 190, 300, 0.09, 0.055); this.tone('sawtooth', 240, 380, 0.09, 0.05, 0.1); this.tone('sine', 95, 95, 0.2, 0.05); break;   // a rim grabber next to the claw (low 'wup-wup', unlike the high shot beep)
       case 'grabimminent': this.tone('square', 220, 90, 0.22, 0.12); this.tone('sawtooth', 340, 160, 0.18, 0.08, 0.04); this.tone('sine', 70, 55, 0.28, 0.07); break;   // same-lane grab countdown past 40%: sharper 'bwaah' than grabwarn
+      case 'fusehop': this.tone('triangle', 520, 1560, 0.2, 0.06); this.tone('sine', 1040, 2600, 0.16, 0.035, 0.06); break;   // a rim fuseball COILING to hop onto your edge: rising 'boing'
       case 'fusewarn': this.tone('triangle', 1680, 2400, 0.07, 0.055); this.tone('sine', 2400, 3200, 0.06, 0.04, 0.05); this.tone('square', 880, 1320, 0.05, 0.03, 0.09); break;   // rim fuseball nearby (bright chirp, not the low grab wup or high shot beep)
       case 'zapcharge': this.tone('sine', 240, 960, 0.4, 0.06); this.tone('triangle', 480, 1920, 0.36, 0.035, 0.03); this.tone('square', 120, 120, 0.05, 0.03); break;   // a pulsar in your lane is CHARGING: rising whine, time to step aside
       case 'zapwarn': this.tone('sawtooth', 520, 1800, 0.11, 0.07); this.tone('square', 1600, 400, 0.09, 0.05, 0.04); this.noise(0.12, 0.1, 5000, 1200, 2); break;   // your lane is about to take a pulsar zap
@@ -1952,6 +1953,31 @@ function updSpiker(e, dt) {
     }
   }
 }
+/* FUSEBALL HOP TELL (2026-12-08). Dec 7 same-seed bot: fuseballs were still the #1 killer (27 of 53), and 13 were rim
+   CHASES; 7 of those were 'hopon': a rim fuseball one rail away hopped straight onto the claw's edge after only the
+   short rim pause (0.12 s at L23+), so the hop itself was the first and only tell. Now a rim hop that would LAND ON one
+   of the claw's rails first coils for FUSE_HOP_TELL.wind s: a cyan arc charges (cyan -> white-hot) from the fuseball to
+   a pulsing landing ring on the target rail, with a rising 'boing' panned to its side. Step one lane away and the coil
+   resets (it re-coils if you come back). Hops elsewhere, the one-hop-then-drop rule, the end-of-round hunt (it still
+   coils before each hop onto you) and the landing kill itself are unchanged. VORTEX.fuseHopTell() reports the counts. */
+const FUSE_HOP_TELL = { wind: 0.26, waits: 0, hops: 0, frames: 0 };
+function fuseHopTarget(e, d) { let t = e.rail + d; if (!web.closed && (t < 0 || t > web.n)) t = e.rail - d; return wrapRail(t); }
+function drawFuseHopTell() {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (const e of enemies) {
+    if (e.dead || e.type !== 'fuseball' || !e.atRim || e.jumping || !(e.hopWind > 0) || e.hopTo < 0) continue;
+    FUSE_HOP_TELL.frames++;
+    const k = clamp(e.hopWind / FUSE_HOP_TELL.wind, 0, 1), a = rail(e.rail), b = rail(e.hopTo), pls = 0.6 + 0.4 * Math.sin(T * (30 + 30 * k));
+    ctx.globalAlpha = 0.5 + 0.5 * k * pls; ctx.strokeStyle = k > 0.7 ? '#ffffff' : (k > 0.35 ? '#c8fbff' : '#5adfff');
+    ctx.shadowColor = '#5adfff'; ctx.shadowBlur = (10 + 18 * k) * DPR; ctx.lineWidth = LW(1.6 + 2.4 * k);
+    ctx.beginPath(); let px = a[0], py = a[1], pz = 0;
+    for (let i = 1; i <= 12; i++) { const u = i / 12 * (0.35 + 0.65 * k), x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u), z = LL * 0.12 * Math.sin(Math.PI * u); seg3(px, py, pz, x, y, z); px = x; py = y; pz = z; }
+    ctx.stroke();
+    const c = proj(b[0], b[1], 0), sc = scaleAt(0);
+    if (c && sc) { const r = Math.max(4 * DPR, sc * 0.05 * (1.5 - 0.7 * k)); ctx.lineWidth = LW(1.4 + 1.6 * k); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  ctx.restore();
+}
 function startJump(e, d) {
   let t = e.rail + d;
   if (!web.closed && (t < 0 || t > web.n)) { d = -d; t = e.rail + d; }
@@ -2007,15 +2033,25 @@ function updFuse(e, dt) {
   // landing flare: a fuseball that has just reached the rim needs FUSE_LAND_GRACE s to settle before it is lethal
   e.rimAge = (e.rimAge || 0) + dt;
   const gr = FUSE_LAND_GRACE;
-  if (player.alive && e.rimAge >= gr && (e.rail === pl || e.rail === wrapRail(pl + 1))) { const k = e.rimAge < gr + 0.05 ? 'arrive' : 'chase'; killPlayer('fuse', null, e); if (!player.alive) { fuseDeaths[k]++; if (k === 'chase') { const ck = gameClock - (e.hopAt || -9) < 0.05 ? 'hopon' : gameClock - (player.laneAt || -9) < 0.12 ? 'walkin' : 'sat'; fuseChase[ck]++; } if (k === 'arrive') fuseArrive.push({ sat: !!e.landSat, warn: +(e.landWarn || 0).toFixed(2), L: level, spd: +LP.fuseSpeed.toFixed(2) }); } return; }
+  if (player.alive && e.rimAge >= gr && (e.rail === pl || e.rail === wrapRail(pl + 1))) { const k = e.rimAge < gr + 0.05 ? 'arrive' : 'chase'; killPlayer('fuse', null, e); if (!player.alive) { fuseDeaths[k]++; if (k === 'chase') { const ck = gameClock - (e.hopAt || -9) < 0.05 ? 'hopon' : gameClock - (player.laneAt || -9) < 0.12 ? 'walkin' : 'sat'; fuseChase[ck]++; if (ck === 'hopon') fuseChase[e.coiledHop ? 'hopCoiled' : 'hopUncoiled']++; } if (k === 'arrive') fuseArrive.push({ sat: !!e.landSat, warn: +(e.landWarn || 0).toFixed(2), L: level, spd: +LP.fuseSpeed.toFixed(2) }); } return; }
   e.rimTimer -= dt;
   if (e.rimTimer <= 0) { if (e.dropping) { FUSE_HOP.drops++; e.retreat = rand(FUSE_HOP.retreat[0], FUSE_HOP.retreat[1]); } e.atRim = false; e.mdir = 1; e.z = 0.01; e.rimHops = 0; e.dropping = false; return; }
   if (e.dropping && fuseHunt()) { e.dropping = false; e.rimTimer = Math.max(e.rimTimer, rand(2, 3.5)); }   // the round just ended: it hunts after all
   e.pause -= dt;
+  if (!(e.pause <= 0 && player.alive && !e.dropping)) { e.hopTo = -1; e.hopWind = 0; }
   if (e.pause <= 0 && player.alive && !e.dropping) {
     if (fuseHunt() && FUSE_HOP.toldL !== level) { FUSE_HOP.toldL = level; FUSE_HOP.hunts++; msg('LAST FUSEBALLS HUNT YOU!  KEEP MOVING', 2.2, 0.36, '#ffffff', 2.1); Sound.play('fusewarn'); }
     const d1 = laneDiff(e.rail, pl), d2 = laneDiff(e.rail, pl + 1);
     const d = Math.abs(d1) < Math.abs(d2) ? d1 : d2;
+    // HOP TELL: a hop that would land ON one of the claw's rails first coils for FUSE_HOP_TELL.wind s (arc + ring + chirp)
+    const tr = d ? fuseHopTarget(e, sgn(d)) : -1;
+    if (d && (tr === pl || tr === wrapRail(pl + 1))) {
+      if (e.hopTo !== tr) { e.hopTo = tr; e.hopWind = 0; FUSE_HOP_TELL.waits++; Sound.playAt('fusehop', threatPan(tr)); }
+      e.hopWind += dt;
+      if (e.hopWind < FUSE_HOP_TELL.wind) { e.pause = 0; return; }
+      FUSE_HOP_TELL.hops++; e.coiledHop = true;
+    } else e.coiledHop = false;
+    e.hopTo = -1; e.hopWind = 0;
     if (d) startJump(e, sgn(d));
     e.pause = LP.fuseRimPause;
   }
@@ -2534,7 +2570,7 @@ function isLandingFuse(e) {
 }
 let fuseWarnFrames = 0, fuseWarnCues = 0, fuseWarnCd = 0;
 const fuseDeaths = { arrive: 0, chase: 0, rimjump: 0 };
-const fuseArrive = [], fuseChase = { hopon: 0, walkin: 0, sat: 0 };
+const fuseArrive = [], fuseChase = { hopon: 0, walkin: 0, sat: 0, hopCoiled: 0, hopUncoiled: 0 };   // hopCoiled: it coiled (HOP TELL) first; hopUncoiled: the claw moved under a hop already in the air
 let gameClock = 0;
 function fuseRailDist(e) {
   // fuseball kills when its rail equals the claw's left or right rim rail
@@ -3244,7 +3280,7 @@ function drawGameScene() {
   drawRimFlash();
   drawChainRings();
   drawChainSight();
-  drawFuseWarn();
+  drawFuseWarn(); drawFuseHopTell();
   drawBonusGates();
   drawSpikes();
   drawSpikeGuide();
@@ -4089,6 +4125,7 @@ window.VORTEX = {
   params: L => L ? levelParams(L) : Object.assign({}, LP),
   poolCounts: L => poolCounts(L),
   grabStats: () => ({ ...grabStats }),
+  fuseHopTell: () => ({ wind: FUSE_HOP_TELL.wind, waits: FUSE_HOP_TELL.waits, hops: FUSE_HOP_TELL.hops, frames: FUSE_HOP_TELL.frames, coiling: enemies.filter(e => !e.dead && e.type === 'fuseball' && e.hopWind > 0).map(e => ({ id: e.id, rail: e.rail, to: e.hopTo, w: +e.hopWind.toFixed(3) })) }),
   rimTell: () => ({ wind: RIM_TELL.wind, flip: RIM_TELL.flip, waits: RIM_TELL.waits, flips: RIM_TELL.flips, frames: pivotFrames, adj: enemies.filter(e => e.z <= 0 && e.adjT > 0).map(e => ({ id: e.id, lane: e.lane, adjT: +e.adjT.toFixed(3) })) }),
   enemyList: () => enemies.map(e => ({ id: e.id, type: e.type, lane: e.lane, z: e.z, flipping: e.flipping, ft: e.ft, dir: e.dir, landT: e.landT, atRim: e.atRim, rail: e.rail })),
   fire: () => ({ heat: player.heat, overheat: player.overheat, shots: pshots.length, cd: player.fireCd, sputter: heatStats.sputter, overheats: heatStats.overheats, tip: heatStats.tip }),
