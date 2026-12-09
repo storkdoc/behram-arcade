@@ -98,9 +98,19 @@ function setRoute(r, label, quiet) { guide.set(r); G.route = r; G.routeLabel = l
 function clearRoute() { guide.set(null); G.route = null; G.routeTo = null; }
 PQ.routeTo = routeTo; PQ.route = route; PQ.search = search; PQ.guide = guide; PQ.fromLL = fromLL; PQ.toLL = toLL;
 // ---------- UI helpers ----------
-let toastT = 0; function toast(a, b = '') { const t = $('#toast'); t.innerHTML = a + (b ? '<small>' + b + '</small>' : ''); t.classList.add('on'); toastT = 3.2; PQ.lastToast = a + ' ' + b; }
+/* 2026-12-09: input-aware hints. Story text, toasts and prompts said "Press G / E / F / V" on iPhones and iPads too, where
+   those keys don't exist (and the Free Drive toast sat on top of the very GPS button it meant). On touch they now name the
+   on-screen button (GPS, ACT, IN/OUT, SUMMON); with a gamepad, the pad button (LB, X, Y, D-pad left). Keyboard text is unchanged. */
+const KEY_HINT = { touch: { G: 'GPS', E: 'ACT', F: 'IN/OUT', V: 'SUMMON' }, pad: { G: 'LB', E: 'X', F: 'Y', V: 'D-pad left' } };
+function hintMode() { if (input && input.touch) return 'touch'; try { if (navigator.getGamepads && [...navigator.getGamepads()].some(g => g && g.connected)) return 'pad'; } catch (e) {} return 'key'; }
+function keyHint(s) {
+  const m = hintMode(); if (m === 'key' || !s) return s; const T = KEY_HINT[m];
+  return String(s).replace(/\b(Press|press) ([GEFV])\b/g, (_, w, k) => (m === 'touch' ? (w === 'Press' ? 'Tap ' : 'tap ') : w + ' ') + T[k]).replace(/\(([GEFV])\)/g, (_, k) => '(' + T[k] + ')');
+}
+PQ.keyHint = keyHint;
+let toastT = 0; function toast(a, b = '') { a = keyHint(a); b = keyHint(b); const t = $('#toast'); t.innerHTML = a + (b ? '<small>' + b + '</small>' : ''); t.classList.add('on'); toastT = 3.2; PQ.lastToast = a + ' ' + b; }
 function flash() { const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = 0.85; requestAnimationFrame(() => { f.style.transition = 'opacity 0.5s'; f.style.opacity = 0; }); }
-function hudObjective(title, text) { const o = $('#obj'); if (!title) { o.classList.remove('on'); return; } o.innerHTML = '<b>' + title + '</b>' + text; o.classList.add('on'); }
+function hudObjective(title, text) { const o = $('#obj'); if (!title) { o.classList.remove('on'); return; } text = keyHint(text); o.innerHTML = '<b>' + title + '</b>' + text; o.classList.add('on'); }
 let dlg = null; function dialog(lines, done, choices) { dlg = { lines: lines.slice(), done, choices, i: 0 }; showLine(); }
 function showLine() { const d = $('#dialog'); if (!dlg) { d.classList.remove('on'); return; } const L = dlg.lines[dlg.i]; $('#dName').textContent = L[0]; $('#dText').textContent = L[1]; const ch = $('#dChoices'); ch.innerHTML = ''; const last = dlg.i === dlg.lines.length - 1;
   if (last && dlg.choices) { $('#dNext').style.display = 'none'; dlg.choices.forEach((c, k) => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { const f = dlg.done; dlg = null; showLine(); f && f(k); }; ch.appendChild(b); }); } else $('#dNext').style.display = ''; d.classList.add('on'); PQ.dialogOpen = true; }

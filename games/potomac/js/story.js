@@ -123,7 +123,7 @@ export class Story {
     // beam marker
     if (s.to) { this.beam.visible = true; const gy = ground(s.to.x, s.to.z, null); this.beam.position.set(s.to.x, gy, s.to.z); this.beam.material.color.set(s.t === 'talk' ? '#5ad1ff' : '#ffb020'); this.beam.scale.y = 1 + 0.03 * Math.sin(G.t * 3); }
     if (s.timer) { s.timer -= dt; $timer(s.timer); if (s.timer <= 0) { this.fail('Out of time'); return; } }
-    const prompt = t => { this.PQ.prompt = t; document.querySelector('#prompt').textContent = t; document.querySelector('#prompt').classList.toggle('on', !!t); };
+    const prompt = t => { if (t && this.PQ.keyHint) t = this.PQ.keyHint(t); this.PQ.prompt = t; document.querySelector('#prompt').textContent = t; document.querySelector('#prompt').classList.toggle('on', !!t); };
     prompt('');
     switch (s.t) {
       case 'drive': if (near(s.to, s.r) && (slow || onFoot)) this.next(); break;
