@@ -259,7 +259,7 @@ const HAPTIC = {   // name: [ms, strong, weak]
   die: [460, 1, 0.8], capture: [380, 0.75, 0.5], zap: [720, 0.9, 1], zap2: [260, 0.5, 0.65], zkill: [40, 0.15, 0.45],
   hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
   mineboom: [200, 0.6, 0.6], sparkboom: [260, 0.75, 0.6], shotwarn: [90, 0.3, 0.7], pack: [160, 0.3, 0.8], newenemy: [120, 0.2, 0.5], pup: [180, 0.3, 0.8],
-  jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], vswarn: [160, 0.5, 0.5], vsland: [260, 0.8, 0.5], vssend: [60, 0.1, 0.5], vscounter: [90, 0.2, 0.7], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
+  jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], zaprecharge: [240, 0.35, 0.8], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], vswarn: [160, 0.5, 0.5], vsland: [260, 0.8, 0.5], vssend: [60, 0.1, 0.5], vscounter: [90, 0.2, 0.7], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
 };
 const Haptics = {
   on: store.get('haptics', true), src: 'kbm', pad: null, lastT: {}, log: [],
@@ -417,6 +417,7 @@ const Sound = {
       case 'spikecut': this.tone('triangle', 2637, 1760, 0.07, 0.07); this.tone('square', 3520, 3520, 0.03, 0.03, 0.03); this.noise(0.05, 0.08, 9000, 5000, 2, 'highpass'); break;   // CLEAN TUBE: a lane's spike snapped off at the root
       case 'fuseboom': this.noise(0.28, 0.16, 900, 120, 1.2, 'lowpass'); this.tone('sine', 140, 48, 0.3, 0.13); this.noise(0.12, 0.06, 7000, 2500, 2, 'bandpass', 0.01); break;   // FUSE CHAIN: a lone fuseball pops (thump + crackle)
       case 'fusechain': this.noise(0.5, 0.2, 1400, 90, 1.1, 'lowpass'); this.tone('sine', 120, 36, 0.55, 0.17); this.tone('sawtooth', 1800, 160, 0.34, 0.05, 0.02); this.noise(0.3, 0.08, 9000, 3000, 2.2, 'bandpass', 0.03); [784, 988, 1175, 1568].forEach((f, i) => this.tone('triangle', f, f * 1.01, 0.12, 0.05, 0.08 + i * 0.045)); break;   // FUSE CHAIN with victims: deep blast, electric tear, rising chord
+      case 'zaprecharge': this.tone('sawtooth', 220, 1760, 0.32, 0.05); this.tone('sine', 110, 880, 0.34, 0.08); [1319, 1760, 2637].forEach((f, i) => this.tone('triangle', f, f, 0.14, 0.06, 0.28 + i * 0.05)); this.noise(0.3, 0.07, 9000, 3500, 2, 'bandpass', 0.05); break;   // ZAP RECHARGE: rising charge sweep + bright 3-note ping
       case 'cleantube': [1047, 1319, 1568, 2093].forEach((f, i) => { this.tone('triangle', f, f, 0.16, 0.07, i * 0.06); this.tone('sine', f * 2, f * 2, 0.1, 0.03, i * 0.06 + 0.02); }); this.noise(0.4, 0.06, 12000, 6000, 1.5, 'highpass'); break;   // CLEAN TUBE bonus: bright rising arpeggio + air
       case 'rimshot': this.noise(0.09, 0.2, 3800, 2200, 1.4, 'bandpass'); this.tone('triangle', 1760, 1240, 0.05, 0.09); this.tone('sine', 210, 120, 0.12, 0.12); break;   // RIM SHOT: snare-style rim crack (stick on rim) + body thump
       case 'rimclutch': this.noise(0.12, 0.24, 4200, 2000, 1.4, 'bandpass'); this.tone('triangle', 1976, 1320, 0.06, 0.1); this.tone('sine', 180, 90, 0.18, 0.15); [988, 1319, 1976].forEach((f, i) => this.tone('square', f, f, 0.06, 0.045, 0.06 + i * 0.045)); break;   // CLUTCH RIM SHOT: harder crack + rising sting
@@ -938,7 +939,7 @@ function msg(t, dur = 2, y = 0.5, color = '#fff', size = 5) { msgs = msgs.filter
 
 /* ============================== flow ============================== */
 function startGame() {
-  fireLock = true;
+  fireLock = true; zrcReset();
   deathTipCount = {}; spikeGuide.tipShown = false; fuseWarnFrames = 0; fuseWarnCues = 0; fuseWarnCd = 0; grabImminentCues = 0; zapWarnCues = 0; zapWarnCd = 0; zapWarnArmed = false;
   pups = []; power = { laser: false, droid: null, jump: false, n: 0 }; jump = { t: -1, cd: 0, n: 0, dodged: 0, lastDodge: -9 }; stopStats = { n: 0, close: 0, droid: 0, tip: false, lastPop: -9, pts: 0 }; shortStats = { n: 0, tip: false, lastPop: -9, pts: 0, charging: 0, zapping: 0 }; rimStats = { n: 0, clutch: 0, tip: false, lastPop: -9, pts: 0 }; rimFlash = null; chainStats = { n: 0, kills: 0, best: 0, pts: 0, roots: 0, shots: 0, tip: false, hint: 0, lastPop: -9, last: null }; chainRings = []; tube = { laid: false, cuts: 0, n: 0, pts: 0, hint: false, hintShown: 0, last: null }; pupKills = 0; pupNext = randi(7, 9); seenPup = new Set(); pupStats = { dropped: 0, caught: 0, missed: 0, droidKills: 0 };
   score = 0; lives = 3; nextLife = 20000; tokens = 0; bonusStats = { rounds: 0, best: 0, last: null }; seenTypes = new Set(); seenWaves = new Set(); packClears = 0; startLevel = LADDER[select.idx][0]; bonusPending = LADDER[select.idx][1];
@@ -950,7 +951,7 @@ function startGame() {
 function beginLevel(L) {
   level = L; web = WEBS[(L - 1) % 16]; pal = PALETTES[Math.floor((L - 1) / 16) % PALETTES.length];
   LP = levelParams(L); spikes = new Array(web.n).fill(0); pool = buildPool(L);
-  enemies = []; eshots = []; pshots = []; mines = []; shards = []; bolts = []; zfx = null; zapUses = 0; zap.active = false; rot = 0; graceT = 0;
+  enemies = []; eshots = []; pshots = []; mines = []; shards = []; bolts = []; zfx = null; zapUses = 0; zap.active = false; rot = 0; graceT = 0; zrc.levelRefills = 0;
   jump.t = -1; jump.cd = 0; cleanLevel = true; tube.laid = false; tube.hint = false;
   placeClaw(web.start, 0); player.z = 0; player.alive = true; player.heat = 0; player.overheat = false;
   pups = []; if (power.droid && power.droid.until < L) power.droid = null; if (power.droid) power.droid.pos = player.pos + web.n / 2;
@@ -1020,6 +1021,7 @@ function breakFree() {
   enemies = enemies.filter(e => !e.dead);
   if (death.savedPower) power = death.savedPower;
   player.alive = true; state = 'play'; death = null; graceT = BREAK_FREE_GRACE; shake = Math.max(shake, 0.25);
+  zrcTry();
   msg('BROKE FREE!', 1.4, 0.62, '#ff47e6', 4); Voice.say('brokefree', 'Broke free!', 3); window.MoodSticker && window.MoodSticker.event('big');
   return true;
 }
@@ -1151,7 +1153,7 @@ function runReport() {
   const ks = Object.keys(run.deaths), total = ks.reduce((a, k) => a + run.deaths[k], 0);
   let top = null; for (const k of run.order) if (!top || run.deaths[k] >= run.deaths[top]) top = k;   // ties: the most recent
   const lost = ks.sort((a, b) => run.deaths[b] - run.deaths[a]).map(k => (DEATH_SHORT[k] || k.toUpperCase()) + ' ' + run.deaths[k]).join('   ');
-  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.chains) extra.push('FUSE CHAINS ' + run.chains); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
+  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.chains) extra.push('FUSE CHAINS ' + run.chains); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (run.zrc) extra.push('ZAPS RECHARGED ' + run.zrc); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
   const bf = breakFreeStats.used - run.bf0; if (bf > 0) extra.push('BREAK-FREES ' + bf);
   return { total, last: run.last, top, from: run.from, stops: run.stops || 0, to: level, score, kills: run.kills, newBest: level > run.best0 && run.from < level,
     lines: { final: run.last && DEATH_TIPS[run.last] ? 'FINAL LIFE: ' + DEATH_TIPS[run.last][0] : '', levels: 'LEVEL ' + run.from + (level > run.from ? ' → ' + level : '') + '   SCORE ' + score,
@@ -1457,6 +1459,7 @@ function superzap() {
     zapUses = 2; Sound.play('zap2'); zap.flash = 0.25; zapFxStart(false);
     const live = enemies.filter(e => e.spawnT >= 1);
     if (live.length) { zap.kill = true; killEnemy(live[randi(0, live.length - 1)], false); zap.kill = false; }
+    zrcTry();
   } else Sound.play('nozap');
 }
 /* ---------- superzapper / disintegration effects ----------
@@ -1506,7 +1509,7 @@ const SHORT = { pts: 300, maxZ: 0.8 };
 let shortStats = { n: 0, tip: false, lastPop: -9, pts: 0, charging: 0, zapping: 0 };
 function pulsarShorted(e, c) {
   shortStats.n++; run.shorts = (run.shorts || 0) + 1; if (pulsing) shortStats.zapping++; else shortStats.charging++;
-  addScore(SHORT.pts); shortStats.pts += SHORT.pts; duelEarn(DUEL.earn.short, 'short');
+  addScore(SHORT.pts); shortStats.pts += SHORT.pts; duelEarn(DUEL.earn.short, 'short'); zrcGain(ZRC.short, 'short');
   fx.push({ x: c[0], y: c[1], zw: c[2], t: 0, dur: 0.6, size: 0.55, rays: 14, colors: ['#fff7b0', '#7df9ff', '#ffffff'], seed: shortStats.n });
   shardBurst(c, c[2], ['#ffe81a', '#7df9ff', '#ffffff'], 16, 1.05);
   Sound.play('shortout');
@@ -1529,10 +1532,50 @@ function isRimShot(e, byShot) {
   return byShot === true && !(zap.active || zap.kill) && player.alive && state === 'play' && GRABBERS.has(e.type)
     && e.z <= 0 && !e.flipping && !e.ph && e.lane === player.lane && e.spawnT >= 1;
 }
+/* Day 43 (2026-12-09): ZAP RECHARGE. The Superzapper was the one resource no skill could earn back: once both zaps were
+   spent, a rim grab was simply fatal (captures were the #2 bot killer today, 14 of 50) and break-free was off the table.
+   Meanwhile the skill shots the game already rewards with points (RIM SHOT, CLUTCH RIM SHOT, SHORT-CIRCUIT, FUSE CHAIN
+   victims) changed nothing tactically. Now each one charges a ZAP RECHARGE meter (rim 1, clutch 2, short-circuit 1, each
+   chain victim 1; full at ZRC.need). A full meter gives back the SMALL zap, once per level (ZRC.perLevel), the moment
+   both zaps are spent: straight away if it is already full, or later if you bank it first ('RECHARGE READY'). The big
+   tube-clearing zap is never refunded, and the meter carries over between levels and lives. So playing the rim
+   aggressively buys a second break-free or an emergency kill: a risk/reward decision, not a free life. Feel: a cyan
+   4-segment meter under the ZAP pips (pulses when full), a rising charge sweep + 3-note ping ('zaprecharge') with a
+   pad/phone rumble, a cyan ring on the rim, 'ZAPPER RECHARGED!' + announcer, MoodSticker 'big', a one-time tip and a RUN
+   REPORT line. Every input that fires (keyboard, mouse, touch FIRE, gamepad A) can earn it; the touch ZAP button glows
+   when the meter is full. VORTEX.zapRecharge() reports it. */
+const ZRC = { need: 4, perLevel: 1, rim: 1, clutch: 2, short: 1, chain: 1 };
+let zrc = null;
+function zrcReset() { zrc = { meter: 0, refills: 0, levelRefills: 0, gains: { rim: 0, clutch: 0, short: 0, chain: 0 }, tip: false, flash: 0, banked: 0, last: null }; }
+zrcReset();
+function zrcGain(n, why) {
+  if (!zrc || !inGame()) return;
+  zrc.gains[why] = (zrc.gains[why] || 0) + n;
+  const was = zrc.meter; zrc.meter = Math.min(ZRC.need, zrc.meter + n);
+  if (!zrc.tip && zrc.meter > 0) { zrc.tip = true; msg('SKILL SHOTS RECHARGE YOUR ZAPPER', 2.2, 0.45, '#5adfff', 1.5); }
+  if (was < ZRC.need && zrc.meter >= ZRC.need && !zrcTry()) { zrc.banked++; if (zrc.levelRefills < ZRC.perLevel) msg('RECHARGE READY', 1.2, 0.45, '#5adfff', 2.4); Sound.play('pup'); }
+}
+function zrcTry() {
+  if (!zrc || zrc.meter < ZRC.need || zapUses < 2 || zrc.levelRefills >= ZRC.perLevel) return false;
+  zapUses = 1; zrc.meter = 0; zrc.refills++; zrc.levelRefills++; zrc.flash = 0.8; zrc.last = { L: level, t: +gameClock.toFixed(2) };
+  run.zrc = (run.zrc || 0) + 1;
+  msg('ZAPPER RECHARGED!', 1.6, 0.52, '#5adfff', 4); Sound.play('zaprecharge'); Voice.say('zaprecharge', 'Zapper recharged!', 2);
+  shake = Math.max(shake, 0.12); window.MoodSticker && window.MoodSticker.event('big');
+  return true;
+}
+function drawZrcRing() {
+  if (!zrc || !(zrc.flash > 0)) return;
+  const k = zrc.flash / 0.8, n = web.n;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  ctx.globalAlpha = k; ctx.strokeStyle = k > 0.6 ? '#ffffff' : '#5adfff'; ctx.shadowColor = '#5adfff'; ctx.shadowBlur = 24 * DPR; ctx.lineWidth = LW(1.5 + 4 * k);
+  const zw = (1 - k) * LL * 0.5; ctx.beginPath();
+  for (let i = 0; i < n; i++) { const a = rail(i), b = rail(wrapRail(i + 1)); seg3(a[0], a[1], zw, b[0], b[1], zw); }
+  ctx.stroke(); ctx.restore();
+}
 function rimShot(e, c) {
   const k = clamp((e.landT || 0) / Math.max(0.01, LP.grabDelay), 0, 1), clutch = k >= RIM.clutchK, pts = clutch ? RIM.clutchPts : RIM.pts;
   rimStats.n++; if (clutch) rimStats.clutch++; rimStats.pts += pts; rimStats.lastK = k; run.rims = (run.rims || 0) + 1;
-  addScore(pts);
+  addScore(pts); zrcGain(clutch ? ZRC.clutch : ZRC.rim, clutch ? 'clutch' : 'rim');
   const a = rail(e.lane), b = rail(e.lane + 1);
   fx.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, zw: 0, t: 0, dur: clutch ? 0.7 : 0.5, size: clutch ? 0.7 : 0.5, rays: clutch ? 18 : 12, colors: clutch ? ['#ffffff', '#ff5a1a', '#fff2c0'] : ['#ff8a1a', '#ffffff', '#ffd27a'], seed: rimStats.n * 7 });
   shardBurst(c, 0, clutch ? ['#ffffff', '#ff5a1a', '#ffe81a'] : ['#ff8a1a', '#ffffff'], clutch ? 18 : 10, clutch ? 1.1 : 0.8);
@@ -1587,7 +1630,7 @@ function fuseChain(e, c) {
   for (const o of victims) {
     if (o.dead) continue;
     chainCur.n++; const k = Math.min(CHAIN.maxK, chainCur.n), pts = CHAIN.pts * k;
-    addScore(pts); chainCur.pts += pts; chainStats.kills++; chainStats.pts += pts;
+    addScore(pts); chainCur.pts += pts; chainStats.kills++; chainStats.pts += pts; zrcGain(ZRC.chain, 'chain');
     const oc = centerOf(o); if (bolts.length < 24) bolts.push({ a: [c[0], c[1], c[2]], b: oc, t: 0, dur: 0.28 });
     killEnemy(o, 'chain');
   }
@@ -2376,6 +2419,7 @@ function update(dt) {
   // effects
   for (const f of fx) f.t += dt;
   if (rimFlash) rimFlash.t += dt;
+  if (zrc && zrc.flash > 0) zrc.flash -= dt;
   if (chainRings.length) { for (const r of chainRings) r.t += dt; chainRings = chainRings.filter(r => r.t < r.dur); }
   fx = fx.filter(f => f.t < f.dur);
   for (const m of msgs) m.t += dt;
@@ -3236,6 +3280,16 @@ function drawHUD() {
     const cx = zx - U * 4.6 + i * U * 2.6, cy = ty + U * 3.25, r = U * 0.9;
     ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } ctx.stroke();
   }
+  if (zrc && inGame()) {   // ZAP RECHARGE meter: ZRC.need cyan segments under the zap pips
+    const full = zrc.meter >= ZRC.need, spent = zrc.levelRefills >= ZRC.perLevel, sw = U * 5.2 / ZRC.need, y0 = ty + U * 4.9, x0 = zx - U * 5.9;
+    ctx.lineWidth = Math.max(1, U * 0.55); ctx.lineCap = 'round';
+    for (let i = 0; i < ZRC.need; i++) {
+      const on = i < zrc.meter; ctx.globalAlpha = on ? (full ? 0.65 + 0.35 * Math.sin(T * 9) : 0.95) : 0.22;
+      ctx.strokeStyle = on ? (full && !spent ? '#ffffff' : '#5adfff') : '#5a6a80';
+      ctx.beginPath(); ctx.moveTo(x0 + i * sw + sw * 0.18, y0); ctx.lineTo(x0 + (i + 1) * sw - sw * 0.18, y0); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+  }
   ctx.globalAlpha = 1;
   if (Sound.muted && !touch.on) text('SOUND OFF  M', W - U * 3, H - U * 3.2, U * 1.3, '#888', 'right', 0.8);
   if (invincible) text('INVINCIBLE', zx, ty + U * 6.2, U * 1.3, '#f0f', 'right');
@@ -3277,7 +3331,7 @@ function drawGameScene() {
   drawZapCharge();
   drawShotWarn();
   drawGrabWarn();
-  drawRimFlash();
+  drawRimFlash(); drawZrcRing();
   drawChainRings();
   drawChainSight();
   drawFuseWarn(); drawFuseHopTell();
@@ -3774,6 +3828,7 @@ function touchSync() {
   if (hj !== S.hj) { S.hj = hj; document.body.classList.toggle('hasjump', hj); }
   if (jr !== S.jr) { S.jr = jr; E.jump.classList.toggle('used', !jr); }
   if (zapUses !== S.zap) { S.zap = zapUses; E.zap.classList.toggle('used', zapUses >= 2); }
+  const zf = !!(zrc && zrc.meter >= ZRC.need && zrc.levelRefills < ZRC.perLevel && inGame()); if (zf !== S.zf) { S.zf = zf; E.zap.classList.toggle('zfull', zf); }
   if (Sound.muted !== S.mute) { S.mute = Sound.muted; E.mute.innerHTML = S.mute ? ICON.mute : ICON.snd; E.mute.classList.toggle('off', S.mute); }
   if (paused !== S.pause) { S.pause = paused; E.pause.innerHTML = paused ? ICON.play : ICON.pause; }
 }
@@ -4102,6 +4157,8 @@ window.VORTEX = {
   renderFrames: () => renderN,
   chainSight: () => ({ frames: chainSight.frames, open: chainSight.open, best: chainSight.best, drawn: chainSight.now.length,
     now: state === 'play' && player.alive ? enemies.filter(e => !e.dead && e.type === 'fuseball' && !e.atRim && e.z >= 0.04 && e.spawnT >= 1).map(e => ({ id: e.id, open: fuseOpen(e), victims: chainVictims(e).map(o => o.id) })).filter(x => x.victims.length).map(x => ({ ...x, n: x.victims.length })) : [] }),
+  zapRecharge: () => Object.assign({}, ZRC, zrc ? JSON.parse(JSON.stringify(zrc)) : {}, { zapUses }),
+  zrcGain: (n, why) => { zrcGain(n || 1, why || 'rim'); return zrc.meter; },
   rimShot: () => Object.assign({ pts: RIM.pts, clutchPts: RIM.clutchPts, clutchK: RIM.clutchK, flash: !!rimFlash }, rimStats),
   shotStop: () => Object.assign({ pts: STOP.pts, closePts: STOP.closePts, warnZ: SHOT_WARN_Z }, stopStats),
   jump: () => ({ has: power.jump, air: airborne(), h: jumpH(), cd: jump.cd, n: jump.n, dodged: jump.dodged }),

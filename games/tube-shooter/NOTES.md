@@ -600,3 +600,25 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   the claw's rail, arc drawn + cued once, standing still still dies (0.70 s), stepping away mid-coil survives and cancels
   it, a hop landing off the claw's rails is not delayed. threatpan, fusetell, fusewarn, fuseland, grabwarn, grabimminent,
   zapcharge, pulsefair, fuselock, jump, rimshot, vs and touch pass.
+
+## Day 43 (2026-12-09): ZAP RECHARGE (skill shots win back the Superzapper)
+- Why: weeks of fairness work (pivot / pulse / hop tells) made almost every death answerable; what the game still lacked was
+  a strategic resource loop. The Superzapper was the one resource no skill could earn back, so once both zaps were spent a
+  rim grab was simply fatal (captures were the #2 bot killer today, 14 of 50 on the base build), and the skill shots the
+  game already pays points for (RIM SHOT, CLUTCH RIM SHOT, SHORT-CIRCUIT, FUSE CHAIN victims) changed nothing tactically.
+- What: each of those charges a ZAP RECHARGE meter (`ZRC`: rim 1, clutch 2, short-circuit 1, each chain victim 1; full at
+  4). A full meter gives back the SMALL zap, at most once per level, the moment both zaps are spent: at once if it is already
+  full ('RECHARGE READY' is banked), or as soon as you fill it. The big tube-clearing zap is never refunded. The meter carries
+  over between levels and lives and resets on a new game. Break-free counts as spending a zap, so a full meter can buy a
+  second break-free in a level. Superzapper, AI DROID and plain mid-tube kills do not charge it.
+- Feel: 4 cyan segments under the ZAP pips (pulse white when full), a rising charge sweep + 3-note ping (`zaprecharge`) with a
+  pad/phone rumble, a cyan ring racing down the rim, 'ZAPPER RECHARGED!' + announcer, MoodSticker 'big', a one-time tip
+  'SKILL SHOTS RECHARGE YOUR ZAPPER', a RUN REPORT line 'ZAPS RECHARGED N'. The touch ZAP button glows while the meter is full.
+- Hooks: `VORTEX.zapRecharge()` -> {need, perLevel, meter, refills, levelRefills, banked, gains:{rim, clutch, short, chain}, zapUses};
+  `VORTEX.zrcGain(n, why)` (test helper).
+- Bot (8 games from L1, same seeds/flags; the bot never aims for rim shots): refills 6 in 8 games (0-2 per game), so it is
+  rare, not a free life. Deaths 50 -> 45 (captures 14 -> 8, fuse 19 -> 27; usual noise is about +/-6), break-frees used 8.
+- Test: tests/vortex-zaprecharge.test.js (desktop 1280x800 keyboard / mouse / gamepad A + Enter / right-click zap; iPhone 14
+  portrait + landscape touch FIRE + ZAP button): meter fills per real rim shot, banks and shows RECHARGE READY + tip, big zap
+  never refunded, small zap refunded once, clutch = 2, no second refill in a level, carries into the next level, break-free
+  then recharge, mid-tube / superzapper kills don't charge, run report line, touch button glow, no console errors.
