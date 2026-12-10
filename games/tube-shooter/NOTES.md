@@ -622,3 +622,20 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   portrait + landscape touch FIRE + ZAP button): meter fills per real rim shot, banks and shows RECHARGE READY + tip, big zap
   never refunded, small zap refunded once, clutch = 2, no second refill in a level, carries into the next level, break-free
   then recharge, mid-tube / superzapper kills don't charge, run report line, touch button glow, no console errors.
+
+## Day 44 (2026-12-10): THREAT-REACTIVE MUSIC
+- Why: the level soundtrack played the same whether the tube was empty or two flippers sat beside the claw with a shot
+  closing in. Tempest 2000's music is part of the tension. VORTEX already has many single-threat cues (chirps, streaks,
+  rumble), but nothing told you how much danger was on the rim overall.
+- What: `musicHeat()` (read-only, never changes play) scores the danger 0..1 each frame: a rim enemy within 2 lanes of the
+  claw 0.34 (farther 0.16), an enemy in the last 30 % of the tube 0.22 if within 1 lane (else 0.08), fading with distance,
+  an enemy shot inside SHOT_WARN_Z in the claw's lane 0.18, last life 0.1. `Music.heat` follows it with a fast attack
+  (0.18 s) and a slow release (1.1 s). Heat opens the music low-pass from 7 kHz (calm, same sound as before) to 13 kHz,
+  fades in a DRIVE layer above 0.25 (16th-note muted saw bass on the chord root + off-beat hats) and, above 0.65, a DANGER
+  stab on each bar (detuned tritone square chord + filtered noise). Off the play state (warp, dying, pause) the heat is 0.
+  Input does not matter (keyboard, mouse, touch and gamepad all play the same game), and M still mutes the music.
+- Hooks: `VORTEX.music(dt?)` -> {heat, raw, peak, target, cut, drive, stabs, timer, cur}; passing dt steps the smoothing.
+- Test: tests/vortex-threatmusic.test.js (desktop with keyboard and with mouse audio unlock, iPhone 14 portrait and
+  landscape with touch unlock): calm at 7 kHz with an empty tube, near > far rim threat, 2 rim enemies + a shot = danger,
+  fast swell, filter opens in the live loop, drive notes + danger stab scheduled, enemies untouched, slow release, calm
+  again, no console errors.

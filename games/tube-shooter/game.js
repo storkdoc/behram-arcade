@@ -517,7 +517,7 @@ const Music = {
     const ac = Sound.ac; if (!ac) return false;
     if (!this.bus) {
       this.bus = ac.createGain(); this.bus.gain.value = 0;
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000; this.lp = lp;
       this.bus.connect(lp); lp.connect(Sound.out);
       // echo send for the arpeggio
       this.dly = ac.createDelay(1); this.fb = ac.createGain(); this.fb.gain.value = 0.32; this.send = ac.createGain(); this.send.gain.value = 0.5;
@@ -544,8 +544,21 @@ const Music = {
     if (!this.timer) { this.track = t; this.step = 0; this.nextT = Sound.ac.currentTime + 0.08; this.timer = setInterval(() => this.tick(), 25); }
     else this.pending = t;
   },
+  // Day 44 (2026-12-10): THREAT-REACTIVE MUSIC. heat (0..1, from musicHeat(): enemies on/near the rim close to the
+  // claw, an enemy shot closing in its lane, last life) opens the music filter (7 kHz calm -> 13 kHz) and fades in a
+  // DRIVE layer (16th-note muted saw bass, off-beat hats) and, above 0.65, a DANGER stab on each bar. Calm play
+  // sounds exactly as before. Smoothed: fast attack (0.18 s), slow release (1.1 s), so it swells with the threat and
+  // settles after you clear it.
+  heat: 0, heatRaw: 0, heatPeak: 0, driveNotes: 0, stabs: 0,
+  updateHeat(dt) {
+    const raw = musicHeat(); this.heatRaw = raw;
+    const tau = raw > this.heat ? 0.18 : 1.1; this.heat += (raw - this.heat) * (1 - Math.exp(-dt / tau));
+    if (this.heat < 0.002) this.heat = 0; if (this.heat > this.heatPeak) this.heatPeak = this.heat;
+    if (this.lp && Sound.ac) this.lp.frequency.setTargetAtTime(7000 + 6000 * this.heat, Sound.ac.currentTime, 0.08);
+  },
   // called every frame: decide target loudness from game state
   update(dt) {
+    this.updateHeat(dt);
     let want = 0;
     if (!paused) { if (state === 'zoom' || state === 'play') want = 1; else if (state === 'dying') want = 0.3; else if (state === 'warp') want = 0; }
     if (want > 0 && !this.timer && Sound.ac && this.level) this.play(this.level);
@@ -600,8 +613,34 @@ const Music = {
     else if (d === 'h') this.hit(t, 0.03, 0.045, 'highpass', 8000, 0.7);
     else if (d === 'o') this.hit(t, 0.16, 0.04, 'highpass', 7000, 0.7);
     if (s % 4 === 2 && d === '.') this.hit(t, 0.025, 0.022, 'highpass', 9000, 0.7);
+    // threat layers (see updateHeat)
+    const hv = this.heat;
+    if (hv > 0.25) {
+      const k = Math.min(1, (hv - 0.25) / 0.5);
+      this.voice('sawtooth', this.hz(chordRoot - 12), t, S * 0.55, 0.11 * k, { cut: 900 + 1400 * k, cutEnd: 160, q: 8 }); this.driveNotes++;
+      if (s % 2 === 1) this.hit(t, 0.022, 0.035 * k, 'highpass', 10000, 0.8);
+    }
+    if (hv > 0.65 && s === 0) {
+      const k = Math.min(1, (hv - 0.65) / 0.3);
+      for (const iv of [0, 6, 12]) for (const dt of [-14, 14]) this.voice('square', this.hz(chordRoot + 12 + iv), t, S * 3, 0.03 * k, { cut: 2600, cutEnd: 500, q: 4, det: dt });
+      this.hit(t, S * 4, 0.05 * k, 'bandpass', 3200, 1.5); this.stabs++;
+    }
   },
 };
+/* heat for the threat-reactive music: 0 calm .. 1 the claw is in real danger. Read-only, never changes play. */
+function musicHeat() {
+  if (state !== 'play' || !player.alive) return 0;
+  let h = 0; const pl = player.lane;
+  for (const e of enemies) {
+    if (e.spawnT < 0.5) continue;
+    const d = Math.abs(laneDiff(pl, e.lane));
+    if (e.atRim || e.z <= 0) h += d <= 2 ? 0.34 : 0.16;
+    else if (e.z < 0.3) h += (d <= 1 ? 0.22 : 0.08) * (1 - e.z / 0.3);
+  }
+  for (const sh of eshots) if (sh.lane === pl && sh.z < SHOT_WARN_Z) h += 0.18;
+  if (lives <= 1) h += 0.1;
+  return Math.min(1, h);
+}
 
 /* ============================== input ============================== */
 const keys = {};
@@ -4231,6 +4270,7 @@ window.VORTEX = {
   voice: () => ({ on: Voice.on, ok: Voice.ok, name: Voice.v ? Voice.v.name : null, said: Voice.said, dropped: Voice.dropped, log: Voice.log.slice(), speaking: !!Voice.cur }),
   voiceToggle: () => voiceToggle(),
   gotoLevel(L) { startLevel = L; bonusPending = 0; beginLevel(L); touchSync(); },
+  music(dt) { if (dt) Music.updateHeat(dt); return { heat: Music.heat, raw: Music.heatRaw, peak: Music.heatPeak, target: musicHeat(), cut: Music.lp ? Music.lp.frequency.value : null, drive: Music.driveNotes, stabs: Music.stabs, timer: !!Music.timer, cur: Music.cur }; },
   // ONLINE VS
   duel: () => duel ? { role: duel.role, ui: duel.ui, rival: Object.assign({}, duel.rival), rivalOver: duel.rivalOver, rivalLeft: duel.rivalLeft, over: duel.over, idx: duel.idx,
     pend: duel.pend.map(p => ({ n: p.n, t: p.t })), earned: duel.earned, sent: duel.sent, recv: duel.recv, countered: duel.countered, landed: duel.landed, why: Object.assign({}, duel.why),
