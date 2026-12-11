@@ -137,3 +137,14 @@ Commander / WAR-pinned Pilot combat values unchanged.
   100 / 70 / 63 / 60 %.
 - war.test.js: bots are seeded, and a new check asserts the ladder (sharp beats NOVICE at least as often as it beats the
   PILOT CPU, and beats PILOT at least half the time). Default N=6 and N=12 pass.
+
+## 2026-12-10: hints name the control of the device in use
+- Why: on iPhone the starbase approach hint read "APPROACH THE STARBASE · ENTER = AUTO-APPROACH" (a keyboard key on a
+  phone), the WAR objective said "ENTER TO AUTO-APPROACH" on touch too, and gamepad players saw keyboard keys everywhere.
+- What (js/main.js, js/hud.js): `lastDev` follows the last input (key, touch on touch devices, or any gamepad button /
+  stick push). `ctlName('approach' | 'chart' | 'thr0')` gives ENTER / G / KEY 0 (keyboard), DOCK / CHART / none (touch:
+  "TAP DOCK = AUTO-APPROACH") or RB / Y / LT (gamepad, which match the pad mapping in pollPad). The objective line, the
+  approach / dock hint and the galactic chart footer (pad: "D-PAD MOVES THE CURSOR · RB HYPERWARP · Y BACK TO THE VIEW")
+  use it. Controls themselves are unchanged. Hooks: `SR.lastDev`, `SR.ctlName(k)`.
+- Test: tests/hints.test.mjs (Chromium desktop keyboard -> gamepad -> keyboard; iPhone portrait + landscape touch -> pad
+  -> touch).

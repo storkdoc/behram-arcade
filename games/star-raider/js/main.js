@@ -210,9 +210,16 @@ canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || a
 
 /* ---------------- gamepad ---------------- */
 const gpPrev = {};
+/* Dec 10 2026: hints name the control of the device in use (last input wins): keyboard key, touch button or gamepad button. */
+let lastDev = touchDev ? 'touch' : 'key';
+addEventListener('keydown', () => { lastDev = 'key'; }, true);
+addEventListener('touchstart', () => { if (touchDev) lastDev = 'touch'; }, { capture: true, passive: true });
+const CTL = { approach: { key: 'ENTER', touch: 'DOCK', pad: 'RB' }, chart: { key: 'G', touch: 'CHART', pad: 'Y' }, thr0: { key: 'KEY 0', touch: '', pad: 'LT' } };
+const ctlName = k => CTL[k][lastDev] || CTL[k].key;
 function pollPad() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null; for (const p of pads) if (p && p.connected) { gp = p; break; }
   if (!gp) return null;
+  if (gp.buttons.some(b => b && b.pressed) || gp.axes.some(a => Math.abs(a || 0) > 0.4)) lastDev = 'pad';
   const B = i => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = i => { const v = B(i), was = gpPrev[i]; gpPrev[i] = v; return v && !was; };
   const ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) < 0.14 ? 0 : v; };
   if (app.screen === 'play') {
@@ -671,7 +678,7 @@ function present(dtR, t) {
   const buddyCell = war ? null : sess.role === 'guest' ? (sess.gal && sess.gal.bud) : (sess.G.players[1] && sess.G.players[1].alive ? [sess.G.players[1].sx, sess.G.players[1].sy] : null);
   hud.draw({ me: p, view: p.view, msgs: sess.msgs, dt: dtR, t, R, G, touch: touchDev, thrustDir: sess.thrustDir || 0, ships: hostile, shots: sess.shots, consoleTop: R.consoleTop(), base: sess.base && !noCk, drift: G.C.drift,
     gal: sess.gal || { fleets: [], bases: [] }, siegeMax: sess.gal ? sess.gal.siegeMax : G.C.siege, cursor: sess.cursor, war: v, sel: sess.selF,
-    buddyCell, buddyIdx: 1 - p.idx, obj: objective(p, hostile, v) });
+    buddyCell, buddyIdx: 1 - p.idx, obj: objective(p, hostile, v), ctl: { approach: ctlName('approach'), thr0: ctlName('thr0'), dev: lastDev } });
   setText('link', app.online && Net.st.status === 'connected' ? (Net.st.ping != null ? 'LINK ' + Net.st.ping + ' MS' : 'LINK …') : '');
   const showWb = app.online === 'host' && !app.guestOn && !war, wb = $('waitban');
   if (wb.classList.contains('hidden') === showWb) wb.classList.toggle('hidden', !showWb);
@@ -691,15 +698,15 @@ function objective(p, hostile, v) {
     if (hostile.some(s => s.kind === 'rival')) return 'ENEMY FLAGSHIP IN SECTOR · DOGFIGHT!';
     if (n) return `ENGAGE · ${n} ENEMY SHIP${n > 1 ? 'S' : ''} · YOUR PRESENCE BOOSTS YOUR SQUADRONS`;
     if (sess.base && !sess.ownBase) { const b = v && v.bases.find(b => !b.own && b.x === p.sx && b.y === p.sy); return 'TORPEDO THE ENEMY STARBASE' + (b && b.hp >= 0 ? ' · ' + b.hp + '%' : ''); }
-    if (sess.base && p.energy < p.emax * 0.6) return 'YOUR STARBASE · ENTER TO AUTO-APPROACH AND REFUEL';
-    return (touchDev ? 'CHART' : 'G') + ' FOR THE WAR CHART · ORDER SQUADRONS · WARP TO THE FIGHT';
+    if (sess.base && p.energy < p.emax * 0.6) return 'YOUR STARBASE · ' + ctlName('approach') + ' TO AUTO-APPROACH AND REFUEL';
+    return ctlName('chart') + ' FOR THE WAR CHART · ORDER SQUADRONS · WARP TO THE FIGHT';
   }
   if (n) return `CLEAR THE SECTOR · ${n} VRELL SHIP${n > 1 ? 'S' : ''}`;
   const gal = sess.gal, sieged = gal && gal.bases.find(b => b.alive && b.siege > 0);
   if (sieged) return `STARBASE ${sieged.x},${sieged.y} UNDER SIEGE · WARP TO IT`;
-  if (sess.base && p.energy < p.emax * 0.6) return 'STARBASE · ' + (touchDev ? 'DOCK' : 'ENTER') + ' TO AUTO-APPROACH AND REFUEL';
+  if (sess.base && p.energy < p.emax * 0.6) return 'STARBASE · ' + ctlName('approach') + ' TO AUTO-APPROACH AND REFUEL';
   if (p.energy < 2500) return 'LOW ENERGY · FIND A STARBASE';
-  return 'SECTOR CLEAR · ' + (touchDev ? 'CHART' : 'G') + ' FOR THE GALACTIC CHART';
+  return 'SECTOR CLEAR · ' + ctlName('chart') + ' FOR THE GALACTIC CHART';
 }
 
 /* ==========================================================================
@@ -843,7 +850,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && app.screen =
    ========================================================================== */
 setSound(app.muted); setVoice(); setKeys(app.keys); syncSetup(); relayout();
 $('lprog').style.width = '60%';
-window.SR = { booted: true, app, R, S, hud, Net, VO, get sess() { return sess; }, get demo() { return demo; }, startLocal, finish, warAction, chartTap, act, cycleSquad, orderSel, toggleView, warpNow, smart, onNet, quitToTitle, say, show };
+window.SR = { booted: true, app, get lastDev() { return lastDev; }, ctlName, R, S, hud, Net, VO, get sess() { return sess; }, get demo() { return demo; }, startLocal, finish, warAction, chartTap, act, cycleSquad, orderSel, toggleView, warpNow, smart, onNet, quitToTitle, say, show };
 requestAnimationFrame(() => {
   try { startDemo(); R.frame(1 / 60, { me: demo.p, ships: [], shots: [], noCockpit: true }); }
   catch (e) { console.error(e); if (window.SRFatal) window.SRFatal('graphics: ' + (e && e.message || e)); return; }

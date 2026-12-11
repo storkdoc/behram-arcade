@@ -175,7 +175,7 @@ export class Hud {
       if (D.phase === 'drone') { const k = clamp(D.t / 5.5, 0, 1), bw = u * 18; c.fillStyle = 'rgba(125,255,154,0.2)'; c.fillRect(this.W / 2 - bw / 2, y + u, bw, u * 0.6); c.fillStyle = COL.good; c.fillRect(this.W / 2 - bw / 2, y + u, bw * k, u * 0.6); }
       return;
     }
-    if (d < 400) { const al = me.canDock; this.text(al ? 'ALIGNED · THROTTLE 0 TO DOCK' + (st.touch ? '' : ' (KEY 0)') : d < 95 ? 'CENTER THE STARBASE TO DOCK' : 'APPROACH THE STARBASE · ENTER = AUTO-APPROACH', this.W / 2, y, u * 1.05, al ? COL.good : COL.base, 'center', 6); }
+    if (d < 400) { const al = me.canDock; const ct = st.ctl || { approach: st.touch ? 'DOCK' : 'ENTER', thr0: st.touch ? '' : 'KEY 0' }; this.text(al ? 'ALIGNED · THROTTLE 0 TO DOCK' + (ct.thr0 ? ' (' + ct.thr0 + ')' : '') : d < 95 ? 'CENTER THE STARBASE TO DOCK' : 'APPROACH THE STARBASE · ' + (ct.approach === 'DOCK' ? 'TAP DOCK' : ct.approach) + ' = AUTO-APPROACH', this.W / 2, y, u * 1.05, al ? COL.good : COL.base, 'center', 6); }
   }
   /* ---------- hyperwarp ---------- */
   warp(st) {
@@ -254,10 +254,10 @@ export class Hud {
       const iy = r.y + r.gh + u * 1.9;
       this.text(`TARGET ${cu[0]},${cu[1]} · ${what}`, W / 2, iy, u * 1.05, f ? COL.enemy : b ? COL.base : COL.hud, 'center', 4);
       const can = !(cu[0] === me.sx && cu[1] === me.sy), enough = me.energy > wc.e + 50, eng = me.dmg.E < 2;
-      this.text(can ? `DISTANCE ${wc.d.toFixed(1)} · WARP ENERGY ${wc.e}${!enough ? ' · NOT ENOUGH ENERGY' : !eng ? ' · ENGINES DESTROYED' : st.touch ? ' · TAP WARP' : ' · H OR ENTER TO HYPERWARP'}` : 'PICK A SECTOR TO HYPERWARP TO', W / 2, iy + u * 1.6, u * 0.95, can && enough && eng ? COL.warn : COL.dim, 'center');
+      this.text(can ? `DISTANCE ${wc.d.toFixed(1)} · WARP ENERGY ${wc.e}${!enough ? ' · NOT ENOUGH ENERGY' : !eng ? ' · ENGINES DESTROYED' : st.ctl && st.ctl.dev === 'pad' ? ' · RB TO HYPERWARP' : st.touch ? ' · TAP WARP' : ' · H OR ENTER TO HYPERWARP'}` : 'PICK A SECTOR TO HYPERWARP TO', W / 2, iy + u * 1.6, u * 0.95, can && enough && eng ? COL.warn : COL.dim, 'center');
     }
     if (me.dmg.R >= 1) this.text(me.dmg.R >= 2 ? 'SUBSPACE RADIO DESTROYED · CHART FROZEN' : 'RADIO DAMAGED · CHART UPDATES DELAYED', W / 2, r.y - u * 0.6, u * 0.9, me.dmg.R >= 2 ? COL.bad : COL.warn, 'center');
-    if (!st.touch) this.text('ARROWS MOVE THE CURSOR · CLICK A SECTOR · H HYPERWARP · F BACK TO THE VIEW', W / 2, H - this.I.b - u * 1.2, u * 0.85, COL.dim, 'center');
+    if (!st.touch || (st.ctl && st.ctl.dev === 'pad')) this.text(st.ctl && st.ctl.dev === 'pad' ? 'D-PAD MOVES THE CURSOR · RB HYPERWARP · Y BACK TO THE VIEW' : 'ARROWS MOVE THE CURSOR · CLICK A SECTOR · H HYPERWARP · F BACK TO THE VIEW', W / 2, H - this.I.b - u * 1.2, u * 0.85, COL.dim, 'center');
     // legend
     const lx = r.x, ly = r.y + r.gh + u * 4.8;
     if (!this.port || !st.touch) this.text('◆ STARBASE   ▲ DARTERS   ▲ LANCER FLEET   ⬢ HIVE FLEET   H HUNTER   ○ YOU', W / 2, ly, u * 0.8, COL.dim, 'center');
