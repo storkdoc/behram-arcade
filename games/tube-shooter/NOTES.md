@@ -639,3 +639,24 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   landscape with touch unlock): calm at 7 kHz with an empty tube, near > far rim threat, 2 rim enemies + a shot = danger,
   fast swell, filter opens in the live loop, drive notes + danger stab scheduled, enemies untouched, slow release, calm
   again, no console errors.
+
+## Day 45-46 (2026-12-11, shipped 2026-12-12): FUSE NOTCH (no more overshooting into a rim fuseball)
+- Why: Dec 10 same-seed bot: fuseballs were the #1 killer (24 of 51 deaths) and 13 of those were the claw WALKING INTO a
+  fuseball already on the rim (chase 'walkin' 9 + 4 arrivals where the claw stepped onto the landing rail with 0 s of its
+  own tell). A rim fuseball kills on both lanes beside its rail, so stepping into one is never a play, only an overshoot
+  (spinner / knob / mouse swing, a held key, a dodge in the wrong direction).
+- What: `fuseNotchMove()` (in `handleMove`, after the mine-wall constraint) is a soft detent on the rim: the claw stops at
+  the rail in front of a lane that shares a rail with a live rim fuseball (settled or landing; not mid-hop), with a dull
+  wooden 'notch' tock (panned toward the fuseball), a short rumble/vibrate ('notch' haptic) and a red X + rail flash on the
+  fuseball's rail. Keep pushing that way for FUSE_NOTCH = 0.22 s (key/d-pad held, stick held, mouse/finger still moving)
+  and it lets you through, so nothing is a wall and a deliberate move still kills. Never held: leaving a lethal lane (always
+  free), an airborne claw (JUMP over), anything outside play. Mine walls unchanged. `?notch=0` turns it off (A/B).
+  Works the same for keyboard, mouse, touch drag/knob and gamepad because it acts on the shared aim -> pos path.
+- Hooks: `VORTEX.fuseNotch()` -> {on, hold, holds, through, t, flash, rail}; `VORTEX.aimTo(c)` (the mouse/touch aim path).
+- Bot A/B (8 games from L1, same seeds, PD/BF/WS/CH/LD, `?notch=0` vs on): walk-in fuse deaths 10+4 -> 2+1, fuse deaths
+  26 -> 22, but total deaths 53 -> 53 (shots 15 -> 17, sandwiched arrivals 1 -> 9: the bot's random +/-2 dodge now stops
+  in front of the other fuseball instead of walking into it). Max level 13-17 -> 12-18, score avg 113k -> 113k. Not easier
+  by the numbers; it removes the overshoot death, which a human on a spinner/knob suffers more than the bot.
+- Test: tests/vortex-fusenotch.test.js (desktop real keyboard, iPhone 14 portrait + landscape, desktop `?notch=0`): taps
+  stop at the rail and live, a 0.22 s hold goes through and dies, an aim flick stops and stays, a moving pointer goes
+  through, escaping is never held, JUMP is never held, ?notch=0 walks in as before, no console errors.

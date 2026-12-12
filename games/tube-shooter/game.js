@@ -257,7 +257,7 @@ function shape(E0, E1, z, pts, close = true, su = 1) {
    Only the device you are playing with buzzes (last input wins). H toggles haptics (stored); independent of mute. */
 const HAPTIC = {   // name: [ms, strong, weak]
   die: [460, 1, 0.8], capture: [380, 0.75, 0.5], zap: [720, 0.9, 1], zap2: [260, 0.5, 0.65], zkill: [40, 0.15, 0.45],
-  hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
+  hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], notch: [55, 0.55, 0.2], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
   mineboom: [200, 0.6, 0.6], sparkboom: [260, 0.75, 0.6], shotwarn: [90, 0.3, 0.7], pack: [160, 0.3, 0.8], newenemy: [120, 0.2, 0.5], pup: [180, 0.3, 0.8],
   jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], zaprecharge: [240, 0.35, 0.8], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], vswarn: [160, 0.5, 0.5], vsland: [260, 0.8, 0.5], vssend: [60, 0.1, 0.5], vscounter: [90, 0.2, 0.7], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
 };
@@ -440,6 +440,7 @@ const Sound = {
       case 'arm': this.tone('square', 1800, 1800, 0.05, 0.05); this.tone('square', 1800, 1800, 0.05, 0.05, 0.11); break;
       case 'fizz': this.noise(0.32, 0.12, 2500, 9000, 2, 'highpass'); break;
       case 'bump': this.tone('triangle', 140, 60, 0.09, 0.14); break;
+      case 'notch': this.tone('square', 300, 180, 0.045, 0.07); this.tone('sine', 110, 70, 0.11, 0.12); this.noise(0.04, 0.05, 1800, 600, 2); break;   // FUSE NOTCH: dull wooden 'tock' of a spinner detent
       case 'shotwarn': this.tone('square', 980, 620, 0.07, 0.06); this.tone('square', 980, 620, 0.07, 0.05, 0.085); break;   // incoming shot in your lane
       case 'grabwarn': this.tone('sawtooth', 190, 300, 0.09, 0.055); this.tone('sawtooth', 240, 380, 0.09, 0.05, 0.1); this.tone('sine', 95, 95, 0.2, 0.05); break;   // a rim grabber next to the claw (low 'wup-wup', unlike the high shot beep)
       case 'grabimminent': this.tone('square', 220, 90, 0.22, 0.12); this.tone('sawtooth', 340, 160, 0.18, 0.08, 0.04); this.tone('sine', 70, 55, 0.28, 0.07); break;   // same-lane grab countdown past 40%: sharper 'bwaah' than grabwarn
@@ -1358,6 +1359,41 @@ function constrainMove(a, b, quiet) {
   return b;
 }
 function bumpWall(l) { if (T - bumpT > 0.35) { bumpT = T; Sound.play('bump'); const m = mineAt(l); if (m) m.bump = 0.25; } }
+/* FUSE NOTCH (2026-12-11). Bot eval Dec 10: fuseballs were the #1 killer (24 of 51 deaths) and 13 of those 24 were the
+   claw WALKING INTO a fuseball already sitting (or just landed) on the rim: chase 'walkin' 9 + 4 arrivals where the claw
+   stepped onto the landing rail. A rim fuseball has no safe side, so stepping into a lane that shares its rail is never
+   a play, just an overshoot (spinner/knob/mouse swing or a held key). Now the rim has a soft detent in front of such a
+   lane: the claw stops at the rail with a dull 'tock' + rumble and the fuseball's rail flashes red. Keep pushing for
+   FUSE_NOTCH s (key held, stick held, mouse/finger still moving that way) and it goes through, so nothing is a wall.
+   Leaving a lethal lane is never held, airborne (JUMP) is never held, mine walls unchanged. ?notch=0 turns it off. */
+const FUSE_NOTCH = 0.22, FUSE_NOTCH_ON = params.get('notch') !== '0';
+const fuseNotch = { holds: 0, through: 0, t: 0, last: -9, flash: 0, rail: -1 };
+function liveRimFuseOn(l) {   // a settled or landing rim fuseball on either rail of lane l
+  const r0 = web.closed ? wrapRail(l) : l, r1 = web.closed ? wrapRail(l + 1) : l + 1;
+  for (const e of enemies) if (!e.dead && e.type === 'fuseball' && e.spawnT >= 1 && e.atRim && !e.jumping && (e.rail === r0 || e.rail === r1)) return e;
+  return null;
+}
+function fuseNotchMove(a, b, dt) {
+  if (!FUSE_NOTCH_ON || state !== 'play' || !player.alive || airborne()) return b;
+  const dir = sgn(b - a); if (!dir) return b;
+  if (liveRimFuseOn(laneOfPos(a))) return b;   // escaping a lethal lane is always free
+  let l = Math.floor(a);
+  for (let k = 0; k < 64; k++) {
+    const rl = dir > 0 ? l + 1 : l;
+    if (dir > 0 ? b < rl : b >= rl) return b;
+    const next = dir > 0 ? l + 1 : l - 1;
+    if (!web.closed && (next < 0 || next >= web.n)) return b;
+    const e = liveRimFuseOn(laneOfPos(next));
+    if (e) {
+      if (gameClock - fuseNotch.last > 0.1) { fuseNotch.t = 0; fuseNotch.holds++; Sound.playAt('notch', threatPan(e.rail)); }
+      fuseNotch.t += dt; fuseNotch.last = gameClock; fuseNotch.flash = 0.3; fuseNotch.rail = e.rail;
+      if (fuseNotch.t >= FUSE_NOTCH) { fuseNotch.through++; fuseNotch.t = -1e9; return b; }   // pushed through on purpose
+      return dir > 0 ? rl - 0.03 : rl + 0.03;
+    }
+    l = next;
+  }
+  return b;
+}
 function aimAdd(d) { if (d) player.aim = constrainMove(player.aim, player.aim + d); }
 function aimTo(c) {   // absolute rim coordinate (mouse): nearest equivalent to the current aim on closed webs
   if (web.closed) c += Math.round((player.aim - c) / web.n) * web.n;
@@ -1398,7 +1434,7 @@ function handleMove(dt) {
   const k = 1 - Math.exp(-dt / MOVE.tau);
   let np = player.pos + (player.aim - player.pos) * k;
   if (Math.abs(player.aim - np) < 1e-4) np = player.aim;
-  const cp = constrainMove(player.pos, np, true);
+  const cp = fuseNotchMove(player.pos, constrainMove(player.pos, np, true), dt);
   if (cp !== np) player.aim = cp;
   player.pos = cp;
   if (web.closed && Math.abs(player.pos) > web.n * 4) { const s = Math.round(player.pos / web.n) * web.n; player.pos -= s; player.aim -= s; }
@@ -1527,6 +1563,7 @@ function updFxParts(dt) {
   }
   if (bolts.length) { for (const b of bolts) b.t += dt; bolts = bolts.filter(b => b.t < b.dur); }
   for (const m of mines) if (m.bump > 0) m.bump -= dt;
+  if (fuseNotch.flash > 0) fuseNotch.flash -= dt;
 }
 
 /* ============================== enemies ============================== */
@@ -2694,7 +2731,17 @@ function fuseWarnUpdate(dt) {
     else if (!e.fwarned) { e.fwarned = true; if (fuseWarnCd <= 0) { fuseWarnCd = 0.4; fuseWarnCues++; Sound.playAt('fusewarn', threatPan(e.jumping ? fuseJumpLane(e) + 0.5 : e.rail)); } }
   }
 }
+function drawFuseNotch() {
+  if (fuseNotch.flash <= 0 || state !== 'play') return;
+  const k = fuseNotch.flash / 0.3, rp = railF(fuseNotch.rail), c = proj(rp[0], rp[1], 0), sc = scaleAt(0); if (!c || !sc) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  ctx.globalAlpha = 0.35 + 0.65 * k; ctx.strokeStyle = '#ff3b3b'; ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 14 * DPR; ctx.lineWidth = LW(2.4);
+  ctx.beginPath(); seg3(rp[0], rp[1], 0, rp[0], rp[1], LL * 0.12); ctx.stroke();
+  const r = Math.max(5 * DPR, sc * 0.045) * (1.15 - 0.15 * k); ctx.beginPath(); ctx.moveTo(c[0] - r, c[1] - r); ctx.lineTo(c[0] + r, c[1] + r); ctx.moveTo(c[0] + r, c[1] - r); ctx.lineTo(c[0] - r, c[1] + r); ctx.stroke();
+  ctx.restore();
+}
 function drawFuseWarn() {
+  drawFuseNotch();
   const th = fuseThreats(); if (!th.length) return;
   fuseWarnFrames++;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -4243,6 +4290,8 @@ window.VORTEX = {
   deathTips: () => Object.assign({}, deathTipCount),
   fuseDeaths: () => Object.assign({}, fuseDeaths),
   fuseFair: () => Object.assign({ minTell: FUSE_MIN_TELL }, fuseFair),
+  fuseNotch: () => Object.assign({ on: FUSE_NOTCH_ON, hold: FUSE_NOTCH }, fuseNotch),
+  aimTo: c => aimTo(c),   // the mouse / touch absolute-aim path (tests)
   fuseArrive: () => fuseArrive.slice(), panLog: () => Sound.panLog.slice(), threatPan: f => threatPan(f), panOn: v => { if (v != null) { Sound.panOn = !!v; store.set('pan3d', Sound.panOn); } return Sound.panOn; }, audioReady: () => !!(Sound.ac && Sound.ac.createStereoPanner), fuseChase: () => Object.assign({}, fuseChase),
   fuseHop: () => ({ hops: FUSE_HOP.hops, linger: FUSE_HOP.linger, drops: FUSE_HOP.drops, hunts: FUSE_HOP.hunts, told: FUSE_HOP.toldL === level, hunting: fuseHunt() }),
   fuseLock: () => Object.assign({ window: FUSE_OPEN.slice() }, fuseLock),
