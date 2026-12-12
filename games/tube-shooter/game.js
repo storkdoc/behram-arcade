@@ -257,7 +257,7 @@ function shape(E0, E1, z, pts, close = true, su = 1) {
    Only the device you are playing with buzzes (last input wins). H toggles haptics (stored); independent of mute. */
 const HAPTIC = {   // name: [ms, strong, weak]
   die: [460, 1, 0.8], capture: [380, 0.75, 0.5], zap: [720, 0.9, 1], zap2: [260, 0.5, 0.65], zkill: [40, 0.15, 0.45],
-  hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], notch: [55, 0.55, 0.2], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
+  hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], flipbump: [90, 0.6, 0.35], notch: [55, 0.55, 0.2], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
   mineboom: [200, 0.6, 0.6], sparkboom: [260, 0.75, 0.6], shotwarn: [90, 0.3, 0.7], pack: [160, 0.3, 0.8], newenemy: [120, 0.2, 0.5], pup: [180, 0.3, 0.8],
   jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], zaprecharge: [240, 0.35, 0.8], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], vswarn: [160, 0.5, 0.5], vsland: [260, 0.8, 0.5], vssend: [60, 0.1, 0.5], vscounter: [90, 0.2, 0.7], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
 };
@@ -440,6 +440,7 @@ const Sound = {
       case 'arm': this.tone('square', 1800, 1800, 0.05, 0.05); this.tone('square', 1800, 1800, 0.05, 0.05, 0.11); break;
       case 'fizz': this.noise(0.32, 0.12, 2500, 9000, 2, 'highpass'); break;
       case 'bump': this.tone('triangle', 140, 60, 0.09, 0.14); break;
+      case 'flipbump': this.tone('square', 620, 240, 0.06, 0.08); this.tone('triangle', 1900, 1500, 0.09, 0.05); this.tone('sine', 120, 80, 0.14, 0.12); this.noise(0.05, 0.08, 3200, 900, 3); break;   // FLIP CLASH: metallic clank as the claw and a flipping flipper meet on the rail
       case 'notch': this.tone('square', 300, 180, 0.045, 0.07); this.tone('sine', 110, 70, 0.11, 0.12); this.noise(0.04, 0.05, 1800, 600, 2); break;   // FUSE NOTCH: dull wooden 'tock' of a spinner detent
       case 'shotwarn': this.tone('square', 980, 620, 0.07, 0.06); this.tone('square', 980, 620, 0.07, 0.05, 0.085); break;   // incoming shot in your lane
       case 'grabwarn': this.tone('sawtooth', 190, 300, 0.09, 0.055); this.tone('sawtooth', 240, 380, 0.09, 0.05, 0.1); this.tone('sine', 95, 95, 0.2, 0.05); break;   // a rim grabber next to the claw (low 'wup-wup', unlike the high shot beep)
@@ -1805,7 +1806,7 @@ function drawChainSight() {
 function killEnemy(e, byShot) {
   if (e.dead) return;
   const blast = isFuseBlast(e, byShot);
-  e.dead = true; run.kills++;
+  e.dead = true; run.kills++; if (e.clashed) flipClashStats.survived++;
   const c = centerOf(e);
   const shorted = e.type === 'pulsar' && byShot === true && !(zap.active || zap.kill) && player.alive && state === 'play'
     && !e.flipping && e.lane === player.lane && e.z < SHORT.maxZ && pulseAmt > 0;
@@ -1835,7 +1836,7 @@ function killEnemy(e, byShot) {
 function startFlip(e, dir, dur) {
   let t = e.lane + dir;
   if (!web.closed && (t < 0 || t >= web.n)) { dir = -dir; t = e.lane + dir; if (t < 0 || t >= web.n) return false; }
-  e.flipping = true; e.dir = dir; e.ft = 0; e.flipDur = dur; return true;
+  e.flipping = true; e.dir = dir; e.ft = 0; e.flipDur = dur; e.flipAtClaw = player.alive && wrapLane(t) === player.lane; e.clashed = false; return true;
 }
 function splitTanker(e) {
   const z = Math.max(0, e.z), c = e.cargo || 'flipper';
@@ -1885,7 +1886,10 @@ function updFlipper(e, dt) {
     e.ft += dt / e.flipDur;
     // a rim flipper flipping into the claw's lane pivots on the shared rail; if the claw sits on that edge
     // (sub-position facing the incoming flipper) it is grabbed as soon as the flipper swings past vertical
-    if (e.z <= 0 && player.alive && state === 'play' && e.ft >= 0.5 && wrapLane(e.lane + e.dir) === pl && player.sub === -e.dir) { rimGrab(e, 'flip'); return; }
+    if (e.z <= 0 && player.alive && state === 'play' && e.ft >= 0.5 && wrapLane(e.lane + e.dir) === pl && player.sub === -e.dir) {
+      if (e.flipAtClaw || !FLIP_CLASH_ON) { rimGrab(e, 'flip'); return; }
+      if (!e.clashed) flipClash(e);   // the claw moved into the landing lane mid-flip: no blind grab, a rim duel instead
+    }
     if (e.z > 0) e.z = Math.max(0, e.z - (e.type === 'pulsar' ? LP.pulsarSpeed : LP.flipSpeed) * e.spMul * dt * 0.35);
     if (e.ft >= 1) { e.flipping = false; e.lane = wrapLane(e.lane + e.dir); e.ft = 0; e.landT = 0; e.flipEndT = pulseT; if (e.z <= 0) e.pause = LP.rimPause; if (e.z <= 0) Sound.play('flip'); }
     return;
@@ -1933,6 +1937,21 @@ function updFlipper(e, dt) {
    Answers: slide off the facing edge (it lands in your lane and the 0.18 s settle window lets you rim-shoot it), step
    away, JUMP, or ZAP. Flips that are not into the claw's lane, climb speed, grab delay and scoring are unchanged. */
 const RIM_TELL = { wind: 0.24, flip: 0.16, waits: 0, flips: 0 };
+/* FLIP CLASH (2026-12-12). Today's bot (12 games from L1, reacting to the PIVOT TELL: it centres and holds while a flipper
+   winds up next to it): rim flip-grabs were still the #1 killer (43 of 112 deaths), and 42 of 43 happened while the claw
+   was MOVING with NO pivot tell on screen. They were flips that started toward an empty lane (a rim hunter flipping
+   toward a claw 2+ lanes away), and the claw then slid into that landing lane on the facing edge mid-flip, so it was
+   grabbed in 0.05-0.11 s with no tell at all: the PIVOT TELL only covers flips that START into the claw's lane.
+   Now a flip-grab needs the flip to have started into the claw's lane (those always had the wind-up tell). If the claw
+   moves into the landing lane mid-flip, the two clash on the rail: a metallic clank (panned, 'flipbump' rumble), the
+   flipper lands in the claw's lane and the normal settle window (LP.grabDelay) applies, so a RIM SHOT kills it, or you
+   step away. Flips into the claw's lane, settle grabs and everything else are unchanged. ?clash=0 restores the old rule. */
+const FLIP_CLASH_ON = params.get('clash') !== '0';
+const flipClashStats = { clashes: 0, survived: 0 };
+function flipClash(e) {
+  e.clashed = true; flipClashStats.clashes++;
+  Sound.playAt('flipbump', threatPan(e.lane + 0.5)); shake = Math.max(shake, 0.12);
+}
 /* PHASER: climbs like a flipper but blinks 2-3 lanes sideways (biased toward the claw). It vanishes (invulnerable),
    a flickering ghost marks the destination lane, then it re-forms there. On the rim it blinks next to a distant claw. */
 function startPhase(e, t, gone) { e.ph = 'out'; e.phT = 0; e.tgt = t; e.goneDur = gone; e.flipping = false; Sound.play('phaseout'); }
@@ -4291,6 +4310,7 @@ window.VORTEX = {
   fuseDeaths: () => Object.assign({}, fuseDeaths),
   fuseFair: () => Object.assign({ minTell: FUSE_MIN_TELL }, fuseFair),
   fuseNotch: () => Object.assign({ on: FUSE_NOTCH_ON, hold: FUSE_NOTCH }, fuseNotch),
+  flipClash: () => Object.assign({ on: FLIP_CLASH_ON }, flipClashStats),
   aimTo: c => aimTo(c),   // the mouse / touch absolute-aim path (tests)
   fuseArrive: () => fuseArrive.slice(), panLog: () => Sound.panLog.slice(), threatPan: f => threatPan(f), panOn: v => { if (v != null) { Sound.panOn = !!v; store.set('pan3d', Sound.panOn); } return Sound.panOn; }, audioReady: () => !!(Sound.ac && Sound.ac.createStereoPanner), fuseChase: () => Object.assign({}, fuseChase),
   fuseHop: () => ({ hops: FUSE_HOP.hops, linger: FUSE_HOP.linger, drops: FUSE_HOP.drops, hunts: FUSE_HOP.hunts, told: FUSE_HOP.toldL === level, hunting: fuseHunt() }),

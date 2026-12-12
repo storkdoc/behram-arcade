@@ -660,3 +660,24 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
 - Test: tests/vortex-fusenotch.test.js (desktop real keyboard, iPhone 14 portrait + landscape, desktop `?notch=0`): taps
   stop at the rail and live, a 0.22 s hold goes through and dies, an aim flick stops and stays, a moving pointer goes
   through, escaping is never held, JUMP is never held, ?notch=0 walks in as before, no console errors.
+
+## Day 46 (2026-12-12): FLIP CLASH (no blind flip-grab when you slide into a flip)
+- Why: today's eval bot (smart autofire + manual rim shots, dodges rim fuseballs and coiled hops, centres and holds while a
+  PIVOT TELL wind-up is on; 12-16 games from L1, reaches L15-23) still lost ~40-45 % of its lives to rim FLIP-grabs. A
+  flip-grab fires when a rim flipper swings past vertical over the rail the claw sits on. The PIVOT TELL (Day 37) only
+  covers flips that START into the claw's lane; a rim hunter flipping toward an EMPTY lane (the claw 2+ lanes away) gave no
+  tell, and if the claw then slid into that landing lane on the facing edge it was grabbed 0.05-0.11 s later, unanswerable.
+- What: `startFlip` records `flipAtClaw` (was the landing lane the claw's lane when the flip began). A flip-grab now needs
+  `flipAtClaw`; otherwise the claw and the flipper CLASH: `flipClash()` plays a metallic 'flipbump' clank (panned with the
+  stereo radar, 'flipbump' rumble/vibrate) and a small shake, the flipper lands in the claw's lane, and the usual settle
+  window (LP.grabDelay) applies: RIM SHOT it or step away; left alone it still settle-grabs. Told flips into the claw's
+  lane, settle grabs, scoring and everything else are unchanged. `?clash=0` restores the old rule (A/B).
+- Hooks: `VORTEX.flipClash()` -> {on, clashes, survived (clashed flippers you then killed)}.
+- Bot A/B (16 games, same bot, unseeded so noisy): clashes 26 (each one was a blind flip-grab before); flip-grabs 57 -> 46;
+  avg score 157k -> 155k, max level 3-24 -> 11-22, total deaths 149 -> 142 (the bot rarely shoots a clashed flipper:
+  1 of 26, it is still mid-slide). Not easier by the numbers; it removes an untelegraphed death.
+- Test: tests/vortex-flipclash.test.js (desktop keyboard Space + gamepad A rim shot, iPhone 14 portrait/landscape touch
+  FIRE, desktop ?clash=0): clash instead of grab, clank cue, flipper lands in the claw's lane, rim shot kills it, left alone
+  it settle-grabs, a told flip into the claw's lane still flip-grabs, ?clash=0 grabs as before, no console errors.
+- Also tried and rejected today: AUTO RESERVE (smart autofire stops 2 heat short of overheating): settle grabs while
+  overheated 5-6 -> 0, but fuseball deaths rose (fewer open fuseballs shot) and total deaths 103-118 -> 116-133. Not shipped.
