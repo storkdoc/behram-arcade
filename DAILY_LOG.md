@@ -1450,3 +1450,85 @@ wrote this entry right after.
 - VORTEX: look at fuseball `arrive` deaths (16 of 23) with the same-seed bot.
 - Neuro Arena: report 2 seeds per contest so a single seed doesn't drive the read; give saturated contests a harder level.
 - Fix the stale Apex game.test landing-page check; widen Apex mp "both cars racing" timing for loaded boxes.
+
+## 2026-12-13 (day 47): landed 3 days of stranded work, VORTEX LIVING WEB, Clinic Day/SUTURE SELF! answer-length sweep
+
+### Process finding (the biggest one today)
+- origin/main had **no commits since Dec 9** and DAILY_LOG had **no entries since Dec 4**. The Dec 10, 11 and 12 runs
+  committed in their worktrees but never pushed (each was cut off before the push/log step; Dec 12 also left an
+  uncommitted Clinic Day fix). The Dec 12 worktree already held all of it rebased in one line (VORTEX THREAT-REACTIVE
+  MUSIC, Star Raider device-aware hints, Jax game.test wait, VORTEX FUSE NOTCH, VORTEX FLIP CLASH).
+- Re-tested today and fast-forwarded main 0f4e068 -> **5de3f97**: vortex-flipclash, vortex-fusenotch, vortex-threatmusic,
+  Star Raider hints.test ALL PASSED. Lesson applied today: push each change as soon as it is tested, log last.
+- Harness: a stale python server from another worktree still holds :8213 (served old files, so "VORTEX.flipClash is not a
+  function"); serve with an unused port and `--directory`.
+
+### Player feedback (Dec 12 ET)
+- `node tools/read-feedback.mjs --date 2026-12-12`: **0 submissions** (0 incl. tests). Archive: last real records Dec 4
+  (Jax's Adventures FUN), Dec 6 (Chalice FUN), Dec 8 (Apex GP FUN, "super fun!"). No suggestions to act on.
+
+### Evaluation (local, headless Chrome + SwiftShader, load 9-20 while Neuro Arena ran)
+- **Smoke, all 31 cabinets, desktop 1280x800 + iPhone 14 touch (load, click/Enter/Space/arrow or taps):** 62/62 loads,
+  0 page errors, 0 console errors; 5 screenshot timeouts ("waiting for fonts") on the WebGL-heavy pages under load
+  (Potomac, Jax's Adventures x2, Apex GP x2), not game errors.
+- **Congressional OB GYN (Dr. Behram's Office):** office access (instructor PIN by salted SHA-256 hash only, student
+  codes), feud access, core, bank-cues, triage cases, surgery cases (590), hub ALL PASS; copy generic, no faces. New
+  all-games rule check: correct option never strictly the longest in words OR characters (11 items fixed, below).
+  Manual audit of 18 seeded Clinic Day items (seed 1213): 0 errors (universal HCV Ab in pregnancy, trich metronidazole 7 d
+  + partner tx + retest 3 mo, NAAT most sensitive for trich, BPP 6/10 + oligo -> deliver, complete mole 46,XX androgenetic,
+  primary syphilis, CRC screening start, Bartholin abscess, PCOS weight loss, shoulder dystocia McRoberts + suprapubic,
+  hyperemesis hypokalemic hypochloremic alkalosis, OAB behavioral first line, hereditary breast/ovarian referral, GSM
+  vaginal estrogen, stopping cervical screening at 66, chromosomal cause of first-trimester loss, fibrinogen in abruption).
+- **Star Raider:** sim + war pass (NOVICE campaign 100% wins at sk 0.35, PILOT 67%); hints.test pass. page.test needs
+  `SR_URL` (not argv) and did not finish within 400 s at load ~15 (same load-timing pattern as Dec 3-4).
+- **MELTDOWN:** sim, firstcall, page ALL PASSED.
+- **VORTEX (Tempest):** in play the tube was a static wireframe; the Day 44 threat music had no visual, so a muted player
+  (Tesla browser, phone on silent) got none of it -> LIVING WEB. vortex-touch: 1 tap-timing FAIL under load 18-20 (finger
+  held 183-199 ms > the 140 ms repeat threshold); base passed once at the same load, and render cost is unchanged
+  (0.6 ms on vs 0.5-0.8 ms off), so it is the known load flake.
+
+### Changes (all pushed to main, live verified on GitHub Pages)
+1. **5de3f97** (fast-forward of the Dec 10-12 stranded commits, see above).
+2. **8a1b00e Clinic Day / SUTURE SELF!:** correct answer never strictly the longest option (words OR chars): DFM
+   late-decel resuscitation, cord clamping, nuchal cord, bladder adhesions, NRP PPV, time-out antibiotic, pedicle bleed,
+   frozen section, Palmer's point, port-site bleed, abruption DIC, Couvelaire; answer-length.test gains the all-games
+   words+chars check (prepared Dec 12, reviewed for accuracy + re-tested today: answer-length, hub pass).
+3. **aec9278 VORTEX LIVING WEB (mandatory Tempest change):** a faint web cross-section ring leaves the rim on every music
+   beat and sinks down the tube (downbeat brighter, the claw's lane segment lit in the lane colour); rings brighten and
+   run hot red with the threat-music heat. Beat clock = scheduled Web Audio track, bpm clock fallback. Purely visual,
+   `?pulse=0` / reduced motion off. Test vortex-webpulse (desktop key + mouse, iPhone 14 portrait/landscape touch, off
+   switches) ALL PASSED; threatmusic pass.
+- Live: https://storkdoc.github.io/behram-arcade/games/tube-shooter/ serves `drawWebPulse` (live headless page:
+  `VORTEX.webPulse().on === true`, 0 page errors) and dr-behrams-office bank.js serves the new key text.
+
+### Neuro Arena (seed 1213; 10 rounds x K=4 = 40 gens, Lamarck, 30 s, size 2800, ABL=5; all 16 contests)
+| contest | chance | champ duel acc r1->max(r)->r10 | full task end vs prior | probe | beyond | ablate all units (intact) | Dec 12 full (s1212/s2212) |
+|---|---|---|---|---|---|---|---|
+| divisor | 8% | 36->87 (r7)->75%, lv 2 | 65% vs 66% | 28% | -0.01 | 63% (67%) | 53% / 45% |
+| simon | 25% | 44->79 (r6)->79% | 32% vs 26% | 43% | +0.06 | 42% (32%) | 31% / 32% |
+| sub | 10% | 58->92 (r4)->90%, lv 1 | 24% vs 18% | 18% | +0.05 | 25% (15%) | 15% / 27% |
+| add | 5% | 33->100 (r4)->91%, lv 1 | 14% vs 10% | 5% | +0.04 | 17% (16%) | 6% / 7% |
+| text | 8% | 32->42 (r4)->34% | 19% vs 25% (lex new/fam 29/38%) | 2% | -0.06 | 3% (17%) | 19% / 18% |
+| big | 50% | 63->84 (r8)->84% | 84% vs prior 78% | 79% | +0.07 | 83% (84%) | - |
+| pong | - | hit 32->44 (r6)->44% | vs prior 65% | 10% | +0.10 | 22% (44%) | - |
+| pattern / evenodd | 13 / 50% | 100% by r2 / r1 | probe 100% vs 50% / full 100% vs 47% | 100% | +0.50 / +0.53 | ~100% | 100% |
+| add5 / text3 / simon2 / echo | 11/10/11/13% | 100 / 97 / 100 / 100% by r10/r10/r3/r2 | - | - | - | 100 / 84 / 100 / 100% | - |
+| rps / dots / tug | 33/17/50% | 100% from r1 | - | - | - | 100% | - |
+- Honest read: the duel scores climb in every contest, but on the full task only divisor (65% ~ prior 66%), simon
+  (+6 pts) and sub (+6) are at/above the prior baseline, and in add, sub and simon **ablating all learned units does not
+  hurt (it helps: sub 15 -> 25%, simon 32 -> 42%)**, so those gains live in the reflex/prior wiring, not in units that
+  "understand". Text is below its 25% prior for the 13th+ run (held-out probe 2%); pong stays below the 65% prior
+  (44% hit). Divisor reached level 2 and is the one contest clearly better than both Dec 12 seeds. 8 contests are
+  saturated (100% by r1-r3): a duel ceiling, not evidence of understanding. Same conclusion as Dec 4: needs harder
+  levels / held-out fitness for saturated contests and text, not more generations.
+
+### Compared with the previous log entry (Dec 4) - still weak / stuck
+1. Pushing: 3 days of tested work sat unpushed (fixed today; push-early rule above).
+2. Feedback volume tiny (3 real records in 9 days, none Dec 12).
+3. Neuro Arena: text below baseline, pong stagnant, saturated contests unchanged; unit ablation shows no understanding gain.
+4. Load-timing flakes: vortex-touch tap repeat, Star Raider page.test (slow, needs SR_URL), screenshot font waits.
+
+### For tomorrow
+- Push each tested change immediately; write the log as the last step.
+- VORTEX: watch if LIVING WEB brightness reads well on a real phone/Tesla screen (calm alpha 0.22); bot eval for #1 death.
+- Neuro Arena: harder level for the saturated contests; held-out-word fitness for text.
