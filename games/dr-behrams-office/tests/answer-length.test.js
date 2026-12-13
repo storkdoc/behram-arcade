@@ -54,6 +54,13 @@ for (const q of tri) {
 // ...and not a 'pick the shortest' tell either: the correct option is the strict shortest by characters in at most ~2× chance.
 const triShort = tri.filter(q => q.opts[0].length < Math.min(...q.opts.slice(1).map(o => o.length))).length;
 ok(triShort <= 3, 'OB Triage: correct is the strict shortest (chars) in ' + triShort + '/' + tri.length + ' cases (≤3)');
+// 2026-12-12: owner rule for every teaching game: the correct option is never strictly the longest choice, in words OR
+// characters (Clinic Day, SUTURE SELF! step/complication quizzes, breech mini-quiz, OB Triage).
+{ const all = load(), lw = [], lc = [];
+  for (const q of all) { const W = q.opts.map(words), C = q.opts.map(o => String(o).length);
+    if (W[0] > Math.max(...W.slice(1))) lw.push(q.id); if (C[0] > Math.max(...C.slice(1))) lc.push(q.id); }
+  ok(lw.length === 0, 'all games: correct is never strictly the longest option in words ' + JSON.stringify(lw));
+  ok(lc.length === 0, 'all games: correct is never strictly the longest option in characters ' + JSON.stringify(lc)); }
 const triMain = fs.readFileSync(path.join(__dirname, '..', 'triage', 'js', 'main.js'), 'utf8');
 ok(tri.length === 14 && tri.every(q => q.nBest === 1 && q.opts.length >= 4 && q.opts.length <= 6), 'OB Triage: every case has exactly one best call among 4–6 options');
 ok(/G\.order = shuffleOpts\(c\.choice\.opts\.length, G\.seed\)/.test(triMain) && /G\.order\.forEach\(/.test(triMain), 'OB Triage: options render in a shuffled (case-seeded) order');
