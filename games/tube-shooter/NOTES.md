@@ -681,3 +681,19 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   it settle-grabs, a told flip into the claw's lane still flip-grabs, ?clash=0 grabs as before, no console errors.
 - Also tried and rejected today: AUTO RESERVE (smart autofire stops 2 heat short of overheating): settle grabs while
   overheated 5-6 -> 0, but fuseball deaths rose (fewer open fuseballs shot) and total deaths 103-118 -> 116-133. Not shipped.
+
+## Day 47 (2026-12-13): LIVING WEB (the tube pulses with the music and the danger)
+- Why: in play the tube was a static wireframe (see the Dec 13 desktop/iPhone screenshots); the Day 44 threat-reactive
+  music had no picture, so a muted player (Tesla browser, phone on silent) got none of that swell. Owner preference:
+  high-end graphics + audio that work together.
+- What: `drawWebPulse()` (after `drawWeb`): on every quarter-note beat a faint cross-section ring of the web leaves the rim
+  and sinks down the tube over 2 beats (eased), the bar's downbeat ring brighter/thicker. The segment across the claw's
+  lane is drawn in the lane colour (a lit runway). Brightness and colour follow `Music.heat` (same score as the music):
+  calm = dim web colour, heat > 0.35 blends to hot red, full red at 0.85. Beat clock = the scheduled Web Audio track
+  (`Music.step/nextT/s16`) while music plays, else a visual clock at the level's bpm. Only in play/zoom, not paused.
+  Purely visual, never changes play. `?pulse=0` or prefers-reduced-motion turns it off.
+- Hook: `VORTEX.webPulse()` -> {on, heat, frames, rings, beat, beats, src ('music'|'clock'), hot}.
+- Cost: render time unchanged within noise (iPhone 14 headless, 20 frames: 0.6 ms on vs 0.5-0.8 ms off).
+- Test: tests/vortex-webpulse.test.js (desktop keyboard + mouse unlock, iPhone 14 portrait/landscape touch unlock,
+  ?pulse=0, reduced motion): rings drawn, beat clock advances and follows the music track, rim threats run the rings hot
+  and they cool back, enemies identical before/after drawing, no rings while paused, off switches work, no console errors.

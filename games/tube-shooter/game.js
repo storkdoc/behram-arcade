@@ -2886,6 +2886,45 @@ function drawPulseLanes() {
   }
   ctx.globalAlpha = 1;
 }
+/* Day 47 (2026-12-13): LIVING WEB. The tube was a static wireframe in play; the music (Day 44: threat-reactive) had no
+   picture. Now a faint cross-section ring of the web leaves the rim on every quarter-note beat of the level soundtrack and
+   sinks down the tube (2 beats, easing out), the bar's downbeat ring brighter. The segment across the claw's lane is drawn
+   in the lane colour, so the claw's lane reads as a lit runway. The rings follow the same danger score as the music: calm
+   = dim web colour; as rim threats close in they brighten and run hot red, so a muted player (Tesla, phone on silent)
+   still sees the swell. Beat clock: the scheduled Web Audio track (bpm/step/nextT) when music is running, else a visual
+   clock at the level's bpm. Purely visual, never changes play. Off with ?pulse=0 and with prefers-reduced-motion. */
+const WEB_PULSE_ON = params.get('pulse') !== '0' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const webPulse = { frames: 0, rings: 0, beat: -1, beats: 0, src: '', hot: 0 };
+function webPulseClock() {
+  const ac = Sound.ac, tr = Music.track;
+  if (ac && tr && Music.timer && Music.cur > 0) { webPulse.src = 'music'; return (Music.step + (ac.currentTime - Music.nextT) / tr.s16) / 4; }
+  const bpm = tr ? tr.bpm : Music.makeTrack(Math.max(1, level)).bpm; webPulse.src = 'clock'; return T * bpm / 60;
+}
+function drawWebPulse() {
+  if (!WEB_PULSE_ON || paused || !(state === 'play' || state === 'zoom')) return;
+  const q = webPulseClock(); if (!isFinite(q)) return;
+  const bi = Math.floor(q), fr = q - bi;
+  if (bi !== webPulse.beat) { webPulse.beat = bi; webPulse.beats++; }
+  const heat = Music.heat || 0, hot = clamp((heat - 0.35) / 0.5, 0, 1); webPulse.hot = hot;
+  const n = web.n, segs = web.closed ? n : n - 1, pl = player.lane, drawLane = state === 'play' && player.alive;
+  webPulse.frames++;
+  for (let k = 0; k < 2; k++) {
+    const age = (fr + k) / 2;                       // 0 at the beat, 1 two beats later
+    const z = LL * (1 - Math.pow(1 - age, 2)) * 0.92, down = ((bi - k) % 4 + 4) % 4 === 0;
+    const a = (1 - age) * (1 - age) * (down ? 1.5 : 1) * (0.22 + 0.4 * heat);
+    if (a < 0.01) continue;
+    webPulse.rings++;
+    ctx.lineWidth = LW(down ? 1.25 : 0.9);
+    for (const [col, w] of [[pal.web, 1 - hot], ['#ff3a2a', hot]]) {
+      if (w <= 0.01) continue;
+      ctx.globalAlpha = clamp(a * w, 0, 1); ctx.strokeStyle = col; ctx.beginPath();
+      for (let i = 0; i < segs; i++) { if (drawLane && i === pl) continue; const p0 = rail(i), p1 = rail(i + 1); seg3(p0[0], p0[1], z, p1[0], p1[1], z); }
+      ctx.stroke();
+    }
+    if (drawLane) { const p0 = rail(pl), p1 = rail(pl + 1); ctx.globalAlpha = clamp(a * 1.6, 0, 1); ctx.strokeStyle = pal.lane; ctx.lineWidth = LW(down ? 1.5 : 1.1); ctx.beginPath(); seg3(p0[0], p0[1], z, p1[0], p1[1], z); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+}
 /* WARP SPIKE GUIDE (2026-11-04). Daily bot eval: about 1 death in 9 was a spike hit in the warp, right after clearing
    the level ("since 0"), the most deflating way to lose a life, and the only cue was a generic AVOID SPIKES line. Now,
    while you fly the warp, the spike in the claw's lane burns red-hot and pulses faster as its tip gets closer, a
@@ -3432,6 +3471,7 @@ function drawGameScene() {
   if (zap.flash > 0) webColor = RAINBOW[Math.floor(T * 40) % RAINBOW.length];
   const showClaw = state === 'play' || state === 'warp' || (state === 'zoom' && zoom.t > 0.78) || (state === 'dying' && !death.exploded);
   drawWeb(webColor, showClaw && state !== 'dying' ? pal.lane : null, true);
+  drawWebPulse();
   drawPulseLanes();
   drawZapCharge();
   drawShotWarn();
@@ -4311,6 +4351,7 @@ window.VORTEX = {
   fuseFair: () => Object.assign({ minTell: FUSE_MIN_TELL }, fuseFair),
   fuseNotch: () => Object.assign({ on: FUSE_NOTCH_ON, hold: FUSE_NOTCH }, fuseNotch),
   flipClash: () => Object.assign({ on: FLIP_CLASH_ON }, flipClashStats),
+  webPulse: () => Object.assign({ on: WEB_PULSE_ON, heat: Music.heat }, webPulse),
   aimTo: c => aimTo(c),   // the mouse / touch absolute-aim path (tests)
   fuseArrive: () => fuseArrive.slice(), panLog: () => Sound.panLog.slice(), threatPan: f => threatPan(f), panOn: v => { if (v != null) { Sound.panOn = !!v; store.set('pan3d', Sound.panOn); } return Sound.panOn; }, audioReady: () => !!(Sound.ac && Sound.ac.createStereoPanner), fuseChase: () => Object.assign({}, fuseChase),
   fuseHop: () => ({ hops: FUSE_HOP.hops, linger: FUSE_HOP.linger, drops: FUSE_HOP.drops, hunts: FUSE_HOP.hunts, told: FUSE_HOP.toldL === level, hunting: fuseHunt() }),
