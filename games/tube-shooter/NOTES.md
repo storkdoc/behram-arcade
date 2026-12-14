@@ -697,3 +697,23 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
 - Test: tests/vortex-webpulse.test.js (desktop keyboard + mouse unlock, iPhone 14 portrait/landscape touch unlock,
   ?pulse=0, reduced motion): rings drawn, beat clock advances and follows the music track, rim threats run the rings hot
   and they cool back, enemies identical before/after drawing, no rings while paused, off switches work, no console errors.
+
+## Day 48 (2026-12-14): RIGHT-STICK POINT AIM (the gamepad gets a Tempest knob)
+- Why: Tempest is a knob game. Mouse and touch already aim absolutely (point at the rim), but a gamepad only had the left
+  stick as a velocity spin (speed by deflection), so crossing a 16-lane tube to a threat meant holding and overshooting,
+  and the right stick did nothing. Owner preference: every input type plays the game well.
+- What: `rightStickAim()` (in `handleMove`, before the left-stick spin): the right stick (standard axes 2/3) is absolute.
+  Closed webs: the claw goes to the rim lane in the direction the stick points (angle around the rim's on-screen centre,
+  same `rimCoordAt` mapping as the mouse). Open webs: stick left/right = rim left/right end, straight up/down = middle.
+  Only a firm push (>= `RS.on` 0.55) aims, and a stick springing back to centre is ignored (magnitude below its recent
+  decaying peak `pad.rmPk`), so letting go never yanks the claw, even with an off-axis wobble on the way back. It feeds the
+  same `aimTo -> constrainMove -> fuseNotchMove` path, so armed mine walls and the FUSE NOTCH apply unchanged. Menus ignore
+  it (outside play/zoom/warp `pad.rm` is 0). The left stick, d-pad and buttons are unchanged. Controls card: 'PAD  L STICK
+  SPIN, R POINT, A FIRE'.
+- Hook: `VORTEX.rightStick()` -> {on, ax, rx, ry, rm, aims, frames, aim, pos, lane, closed, n}.
+- Test: tests/vortex-rightstick.test.js (desktop 1280x800 + iPhone 14 landscape with a paired pad; fake standard pad,
+  waits for the game's own rAF poll): attract ignores it, 4/4 pointed lanes on the 16-lane circle, release with a 35 deg
+  wobble keeps the lane, 0.4 push does nothing, armed mine wall still blocks, left stick still spins, open web ends +
+  middle, no console errors. fusenotch, tips, webpulse, vortex-touch, vortex-rim pass.
+- Also: vortex-webpulse 'no rings while paused' read the ring count in one evaluate and paused in the next, so the live rAF
+  loop could draw a ring in between (failed on the base build too today); it now reads the count after pausing (test only).

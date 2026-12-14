@@ -736,7 +736,15 @@ const Voice = {
   },
 };
 if (Voice.ok) { try { speechSynthesis.addEventListener('voiceschanged', () => { Voice.picked = false; Voice.pick(); }); } catch (e) {} }
-const pad = { prev: {}, ax: 0, lastAx: 0 };
+const pad = { prev: {}, ax: 0, lastAx: 0, rx: 0, ry: 0, rm: 0, rmPk: 0 };
+/* Day 48 (2026-12-14): RIGHT-STICK POINT AIM (the gamepad gets a Tempest knob). The left stick stays a velocity spin;
+   the RIGHT stick (standard axes 2/3) is absolute, like the mouse: point it at the part of the tube you want and the claw
+   goes there (closed webs: by angle around the rim's centre; open webs: stick left/right = rim left/right). It feeds the
+   same aimTo -> constrainMove -> fuse notch path as mouse/touch, so mine walls and the FUSE NOTCH apply unchanged. Only
+   a firm push (>= RS.on) moves the claw, and a stick springing back to centre is ignored (deflection below its recent peak), so letting
+   go never yanks the claw. Hook: VORTEX.rightStick(). */
+const RS = { on: 0.55 };
+let rsStats = { aims: 0, frames: 0, last: null };
 function pollPad() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : []; const g = gps && [...gps].find(x => x);
   if (!g) return;
@@ -746,6 +754,7 @@ function pollPad() {
   // in game the left stick is analog (speed proportional to deflection, 0.2 dead zone); in menus it acts like the d-pad
   const dz = 0.2, m = Math.abs(ax) > dz ? sgn(ax) * Math.pow((Math.abs(ax) - dz) / (1 - dz), 1.5) : 0;
   pad.ax = steer ? m : 0; if (m) pad.lastAx = m;
+  { const rx = g.axes.length > 3 ? (g.axes[2] || 0) : 0, ry = g.axes.length > 3 ? (g.axes[3] || 0) : 0; pad.rx = rx; pad.ry = ry; pad.rm = steer ? Math.hypot(rx, ry) : 0; pad.rmPk = Math.max(pad.rm, pad.rmPk * 0.9); }
   const map = { ArrowLeft: (!steer && ax < -0.5) || b(14), ArrowRight: (!steer && ax > 0.5) || b(15), ArrowUp: (g.axes[1] || 0) < -0.5 || b(12), ArrowDown: (g.axes[1] || 0) > 0.5 || b(13), Space: b(0) || b(7), Enter: b(1) || b(2) || b(6) || b(9), KeyP: b(8), KeyJ: b(3) || (state !== 'attract' && (b(4) || b(5))), Digit2: state === 'attract' && (b(4) || b(5)), KeyV: b(11) };
   for (const k in map) { const v = !!map[k]; if (v !== !!pad.prev[k]) { keys[k] = v; if (v) { Sound.init(); onPress(k); } } pad.prev[k] = v; }
 }
@@ -1428,6 +1437,8 @@ function handleMove(dt) {
     move.hold += dt;
     if (move.hold > 0.14) aimAdd(d * Math.min(MOVE.keyVmax, MOVE.keyV0 + MOVE.keyAcc * (move.hold - 0.14)) * dt);
   }
+  // right stick: absolute point-aim (Day 48)
+  rightStickAim();
   // analog stick: speed proportional to deflection
   if (pad.ax) { aimAdd(-pad.ax * MOVE.padVmax * dt); move.padOn = true; }
   else if (move.padOn) { move.padOn = false; settle(-sgn(pad.lastAx)); }
@@ -1475,6 +1486,24 @@ function rimCoordAt(px, py, ref) {
   if (best == null) { if (web.closed) return null; let bx = 1e9; for (const s of S) { const dx = Math.abs(s[1] - px); if (dx < bx) { bx = dx; best = s[0]; } } }
   let R = 0; for (let i = 0; i < N; i += 5) R += Math.hypot(S[i][1] - cx, S[i][2] - cy); R /= Math.ceil(N / 5);
   return { c: best, r: Math.hypot(px - cx, py - cy), R };
+}
+// Day 48: right stick -> absolute rim coordinate (same screen mapping as the mouse, via rimCoordAt)
+function rimCentre() {
+  const N = web.n * 4; let cx = 0, cy = 0, x0 = 1e9, x1 = -1e9;
+  for (let i = 0; i < N + (web.closed ? 0 : 1); i++) { const q = railF(i / 4), p = proj(q[0], q[1], 0); if (!p) return null; if (i < N) { cx += p[0]; cy += p[1]; } x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
+  return { cx: cx / N, cy: cy / N, x0, x1 };
+}
+function rightStickAim() {
+  const m = pad.rm; if (m < RS.on || !inGame() || paused || window.__freeze_input) return false;
+  if (m < pad.rmPk - 0.08 && m < 0.9) return false;               // springing back toward centre (below its recent peak): not an aim
+  const C = rimCentre(); if (!C) return false;
+  let px, py;
+  if (web.closed) { const big = Math.max(W, H) * 2; px = C.cx + pad.rx / m * big; py = C.cy + pad.ry / m * big; }
+  else { const t = Math.max(-1, Math.min(1, pad.rx / 0.85)); px = (C.x0 + C.x1) / 2 + t * (C.x1 - C.x0) / 2; py = C.cy; }
+  const q = rimCoordAt(px, py, player.aim); if (!q) return false;
+  aimTo(Math.max(0, Math.min(web.closed ? 1e9 : web.n, q.c)));
+  rsStats.frames++; const ln = Math.floor(((q.c % web.n) + web.n) % web.n); if (ln !== rsStats.last) { rsStats.aims++; rsStats.last = ln; }
+  return true;
 }
 const rimDiff = (a, b) => { let d = b - a; if (web.closed) { d = ((d % web.n) + web.n) % web.n; if (d > web.n / 2) d -= web.n; } return d; };
 function handleFire(dt) {
@@ -3521,7 +3550,7 @@ function drawAttract() {
   drawTitleLogo(H * 0.12, size);
   text('A VECTOR TUBE SHOOTER', W / 2, H * 0.12 + size * 1.25, U * 1.9, '#ffe81a', 'center');
   if (attract.mode === 0) {
-    const rows = touch.on ? [['RIM', 'DRAG ALONG THE TUBE RIM'], ['KNOB', 'DRAG OR CIRCLE TO SPIN'], ['FIRE', 'HOLD THE FIRE PAD'], ['AUTO', 'SMART AUTO-FIRE ' + (touch.auto ? '(ON)' : '(OFF)')], ['ZAP', 'SUPERZAPPER'], ['MODE', 'SPINNER OR ARROWS'], ['SOUND', 'HOLD = ANNOUNCER ' + (Voice.on ? '(ON)' : '(OFF)')]] : [['MOUSE', 'POINT AT THE RIM, CLICK FIRE'], ['← →', 'MOVE CLAW  (HOLD = FASTER)'], ['SPACE', 'FIRE  (HOLD FOR RAPID FIRE)'], ['ENTER', 'SUPERZAPPER  (RIGHT CLICK)'], ['PAD', 'STICK = ANALOG SPIN, A FIRE'], ['F', 'SMART AUTOFIRE  ' + (autofire ? '(ON)' : '(OFF)')], ['P', 'PAUSE'], ['M', 'SOUND + MUSIC ON / OFF'], ['H', 'PAD RUMBLE  ' + (Haptics.on ? '(ON)' : '(OFF)')], ['V', 'ANNOUNCER  ' + (Voice.on ? '(ON)' : '(OFF)')]];
+    const rows = touch.on ? [['RIM', 'DRAG ALONG THE TUBE RIM'], ['KNOB', 'DRAG OR CIRCLE TO SPIN'], ['FIRE', 'HOLD THE FIRE PAD'], ['AUTO', 'SMART AUTO-FIRE ' + (touch.auto ? '(ON)' : '(OFF)')], ['ZAP', 'SUPERZAPPER'], ['MODE', 'SPINNER OR ARROWS'], ['SOUND', 'HOLD = ANNOUNCER ' + (Voice.on ? '(ON)' : '(OFF)')]] : [['MOUSE', 'POINT AT THE RIM, CLICK FIRE'], ['← →', 'MOVE CLAW  (HOLD = FASTER)'], ['SPACE', 'FIRE  (HOLD FOR RAPID FIRE)'], ['ENTER', 'SUPERZAPPER  (RIGHT CLICK)'], ['PAD', 'L STICK SPIN, R POINT, A FIRE'], ['F', 'SMART AUTOFIRE  ' + (autofire ? '(ON)' : '(OFF)')], ['P', 'PAUSE'], ['M', 'SOUND + MUSIC ON / OFF'], ['H', 'PAD RUMBLE  ' + (Haptics.on ? '(ON)' : '(OFF)')], ['V', 'ANNOUNCER  ' + (Voice.on ? '(ON)' : '(OFF)')]];
     const top = H * 0.44, lh = U * 3.6, cs = U * 1.9;
     text('CONTROLS', W / 2, top - lh * 1.4, U * 2.4, '#36e6ff', 'center');
     rows.forEach(([k, d], i) => { text(k, W / 2 - U * 2, top + i * lh, cs, '#ffe81a', 'right'); text(d, W / 2 + U * 2, top + i * lh, cs, '#ffffff', 'left'); });
@@ -4352,7 +4381,8 @@ window.VORTEX = {
   fuseNotch: () => Object.assign({ on: FUSE_NOTCH_ON, hold: FUSE_NOTCH }, fuseNotch),
   flipClash: () => Object.assign({ on: FLIP_CLASH_ON }, flipClashStats),
   webPulse: () => Object.assign({ on: WEB_PULSE_ON, heat: Music.heat }, webPulse),
-  aimTo: c => aimTo(c),   // the mouse / touch absolute-aim path (tests)
+  aimTo: c => aimTo(c),
+  rightStick: () => ({ on: RS.on, ax: pad.ax, rx: pad.rx, ry: pad.ry, rm: pad.rm, aims: rsStats.aims, frames: rsStats.frames, aim: player.aim, pos: player.pos, lane: player.lane, closed: web.closed, n: web.n }),   // the mouse / touch absolute-aim path (tests)
   fuseArrive: () => fuseArrive.slice(), panLog: () => Sound.panLog.slice(), threatPan: f => threatPan(f), panOn: v => { if (v != null) { Sound.panOn = !!v; store.set('pan3d', Sound.panOn); } return Sound.panOn; }, audioReady: () => !!(Sound.ac && Sound.ac.createStereoPanner), fuseChase: () => Object.assign({}, fuseChase),
   fuseHop: () => ({ hops: FUSE_HOP.hops, linger: FUSE_HOP.linger, drops: FUSE_HOP.drops, hunts: FUSE_HOP.hunts, told: FUSE_HOP.toldL === level, hunting: fuseHunt() }),
   fuseLock: () => Object.assign({ window: FUSE_OPEN.slice() }, fuseLock),

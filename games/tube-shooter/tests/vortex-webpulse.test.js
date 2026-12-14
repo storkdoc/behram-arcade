@@ -44,7 +44,7 @@ async function suite(browser, label, ctxOpts, unlock, qs = '', expectOn = true) 
     await E(() => { VORTEX.emptyField(); for (let i = 0; i < 120; i++) VORTEX.music(0.05); VORTEX.step(0, null); });
     w = await E(() => VORTEX.webPulse());
     check(w.hot < 0.05, `cools back down after the threat is gone (${w.hot.toFixed(2)})`);
-    const r0 = w.rings; await E(() => { VORTEX.setPaused(true); VORTEX.step(0, null); VORTEX.step(0, null); });
+    const r0 = await E(() => { VORTEX.setPaused(true); return VORTEX.webPulse().rings; }); await E(() => { VORTEX.step(0, null); VORTEX.step(0, null); });   // read after pausing: the live rAF loop may draw a ring between two evaluate calls
     check((await E(() => VORTEX.webPulse())).rings === r0, 'no rings while paused');
   }
   check(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
