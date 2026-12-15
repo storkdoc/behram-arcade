@@ -58,7 +58,10 @@ function buildMenu() {
   l.appendChild(mkBtn('HOW TO PLAY', '', function () { backTo = 'menu'; setState('howto'); buildHow(); }));
   l.appendChild(mkBtn('SETTINGS', '', function () { backTo = 'menu'; setState('settings'); buildSettings(); }));
   l.appendChild(mkBtn('CREDITS', 'MUSIC', function () { backTo = 'menu'; setState('credits'); buildCredits(); }));
-  $('mfoot').innerHTML = 'MOUSE · TOUCH · KEYBOARD · GAMEPAD &nbsp;&nbsp; SPACE launches the wave · ENTER fires the super-weapon';
+  // phones / tablets: name the on-screen buttons, not keys (2026-12-14)
+  var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  $('mfoot').innerHTML = coarse ? 'TOUCH · GAMEPAD &nbsp;&nbsp; tap LAUNCH WAVE to send the wave · tap the super-weapon button when it glows'
+    : 'MOUSE · TOUCH · KEYBOARD · GAMEPAD &nbsp;&nbsp; SPACE launches the wave · ENTER fires the super-weapon';
   MS.screen('title');
 }
 function buildChapters() {
@@ -421,6 +424,7 @@ function cycleSite(dir) { var list = D.SITES.filter(function (s) { return sim.st
 function focusOpt(dir) { if (!ui.opts.length) return; ui.optFocus = (ui.optFocus + dir + ui.opts.length) % ui.opts.length; var o = ui.opts[ui.optFocus]; ui.previewType = o.act === 'build' ? o.arg : null; panelDirty = true; AU.sfxEvent({ k: 'ui', m: 93 }); }
 
 /* ---------------- pointer input ---------------- */
+(function () { var t = document.getElementById('tskip'); if (t && window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) t.textContent = 'tap to skip'; })();   // phones: no keys to press (2026-12-14)
 var ptrs = {}, drag = null, pinch = null;
 cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture && cv.setPointerCapture(e.pointerId); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, type: e.pointerType };
   var ids = Object.keys(ptrs); if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; drag = null; } else drag = { moved: false };

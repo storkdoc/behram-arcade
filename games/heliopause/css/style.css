@@ -167,7 +167,8 @@ body.ingame #home { display: none; }
 }
 @media (max-width: 760px) { #hChap { display: none; } .earth .lab { display: none; } }
 @media (orientation: portrait) and (max-width: 700px) {
-  body::after { content: 'ROTATE TO LANDSCAPE'; position: fixed; inset: auto 0 calc(20px + var(--sb)) 0; text-align: center; font-size: 10px; letter-spacing: .4em; color: rgba(255,255,255,.4); z-index: 100; pointer-events: none; }
+  #menu .mfoot { bottom: calc(42px + var(--sb)); left: 12px; right: 12px; } #titleText .tskip { bottom: calc(46px + var(--sb)); }   /* keep the footer clear of the rotate hint (2026-12-14) */
+  body::after { content: 'ROTATE TO LANDSCAPE'; position: fixed; inset: auto 0 calc(14px + var(--sb)) 0; text-align: center; font-size: 10px; letter-spacing: .4em; color: rgba(255,255,255,.4); z-index: 100; pointer-events: none; }
 }
 
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 1px solid rgba(255,217,160,.7); outline-offset: 2px; }
