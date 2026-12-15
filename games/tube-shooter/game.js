@@ -992,7 +992,7 @@ function startGame() {
   fireLock = true; zrcReset();
   deathTipCount = {}; spikeGuide.tipShown = false; fuseWarnFrames = 0; fuseWarnCues = 0; fuseWarnCd = 0; grabImminentCues = 0; zapWarnCues = 0; zapWarnCd = 0; zapWarnArmed = false;
   pups = []; power = { laser: false, droid: null, jump: false, n: 0 }; jump = { t: -1, cd: 0, n: 0, dodged: 0, lastDodge: -9 }; stopStats = { n: 0, close: 0, droid: 0, tip: false, lastPop: -9, pts: 0 }; shortStats = { n: 0, tip: false, lastPop: -9, pts: 0, charging: 0, zapping: 0 }; rimStats = { n: 0, clutch: 0, tip: false, lastPop: -9, pts: 0 }; rimFlash = null; chainStats = { n: 0, kills: 0, best: 0, pts: 0, roots: 0, shots: 0, tip: false, hint: 0, lastPop: -9, last: null }; chainRings = []; tube = { laid: false, cuts: 0, n: 0, pts: 0, hint: false, hintShown: 0, last: null }; pupKills = 0; pupNext = randi(7, 9); seenPup = new Set(); pupStats = { dropped: 0, caught: 0, missed: 0, droidKills: 0 };
-  score = 0; lives = 3; nextLife = 20000; tokens = 0; bonusStats = { rounds: 0, best: 0, last: null }; seenTypes = new Set(); seenWaves = new Set(); packClears = 0; startLevel = LADDER[select.idx][0]; bonusPending = LADDER[select.idx][1];
+  score = 0; lives = 3; nextLife = 20000; tokens = 0; bonusStats = { rounds: 0, best: 0, last: null }; seenTypes = new Set(); seenWaves = new Set(); packClears = 0; zap2.told = false; startLevel = LADDER[select.idx][0]; bonusPending = LADDER[select.idx][1];
   store.set('lastStart', select.idx); cont.used = 0; heatStats = { overheats: 0, sputter: 0, tip: false };
   Sound.play('start');
   runReset(startLevel);
@@ -1552,6 +1552,24 @@ function laneHasTarget(l) {
   }
   return false;
 }
+/* ZAP LOCK-ON (day 49, 2026-12-15): the small second Superzapper used to kill one RANDOM enemy (arcade rule), so saving
+   it for an emergency was a dice roll - it usually vaporised something harmless deep in the tube while the flipper on the
+   rim next to you grabbed you anyway. Now it locks on to the most dangerous enemy: on the rim, nearest the claw first;
+   then whatever is closest to the rim in the claw's lane; then neighbours about to flip in; then the rest by depth.
+   That makes the 2nd zap a real tactical panic button you can plan around. ?zap2=random restores the arcade rule. */
+const ZAP2_SMART = params.get('zap2') !== 'random';
+let zap2 = { n: 0, told: false, last: null };
+function zap2Threat(e) {
+  const d = Math.abs(laneDiff(e.lane, player.lane)), z = Math.max(0, e.z);
+  if (e.z <= 0.02) return 100 - 12 * Math.min(d, 6);
+  if (d === 0) return 60 + 30 * (1 - z) + (e.type === 'pulsar' ? 8 : 0);
+  if (d === 1) return 20 + 25 * (1 - z);
+  return 15 * (1 - z) - d;
+}
+function zap2Pick(live) {
+  if (!ZAP2_SMART) return live[randi(0, live.length - 1)];
+  let best = live[0], bs = -1e9; for (const e of live) { const t = zap2Threat(e); if (t > bs) { bs = t; best = e; } } return best;
+}
 function superzap() {
   if (zapUses === 0) {
     zapUses = 1; zap.active = true; zap.t = 0; zap.next = 0.05; zap.flash = 0.75; Sound.play('zap');
@@ -1562,8 +1580,13 @@ function superzap() {
     mines = [];
   } else if (zapUses === 1) {
     zapUses = 2; Sound.play('zap2'); zap.flash = 0.25; zapFxStart(false);
-    const live = enemies.filter(e => e.spawnT >= 1);
-    if (live.length) { zap.kill = true; killEnemy(live[randi(0, live.length - 1)], false); zap.kill = false; }
+    const live = enemies.filter(e => e.spawnT >= 1 && !e.dead);
+    if (live.length) {
+      const tgt = zap2Pick(live); zap2.last = { type: tgt.type, lane: tgt.lane, z: +tgt.z.toFixed(3), d: Math.abs(laneDiff(tgt.lane, player.lane)), threat: +zap2Threat(tgt).toFixed(1), smart: ZAP2_SMART };
+      zap2.n++; const c = laneMid(tgt.lane); boltTo([c[0], c[1], Math.max(0, tgt.z) * LL]);
+      zap.kill = true; killEnemy(tgt, false); zap.kill = false;
+      if (ZAP2_SMART && !zap2.told) { zap2.told = true; msg('ZAP LOCK-ON: CLOSEST THREAT DESTROYED', 1.6, 0.62, '#ff6af0', 2.6); }
+    }
     zrcTry();
   } else Sound.play('nozap');
 }
@@ -4348,7 +4371,7 @@ window.VORTEX = {
   setAuto(v) { if (touch.on) { touch.auto = !!v; autoSync(); } else autofire = !!v; },
   mineList: () => mines.map(m => ({ lane: m.lane, z: m.z, armed: m.armed })),
   addMine(lane, z, armed) { mines.push({ lane, z: armed ? 0 : z, armed: !!armed, t: 0, life: armed ? 7 : 0, bump: 0 }); },
-  enemy: id => { const e = enemies.find(e => e.id === id); return e ? { type: e.type, lane: e.lane, z: e.z, ph: e.ph, shield: e.shield, vent: e.vent, x: e.x, mode: e.mode, flipping: e.flipping } : null; },
+  enemy: id => { const e = enemies.find(e => e.id === id); return e ? { dead: !!e.dead, type: e.type, lane: e.lane, z: e.z, ph: e.ph, shield: e.shield, vent: e.vent, x: e.x, mode: e.mode, flipping: e.flipping } : null; },
   setEnemy(id, o) { const e = enemies.find(e => e.id === id); if (e) Object.assign(e, o); },
   rimPoint(c) { const q = railF(c), p = proj(q[0], q[1], 0); return p ? { x: p[0] / DPR, y: p[1] / DPR } : null; },
   rimCenter() { let x = 0, y = 0; for (let i = 0; i < web.n; i++) { const q = railF(i), p = proj(q[0], q[1], 0); x += p[0]; y += p[1]; } return { x: x / web.n / DPR, y: y / web.n / DPR }; },
@@ -4419,6 +4442,7 @@ window.VORTEX = {
   duelHost: () => duelHost(), duelJoin: () => duelJoin(), duelJoinCode: c => duelJoinCode(c), duelQuit: () => duelQuit(), duelAct(label) { const a = duelActs.find(a => a.label === label); if (!a) throw new Error('no ' + label + ' in ' + duelActs.map(a => a.label).join('|')); a.fn(); if (duel) duel.sig = ''; },
   duelEarn: (n, why) => duelEarn(n, why || 'test'), duelConst: DUEL,
   setPaused(v) { paused = !!v; },
+  zap2: () => ({ smart: ZAP2_SMART, n: zap2.n, told: zap2.told, last: zap2.last }),
   surgeIds: () => enemies.filter(e => e.surge && !e.dead).map(e => e.id),
 };
 })();

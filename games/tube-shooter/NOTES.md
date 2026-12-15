@@ -70,7 +70,7 @@ and when enemies enter changes. The level intro shows `WAVE: <NAME>` (first time
   - Every zapped enemy gets a lightning bolt from the claw plus about 22 disintegration **shards**.
   - Enemy shots and mines are also disintegrated.
   - Sound: `zapBig()`, layering a sub drop, thunder crack, snap, detuned saws through a sweeping band-pass, a charge sweep, crackles and a shimmer tail. Each kill plays `zkill`.
-- **Second use:** a smaller variant (kills one random enemy, `zap2`).
+- **Second use:** a smaller variant (`zap2`). Since day 49 it locks on to the most dangerous enemy (ZAP LOCK-ON, below); `?zap2=random` restores the arcade random kill.
 - **Phone performance:**
   - Shards are capped at 420 and batched into a few `stroke()` calls by colour and 4 alpha levels.
   - Arcs use 10 segments per rail on mobile and 16 on desktop.
@@ -717,3 +717,15 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   middle, no console errors. fusenotch, tips, webpulse, vortex-touch, vortex-rim pass.
 - Also: vortex-webpulse 'no rings while paused' read the ring count in one evaluate and paused in the next, so the live rAF
   loop could draw a ring in between (failed on the base build too today); it now reads the count after pausing (test only).
+
+## Day 49 (2026-12-15): ZAP LOCK-ON (the second Superzapper is a real panic button)
+- Why: the small 2nd zap killed one RANDOM live enemy (arcade rule). With 6-12 enemies up, saving it for an emergency
+  almost never saved you: it usually vaporised something deep in the tube while the flipper on the rim beside the claw
+  grabbed you. A resource you cannot plan around is not strategy.
+- What: `zap2Pick()` ranks live enemies by `zap2Threat()`: rim enemies first (nearest the claw wins, 100 - 12 x lanes),
+  then the claw's own lane by closeness to the rim (+8 for a pulsar), then neighbours about to flip in, then the rest by
+  depth. A lightning bolt runs from the claw to the target; the first lock-on of a game shows 'ZAP LOCK-ON: CLOSEST THREAT
+  DESTROYED'. Same rules otherwise (one per level, Superzapper recharge, ZAP RECHARGE, break-free unchanged).
+  `?zap2=random` restores the arcade rule.
+- Hook: `VORTEX.zap2()` -> {smart, n, told, last: {type, lane, z, d, threat, smart}}.
+- Test: tests/vortex-zap2.test.js (desktop keyboard Enter, iPhone 14 portrait touch ZAP button, ?zap2=random).
