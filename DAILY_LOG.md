@@ -1532,3 +1532,81 @@ wrote this entry right after.
 - Push each tested change immediately; write the log as the last step.
 - VORTEX: watch if LIVING WEB brightness reads well on a real phone/Tesla screen (calm alpha 0.22); bot eval for #1 death.
 - Neuro Arena: harder level for the saturated contests; held-out-word fitness for text.
+
+## 2026-12-15 (day 49): VORTEX ZAP LOCK-ON, HELIOPAUSE touch hints (landed stranded Dec 14 fix)
+
+### Process
+- The Dec 14 run pushed c589ae0 (VORTEX right-stick) but was cut off before its log and left an uncommitted, tested
+  HELIOPAUSE touch-hint fix in its worktree. Re-tested and landed today (3c00690). No DAILY_LOG entry exists for Dec 14.
+- Harness: a stale python server (Dec 14 base worktree, not ours) still held :8715, so today's 64-page smoke ran against
+  979d431 (= main minus the VORTEX right-stick commit); all change tests used our own server on :8735.
+- No other worker active (no worktree/branch commits or file changes since Dec 14 07:30).
+
+### Player feedback (Dec 13 + Dec 14 ET, last 60 h)
+- `node tools/read-feedback.mjs`: **0 submissions** (0 incl. tests) for Dec 13 and Dec 14. Archive unchanged (last real
+  records: Dec 4 Jax's Adventures FUN, Dec 6 Chalice FUN, Dec 8 Apex GP FUN "super fun!"). Nothing to act on.
+
+### Evaluation (headless Chrome + SwiftShader, load 11-25 while Neuro Arena ran)
+- **Smoke, all 32 cabinets x desktop 1280x800 + iPhone 14 touch:** 64 pages, 0 page errors, 0 console errors; 5 screenshot
+  timeouts on WebGL-heavy pages under load (Potomac, Riley's Run x2, Jax's Adventures x2) - harness, same as Dec 13.
+- **Congressional OB GYN:** core, bank-cues, feud access (instructor PIN by salted hash only, CONG student codes), triage
+  cases, surgery cases (590), answer-length (words + chars) ALL PASS; office page test (desktop + iPhone, full clinic day,
+  grade, XP/leaderboard, mastery) PASS, 0 console errors. Manual audit of 14 seeded items (seed 1215): 0 errors
+  (endometriosis first-line NSAID + hormonal, abruption + Cat II/III -> expedited CS, conceiving after early loss, Bartholin
+  GC/CT NAAT, LEEP -> preterm birth, SUI, GDM long-term T2DM/CVD, Bishop 0, BI-RADS 3 fibroadenoma 6-mo f/u, AUB hCG first,
+  late-decel resuscitation, Cu-IUD EC day 4, menopause clinical dx, pre-op iron). Copy generic, no faces.
+- **Star Raider:** sim + war pass (sloppy bot wins PILOT ~1/3, CPU ladder ordered). **MELTDOWN:** sim 47/47 pass.
+- **VORTEX (Tempest):** the small 2nd Superzapper killed a RANDOM live enemy, so with 6-12 enemies up it almost never
+  removed the rim flipper about to grab you: a resource you cannot plan around (-> ZAP LOCK-ON). zaprecharge test: browser
+  closed under load 25 (harness); breakfree pass.
+- **HELIOPAUSE:** on phones the menu footer said "SPACE launches the wave / ENTER fires the super-weapon" and the title said
+  "press any key" - keys a phone does not have; the portrait footer also sat under the ROTATE hint (-> fix).
+
+### Changes (pushed to main, live verified on GitHub Pages 07:07:50 ET)
+1. **3c00690 HELIOPAUSE touch hints:** touch-only devices read "tap LAUNCH WAVE to send the wave / tap the super-weapon
+   button when it glows" and "tap to skip"; portrait footer lifted above the ROTATE TO LANDSCAPE hint. Desktop unchanged.
+   Tested iPhone 14 portrait/landscape, iPhone SE, desktop (text + layout), 0 errors.
+   https://storkdoc.github.io/behram-arcade/games/heliopause/
+2. **0235e74 VORTEX ZAP LOCK-ON (mandatory Tempest change):** the 2nd zap kills the most dangerous enemy: rim enemies
+   first (nearest the claw), then the claw's lane by closeness to the rim (+pulsar), then neighbours about to flip in, then
+   by depth; lightning bolt claw -> target; first use per game shows 'ZAP LOCK-ON: CLOSEST THREAT DESTROYED'.
+   `?zap2=random` restores the arcade rule. Test vortex-zap2 (desktop Enter key, iPhone 14 touch ZAP button, random mode
+   picks the rim flipper only 4/30) ALL PASSED. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+- Live check: Pages served `zap2Pick` in tube-shooter/game.js and the new footer text in heliopause/js/main.js ~45 s after push.
+
+### Neuro Arena (seed 1215; 10 rounds x K=4 = 40 gens, Lamarck, 30 s, size 2800, ABL=5; all 16 contests)
+| contest | chance | champ duel acc r1->max(r)->r10 | full end vs prior | probe | beyond | ablate all (none) | reaps | Dec 14 s1214 full / - |
+| pong | - | 38%->42%(r6)->42%, lv 0 | - vs 65% | 15% | 0.05 | 36% (42%) | 1 | - / - |
+| add | 5% | 22%->94%(r6)->72%, lv 1 | 12% vs 10% | 8% | 0.02 | 14% (10%) | 3 | 7% / - |
+| add5 | 11% | 36%->100%(r10)->100%, lv 0 | - vs 20% | - | - | 94% (100%) | 1 | - / - |
+| sub | 10% | 58%->100%(r3)->81%, lv 3 | 31% vs 18% | 25% | 0.13 | 31% (35%) | 2 | 20% / - |
+| big | 50% | 67%->92%(r9)->92%, lv 0 | - vs 78% | 86% | 0.14 | 91% (92%) | 1 | - / - |
+| divisor | 8% | 21%->81%(r8)->81%, lv 0 | 52% vs 66% | 20% | -0.14 | 53% (52%) | 2 | 57% / - |
+| evenodd | 50% | 100%->100%(r1)->100%, lv 2 | 100% vs 47% | 100% | 0.53 | 99% (100%) | 3 | 100% / - |
+| text | 8% | 26%->42%(r9)->42%, lv 0 | 11% vs 25% | 2% | -0.14 | 8% (11%) | 2 | 18% / - lex new/fam 14%/26% |
+| text3 | 10% | 31%->94%(r8)->94%, lv 0 | - vs 69% | - | - | 72% (94%) | 0 | - / - |
+| rps | 33% | 100%->100%(r1)->100%, lv 0 | - vs 33% | - | - | 100% (100%) | 2 | - / - |
+| echo | 13% | 75%->100%(r2)->100%, lv 0 | - vs 13% | - | - | 100% (100%) | 2 | - / - |
+| dots | 17% | 100%->100%(r1)->100%, lv 0 | - vs 17% | - | - | 92% (100%) | 2 | - / - |
+| pattern | 13% | 50%->100%(r5)->100%, lv 0 | - vs 50% | 80% | 0.50 | 95% (100%) | 3 | - / - |
+| simon | 25% | 55%->72%(r4)->70%, lv 0 | 38% vs 26% | 25% | 0.11 | 40% (29%) | 2 | 35% / - |
+| simon2 | 11% | 67%->100%(r5)->100%, lv 0 | - vs 33% | - | - | 94% (100%) | 4 | - / - |
+| tug | 50% | 75%->100%(r2)->100%, lv 0 | - vs 100% | - | - | 50% (100%) | 2 | - / - |
+- Honest read: **sub** is the one real gain: level 3, full task 31% vs 18% prior (Dec 14: 20%), and for the first time
+  ablating all learned units hurts it a little (35% -> 31%), i.e. some of the skill lives in learned units. **simon** 38%
+  vs 26% prior, but ablating all units does not hurt (40% vs 29% intact), so it is still reflex/prior wiring. **add** 12% vs
+  10% prior (noise level), **divisor** 52% stays below its 66% prior (3rd run in a row), **text** 11% vs 25% prior (held-out
+  probe 2%, lex new/fam 14/26%) - worst in 14+ runs, **pong** 42% hit vs 65% prior. 8 contests saturate at 100% by r1-r5
+  (rps, dots, evenodd, echo, tug, pattern, simon2, add5): duel ceiling, not understanding. Champion duel accuracy climbs
+  in every contest, but full-task accuracy beats the prior only in sub, simon, evenodd. Same conclusion: needs harder
+  levels / held-out fitness for the saturated contests and text, not more generations.
+
+### Compared with Dec 13 - still weak / stuck
+1. Runs keep getting cut off before the log (Dec 10-12, Dec 14). Today: pushed changes first, log last.
+2. Feedback volume: 0 real records for 7 days.
+3. Neuro Arena text and pong below prior baselines for weeks; divisor slipped below prior on Dec 14 and 15.
+4. Load flakes (screenshot font waits, vortex zaprecharge browser close at load 25).
+
+### For tomorrow
+- VORTEX: bot A/B for ZAP LOCK-ON (capture deaths when a 2nd zap was available), check the bolt reads on phones.
+- Neuro Arena: held-out-word fitness for text; harder level for the saturated contests.
