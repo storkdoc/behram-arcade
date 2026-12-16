@@ -1570,6 +1570,39 @@ function zap2Pick(live) {
   if (!ZAP2_SMART) return live[randi(0, live.length - 1)];
   let best = live[0], bs = -1e9; for (const e of live) { const t = zap2Threat(e); if (t > bs) { bs = t; best = e; } } return best;
 }
+/* ZAP SIGHT (day 50, 2026-12-16): ZAP LOCK-ON made the 2nd zap pick the most dangerous enemy, but the player still had to
+   guess WHICH one it would take. Now, while the last zap is in hand and a real threat is close (on the rim within 4 lanes
+   of the claw, in the claw's lane, or a neighbour about to flip in: zap2Threat >= ZSIGHT_MIN), a small magenta diamond
+   sight sits on exactly the enemy the zap would destroy. You can see the panic button's target before you press it, and
+   decide to shoot / step away yourself and save the zap, or spend it now. Purely visual, never changes play. The first
+   sight of a game also says "LAST ZAP TARGET" once. Off with ?zapsight=0 and with ?zap2=random (random zap has no target). */
+const ZSIGHT_MIN = 45, ZSIGHT_ON = ZAP2_SMART && params.get('zapsight') !== '0';
+const ZSIGHT_CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let zapSight = { frames: 0, shows: 0, told: false, tgt: null, threat: 0 };
+function zapSightTarget() {
+  if (!ZSIGHT_ON || zapUses !== 1 || state !== 'play' || !player.alive) return null;
+  const live = enemies.filter(e => e.spawnT >= 1 && !e.dead); if (!live.length) return null;
+  const t = zap2Pick(live), th = zap2Threat(t); return th >= ZSIGHT_MIN ? { e: t, th } : null;
+}
+function drawZapSight() {
+  const r = paused ? null : zapSightTarget();
+  if (!r) { zapSight.tgt = null; return; }
+  const e = r.e, c = centerOf(e), zw = Math.max(0, e.z) * LL, p = proj(c[0], c[1], zw); if (!p) return;
+  if (zapSight.tgt !== e) { zapSight.shows++; if (!zapSight.told) { zapSight.told = true; msg('\u25C7 = LAST ZAP TARGET', 1.4, 0.69, '#ff6af0', 2.4); } }
+  zapSight.tgt = e; zapSight.threat = r.th; zapSight.frames++;
+  const lw = laneWidthPx(wrapLane(Math.floor(e.type === 'fuseball' ? e.rail : e.lane)), zw);
+  const pulse = ZSIGHT_CALM ? 1 : 0.85 + 0.15 * Math.sin(T * 12), R = Math.max(9 * DPR, lw * 0.62) * pulse, g = R * 0.32;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#ff6af0'; ctx.shadowColor = '#ff47e6'; ctx.shadowBlur = 12 * DPR; ctx.globalAlpha = 0.9; ctx.lineWidth = LW(1.6);
+  ctx.beginPath();   // a diamond with gaps at the tips, plus four ticks pointing in
+  for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+    const ax = p[0] + dx * R, ay = p[1] + dy * R, nx = -dy, ny = dx;
+    ctx.moveTo(ax - dx * g + nx * g, ay - dy * g + ny * g); ctx.lineTo(ax + nx * g * 0.15 - dx * g * 0.15, ay + ny * g * 0.15 - dy * g * 0.15);
+    ctx.moveTo(ax - dx * g - nx * g, ay - dy * g - ny * g); ctx.lineTo(ax - nx * g * 0.15 - dx * g * 0.15, ay - ny * g * 0.15 - dy * g * 0.15);
+    ctx.moveTo(ax + dx * g * 0.6, ay + dy * g * 0.6); ctx.lineTo(ax + dx * g * 1.5, ay + dy * g * 1.5);
+  }
+  ctx.stroke(); ctx.restore();
+}
 function superzap() {
   if (zapUses === 0) {
     zapUses = 1; zap.active = true; zap.t = 0; zap.next = 0.05; zap.flash = 0.75; Sound.play('zap');
@@ -3537,6 +3570,7 @@ function drawGameScene() {
   drawSpikeGuide();
   drawMines();
   for (const e of enemies) drawEnemy(e);
+  drawZapSight();
   drawSurgeMarks();
   drawPups();
   drawShots();
@@ -4443,6 +4477,7 @@ window.VORTEX = {
   duelEarn: (n, why) => duelEarn(n, why || 'test'), duelConst: DUEL,
   setPaused(v) { paused = !!v; },
   zap2: () => ({ smart: ZAP2_SMART, n: zap2.n, told: zap2.told, last: zap2.last }),
+  zapSight: () => { const r = zapSightTarget(); return { on: ZSIGHT_ON, min: ZSIGHT_MIN, frames: zapSight.frames, shows: zapSight.shows, told: zapSight.told, target: r ? { id: r.e.id, type: r.e.type, lane: r.e.lane, z: +r.e.z.toFixed(3), threat: +r.th.toFixed(1) } : null }; },
   surgeIds: () => enemies.filter(e => e.surge && !e.dead).map(e => e.id),
 };
 })();

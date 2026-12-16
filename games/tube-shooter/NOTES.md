@@ -729,3 +729,18 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   `?zap2=random` restores the arcade rule.
 - Hook: `VORTEX.zap2()` -> {smart, n, told, last: {type, lane, z, d, threat, smart}}.
 - Test: tests/vortex-zap2.test.js (desktop keyboard Enter, iPhone 14 portrait touch ZAP button, ?zap2=random).
+
+## Day 50 (2026-12-16): ZAP SIGHT (see the panic button's target before you press it)
+- Why: ZAP LOCK-ON (day 49) made the 2nd zap kill the most dangerous enemy, but nothing showed WHICH enemy that was, so the
+  player still could not plan around it ("is it going to take the flipper on my left or the tanker coming up my lane?").
+- What: `drawZapSight()` (after the enemies): while the last zap is in hand (zapUses 1), in play, and the zap2Pick target's
+  `zap2Threat` is >= `ZSIGHT_MIN` 45 (a rim enemy within 4 lanes of the claw, anything in the claw's lane, or a neighbour
+  low enough to flip in), a magenta diamond sight with inward ticks sits on exactly that enemy (gentle pulse; steady with
+  prefers-reduced-motion). The first sight of a game says '◇ = LAST ZAP TARGET' once. Deep, far-off enemies get no sight,
+  so it only appears when the zap would actually save you. Purely visual: same zap2Pick, no rule changes.
+  `?zapsight=0` turns it off; `?zap2=random` (arcade rule, no fixed target) has none.
+- Hook: `VORTEX.zapSight()` -> {on, min, frames, shows, told, target: {id, type, lane, z, threat}}.
+- Test: tests/vortex-zapsight.test.js (desktop Enter key, iPhone 14 portrait + landscape touch ZAP button, ?zapsight=0,
+  ?zap2=random): no sight while the big zap is unused or with only deep far enemies, claw-lane tanker marked, sight jumps
+  to a rim flipper beside the claw, the real zap control destroys exactly the marked enemy, sight gone after, no console
+  errors. vortex-zap2, vortex-webpulse, vortex-breakfree pass.
