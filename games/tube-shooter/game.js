@@ -1559,9 +1559,13 @@ function laneHasTarget(l) {
    That makes the 2nd zap a real tactical panic button you can plan around. ?zap2=random restores the arcade rule. */
 const ZAP2_SMART = params.get('zap2') !== 'random';
 let zap2 = { n: 0, told: false, last: null };
+function zap2Dist(e) {
+  if (e.type === 'fuseball') return e.jumping && e.atRim && fuseJumpLane(e) === player.lane ? 0 : fuseRailDist(e);
+  return Math.abs(laneDiff(e.lane, player.lane));
+}
 function zap2Threat(e) {
-  const d = Math.abs(laneDiff(e.lane, player.lane)), z = Math.max(0, e.z);
-  if (e.z <= 0.02) return 100 - 12 * Math.min(d, 6);
+  const d = zap2Dist(e), z = Math.max(0, e.z);
+  if (e.z <= 0.02 || (e.type === 'fuseball' && e.atRim)) return 100 - 12 * Math.min(d, 6) + (e.type === 'fuseball' && d === 0 ? 2 : 0);
   if (d === 0) return 60 + 30 * (1 - z) + (e.type === 'pulsar' ? 8 : 0);
   if (d === 1) return 20 + 25 * (1 - z);
   return 15 * (1 - z) - d;
@@ -1615,8 +1619,8 @@ function superzap() {
     zapUses = 2; Sound.play('zap2'); zap.flash = 0.25; zapFxStart(false);
     const live = enemies.filter(e => e.spawnT >= 1 && !e.dead);
     if (live.length) {
-      const tgt = zap2Pick(live); zap2.last = { type: tgt.type, lane: tgt.lane, z: +tgt.z.toFixed(3), d: Math.abs(laneDiff(tgt.lane, player.lane)), threat: +zap2Threat(tgt).toFixed(1), smart: ZAP2_SMART };
-      zap2.n++; const c = laneMid(tgt.lane); boltTo([c[0], c[1], Math.max(0, tgt.z) * LL]);
+      const tgt = zap2Pick(live); const tl = tgt.type === 'fuseball' ? wrapLane(Math.round(tgt.rail)) : tgt.lane; zap2.last = { type: tgt.type, lane: tl, z: +tgt.z.toFixed(3), d: zap2Dist(tgt), threat: +zap2Threat(tgt).toFixed(1), smart: ZAP2_SMART };
+      zap2.n++; const c = centerOf(tgt); boltTo([c[0], c[1], Math.max(0, tgt.z) * LL]);
       zap.kill = true; killEnemy(tgt, false); zap.kill = false;
       if (ZAP2_SMART && !zap2.told) { zap2.told = true; msg('ZAP LOCK-ON: CLOSEST THREAT DESTROYED', 1.6, 0.62, '#ff6af0', 2.6); }
     }
@@ -4477,7 +4481,7 @@ window.VORTEX = {
   duelEarn: (n, why) => duelEarn(n, why || 'test'), duelConst: DUEL,
   setPaused(v) { paused = !!v; },
   zap2: () => ({ smart: ZAP2_SMART, n: zap2.n, told: zap2.told, last: zap2.last }),
-  zapSight: () => { const r = zapSightTarget(); return { on: ZSIGHT_ON, min: ZSIGHT_MIN, frames: zapSight.frames, shows: zapSight.shows, told: zapSight.told, target: r ? { id: r.e.id, type: r.e.type, lane: r.e.lane, z: +r.e.z.toFixed(3), threat: +r.th.toFixed(1) } : null }; },
+  zapSight: () => { const r = zapSightTarget(); return { on: ZSIGHT_ON, min: ZSIGHT_MIN, frames: zapSight.frames, shows: zapSight.shows, told: zapSight.told, target: r ? { id: r.e.id, type: r.e.type, lane: r.e.type === 'fuseball' ? wrapLane(Math.round(r.e.rail)) : r.e.lane, z: +r.e.z.toFixed(3), threat: +r.th.toFixed(1) } : null }; },
   surgeIds: () => enemies.filter(e => e.surge && !e.dead).map(e => e.id),
 };
 })();

@@ -34,6 +34,9 @@ const check = (ok, label, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + lab
       const f2 = await pg.evaluate(() => { for (let i = 0; i < 5; i++) VORTEX.step(0, null); return VORTEX.zapSight(); });   // 5 renders, nothing advances
       check(f2.frames >= f1 + 5 && f2.told && f2.shows === 1, 'sight drawn every frame, one-time "LAST ZAP TARGET" message', { f1, f2 });
       await pg.screenshot({ path: '/tmp/zapsight-' + dev.replace(/ /g, '_') + '.png' });
+      // a fuseball spawned across the web (lane 11) that hopped onto the claw's right rail (rail 5) outranks a rim flipper beside the claw
+      const fpre = await pg.evaluate(() => { const V = VORTEX; const rim = V.spawn('flipper', 5, 0); V.setEnemy(rim, { z: 0, atRim: true, spawnT: 1, landT: 0, flipping: false }); const fb = V.spawn('fuseball', 11, 0); V.setEnemy(fb, { z: 0, atRim: true, spawnT: 1, rail: 5, jumping: false }); const s = V.zapSight(); V.setEnemy(fb, { dead: true }); V.setEnemy(rim, { dead: true }); return { fb, s }; });
+      check(fpre.s.target && fpre.s.target.id === fpre.fb && fpre.s.target.type === 'fuseball' && fpre.s.target.lane === 5, 'hopped rim fuseball on claw rail outranks rim flipper & reports live rail', fpre.s.target);
       // a rim flipper beside the claw outranks it, and the real zap control kills exactly the marked enemy
       const pre = await pg.evaluate(() => { const V = VORTEX; const rim = V.spawn('flipper', 5, 0); V.setEnemy(rim, { z: 0, atRim: true, spawnT: 1, landT: 0, flipping: false }); return { rim, s: V.zapSight() }; });
       check(pre.s.target && pre.s.target.id === pre.rim, 'sight jumps to the rim flipper next to the claw', pre.s.target);
