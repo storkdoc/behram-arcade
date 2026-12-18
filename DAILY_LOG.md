@@ -1610,3 +1610,53 @@ wrote this entry right after.
 ### For tomorrow
 - VORTEX: bot A/B for ZAP LOCK-ON (capture deaths when a 2nd zap was available), check the bolt reads on phones.
 - Neuro Arena: held-out-word fitness for text; harder level for the saturated contests.
+
+## 2026-12-18 (day 52): VORTEX ZAP LOCK-ON/ZAP SIGHT fuseball rail fix, SILVERBALL LEGENDS favicon 404 + touch-aware initials
+
+### Process
+- Fresh worktree from `origin/main` (`bc503d7`, which already included Dec 16/17 VORTEX ZAP SIGHT; Dec 16–17 runs were cut off before logging). No other worker active.
+- Bounded per-page timeouts in headless Chromium and a 15-gen / 15s / size 1400 Neuro Arena run across 8 workers completed the full pass cleanly without hanging.
+
+### Player feedback (Dec 14–18 ET, last 96 h)
+- `node tools/read-feedback.mjs --hours 96 --archive ~/behram-arcade-feedback.jsonl`: **0 submissions** (0 incl. tests). Archive unchanged (last real records: Dec 4 Jax's Adventures FUN, Dec 6 Chalice FUN, Dec 8 Apex GP FUN "super fun!"). Nothing to act on.
+
+### Evaluation (local `:8742`, headless Chrome + SwiftShader)
+- **Smoke + interactive + layout, all 32 cabinets + Home + COB redirect x desktop 1280x800 + iPhone 390x844 touch (68 pages):** 68/68 loaded with **0 page errors** and **0 horizontal overflows (>4px)**. The sole console error across the entire arcade was a `/favicon.ico` 404 in `silverball-legends` (fixed below).
+- **Congressional OB GYN (`games/congressional-obgyn` -> `games/dr-behrams-office`):** `office/access` (instructor PIN salted SHA-256 hash only, `CONG` student codes), `office/core`, `office/bank-cues`, `answer-length` (257 clinic + 38 surgery + 14 triage: correct never strictly longest in words/chars), `feud/access`, `feud/engine`, `triage/cases`, `triage/ctg`, `surgery/cases`, `surgery/vitals` ALL PASS. Manual medical audit of 14 seeded Clinic Day items (seed 1218): 0 errors (secondary amenorrhea urine hCG first, 46,XY CAIS post-pubertal gonadectomy, rapid virilization/T 250 androgen-secreting tumor, MRKH vaginal dilators first-line, 28w Tdap+IIV not RSV, normal US doesn't exclude abruption, Bishop 0 unfavorable, HPV 16/18 ~70% cervical Ca, 1-hr GCT 152 -> 3-hr OGTT, trichomonas metronidazole 7d + partner + 3mo retest, rifampin reduces COC, menopause intact uterus E+P, Cu-IUD EC day 4, gestational HTN/preE w/o severe features deliver at 37w). Copy generic, no faces.
+- **Star Raider:** `sim.test.js` and `war.test.js` PASS; arrow-key steering + Shift+Up/Down preserved.
+- **MELTDOWN (`games/reactor`):** `sim.test.js` 47/47 PASS.
+- **VORTEX (`games/tube-shooter`):** Found a real targeting bug in ZAP LOCK-ON + ZAP SIGHT: fuseballs move along `e.rail` and never update their spawn `e.lane`, so `zap2Threat` scored hopped rim fuseballs at their stale spawn lane and `superzap()` fired the lightning bolt to `laneMid(tgt.lane)` instead of `centerOf(tgt)` (fixed below).
+- **SILVERBALL LEGENDS (`games/silverball-legends`):** `rules.test.mjs` ALL PASS; found missing `<link rel="icon">` (causing the only 404 console error across all 32 games) and keyboard-only wording on the HIGH SCORE initials screen on touch devices (fixed below).
+
+### Changes (committed & pushed to `origin main`)
+1. **`0c3ca23` VORTEX — ZAP LOCK-ON & ZAP SIGHT fuseball rail tracking (mandatory Tempest change):** `zap2Dist(e)` now uses live `fuseRailDist(e)` / `fuseJumpLane(e)` for fuseballs instead of stale spawn `e.lane`; rim fuseballs on the claw's rail get top threat priority (+2 tie-break since they are invulnerable to bullets); `superzap()` aims its lightning bolt at `centerOf(tgt)` and `VORTEX.zapSight()` reports live rail. Tested `vortex-zapsight.test.js` (added hopped rim fuseball assertion) + `vortex-zap2.test.js` on desktop, iPhone 14 portrait/landscape, off/random modes: ALL PASSED, 0 errors. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+2. **`a19d845` SILVERBALL LEGENDS — fix missing favicon 404 + touch-aware HIGH SCORE initials prompt:** added `<link rel="icon" href="../../icons/icon-192.png">` (bringing all 32 live games to 0 console/404 errors) and made `#iniHint` show `TAP ▲ / ▼ TO PICK EACH LETTER · TAP OK TO CONFIRM` on touch-only devices while keeping desktop copy unchanged. Tested `rules.test.mjs` + desktop & iPhone 14 headless Chromium: ALL PASSED, 0 errors, 0 404s. https://storkdoc.github.io/behram-arcade/games/silverball-legends/
+
+### Neuro Arena (seed 1218; 5 rounds x K=3 = 15 gens, Lamarck, 15 s, size 1400; all 16 contests)
+| contest | chance | champ duel acc r1->max(r)->r5 | full end vs prior | probe | beyond | ablate all (none) | reaps | notes |
+|---|---|---|---|---|---|---|---|---|
+| pong | - | 34%->68%(r4)->68%, lv 0 | - vs 100% | 33% | -0.11 | 48% (68%) | 1 | |
+| add | 5% | 6%->17%(r4)->17%, lv 0 | 2% vs 10% | 5% | -0.08 | 1% (2%) | 1 | |
+| add5 | 11% | 10%->12%(r2)->12%, lv 0 | - vs 20% | - | - | 16% (12%) | 0 | |
+| sub | 10% | 25%->33%(r2)->33%, lv 0 | 15% vs 18% | 3% | -0.04 | 13% (15%) | 0 | |
+| big | 50% | 58%->59%(r4)->59%, lv 0 | - vs 78% | 43% | -0.19 | 52% (59%) | 0 | |
+| divisor | 8% | 32%->56%(r5)->56%, lv 0 | 37% vs 66% | 5% | -0.29 | 35% (37%) | 0 | |
+| evenodd | 50% | 0%->83%(r3)->83%, lv 1 | 76% vs 47% | 90% | +0.29 | 78% (76%) | 0 | |
+| text | 8% | 18%->24%(r3)->24%, lv 0 | 5% vs 25% | 7% | -0.20 | 5% (5%) | 0 | lex new/fam 7%/16% |
+| text3 | 10% | 13%->16%(r2)->16%, lv 0 | - vs 69% | - | - | 6% (16%) | 0 | |
+| rps | 33% | 33%->100%(r4)->100%, lv 0 | - vs 33% | - | - | 100% (100%) | 2 | |
+| echo | 13% | 25%->38%(r2)->38%, lv 0 | - vs 13% | - | - | 25% (38%) | 1 | |
+| dots | 17% | 25%->25%(r1)->17%, lv 0 | - vs 17% | - | - | 0% (17%) | 2 | |
+| pattern | 13% | 20%->20%(r1)->15%, lv 0 | - vs 50% | 0% | -0.35 | 15% (15%) | 1 | |
+| simon | 25% | 37%->56%(r2)->56%, lv 0 | 34% vs 26% | 25% | +0.08 | 17% (34%) | 1 | |
+| simon2 | 11% | 17%->17%(r1)->17%, lv 0 | - vs 33% | - | - | 6% (17%) | 0 | |
+| tug | 50% | 50%->50%(r1)->50%, lv 0 | - vs 100% | - | - | 50% (50%) | 0 | |
+- Honest read (note: shorter 15-gen / 15s / size 1400 budget vs Dec 15's 40-gen / 30s / size 2800): **pong** hit rate jumped to 68% (vs 42% Dec 15) and ablating all learned units dropped it 68% -> 48% (real unit contribution, though aim `beyond` stayed -0.11). **simon** again beat prior (34% vs 26%, beyond +0.08) and ablating all units halved accuracy (34% -> 17%), unlike Dec 15. **evenodd** beat prior (76% vs 47%, probe 90%) but ablation did not hurt (78% vs 76%). **rps** still saturated to 100% by r4 (pure lookup/reflex). **text** stayed far below its 25% prior (5% full, probe 7%, lex new/fam 7%/16%) — 15th+ run below baseline. Hard arithmetic/divisor contests (`add`, `sub`, `divisor`) stayed below prior at 15 gens / size 1400. Same structural conclusion: `text` needs held-out-word fitness and saturated warm-ups need harder levels.
+
+### Compared with Dec 15 - still weak / stuck
+1. Feedback volume: 0 real records for 10 days (last Dec 8).
+2. Neuro Arena `text` below prior baseline for 15+ runs; `rps` saturates quickly even at 15 gens / size 1400.
+
+### For tomorrow
+- Neuro Arena: held-out-word fitness for `text` and harder level for saturated contests.
+- VORTEX: check if fuseball `arrive` deaths remain #1 with the same-seed bot now that ZAP LOCK-ON/ZAP SIGHT properly track hopped rim fuseballs.
