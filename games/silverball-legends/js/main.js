@@ -65,7 +65,7 @@ function paintScores(id) {
 /* initials entry */
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '.split('');
 let ini = null;
-function startInitials() { const prev = (localStorage.getItem('sbl-ini') || 'AAA').padEnd(3, 'A'); ini = { pos: 0, ch: prev.split('').map(c => Math.max(0, AZ.indexOf(c))) }; show('initials'); $('#iniScore').textContent = fmt(game.score); paintIni(); snd.say('enter your initials'); }
+function startInitials() { const prev = (localStorage.getItem('sbl-ini') || 'AAA').padEnd(3, 'A'); ini = { pos: 0, ch: prev.split('').map(c => Math.max(0, AZ.indexOf(c))) }; show('initials'); $('#iniScore').textContent = fmt(game.score); const touchOnly = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches); const ih = $('#iniHint'); if (ih) ih.textContent = touchOnly ? 'ENTER YOUR INITIALS · TAP ▲ / ▼ TO PICK EACH LETTER · TAP OK TO CONFIRM' : 'ENTER YOUR INITIALS · FLIPPERS CHANGE THE LETTER · PLUNGER / ENTER CONFIRMS · OR JUST TYPE'; paintIni(); snd.say('enter your initials'); }
 function paintIni() { $('#ini').innerHTML = ini.ch.map((c, i) => `<span class="${i === ini.pos ? 'cur' : ''}">${AZ[c] === ' ' ? '_' : AZ[c]}</span>`).join(''); }
 function iniStep(d) { ini.ch[ini.pos] = (ini.ch[ini.pos] + d + AZ.length) % AZ.length; snd.play('tick'); paintIni(); }
 function iniNext() { snd.play('select'); if (ini.pos < 2) { ini.pos++; paintIni(); return; } const n = ini.ch.map(c => AZ[c]).join('').trim() || 'AAA'; localStorage.setItem('sbl-ini', n); const rank = saveScore(app.table, n, game.score); ini = null; if (rank === 0) { snd.say('new grand champion', true); snd.play('knock'); } afterGame(rank); }
