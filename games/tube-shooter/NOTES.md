@@ -744,3 +744,8 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   ?zap2=random): no sight while the big zap is unused or with only deep far enemies, claw-lane tanker marked, sight jumps
   to a rim flipper beside the claw, the real zap control destroys exactly the marked enemy, sight gone after, no console
   errors. vortex-zap2, vortex-webpulse, vortex-breakfree pass.
+
+## Day 53 (2026-12-19): Live fuseball rail tracking in threat-reactive music & smart auto-fire
+- `musicHeat()` now uses `zap2Dist(e)` (live `fuseRailDist`/`fuseJumpLane`) instead of stale spawn `e.lane`, so hopped rim fuseballs accurately drive the music filter, DRIVE layer and DANGER stabs.
+- `laneHasTarget(l)` now excludes `fuseball` from the adjacent-lane "likely to flip in" branch, stopping smart auto-fire from wasting barrel heat into an empty lane on a climbing non-jumping fuseball's stale spawn `e.lane` while still shooting mid-jump fuseballs via `hittableLane(e)`.
+- Hook: `VORTEX.laneHasTarget(l?)`. Tested in `tests/vortex-threatmusic.test.js` (desktop keyboard/mouse + iPhone 14 portrait/landscape).

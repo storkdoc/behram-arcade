@@ -635,7 +635,7 @@ function musicHeat() {
   let h = 0; const pl = player.lane;
   for (const e of enemies) {
     if (e.spawnT < 0.5) continue;
-    const d = Math.abs(laneDiff(pl, e.lane));
+    const d = zap2Dist(e);
     if (e.atRim || e.z <= 0) h += d <= 2 ? 0.34 : 0.16;
     else if (e.z < 0.3) h += (d <= 1 ? 0.22 : 0.08) * (1 - e.z / 0.3);
   }
@@ -1548,7 +1548,7 @@ function laneHasTarget(l) {
     if (e.spawnT < 0.5) continue;
     const hl = hittableLane(e);
     if (hl === l && (e.z > 0 || e.type === 'fuseball')) return true;
-    if (e.z > 0 && e.z < 0.5 && e.lane !== l && Math.abs(laneDiff(e.lane, l)) === 1) return true;  // likely to flip in
+    if (e.type !== 'fuseball' && e.z > 0 && e.z < 0.5 && e.lane !== l && Math.abs(laneDiff(e.lane, l)) === 1) return true;  // likely to flip in
   }
   return false;
 }
@@ -4467,6 +4467,7 @@ window.VORTEX = {
   kill(id, zapped) { const e = enemies.find(e => e.id === id); if (!e) return false; if (zapped) zap.kill = true; killEnemy(e, !zapped); zap.kill = false; enemies = enemies.filter(e => !e.dead); return true; },
   score: () => score,
   playerLane: () => player.lane,
+  laneHasTarget: l => laneHasTarget(l == null ? player.lane : l),
   webInfo: () => ({ n: web.n, closed: web.closed }),
   voice: () => ({ on: Voice.on, ok: Voice.ok, name: Voice.v ? Voice.v.name : null, said: Voice.said, dropped: Voice.dropped, log: Voice.log.slice(), speaking: !!Voice.cur }),
   voiceToggle: () => voiceToggle(),

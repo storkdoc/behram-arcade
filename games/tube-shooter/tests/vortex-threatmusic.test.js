@@ -51,6 +51,27 @@ async function suite(browser, label, ctxOpts, unlock) {
   check(r[5] > 0.4 && r[5] < r[0], `slow release, not a hard cut (${r[0].toFixed(2)} -> ${r[5].toFixed(2)} after 0.3 s)`);
   m = await E(() => { for (let i = 0; i < 100; i++) VORTEX.music(0.05); return VORTEX.music(); });
   check(m.heat < 0.06, `back to calm after the threat is cleared (${m.heat.toFixed(3)})`);
+  // hopped rim fuseball (day 53): fuseballs move along e.rail without updating spawn e.lane;
+  // musicHeat() must score live rail distance, and smart auto-fire (laneHasTarget) must not waste heat on non-jumping fuseballs
+  const fuseCheck = await E(() => {
+    VORTEX.emptyField();
+    const l = VORTEX.playerLane(), n = VORTEX.webInfo().n, opp = (l + Math.floor(n / 2)) % n;
+    const id = VORTEX.spawn('fuseball', opp, 0);
+    VORTEX.setEnemy(id, { lane: opp, rail: l, z: 0, atRim: true, spawnT: 9, jumping: false, pause: 99 });
+    const nearRimHeat = VORTEX.music().target;
+    VORTEX.setEnemy(id, { lane: l, rail: opp, z: 0, atRim: true, spawnT: 9, jumping: false, pause: 99 });
+    const farRimHeat = VORTEX.music().target;
+    // climbing non-jumping fuseball with stale adjacent e.lane must NOT trigger smart auto-fire
+    VORTEX.setEnemy(id, { lane: (l + 1) % n, rail: opp, z: 0.25, atRim: false, spawnT: 9, jumping: false });
+    const autoNonJump = VORTEX.laneHasTarget(l);
+    // jumping fuseball crossing the claw's lane MUST trigger smart auto-fire
+    VORTEX.setEnemy(id, { lane: opp, rail: l, jdir: 1, jt: 0.5, z: 0.25, atRim: false, spawnT: 9, jumping: true });
+    const autoJump = VORTEX.laneHasTarget(l);
+    VORTEX.emptyField();
+    return { nearRimHeat, farRimHeat, autoNonJump, autoJump };
+  });
+  check(fuseCheck.nearRimHeat >= 0.34 && fuseCheck.farRimHeat < fuseCheck.nearRimHeat, `hopped rim fuseball heats music by live rail (near ${fuseCheck.nearRimHeat.toFixed(2)} > far ${fuseCheck.farRimHeat.toFixed(2)})`);
+  check(fuseCheck.autoNonJump === false && fuseCheck.autoJump === true, `smart auto-fire ignores non-jumping stale-lane fuseball (${fuseCheck.autoNonJump}) and fires on jumping fuseball (${fuseCheck.autoJump})`);
   // not in play (pause): music heat target is 0
   check(await E(() => { VORTEX.spawn('flipper', VORTEX.playerLane(), 0); return VORTEX.music().target; }) >= 0, 'hook stays valid with enemies spawning');
   check(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
