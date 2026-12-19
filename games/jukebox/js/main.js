@@ -332,7 +332,8 @@
     if (!Q.queue.length) {
       const p = document.createElement('p');
       p.className = 'empty';
-      p.textContent = 'Queue is empty. Highlight a song and press Enter.';
+      const isTouchOnly = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
+      p.textContent = isTouchOnly ? 'Queue is empty. Tap any song to add it to the queue.' : 'Queue is empty. Highlight a song and press Enter.';
       list.appendChild(p);
       return;
     }
