@@ -1660,3 +1660,54 @@ wrote this entry right after.
 ### For tomorrow
 - Neuro Arena: held-out-word fitness for `text` and harder level for saturated contests.
 - VORTEX: check if fuseball `arrive` deaths remain #1 with the same-seed bot now that ZAP LOCK-ON/ZAP SIGHT properly track hopped rim fuseballs.
+
+## 2026-12-19 (day 53): VORTEX fuseball live-rail musicHeat & smart auto-fire fix, Jax's Adventures & Jukebox touch-aware hints
+
+### Process
+- Fresh detached worktree from `origin/main` (`16363ae`) at `/workspace/arcade-daily-2026-12-19`. No other worker active (left `games/meta-arena` untouched since `/workspace/arcade` had uncommitted `games/meta-arena/NOTES.md`).
+
+### Player feedback (Dec 16–19 ET, last 72 h)
+- `node tools/read-feedback.mjs --hours 72 --archive ~/behram-arcade-feedback.jsonl`: **0 submissions** (+0 new records). Archive unchanged (last real records: Dec 4 Jax's Adventures FUN, Dec 6 Chalice FUN, Dec 8 Apex GP FUN "super fun!").
+
+### Evaluation (local HTTP server, headless Chrome + SwiftShader)
+- **Smoke + layout, all 32 cabinets + Home + COB redirect × desktop 1280×800 + iPhone 390×844 touch (68 pages):** 68/68 loaded with **0 page errors, 0 console errors, 0 404s, and 0 horizontal overflows (>4px)**.
+- **Congressional OB GYN (`games/congressional-obgyn` -> `games/dr-behrams-office`):** `office/access`, `office/core`, `office/bank-cues`, `office/labs` (desktop + iPhone), `answer-length` (257 clinic + 38 surgery + 14 triage: correct never strictly longest in words/chars), `hub.test.js` (desktop + iPhone + iPad, instructor PIN + `CONG` student codes), `feud/access`, `feud/engine`, `triage/cases`, `triage/ctg`, `surgery/cases`, `surgery/vitals` ALL PASS. Seeded medical audit of 12 Clinic Day items (seed 1219): 0 errors (prolactin 85 -> TSH before imaging, menopause -> DXA hip/spine, USPSTF/ACOG Pap q3y, infertility >=35y -> evaluate at 6 mo, ASRM RPL -> 2 losses, early bleeding -> TVUS + serum hCG, CHC contraindications / US MEC cat 4, endometriosis, CDC minimum PID criteria, PMB ET 3mm -> low risk/treat atrophy, Amsel BV criteria). Copy generic, no faces, salted SHA-256 PIN hash only.
+- **Star Raider:** `sim.test.js`, `war.test.js`, and `hints.test.mjs` (desktop + iPhone portrait/landscape + gamepad) ALL PASS; arrow-key steering + Shift+Up/Down preserved.
+- **MELTDOWN (`games/reactor`):** `sim.test.js` (47/47), `firstcall.test.mjs` (desktop + iPhone + gamepad), and `restart.test.mjs` ALL PASS.
+- **Additional unit tests:** `tank-duel` (`sim.test.js`, `respawn.test.js`), `sky-shield` (`sim.test.js`), `rileys-run` (`balance.test.mjs`), `neuro-arena` (`lexicon.test.mjs`) ALL PASS.
+- **VORTEX (`games/tube-shooter`):** Found two remaining stale-`e.lane` fuseball bugs (same root cause as yesterday's ZAP LOCK-ON fix): `musicHeat()` scored fuseballs at their stale spawn `e.lane` instead of live `e.rail`, and smart auto-fire `laneHasTarget(l)` did not exclude `fuseball` from the adjacent-lane "likely to flip in" branch, wasting barrel heat firing into empty lanes at non-jumping fuseballs (fixed below).
+- **Touch UX audit:** Found hardcoded keyboard-only quest hints in **Jax's Adventures** (`WASD`, `C`, `E or SPACE`, `F`, `SPACE/E`, `R`) and a keyboard-only empty-queue prompt in **Jukebox** (`Highlight a song and press Enter.`) shown on iPhone/iPad/touchscreen devices (both fixed below).
+
+### Changes (committed & pushed to `origin main`)
+1. **`dddf05c` VORTEX — live fuseball rail tracking in threat-reactive music (`musicHeat`) & smart auto-fire (`laneHasTarget`) (mandatory Tempest change):** `musicHeat()` now uses `zap2Dist(e)` so hopped rim fuseballs accurately drive the music filter, DRIVE layer, and DANGER stabs; `laneHasTarget(l)` excludes `fuseball` from the adjacent-lane flip-in check so smart auto-fire never wastes barrel heat on stale-lane non-jumping fuseballs while still shooting mid-jump fuseballs via `hittableLane(e)`. Exposed `VORTEX.laneHasTarget(l?)` and extended `tests/vortex-threatmusic.test.js`. `vortex-threatmusic`, `vortex-zapsight`, `vortex-zap2` ALL PASSED on desktop + iPhone 14. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+2. **`8a3c150` JAX'S ADVENTURES — touch-aware quest hints (`thint`) on touch devices:** added touch-specific hints naming the actual on-screen buttons (`MOVE` stick, `SNEAK`, `TALK`, `FISH`, `CAST`/`HOOK`/`REEL`, `HIDE`, `BIKE`) to the 6 keyboard-referencing Chapter 1–2 quest steps in `js/data.js` and wired `drawQuest()` / `drawQuests()` in `js/hud.js` to show them when `this.touch` is active, preserving desktop keyboard hints unchanged. Verified desktop & iPhone 14 zero-error. https://storkdoc.github.io/behram-arcade/games/jax-adventures/
+3. **`196bf33` JUKEBOX — touch-aware empty-queue prompt:** `renderQueue()` in `js/main.js` now shows `Queue is empty. Tap any song to add it to the queue.` on touch-only devices (`pointer: coarse` without `pointer: fine`) while keeping desktop copy unchanged. Verified desktop & iPhone 14 zero-error. https://storkdoc.github.io/behram-arcade/games/jukebox/
+
+### Neuro Arena (seed 1219; 5 rounds × K=3 = 15 gens, Lamarck, 15 s, size 1400; all 16 contests)
+| contest | chance | champ duel acc r1->max(r)->r5 | full end vs prior | probe | beyond | ablate all (none) | reaps | notes |
+|---|---|---|---|---|---|---|---|---|
+| pong | - | 40%->40%(r1)->40%, lv 0 | - vs 65% | 13% | +0.02 | 26% (40%) | 1 | |
+| add | 5% | 28%->44%(r2)->44%, lv 0 | 2% vs 10% | 3% | -0.08 | 5% (5%) | 1 | |
+| add5 | 11% | 8%->14%(r2)->14%, lv 0 | - vs 20% | - | - | 6% (14%) | 0 | |
+| sub | 10% | 50%->58%(r2)->58%, lv 0 | 13% vs 18% | 10% | -0.05 | 9% (15%) | 1 | |
+| big | 50% | 50%->57%(r4)->57%, lv 0 | - vs 78% | 50% | -0.21 | 52% (57%) | 0 | |
+| divisor | 8% | 48%->64%(r5)->64%, lv 0 | 51% vs 66% | 10% | -0.15 | 63% (63%) | 3 | |
+| evenodd | 50% | 80%->80%(r1)->80%, lv 0 | 70% vs 47% | 48% | +0.23 | 65% (70%) | 0 | |
+| text | 8% | 14%->16%(r2)->16%, lv 0 | 5% vs 25% | 3% | -0.20 | 11% (5%) | 0 | lex new/fam 6%/17% |
+| text3 | 10% | 13%->19%(r5)->19%, lv 0 | - vs 69% | - | - | 13% (19%) | 1 | |
+| rps | 33% | 67%->67%(r1)->50%, lv 0 | - vs 33% | - | - | 33% (50%) | 1 | |
+| echo | 13% | 38%->38%(r1)->38%, lv 0 | - vs 13% | - | - | 13% (38%) | 0 | |
+| dots | 17% | 33%->33%(r1)->17%, lv 0 | - vs 17% | - | - | 17% (17%) | 2 | |
+| pattern | 13% | 10%->25%(r4)->25%, lv 0 | - vs 50% | 0% | -0.25 | 10% (25%) | 0 | |
+| simon | 25% | 33%->47%(r5)->47%, lv 0 | 38% vs 26% | 35% | +0.11 | 33% (35%) | 0 | |
+| simon2 | 11% | 6%->17%(r3)->17%, lv 0 | - vs 33% | - | - | 11% (17%) | 0 | |
+| tug | 50% | 75%->75%(r1)->75%, lv 0 | - vs 100% | - | - | 50% (75%) | 0 | |
+- Honest read (same 15-gen / 15s / size 1400 budget as Dec 18, fresh seed 1219): **simon** again beat prior (38% vs 26%, probe 35%, beyond +0.11) though ablation impact was small (35% -> 33%). **evenodd** again beat prior (70% vs 47%, beyond +0.23, ablation 70% -> 65%). **pong** dropped from 68% to 40% on seed 1219, though aim `beyond` ticked slightly positive (+0.02) and ablating learned units hurt clearly (40% -> 26%). **divisor** climbed to 51% full (vs 37% Dec 18, 3 reaps) but stayed below 66% prior with flat ablation (63% -> 63%). **echo**, **pattern**, **tug**, and **rps** all showed real ablation drops (echo 38% -> 13%, pattern 25% -> 10%, tug 75% -> 50%, rps 50% -> 33%). **text** remained stuck far below its 25% prior for the 16th+ consecutive run (5% full, probe 3%, lex new/fam 6%/17%; ablating all units raised accuracy 5% -> 11%).
+
+### Compared with Dec 18 - still weak / stuck
+1. Feedback volume: 0 real submissions for 11 days (last Dec 8).
+2. Neuro Arena `text` stuck at 5% full vs 25% prior (16th+ run); held-out-word fitness or stronger generalization pressure still needed.
+
+### For tomorrow
+- Neuro Arena: experiment with held-out-word fitness weighting on `text` and verify whether `newAcc` / `fullAcc` rises honestly without hurting `lexicon.test.mjs`.
+- VORTEX: run a multi-seed bot pass to check current top death causes after the Dec 18–19 fuseball live-rail fixes.
