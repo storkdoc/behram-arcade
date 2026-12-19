@@ -124,16 +124,16 @@ export const CAMPERS = [
 // main chapters; each step: text, hint, target (key or fn name), check name (evaluated in sim)
 export const CHAPTERS = [
   { id: 'c1', title: 'Chapter 1: Welcome to Pinecrest', steps: [
-    { t: 'Walk to the trail sign outside your hideout', hint: 'Move: WASD / left stick. Drag to look around.', target: 'trailSign', check: 'atSign' },
-    { t: 'Sneak to the beach picnic and grab a snack', hint: 'Sneak with C (or SNEAK). Grab when nobody is looking!', target: 'beachBasket', check: 'grabbed1' },
-    { t: 'Meet Old Gus at the end of the dock', hint: 'Talk with E or SPACE.', target: 'gus', check: 'metGus' },
-    { t: 'Catch a fish', hint: 'Face the water and press F. Hold to cast, tap when it bites, hold to reel.', target: 'dockEnd', check: 'caught1' },
+    { t: 'Walk to the trail sign outside your hideout', hint: 'Move: WASD / left stick. Drag to look around.', thint: 'Use the MOVE stick. Drag the screen to look around.', target: 'trailSign', check: 'atSign' },
+    { t: 'Sneak to the beach picnic and grab a snack', hint: 'Sneak with C (or SNEAK). Grab when nobody is looking!', thint: 'Tap SNEAK to crouch, then tap GRAB when nobody is looking!', target: 'beachBasket', check: 'grabbed1' },
+    { t: 'Meet Old Gus at the end of the dock', hint: 'Talk with E or SPACE.', thint: 'Walk up and tap TALK.', target: 'gus', check: 'metGus' },
+    { t: 'Catch a fish', hint: 'Face the water and press F. Hold to cast, tap when it bites, hold to reel.', thint: 'Face the water and tap FISH. Hold CAST, tap HOOK, hold REEL.', target: 'dockEnd', check: 'caught1' },
     { t: 'Sell a fish at the General Store', hint: 'Talk to Mr. Hollis in town.', target: 'hollis', check: 'sold1' },
-    { t: 'Ranger Bramble is on patrol! Hide in a bush or trash bin', hint: 'Hide with SPACE/E next to a big bush or bin.', target: 'nearestHide', check: 'hid1' },
+    { t: 'Ranger Bramble is on patrol! Hide in a bush or trash bin', hint: 'Hide with SPACE/E next to a big bush or bin.', thint: 'Walk next to a big bush or bin and tap HIDE.', target: 'nearestHide', check: 'hid1' },
   ], reward: { coins: 25 } },
   { id: 'c2', title: 'Chapter 2: Wheels & Paddles', steps: [
     { t: 'Trade something with Willa at the Trading Post', hint: 'Willa swaps fish, snacks and treasures.', target: 'willa', check: 'traded1' },
-    { t: 'Buy a Mountain Bike (150 coins)', hint: 'Sell fish & snacks for coins. Press R to ride.', target: 'hollis', check: 'hasBike' },
+    { t: 'Buy a Mountain Bike (150 coins)', hint: 'Sell fish & snacks for coins. Press R to ride.', thint: 'Sell fish & snacks for coins. Tap BIKE to ride.', target: 'hollis', check: 'hasBike' },
     { t: 'Save up and buy a Canoe (300 coins)', hint: 'Bigger fish are worth more!', target: 'hollis', check: 'hasCanoe' },
     { t: 'Paddle your canoe out to Acorn Island', hint: 'Launch the canoe from the dock.', target: 'island', check: 'canoeIsland' },
   ], reward: { coins: 50 } },
