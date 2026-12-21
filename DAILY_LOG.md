@@ -1711,3 +1711,57 @@ wrote this entry right after.
 ### For tomorrow
 - Neuro Arena: experiment with held-out-word fitness weighting on `text` and verify whether `newAcc` / `fullAcc` rises honestly without hurting `lexicon.test.mjs`.
 - VORTEX: run a multi-seed bot pass to check current top death causes after the Dec 18–19 fuseball live-rail fixes.
+
+## 2026-12-21 (day 55): VORTEX fuseball power-up drop lane, Jaxon's Blockworld & HELIOPAUSE touch-aware hints
+
+### Process
+- Fresh worktree from `origin/main` (`26509b2`, the Dec 19 entry) at `/workspace/arcade-daily-2026-12-21` on branch `daily-2026-12-21`. No other worker active (shared `/workspace/arcade` still has only the old uncommitted `games/meta-arena/NOTES.md`, left untouched).
+- **No Dec 20 daily entry exists**: `origin/main` has nothing after Dec 19. The Dec 20 worktree `/workspace/arcade-daily-2026-12-20` has no commits and `/workspace/daily-1220-eval` holds eval output (smoke, Neuro Arena seed 1220) that was never logged or shipped. Compared against Dec 19 (last logged) and the Dec 20 Neuro Arena logs.
+
+### Player feedback (Dec 20-21 ET, plus unread since Dec 19)
+- `node tools/read-feedback.mjs` for Dec 20, today, last 60 h and last 96 h (incl. tests): **0 submissions**. Archive unchanged at 122 records (last real: Dec 4 Jax's Adventures FUN, Dec 6 Chalice FUN, Dec 8 Apex GP FUN "super fun!").
+
+### Evaluation (local HTTP server, headless Chrome + SwiftShader)
+- **Smoke + layout, all 32 cabinets x desktop 1280x800 + iPhone 14 390x844 touch (64 pages) + home:** 64/64 OK, **0 page errors, 0 console errors, 0 horizontal overflow**. Congressional OB GYN redirect (`games/congressional-obgyn` -> `games/dr-behrams-office/#office`) loads on desktop + iPhone with 0 errors and no 404s.
+- **Congressional OB GYN / Dr. Behram's Office:** `office/access` (15), `office/core` (15), `office/bank-cues` (5), `office/labs` (20, desktop + iPhone), `answer-length` (68: correct never strictly longest), `hub.test.js` (67: desktop + iPhone + iPad; instructor PIN opens the code panel, wrong PIN refused, made-up/expired student codes rejected, generated `CONG` codes unlock all four rooms) ALL PASS. The real PIN is not in the environment, so the PIN checks ran with the test helper's throwaway PIN patched into the hash (mechanism verified). PIN stored only as salted SHA-256; copy says "Student name"; no student faces.
+- **Star Raider:** `sim.test.js`, `war.test.js`, `hints.test.mjs` ALL PASS; arrow steering and Shift+Up/Down throttle confirmed by `page.test.mjs`. `page.test.mjs` (needs `SR_URL`) is flaky under headless SwiftShader load: run 1 94 passed / 6 failed (desktop end screen, touch warp completion), run 2 100 passed / 1 failed (iPhone WARP button); different checks each run, no Star Raider code changed.
+- **MELTDOWN (`games/reactor`):** `sim.test.js` (47/47), `firstcall.test.mjs`, `restart.test.mjs`, `page.test.mjs` (desktop + iPhone portrait/landscape; WebKit skipped, not installed) ALL PASS.
+- **Tank Duel:** `sim.test.js` (34), `respawn.test.js` (38) PASS. **Neuro Arena** `lexicon.test.mjs` (17) PASS.
+- **VORTEX (`games/tube-shooter`):** bot pass, 6 games (3 sharp, 3 average, fuseball dodging + pulsar dodge + break-free + warp steering): reached level 6-17, 0 errors. Fuseball deaths: arrive 11, chase 5, rim-jump 5 (arrive still the largest fuseball cause). Found: a power-up crystal dropped by a mid-jump fuseball kill used the fuseball's stale spawn `e.lane`, so it rose in a lane often far from the kill (probe: spawn rail 11, hopped to rail 9, crystal in lane 11). Fixed below.
+- **Touch-hint audit:** Jaxon's Blockworld "Getting hungry!" / "An apple!" tips and the HELIOPAUSE build-phase advice ("N research projects ready. Press R.") named keys / right-click on touch devices. Fixed below.
+
+### Neuro Arena (seed 1221; 5 rounds x K=3 = 15 gens, Lamarck, 15 s, size 1400; all 16 contests)
+| contest | chance | champ duel acc curve r1..r5 | full end | prior (full) | beyond | ablate none -> all | reaps |
+|---|---|---|---|---|---|---|---|
+| pong | - | 38 38 38 38 38 | 38% | 65% | +0.10 | 38% -> 14% | 0 |
+| add | 5% | 28 28 28 28 28 | 6% | 10% | -0.04 | 6% -> 5% | 0 |
+| add5 | 11% | 16 16 16 16 16 | 16% | 20% | - | 16% -> 8% | 0 |
+| sub | 10% | 33 33 42 42 42 | 13% | 18% | -0.05 | 13% -> 22% | 1 |
+| big | 50% | 51 63 63 63 63 | 63% | 78% | -0.14 | 63% -> 43% | 1 |
+| divisor | 8% | 23 40 44 46 52 | 35% | 66% | -0.31 | 46% -> 43% | 1 |
+| evenodd | 50% | 80 85 85 85 85 | 73% | 47% | +0.26 | 73% -> 69% | 0 |
+| text | 8% | 12 28 28 28 28 | 11% | 25% | -0.14 | 11% -> 3% | 1 |
+| text3 | 10% | 16 16 16 16 6 | 6% | 69% | - | 6% -> 3% | 1 |
+| rps | 33% | 50 50 50 50 50 | 50% | 33% | - | 50% -> 33% | 0 |
+| echo | 13% | 19 38 38 38 38 | 38% | 13% | - | 38% -> 6% | 0 |
+| dots | 17% | 25 25 25 42 42 | 42% | 17% | - | 42% -> 8% | 1 |
+| pattern | 13% | 10 10 15 15 15 | 15% | 50% | -0.35 | 15% -> 0% | 0 |
+| simon | 25% | 36 36 38 39 42 | 35% | 26% | +0.09 | 30% -> 35% | 0 |
+| simon2 | 11% | 17 17 17 17 17 | 17% | 33% | - | 17% -> 11% | 1 |
+| tug | 50% | 75 75 75 75 100 | 100% | 100% | - | 100% -> 50% | 2 |
+- Honest read: **evenodd** (73% full vs 47% prior, beyond +0.26), **simon** (35% vs 26%, beyond +0.09, but ablation did not hurt), **tug** (100%, ablation 100% -> 50%), **dots**, **echo**, **rps** beat chance/prior with clear ablation drops. **pong** stayed weak (38%, Dec 20 48%, Dec 19 40%) though learned units matter (ablation 38% -> 14%). **divisor** 35% full vs 66% prior (Dec 20 39%). **text** 11% full vs 25% prior (Dec 20 6%, Dec 19 5%), still stuck below prior with new/familiar 6%/17%; **text3** fell to 6% (Dec 20 19%). Levels never advanced (lv 0) in any contest. No sign of memorization beyond the known text new-word gap.
+
+### Changes (committed, pushed to `origin/main`)
+1. **`2bfab44` VORTEX - power-up crystal from a fuseball kill rises in the lane of the kill (mandatory Tempest change):** `maybeDropPup()` now uses `fuseOpenLane(e)` for a mid-jump fuseball instead of its stale spawn `e.lane`. New `tests/vortex-fusepup.test.js`: fails on the Dec 19 build (crystal in the spawn lane), ALL PASSED on desktop + iPhone 14 portrait/landscape; `vortex-powerups` (26), `vortex-zapsight` (36), `vortex-threatmusic` (64), `vortex-fusechain` (59) pass. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+2. **`a7deeeb` JAXON'S BLOCKWORLD - touch-aware food tips:** "Getting hungry!" and "An apple!" tips say "tap PLACE" on touch devices instead of PLACE/right-click; desktop unchanged. Verified desktop + iPhone 14 landscape, 0 errors; blockworld smoke + touch (11) pass. https://storkdoc.github.io/behram-arcade/games/jaxons-blockworld/
+3. **`ae43c20` HELIOPAUSE - build-phase advice names the RESEARCH button on touch:** "Tap RESEARCH." on touch-only devices, "Press R." on desktop. Verified both, 0 errors; heliopause smoke (desktop/iPhone/iPad) OK. https://storkdoc.github.io/behram-arcade/games/heliopause/
+
+### Compared with Dec 19 / Dec 20 - still weak / stuck
+1. Feedback: 0 real submissions since Dec 8.
+2. Neuro Arena `text` still below its 25% prior; `pong` stuck around 38-48%; `text3` dropped.
+3. VORTEX fuseball "arrive" deaths still the largest fuseball death cause in the bot.
+4. The Dec 20 pass left no commit or log entry.
+
+### For tomorrow
+- Neuro Arena: held-out-word fitness for `text`; check `text3` drop.
+- Star Raider `page.test.mjs`: check whether the warp / end-screen checks are timing-flaky under SwiftShader.
