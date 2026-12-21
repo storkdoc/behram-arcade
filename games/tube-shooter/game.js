@@ -2405,7 +2405,11 @@ function maybeDropPup(e, c) {
   if (state !== 'play' || level < 2 || pups.length || window.__noPups) return;
   if (++pupKills < pupNext) return;
   pupKills = 0; pupNext = randi(PUP.every[0], PUP.every[1]);
-  const lane = wrapLane(Math.floor(Number.isFinite(e.lane) ? e.lane : player.lane));
+  // Day 55 (2026-12-21): a fuseball's e.lane is the rail it SPAWNED on and never follows its hops, so a crystal dropped by a
+  // mid-jump fuseball kill rose in a lane somewhere else on the web. Fuseballs are only hittable mid-jump, in the lane they
+  // are crossing (fuseOpenLane), so the crystal now rises in that lane, where the kill happened.
+  const src = e.type === 'fuseball' && !e.atRim && e.jumping ? fuseOpenLane(e) : e.lane;
+  const lane = wrapLane(Math.floor(Number.isFinite(src) ? src : player.lane));
   pups.push({ lane, z: clamp(e.z, 0.12, 0.95), t: 0, rimT: 0, spin: Math.random() * TAU }); pupStats.dropped++;
   Sound.play('pupdrop');
   if (!seenPup.has('drop')) { seenPup.add('drop'); msg('POWER-UP! CATCH THE GREEN CRYSTAL AT THE RIM', 3, 0.8, '#3dff8a', 1.5); }

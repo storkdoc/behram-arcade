@@ -749,3 +749,12 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
 - `musicHeat()` now uses `zap2Dist(e)` (live `fuseRailDist`/`fuseJumpLane`) instead of stale spawn `e.lane`, so hopped rim fuseballs accurately drive the music filter, DRIVE layer and DANGER stabs.
 - `laneHasTarget(l)` now excludes `fuseball` from the adjacent-lane "likely to flip in" branch, stopping smart auto-fire from wasting barrel heat into an empty lane on a climbing non-jumping fuseball's stale spawn `e.lane` while still shooting mid-jump fuseballs via `hittableLane(e)`.
 - Hook: `VORTEX.laneHasTarget(l?)`. Tested in `tests/vortex-threatmusic.test.js` (desktop keyboard/mouse + iPhone 14 portrait/landscape).
+
+## Day 55 (2026-12-21): power-up crystal from a fuseball kill rises in the lane of the kill
+- Why: a fuseball's e.lane is the rail it spawned on and never follows its hops. maybeDropPup() used e.lane, so when a
+  mid-jump fuseball kill dropped a power-up crystal, the crystal rose in the spawn lane, often far across the web from where
+  the fuseball died (probe: spawned on rail 11, hopped to rail 9, crystal dropped in lane 11).
+- What: fuseballs are only hittable mid-jump, in the lane they are crossing (fuseOpenLane), so the crystal now rises in that
+  lane. Other enemies unchanged.
+- Test: tests/vortex-fusepup.test.js (desktop 1280x800 keyboard, iPhone 14 portrait + landscape touch). Fails on the Dec 19
+  build (crystal in the spawn lane), passes now. vortex-powerups, vortex-zapsight, vortex-threatmusic, vortex-fusechain pass.
