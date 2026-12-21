@@ -707,7 +707,7 @@ function update(dt) {
     player.regenT += dt; if (player.food >= 16 && player.hp < 20 && player.regenT > 2.2) { player.hp = Math.min(20, player.hp + 1); player.regenT = 0; player.sat = Math.max(0, player.sat - 0.4); }
     if (player.food <= 0) { player.starveT += dt; if (player.starveT > 4) { player.starveT = 0; if (player.hp > [10, 2, 0][G.diff]) { player.hurtT = 0; hurtPlayer(1, 'Too hungry. Eat something!'); } } }
     if (headW) { player.airT += dt; if (player.airT > 1.2) { player.airT = 0; player.air -= 1; if (player.air < 0) { player.air = 0; player.hurtT = 0; hurtPlayer(2, 'Ran out of air.'); } } } else { player.air = Math.min(10, player.air + dt * 4); player.airT = 0; }
-    if (player.food < 6 && !G._hungerTip) { G._hungerTip = 1; tip('Getting hungry! Eat apples or cooked meat (select it and PLACE/right-click).', 5); }
+    if (player.food < 6 && !G._hungerTip) { G._hungerTip = 1; tip('Getting hungry! Eat apples or cooked meat ' + (IS_TOUCH ? '(select it and tap PLACE).' : '(select it and PLACE/right-click).'), 5); }
   }
   // targeting
   eye.set(player.pos.x, player.pos.y + 1.62, player.pos.z); lookDir(dir);
@@ -843,7 +843,7 @@ function updateDrops(dt) {
     const L = lightAt(d.pos.x, d.pos.y + 0.2, d.pos.z); d.mesh.material.color.setRGB(L, L, L);
     if (d.age > 0.4 && dist < 1.1) {
       if (pick && pick.k === 'g') { MP.remoteGotDrop(d); removeDrop(i); continue; } // online: the guest picked it up
-      const got = give(d.id, d.n); if (got) { Audio.pickup(); if (MP && MP.active) MP.localGotDrop(d); removeDrop(i); if (d.id === I.APPLE && !G._appleTip) { G._appleTip = 1; tip('An apple! Select it and press PLACE (right-click) to eat.', 4); } } }
+      const got = give(d.id, d.n); if (got) { Audio.pickup(); if (MP && MP.active) MP.localGotDrop(d); removeDrop(i); if (d.id === I.APPLE && !G._appleTip) { G._appleTip = 1; tip(IS_TOUCH ? 'An apple! Select it and tap PLACE to eat.' : 'An apple! Select it and press PLACE (right-click) to eat.', 4); } } }
     else if (d.age > 300) { removeDrop(i); }
   }
 }
