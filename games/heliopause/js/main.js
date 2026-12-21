@@ -352,7 +352,7 @@ function advice() {
   var s = sim, n = 0, eco = 0; for (var k in s.structs) { if (T[s.structs[k].type].cls === 'eco') eco++; else n++; }
   if (!n) return 'Earth has no defences. Build a RAILGUN in Earth orbit or on the Moon.';
   if (s.pf < 1) return 'Grid overloaded (' + s.euse + ' / ' + s.ecap + '): your towers fire at ' + Math.round(s.pf * 100) + '%. Build or upgrade SOLAR ARRAYS — Venus and Mercury are best.';
-  var ready = D.RESEARCH.filter(function (r) { return s.researchState(r.id) === 'ready'; }); if (ready.length && s.w >= 1) return ready.length + ' research project' + (ready.length > 1 ? 's' : '') + ' ready. Press R.';
+  var ready = D.RESEARCH.filter(function (r) { return s.researchState(r.id) === 'ready'; }); if (ready.length && s.w >= 1) return ready.length + ' research project' + (ready.length > 1 ? 's' : '') + ' ready. ' + (window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches ? 'Tap RESEARCH.' : 'Press R.');
   if (!eco && s.w >= 1) return 'Mines on the Moon and Mars earn metals during waves. Labs earn science.';
   var free = D.SITES.filter(function (x) { return !s.structs[x.id] && s.siteReachable(x.id) && x.kinds.indexOf('T') >= 0; }).length; if (free < 3 && s.researchState('P1') !== 'done') return 'Running out of room. Research ION DRIVES to reach Mercury and the asteroid belt.';
   return '';
