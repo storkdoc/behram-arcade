@@ -2408,7 +2408,7 @@ function maybeDropPup(e, c) {
   // Day 55 (2026-12-21): a fuseball's e.lane is the rail it SPAWNED on and never follows its hops, so a crystal dropped by a
   // mid-jump fuseball kill rose in a lane somewhere else on the web. Fuseballs are only hittable mid-jump, in the lane they
   // are crossing (fuseOpenLane), so the crystal now rises in that lane, where the kill happened.
-  const src = e.type === 'fuseball' && !e.atRim && e.jumping ? fuseOpenLane(e) : e.lane;
+  const src = e.type === 'fuseball' ? (e.jumping ? fuseOpenLane(e) : e.rail) : e.lane;
   const lane = wrapLane(Math.floor(Number.isFinite(src) ? src : player.lane));
   pups.push({ lane, z: clamp(e.z, 0.12, 0.95), t: 0, rimT: 0, spin: Math.random() * TAU }); pupStats.dropped++;
   Sound.play('pupdrop');
@@ -4423,7 +4423,7 @@ window.VORTEX = {
   grabStats: () => ({ ...grabStats }),
   fuseHopTell: () => ({ wind: FUSE_HOP_TELL.wind, waits: FUSE_HOP_TELL.waits, hops: FUSE_HOP_TELL.hops, frames: FUSE_HOP_TELL.frames, coiling: enemies.filter(e => !e.dead && e.type === 'fuseball' && e.hopWind > 0).map(e => ({ id: e.id, rail: e.rail, to: e.hopTo, w: +e.hopWind.toFixed(3) })) }),
   rimTell: () => ({ wind: RIM_TELL.wind, flip: RIM_TELL.flip, waits: RIM_TELL.waits, flips: RIM_TELL.flips, frames: pivotFrames, adj: enemies.filter(e => e.z <= 0 && e.adjT > 0).map(e => ({ id: e.id, lane: e.lane, adjT: +e.adjT.toFixed(3) })) }),
-  enemyList: () => enemies.map(e => ({ id: e.id, type: e.type, lane: e.lane, z: e.z, flipping: e.flipping, ft: e.ft, dir: e.dir, landT: e.landT, atRim: e.atRim, rail: e.rail })),
+  enemyList: () => enemies.map(e => ({ id: e.id, type: e.type, lane: e.lane, z: e.z, flipping: e.flipping, ft: e.ft, dir: e.dir, landT: e.landT, atRim: e.atRim, rail: e.rail, jumping: e.jumping })),
   fire: () => ({ heat: player.heat, overheat: player.overheat, shots: pshots.length, cd: player.fireCd, sputter: heatStats.sputter, overheats: heatStats.overheats, tip: heatStats.tip }),
   deathKind: () => death ? death.kind : null,
   killCam: () => ({ shown: killCamStats.shown, frames: killCamStats.frames, last: killCamStats.last, active: !!(state === 'dying' && death && death.cam && death.t <= KILLCAM_SEC), cur: death && death.cam ? { kind: death.cam.kind, label: death.cam.label, sub: death.cam.sub, lane: death.cam.lane, drawn: death.cam.drawn, scr: death.cam.scr } : null, sec: KILLCAM_SEC, W, H }),
