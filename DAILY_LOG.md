@@ -1765,3 +1765,54 @@ wrote this entry right after.
 ### For tomorrow
 - Neuro Arena: held-out-word fitness for `text`; check `text3` drop.
 - Star Raider `page.test.mjs`: check whether the warp / end-screen checks are timing-flaky under SwiftShader.
+
+## 2026-12-22 (day 56): VORTEX Fuse Chain power-up drop lane, MELTDOWN touch hints + turbine guard fix, SUTURE SELF! touch lap-bleed prompt
+
+### Process
+- Fresh worktree from `origin/main` (`0ed5e53`, Dec 21 entry) at `/workspace/arcade-daily-2026-12-22` on branch `daily-2026-12-22`. No other active worktree editing target games. Local static server on port 8772 (stopped cleanly at end).
+
+### Player feedback (Dec 21-22 ET, plus last 72 h)
+- `node tools/read-feedback.mjs --hours 36 --archive ~/behram-arcade-feedback.jsonl`, `--today --include-test --no-sync`, and `--hours 72 --include-test --no-sync --json`: **0 submissions** (0 real, 0 test). Archive unchanged (+0 new records).
+
+### Evaluation (local HTTP server, headless Chrome + SwiftShader)
+- **Smoke + layout, home + all 32 cabinets + COB redirect x desktop 1280x800 + iPhone 14 390x844 touch (68 pages):** 68/68 OK, **0 page errors, 0 console errors, 0 404s, 0 horizontal overflow**.
+- **Congressional OB GYN / Dr. Behram's Office:** `office/access`, `office/core`, `office/bank-cues`, `office/labs`, `answer-length` (correct never strictly longest in words or chars; uniform position over 5 slots), `hub.test.js` (desktop + iPhone + iPad; instructor PIN opens code panel, wrong PIN refused, made-up/expired student codes rejected, generated codes unlock all 4 rooms, redirects work) ALL PASS. PIN verified via test helper (real PIN never stored/printed). Generic "Student name" copy; no student faces. Found: SUTURE SELF! laparoscopic bleeding prompt (`SM.bleed`) hardcoded `right-click / SUCTION pad: irrigate` on touch devices. Fixed below.
+- **Star Raider:** `sim.test.js`, `war.test.js`, `hints.test.mjs` ALL PASS; `page.test.mjs` passed all Chromium checks across desktop, iPhone portrait/landscape, and iPad (0 page errors; script exited 1 only because optional Playwright WebKit binary is not installed on this box).
+- **MELTDOWN (`games/reactor`):** `sim.test.js` (47/47), `firstcall.test.mjs`, `restart.test.mjs`, `page.test.mjs` (desktop + iPhone portrait/landscape + iPad; WebKit skipped) ALL PASS. Found: turbine trip arm, MSIV latch, and tutorial CONTINUE prompts still showed keyboard keys (`(T)`, `(M)`, `(Space)`) on touch devices, AND `turbArm = 0` caused the first turbine click/tap within 1.5 s of page load (`performance.now() < 1500`) to trip immediately without arming. Fixed below.
+- **VORTEX (`games/tube-shooter`):** `vortex-fusepup`, `vortex-powerups`, `vortex-zapsight`, `vortex-threatmusic`, `vortex-fusechain` ALL PASS. Found: `maybeDropPup()` only used `fuseOpenLane(e)` for mid-jump fuseballs (`!e.atRim && e.jumping`), so a hopped non-jumping fuseball killed by a neighbour's Fuse Chain blast still fell back to its stale spawn `e.lane`. Fixed below.
+- **Neuro Arena:** `lexicon.test.mjs` ALL PASS.
+
+### Neuro Arena (seed 1222; 5 rounds x K=3 = 15 gens, Lamarck, 15 s, size 1400; all 16 contests)
+| contest | chance | champ duel acc curve r1..r5 | full end | prior (full) | beyond | ablate none -> all | reaps | lv |
+|---|---|---|---|---|---|---|---|---|
+| pong | - | 32 32 32 32 32 | 32% | 65% | -0.07 | 32% -> 28% | 0 | 0 |
+| add | 5% | 11 11 11 17 17 | 6% | 10% | -0.04 | 6% -> 7% | 0 | 0 |
+| add5 | 11% | 12 12 14 14 14 | 14% | 20% | - | 14% -> 12% | 0 | 0 |
+| sub | 10% | 42 42 50 50 50 | 22% | 18% | +0.04 | 9% -> 9% | 1 | 0 |
+| big | 50% | 53 63 63 63 63 | 63% | 78% | -0.14 | 63% -> 58% | 0 | 0 |
+| divisor | 8% | 17 23 51 51 51 | 38% | 66% | -0.28 | 38% -> 32% | 1 | 0 |
+| evenodd | 50% | 85 90 86 86 88 | 88% | 47% | +0.41 | 87% -> 84% | 2 | 1 |
+| text | 8% | 12 18 28 28 28 | 14% | 25% | -0.11 | 14% -> 8% | 0 | 0 |
+| text3 | 10% | 13 16 16 19 19 | 19% | 69% | - | 19% -> 9% | 0 | 0 |
+| rps | 33% | 50 50 67 67 67 | 67% | 33% | - | 67% -> 0% | 0 | 0 |
+| echo | 13% | 25 25 31 31 31 | 31% | 13% | - | 31% -> 13% | 0 | 0 |
+| dots | 17% | 17 25 25 33 33 | 33% | 17% | - | 33% -> 17% | 0 | 0 |
+| pattern | 13% | 15 15 15 15 15 | 15% | 50% | -0.35 | 15% -> 5% | 0 | 0 |
+| simon | 25% | 36 47 47 47 47 | 35% | 26% | +0.09 | 35% -> 32% | 0 | 0 |
+| simon2 | 11% | 28 28 28 28 28 | 28% | 33% | - | 28% -> 17% | 0 | 0 |
+| tug | 50% | 75 100 100 100 100 | 100% | 100% | - | 100% -> 50% | 2 | 0 |
+- Honest read: **evenodd** stood out (88% full vs 47% prior, beyond +0.41, 2 reaps, reached **lv 1**). **rps** (67% vs 33%, ablate 67% -> 0%), **echo** (31% vs 13%, ablate 31% -> 13%), **dots** (33% vs 17%, ablate 33% -> 17%), **tug** (100%, ablate 100% -> 50%), **simon** (35% vs 26%, beyond +0.09), and **sub** (22% vs 18%, beyond +0.04, though ablation flat 9% -> 9%) beat chance/prior. **text3** recovered to 19% (Dec 21 6%, ablate 19% -> 9%). **text** remained below its 25% prior at 14% full (new/fam 15%/22%, ablate 14% -> 8%). **pong** remained weak at 32% (flat curve, beyond -0.07, ablate 32% -> 28%). **add**, **add5**, **big**, **divisor**, **pattern** stayed below full prior. No memorization beyond the modest `text` new/familiar gap (15% vs 22%).
+
+### Changes (committed, pushed to `origin/main`)
+1. **`ed04df8` VORTEX - power-up crystal from a Fuse Chain fuseball kill rises at its live rail (mandatory Tempest change):** `maybeDropPup()` now uses `e.jumping ? fuseOpenLane(e) : e.rail` for all fuseball kills instead of falling back to stale spawn `e.lane` for non-jumping chain victims. New `tests/vortex-fusechain-pup.test.js` failed on old build and passes on desktop + iPhone 14 portrait/landscape; `vortex-fusepup`, `vortex-powerups`, `vortex-zapsight`, `vortex-fusechain` pass. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+2. **`3734a59` MELTDOWN - touch-aware turbine/MSIV/tutorial prompts + fix first-1.5s turbine guard:** routed turbine arm, MSIV latch, and tutorial CONTINUE prompts through `inputHint()` (desktop copy unchanged) and guarded `turbArm > 0` so a first click/tap within 1.5 s of page load cannot bypass confirmation. New `tests/touch-hints.test.mjs` + `firstcall`, `restart`, `page` pass. https://storkdoc.github.io/behram-arcade/games/reactor/
+3. **`161f021` SUTURE SELF! (Dr. Behram's Office) - touch-aware laparoscopic bleeding prompt:** `SM.bleed` now uses `touchy()` for laparoscopic bleeding so iPhone/iPad shows `touch and hold to coagulate · hold the SUCTION pad to irrigate` instead of `right-click`, keeping desktop copy unchanged. New `surgery/tests/lap-bleed-hint.test.js` + `answer-length` + `hub.test.js` pass. https://storkdoc.github.io/behram-arcade/games/dr-behrams-office/
+
+### Compared with Dec 21 - still weak / stuck
+1. Feedback: 0 real submissions since Dec 8.
+2. Neuro Arena `pong` (32%), `text` (14% vs 25% prior), `add`, `divisor`, `pattern` remain below full prior.
+3. Star Raider `page.test.mjs` exits 1 when Playwright WebKit is not installed (unlike MELTDOWN `page.test.mjs`, which skips WebKit gracefully).
+
+### For tomorrow
+- Star Raider `page.test.mjs`: skip WebKit gracefully when binary is absent (matching `reactor/tests/page.test.mjs`).
+- Neuro Arena: held-out-word fitness for `text` and investigate `pong` stagnation.
