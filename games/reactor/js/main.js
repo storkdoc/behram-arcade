@@ -212,7 +212,7 @@ function nextTut() {
   if (!st) { endTutorial(); return; }
   g.stepOK = 0; const box = $('tutbox');
   box.innerHTML = `<div class="tn">TRAINING ${g.step + 1}/${C.TUTORIAL.length}</div><div class="tt2">${st.t}</div><div class="tb">${st.b}</div>` +
-    `<div class="tf">${st.wait === 'space' ? '<button class="cb" data-act="tutnext">CONTINUE (Space)</button>' : '<span class="tw">⟳ waiting for you…</span>'}${st.concept ? ' <button class="cb" data-act="tutlearn">LEARN MORE</button>' : ''}</div>`;
+    `<div class="tf">${st.wait === 'space' ? '<button class="cb" data-act="tutnext">' + inputHint('CONTINUE (Space)', 'CONTINUE', 'CONTINUE (A)') + '</button>' : '<span class="tw">⟳ waiting for you…</span>'}${st.concept ? ' <button class="cb" data-act="tutlearn">LEARN MORE</button>' : ''}</div>`;
   box.classList.add('show'); AU.sfx('card');
 }
 function endTutorial() { $('tutbox').classList.remove('show'); if (!prefs.tutDone) { prefs.tutDone = true; prefs.xp += 300; savePrefs(); } endScreen('TRAINING COMPLETE', '✓', `<p>You have taken a reactor critical, synchronised a turbine, seen feedback, and scrammed. +300 XP.</p><p>Next: try the <b>NEUTRON LAB</b> or start a <b>SHIFT</b>.</p>`, false); }
@@ -426,9 +426,9 @@ function act(a, el) {
       else { AU.sfx('deny'); toast('SI cannot be reset below 13.5 MPa', '', 3000); } break;
     case 'hpi': s.hpiThrottle = s.hpiThrottle > 0.9 ? 0.5 : s.hpiThrottle > 0.4 ? 0.1 : 1; AU.sfx('relay'); break;
     case 'turb':
-      if (s.turb.tripped) { if (S.latchTurbine(s)) break; AU.sfx('deny'); toast(s.n < 0.08 ? 'Latch needs reactor power ≥ 8 %' : s.msiv < 0.9 ? 'Open the MSIVs first (M)' : 'Steam pressure too low to roll the turbine', '', 3500); }
-      else if (performance.now() - turbArm < 1500) { S.tripTurbine(s); turbArm = 0; }
-      else { turbArm = performance.now(); toast('Press TURBINE (T) again to trip it', '', 1500); AU.sfx('arm'); } break;
+      if (s.turb.tripped) { if (S.latchTurbine(s)) break; AU.sfx('deny'); toast(s.n < 0.08 ? 'Latch needs reactor power ≥ 8 %' : s.msiv < 0.9 ? inputHint('Open the MSIVs first (M)', 'Tap MSIVs to open them first', 'Open the MSIVs first') : 'Steam pressure too low to roll the turbine', '', 3500); }
+      else if (turbArm > 0 && performance.now() - turbArm < 1500) { S.tripTurbine(s); turbArm = 0; }
+      else { turbArm = performance.now(); toast(inputHint('Press TURBINE (T) again to trip it', 'Tap TURBINE again to trip it', 'Press TURBINE again to trip it'), '', 1500); AU.sfx('arm'); } break;
     case 'msiv': s.msivCmd = s.msivCmd > 0.5 ? 0 : 1; AU.sfx(s.msivCmd ? 'on' : 'off'); if (!s.msivCmd && !s.turb.tripped) S.tripTurbine(s); break;
     case 'afw': s.afw = !s.afw; s.afwAuto = s.afw; AU.sfx(s.afw ? 'on' : 'off'); break;
     case 'dump': s.sgDump = s.sgDump > 0 ? 0 : 1; AU.sfx(s.sgDump ? 'on' : 'off'); break;
