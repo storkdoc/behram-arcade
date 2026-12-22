@@ -270,7 +270,7 @@
       if (!bl.length) bl.push({ x: 500, y: 470, rate: 20, seal: 0, on: true }); sc.bleeders = bl; bl.forEach(function (b) { R.bleed(b.x, b.y, 18, 0.8); });
     }
     var keysTxt = lap ? 'Arrows move the instrument (inverted!) · hold <b>ENTER</b>: irrigate/suction · hold <b>SPACE</b>: bipolar' : 'Arrows aim · hold <b>ENTER</b>: suction · hold <b>SPACE</b>: Bovie';
-    var ptrTxt = lap ? 'Drag moves the instrument (fulcrum: it moves opposite) · hold to coagulate · right-click / SUCTION pad: irrigate' : (touchy() ? 'Drag to aim · hold the SUCTION pad to clear blood · touch and hold to cauterize' : 'Mouse aims · hold left: Bovie · hold right: suction');
+    var ptrTxt = lap ? (touchy() ? 'Drag moves the instrument (fulcrum: it moves opposite) · touch and hold to coagulate · hold the SUCTION pad to irrigate' : 'Drag moves the instrument (fulcrum: it moves opposite) · hold to coagulate · right-click / SUCTION pad: irrigate') : (touchy() ? 'Drag to aim · hold the SUCTION pad to clear blood · touch and hold to cauterize' : 'Mouse aims · hold left: Bovie · hold right: suction');
     g.prompt(st.name + ' · ' + n + ' bleeder' + (n > 1 ? 's' : ''), hint(ptrTxt, keysTxt)); g.pads(lap ? 'BIPOLAR' : 'BOVIE', 'SUCTION');
     run(st, {
       limit: (st.secs || 22) * 2.4,
