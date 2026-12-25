@@ -30,6 +30,8 @@ function saveMeta() { try { localStorage.setItem(KEY, JSON.stringify(meta)); } c
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
 const RANDOM_HIT = 0.24;              // measured: a random paddle on the benchmark serves (see README)
 const coarse = matchMedia('(pointer: coarse)').matches;
+// 2026-12-23: phones/tablets have no Space or arrow keys; the Pong serve hint names touch instead.
+if (coarse && $('serveHint')) $('serveHint').innerHTML = 'Tap to serve · drag to move your paddle';
 const HC = navigator.hardwareConcurrency || 4;
 const errs = [];
 // visible error banner instead of a silently blank page
@@ -877,5 +879,5 @@ if (ui.migrated) setTimeout(() => toast('Your Pong evolution was kept; new conte
 setMode('watch');
 requestAnimationFrame(frame);
 // the live duel starts immediately; first-time visitors get a hint instead of a modal over the arena
-if (!localStorage.getItem('neuroArena.seenInfo')) { setTimeout(() => toast('Live duel running · press i or ⓘ for how it works'), 1200); try { localStorage.setItem('neuroArena.seenInfo', '1'); } catch (e) { /* private mode */ } }
+if (!localStorage.getItem('neuroArena.seenInfo')) { setTimeout(() => toast(coarse ? 'Live duel running · tap ⓘ for how it works' : 'Live duel running · press i or ⓘ for how it works'), 1200); try { localStorage.setItem('neuroArena.seenInfo', '1'); } catch (e) { /* private mode */ } }
 window.NA_started = true;

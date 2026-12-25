@@ -173,3 +173,6 @@ body[data-media="yt"] #modeTag { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 2026-12-23: phones and tablets have no SPACE / ENTER / R keys, so the key badges on the buttons are hidden on touch-only screens (the How to play table keeps its keyboard row). */
+@media (pointer: coarse) and (hover: none) { button kbd { display: none; } }
