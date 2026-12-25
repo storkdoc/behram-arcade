@@ -1816,3 +1816,56 @@ wrote this entry right after.
 ### For tomorrow
 - Star Raider `page.test.mjs`: skip WebKit gracefully when binary is absent (matching `reactor/tests/page.test.mjs`).
 - Neuro Arena: held-out-word fitness for `text` and investigate `pong` stagnation.
+
+## 2026-12-25 (day 57): VORTEX BURNING FUSE hunt clock, Star Raider page test WebKit skip, NAME THAT GROOVE + Neuro Arena touch hints
+
+### Process
+- Fresh worktree from `origin/main` (`f8630f3`, Dec 22 entry) at `/workspace/arcade-daily-2026-12-25` on branch `daily-2026-12-25`. No other node/Chromium workers were editing the target games. Dec 23 and Dec 24 runs were interrupted and pushed nothing, so there are no Dec 23/24 entries; their uncommitted leftovers in `/workspace/arcade-daily-2026-12-23` and `-24` were inspected only as hints, then re-verified from `origin/main` with fresh tests before reuse. Local static server on port 8080 (serves this worktree).
+
+### Player feedback (Dec 22-25 ET, plus everything since Dec 8)
+- `node tools/read-feedback.mjs --date <day> --include-test --no-sync --json` for Dec 8 and Dec 21-25: **0 submissions** each. `--hours 480 --include-test --no-sync --json`: 2 records total, both real: CHALICE "fun" (2026-12-06 20:40 UTC) and Apex Grand Prix "fun", "super fun!" (2026-12-08 00:52 UTC = Dec 7 19:52 ET). Raw textdb day documents for Dec 9-26 are empty; ntfy mirror empty; local archive unchanged (122 records, 12 real). **0 real and 0 test submissions since Dec 8**, so no suggestions to act on.
+
+### Evaluation (local HTTP server, headless Chrome + SwiftShader)
+- **Smoke + layout, home + all 32 cabinets x desktop 1280x800 + iPhone 14 touch (64 pages):** 64/64 OK, **0 page errors, 0 console errors, 0 HTTP errors, 0 horizontal overflow**. Home page lists 32 games / 32 links.
+- **Congressional OB GYN / Dr. Behram's Office:** `office/access` (15), `office/core` (15), `office/bank-cues` (5), `office/labs` (20), `answer-length` (68; correct never strictly longest, positions uniform over 5 slots) ALL PASS; `surgery/lap-bleed-hint` PASS. `hub.test.js` passed the code gate checks (made-up/expired codes rejected, generated student code opens the 4 rooms, all 4 rooms unlocked, no console errors) on desktop but timed out waiting for the "stairs" stage of the drive animation on desktop in 2 runs under very high box load (load avg 20-60); a manual replay of the same drive reached stairs at 1.9 s, parking, drive, arrive and finished with 0 errors, so this looks like a load-related timeout, not a regression. The instructor-PIN section runs after that step, so it was **not re-verified today** (it passed on Dec 22). Generic "access code Dr. Behram gave you" copy; no student faces.
+- **Star Raider:** `sim.test.js`, `war.test.js` PASS; `hints.test.mjs` failed 3 gamepad-hint checks on iPhone landscape in the first loaded run, rerun alone ALL PASS (timing flake). `page.test.mjs all` crashed at `webkit.launch` (WebKit not installed) - fixed below.
+- **MELTDOWN (`games/reactor`):** `sim.test.js` (47/47), `firstcall`, `restart`, `page` (WebKit skipped), `touch-hints` ALL PASS.
+- **VORTEX (`games/tube-shooter`):** `vortex-powerups`, `vortex-zapsight`, `vortex-fusechain` PASS. `vortex-fusepup` / `vortex-fusechain-pup` failed once each in the loaded baseline run because too few fuseballs opened their shot window (sample-size checks); reruns passed, and the crystals that did drop were in the correct live lane. Finding: the end-of-round fuseball hunt can drag on with nothing shootable on the rim. Addressed below.
+- **Home carousel:** `tests/landing.test.js` failed 3 desktop rotation checks under load, rerun ALL PASS.
+- **Touch copy scan (iPhone 14):** NAME THAT GROOVE buttons showed SPACE/ENTER key badges; Neuro Arena showed "Press Space ... ← →" and "press i". Fixed below. Other scanned games showed no keyboard-only prompts.
+
+### Neuro Arena (seed 1225; 5 rounds x K=3 = 15 gens, Lamarck, 15 s, size 1400; all 16 contests)
+| contest | chance | champ duel acc curve r1..r5 | full end | prior (full) | beyond | ablate none -> all | reaps | lv | Dec 22 full |
+|---|---|---|---|---|---|---|---|---|---|
+| pong | - | 30 36 36 36 36 | 36% | 65% | +0.08 | 36% -> 24% | 0 | 0 | 32% |
+| add | 5% | 17 17 17 17 17 | 4% | 10% | -0.06 | 4% -> 6% | 0 | 0 | 6% |
+| add5 | 11% | 12 12 16 18 18 | 18% | 20% | - | 18% -> 16% | 0 | 0 | 14% |
+| sub | 10% | 25 33 42 50 50 | 16% | 18% | -0.02 | 16% -> 9% | 0 | 0 | 22% |
+| big | 50% | 62 62 62 62 58 | 58% | 78% | -0.20 | 58% -> 54% | 2 | 0 | 63% |
+| divisor | 8% | 28 43 47 50 50 | 39% | 66% | -0.27 | 39% -> 36% | 0 | 0 | 38% |
+| evenodd | 50% | 90 77 78 88 88 | 76% | 47% | +0.29 | 76% -> 78% | 3 | 1 | 88% |
+| text | 8% | 14 18 18 18 18 | 10% | 25% | -0.15 | 10% -> 5% | 0 | 0 | 14% |
+| text3 | 10% | 13 13 13 16 16 | 16% | 69% | - | 16% -> 3% | 0 | 0 | 19% |
+| rps | 33% | 33 50 50 50 50 | 50% | 33% | - | 50% -> 17% | 1 | 0 | 67% |
+| echo | 13% | 19 19 19 19 31 | 31% | 13% | - | 31% -> 13% | 1 | 0 | 31% |
+| dots | 17% | 33 33 33 33 8 | 8% | 17% | - | 8% -> 8% | 1 | 0 | 33% |
+| pattern | 13% | 20 20 20 20 20 | 20% | 50% | -0.30 | 20% -> 0% | 0 | 0 | 15% |
+| simon | 25% | 37 41 47 47 47 | 26% | 26% | 0.00 | 26% -> 38% | 0 | 0 | 35% |
+| simon2 | 11% | 17 17 17 17 28 | 28% | 33% | - | 28% -> 0% | 0 | 0 | 28% |
+| tug | 50% | 25 50 75 100 100 | 100% | 100% | - | 100% -> 50% | 2 | 0 | 100% |
+- Honest read: **evenodd** stays strong (76% full vs 47% prior, beyond +0.29, 3 reaps, lv 1). **tug** (100%, ablate 100% -> 50%), **rps** (50% vs 33%, ablate 50% -> 17%), **echo** (31% vs 13%, ablate 31% -> 13%) stay above chance/prior. **pong** 36% (Dec 22 32%), flat after round 2, still far below its 65% prior. **text** fell to 10% (Dec 22 14%, prior 25%); new/familiar 7%/7%, so no memorization gap. **dots** ended at 8%: the champion was replaced by a reaped brain in round 5 (best earlier champion 33%). **add**, **add5**, **big**, **divisor**, **pattern**, **text3**, **simon** remain below their full priors. No contest showed memorization.
+
+### Changes (committed, pushed to `origin/main`)
+1. **`0657c16` VORTEX - BURNING FUSE: the end-of-round fuseball hunt gets a 7 s clock (mandatory Tempest change):** once only fuseballs remain, the rim burns as a lit fuse over 7 s, the last 3 s tick, then leftover fuseballs fizzle out (no points) and the warp starts. The player can still catch fuseballs mid-hop for points / FUSE CHAIN, or dodge and outlast the fuse. The clock only runs while the claw is alive and resets each level; `?huntfuse=0` restores the old endless hunt. New `tests/vortex-huntfuse.test.js` passes on desktop + iPhone 14 portrait/landscape + off mode; `fusepup` and `fusechain-pup` now load `?huntfuse=0` (they hold lone fuseballs > 7 s) and pass; `fusechain`, `fusehop`, `fuseland`, `fuselock`, `fusewarn`, `powerups`, `zapsight`, `threatmusic`, `breakfree`, `vs` pass (`vs` failed once under heavy load while both sides were still in the zoom-in, rerun alone ALL PASS). https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+2. **`583fdb3` Star Raider - `page.test.mjs` skips WebKit gracefully when its browser build is absent:** prints `SKIP webkit` like `reactor/tests/page.test.mjs`. `node games/star-raider/tests/page.test.mjs all` -> 101 passed, 0 failed, exit 0. https://storkdoc.github.io/behram-arcade/games/star-raider/
+3. **`83c3c10` NAME THAT GROOVE + Neuro Arena - touch-aware control hints:** on touch-only screens NAME THAT GROOVE hides the keyboard badges on its buttons (How to play keyboard row kept); Neuro Arena's serve hint reads "Tap to serve · drag to move your paddle" and the first-visit toast "tap ⓘ for how it works". Desktop copy unchanged. Verified desktop 1280x800 + iPhone 14, 0 console errors. https://storkdoc.github.io/behram-arcade/games/name-that-groove/ · https://storkdoc.github.io/behram-arcade/games/neuro-arena/
+
+### Compared with Dec 22 - still weak / stuck
+1. Feedback: 0 real submissions since Dec 8.
+2. Neuro Arena `pong` (36%), `text` (10% vs 25% prior), `add`, `divisor`, `pattern`, `big`, `text3` remain below full prior; `dots` champion regressed after a reap.
+3. Dr. Behram's Office `hub.test.js` drive "stairs" wait timed out under heavy load (manual drive OK); worth checking whether the 8 s wait is too tight on slow machines.
+4. `vortex-fusepup` / `vortex-fusechain-pup` sometimes fail their "at least N kills" sample checks when few fuseballs open the shot window.
+
+### For tomorrow
+- Neuro Arena: held-out-word fitness for `text`; investigate `pong` plateau and the `dots` reap regression.
+- Hub drive test: confirm whether the stairs timeout reproduces on an idle box.
