@@ -166,6 +166,8 @@ async function runCase(browserType, eng, dev) {
   await ctx.close();
 }
 for (const eng of which === 'all' ? ['chromium', 'webkit'] : [which]) {
+  // WebKit is optional: skip it (with a note) when its browser build is not installed, so a Chromium-only box can go green
+  if (eng === 'webkit') { const fs = require('fs'); let exe = ''; try { exe = pw.webkit.executablePath(); } catch (e) {} if (!exe || !fs.existsSync(exe)) { console.log('SKIP webkit: WebKit is not installed (npx playwright install webkit)'); continue; } }
   const b = eng === 'webkit' ? await pw.webkit.launch() : await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const dev of (process.env.DEV ? process.env.DEV.split(',') : Object.keys(DEVICES))) { try { await runCase(b, eng, dev); } catch (e) { ok(false, `${eng}/${dev}: exception ${e.message.split('\n')[0]}`); } }
   await b.close();
