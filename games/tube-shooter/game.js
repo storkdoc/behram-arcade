@@ -257,7 +257,7 @@ function shape(E0, E1, z, pts, close = true, su = 1) {
    Only the device you are playing with buzzes (last input wins). H toggles haptics (stored); independent of mute. */
 const HAPTIC = {   // name: [ms, strong, weak]
   die: [460, 1, 0.8], capture: [380, 0.75, 0.5], zap: [720, 0.9, 1], zap2: [260, 0.5, 0.65], zkill: [40, 0.15, 0.45],
-  hit: [35, 0, 0.4], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], flipbump: [90, 0.6, 0.35], notch: [55, 0.55, 0.2], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
+  hit: [35, 0, 0.4], fusefizz: [240, 0.2, 0.6], fusetick: [25, 0, 0.3], tanker: [70, 0.35, 0.45], bump: [70, 0.45, 0], flipbump: [90, 0.6, 0.35], notch: [55, 0.55, 0.2], life: [220, 0.2, 0.7], warp: [900, 0.15, 0.45],
   mineboom: [200, 0.6, 0.6], sparkboom: [260, 0.75, 0.6], shotwarn: [90, 0.3, 0.7], pack: [160, 0.3, 0.8], newenemy: [120, 0.2, 0.5], pup: [180, 0.3, 0.8],
   jump: [90, 0.2, 0.55], land: [50, 0.35, 0.1], dodge: [140, 0.15, 0.7], grabwarn: [110, 0.45, 0.25], grabimminent: [180, 0.7, 0.55], fusewarn: [85, 0.35, 0.55], zapwarn: [130, 0.4, 0.35], zapcharge: [60, 0.15, 0.4], zaprecharge: [240, 0.35, 0.8], spikewarn: [45, 0.1, 0.35], overheat: [70, 0.25, 0.15], parry: [60, 0.2, 0.6], shortout: [90, 0.45, 0.6], rimshot: [45, 0.5, 0.3], rimclutch: [110, 0.8, 0.5], spikecut: [30, 0.1, 0.4], vswarn: [160, 0.5, 0.5], vsland: [260, 0.8, 0.5], vssend: [60, 0.1, 0.5], vscounter: [90, 0.2, 0.7], cleantube: [160, 0.5, 0.6], fuseboom: [90, 0.45, 0.35], fusechain: [260, 0.8, 0.7]
 };
@@ -415,6 +415,8 @@ const Sound = {
       case 'stop': this.tone('triangle', 2200, 3300, 0.05, 0.05); this.noise(0.04, 0.05, 9000, 4000, 2, 'highpass'); break;   // enemy shot shot down: glassy tick
       case 'parry': this.tone('triangle', 1568, 1568, 0.12, 0.07); this.tone('triangle', 2349, 2349, 0.14, 0.06, 0.03); this.tone('sine', 3136, 4186, 0.16, 0.05, 0.06); this.noise(0.08, 0.08, 9000, 3000, 2, 'highpass'); break;   // BLOCK: bright chord
       case 'spikecut': this.tone('triangle', 2637, 1760, 0.07, 0.07); this.tone('square', 3520, 3520, 0.03, 0.03, 0.03); this.noise(0.05, 0.08, 9000, 5000, 2, 'highpass'); break;   // CLEAN TUBE: a lane's spike snapped off at the root
+      case 'fusetick': this.tone('square', 1320, 1320, 0.025, 0.04); this.noise(0.05, 0.03, 6000, 3000, 2, 'bandpass'); break;   // BURNING FUSE: last 3 s (crackly tick)
+      case 'fusefizz': this.noise(0.6, 0.12, 5000, 400, 1.4, 'bandpass'); this.tone('sine', 660, 90, 0.5, 0.07); this.tone('triangle', 1760, 220, 0.35, 0.03, 0.05); break;   // BURNING FUSE: the leftover fuseballs fizzle out (hiss + falling whine)
       case 'fuseboom': this.noise(0.28, 0.16, 900, 120, 1.2, 'lowpass'); this.tone('sine', 140, 48, 0.3, 0.13); this.noise(0.12, 0.06, 7000, 2500, 2, 'bandpass', 0.01); break;   // FUSE CHAIN: a lone fuseball pops (thump + crackle)
       case 'fusechain': this.noise(0.5, 0.2, 1400, 90, 1.1, 'lowpass'); this.tone('sine', 120, 36, 0.55, 0.17); this.tone('sawtooth', 1800, 160, 0.34, 0.05, 0.02); this.noise(0.3, 0.08, 9000, 3000, 2.2, 'bandpass', 0.03); [784, 988, 1175, 1568].forEach((f, i) => this.tone('triangle', f, f * 1.01, 0.12, 0.05, 0.08 + i * 0.045)); break;   // FUSE CHAIN with victims: deep blast, electric tear, rising chord
       case 'zaprecharge': this.tone('sawtooth', 220, 1760, 0.32, 0.05); this.tone('sine', 110, 880, 0.34, 0.08); [1319, 1760, 2637].forEach((f, i) => this.tone('triangle', f, f, 0.14, 0.06, 0.28 + i * 0.05)); this.noise(0.3, 0.07, 9000, 3500, 2, 'bandpass', 0.05); break;   // ZAP RECHARGE: rising charge sweep + bright 3-note ping
@@ -2227,6 +2229,71 @@ const FUSE_OPEN = [0.1, 0.9];
    kills are unchanged. */
 const FUSE_HOP = { hops: 1, linger: 0.3, retreat: [0.35, 0.6], drops: 0, hunts: 0, toldL: 0 };
 function fuseHunt() { return !pool.length && enemies.every(o => o.dead || o.type === 'fuseball'); }
+/* Day 51 (2026-12-17): BURNING FUSE (the end-of-round hunt gets a clock). Bot eval today (6 games from L1, pulsar dodge,
+   break-free, spike guide, chain aim): the hunt (pool empty, only fuseballs left, rim fuseballs invulnerable and chasing)
+   was 5% of play time but 13 of 52 lives lost, a death rate about 6x the rest of the level, and some hunts dragged on for
+   10-30 s with nothing on the rim you could shoot. Now, once the hunt starts, the rim itself becomes a lit fuse: a spark
+   burns around the rim over HUNT_FUSE.sec (7) s, the last 3 s tick, and when it reaches the end every fuseball left
+   FIZZLES out (no points) and the warp starts. So the hunt is a choice with a clock: catch them mid-hop for 250-750 (and
+   FUSE CHAIN) or just outlast the fuse. The clock only runs while the claw is alive. ?huntfuse=0 = the old endless hunt. */
+const HUNT_FUSE = { sec: 7, on: params.get('huntfuse') !== '0' };
+const huntFuse = { t: 0, L: -1, burns: 0, fizzled: 0, frames: 0, ticks: 0 };
+function huntFuseLive() { return HUNT_FUSE.on && state === 'play' && huntFuse.L === level && enemies.some(e => !e.dead) && fuseHunt(); }
+function huntFuseUpdate(dt) {
+  if (!HUNT_FUSE.on || !player.alive || zap.active || !enemies.some(e => !e.dead) || !fuseHunt()) return;
+  if (huntFuse.L !== level) { huntFuse.L = level; huntFuse.t = 0; }
+  const prev = HUNT_FUSE.sec - huntFuse.t; huntFuse.t += dt;
+  const left = HUNT_FUSE.sec - huntFuse.t;
+  if (left > 0) { if (Math.ceil(left) < Math.ceil(prev) && Math.ceil(left) <= 3) { huntFuse.ticks++; Sound.play('fusetick'); } return; }
+  fizzleFuses();
+}
+function fizzleFuses() {
+  let n = 0;
+  for (const e of enemies) {
+    if (e.dead || e.type !== 'fuseball') continue;
+    e.dead = true; n++;
+    const c = centerOf(e);
+    fx.push({ x: c[0], y: c[1], zw: c[2], t: 0, dur: 0.7, size: 0.5, rays: 10, colors: ['#ffffff', '#ffb000', '#7df9ff'], seed: Math.random() * 6 });
+    shardBurst(c, c[2], ['#ffd27a', '#ffffff', '#7df9ff'], 14, 0.9);
+  }
+  enemies = enemies.filter(e => !e.dead);
+  if (!n) return;
+  huntFuse.burns++; huntFuse.fizzled += n;
+  msg('FUSE BURNED OUT!  NO POINTS', 1.8, 0.36, '#ffd27a', 2.6); Sound.play('fusefizz');
+}
+function drawHuntFuse() {
+  if (!huntFuseLive() || huntFuse.t <= 0) return;
+  huntFuse.frames++;
+  const segs = web.closed ? web.n : web.n - 1, frac = clamp(huntFuse.t / HUNT_FUSE.sec, 0, 1), u = segs * frac;
+  const left = HUNT_FUSE.sec - huntFuse.t, urgent = left < 3;
+  // burnt part: charred rim
+  ctx.globalAlpha = 0.75; ctx.strokeStyle = '#4a3320'; ctx.lineWidth = LW(1.6); ctx.beginPath();
+  for (let i = 0; i < Math.floor(u); i++) { const a = rail(i), b = rail(i + 1); seg3(a[0], a[1], 0, b[0], b[1], 0); }
+  const i0 = Math.floor(u), f = u - i0, a0 = rail(i0), b0 = rail(i0 + 1);
+  const sx = lerp(a0[0], b0[0], f), sy = lerp(a0[1], b0[1], f);
+  if (f > 0) seg3(a0[0], a0[1], 0, sx, sy, 0);
+  ctx.stroke();
+  // unburnt part: glowing fuse cord
+  const flick = 0.75 + 0.25 * Math.sin(T * (urgent ? 40 : 22));
+  for (const [col, w, al] of [['#ff7a00', 4.2, 0.28], ['#ffd27a', 1.7, 0.95]]) {
+    ctx.globalAlpha = al * flick; ctx.strokeStyle = col; ctx.lineWidth = LW(w); ctx.beginPath();
+    if (f < 1) seg3(sx, sy, 0, b0[0], b0[1], 0);
+    for (let i = i0 + 1; i < segs; i++) { const a = rail(i), b = rail(i + 1); seg3(a[0], a[1], 0, b[0], b[1], 0); }
+    ctx.stroke();
+  }
+  // the spark
+  const p = proj(sx, sy, 0);
+  if (p) {
+    const r = LW(urgent ? 9 : 7) * (0.8 + 0.4 * Math.random());
+    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 2.2);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,210,122,0.9)'); g.addColorStop(1, 'rgba(255,90,0,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], r * 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff2c0'; ctx.lineWidth = LW(1); ctx.beginPath();
+    for (let k = 0; k < 6; k++) { const ang = Math.random() * Math.PI * 2, d = r * (1.2 + Math.random() * 1.8); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + Math.cos(ang) * d, p[1] + Math.sin(ang) * d); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
 const fuseLock = { opens: 0, cues: 0, frames: 0, kills: 0 };
 function fuseOpen(e) { return e.type === 'fuseball' && !e.atRim && e.jumping && e.jt >= FUSE_OPEN[0] && e.jt <= FUSE_OPEN[1]; }
 function fuseOpenLane(e) { return e.jdir > 0 ? e.rail : wrapLane(e.rail - 1); }
@@ -2267,7 +2334,7 @@ function updFuse(e, dt) {
   e.pause -= dt;
   if (!(e.pause <= 0 && player.alive && !e.dropping)) { e.hopTo = -1; e.hopWind = 0; }
   if (e.pause <= 0 && player.alive && !e.dropping) {
-    if (fuseHunt() && FUSE_HOP.toldL !== level) { FUSE_HOP.toldL = level; FUSE_HOP.hunts++; msg('LAST FUSEBALLS HUNT YOU!  KEEP MOVING', 2.2, 0.36, '#ffffff', 2.1); Sound.play('fusewarn'); }
+    if (fuseHunt() && FUSE_HOP.toldL !== level) { FUSE_HOP.toldL = level; FUSE_HOP.hunts++; msg(HUNT_FUSE.on ? 'LAST FUSEBALLS HUNT YOU!  OUTLAST THE FUSE' : 'LAST FUSEBALLS HUNT YOU!  KEEP MOVING', 2.2, 0.36, '#ffffff', 2.1); Sound.play('fusewarn'); }
     const d1 = laneDiff(e.rail, pl), d2 = laneDiff(e.rail, pl + 1);
     const d = Math.abs(d1) < Math.abs(d2) ? d1 : d2;
     // HOP TELL: a hop that would land ON one of the claw's rails first coils for FUSE_HOP_TELL.wind s (arc + ring + chirp)
@@ -2563,6 +2630,7 @@ function update(dt) {
       updPups(dt); updDroid(dt); if (state !== 'play') break;
       updPulse(dt); if (state !== 'play') break;
       spawnEnemies(dt); updEnemies(dt); if (state !== 'play') break;
+      huntFuseUpdate(dt);
       if (mines.length) { updMines(dt); if (state !== 'play') break; }
       checkShotHits();
       if (zap.active) {
@@ -3565,6 +3633,7 @@ function drawGameScene() {
   const showClaw = state === 'play' || state === 'warp' || (state === 'zoom' && zoom.t > 0.78) || (state === 'dying' && !death.exploded);
   drawWeb(webColor, showClaw && state !== 'dying' ? pal.lane : null, true);
   drawWebPulse();
+  drawHuntFuse();
   drawPulseLanes();
   drawZapCharge();
   drawShotWarn();
@@ -4449,6 +4518,7 @@ window.VORTEX = {
   aimTo: c => aimTo(c),
   rightStick: () => ({ on: RS.on, ax: pad.ax, rx: pad.rx, ry: pad.ry, rm: pad.rm, aims: rsStats.aims, frames: rsStats.frames, aim: player.aim, pos: player.pos, lane: player.lane, closed: web.closed, n: web.n }),   // the mouse / touch absolute-aim path (tests)
   fuseArrive: () => fuseArrive.slice(), panLog: () => Sound.panLog.slice(), threatPan: f => threatPan(f), panOn: v => { if (v != null) { Sound.panOn = !!v; store.set('pan3d', Sound.panOn); } return Sound.panOn; }, audioReady: () => !!(Sound.ac && Sound.ac.createStereoPanner), fuseChase: () => Object.assign({}, fuseChase),
+  huntFuse: () => ({ on: HUNT_FUSE.on, sec: HUNT_FUSE.sec, t: +huntFuse.t.toFixed(3), L: huntFuse.L, live: huntFuseLive(), left: huntFuse.L === level ? Math.max(0, HUNT_FUSE.sec - huntFuse.t) : HUNT_FUSE.sec, burns: huntFuse.burns, fizzled: huntFuse.fizzled, frames: huntFuse.frames, ticks: huntFuse.ticks }),
   fuseHop: () => ({ hops: FUSE_HOP.hops, linger: FUSE_HOP.linger, drops: FUSE_HOP.drops, hunts: FUSE_HOP.hunts, told: FUSE_HOP.toldL === level, hunting: fuseHunt() }),
   fuseLock: () => Object.assign({ window: FUSE_OPEN.slice() }, fuseLock),
   fuseOpen: id => { const e = enemies.find(e => e.id === id); return !!(e && fuseOpen(e)); },

@@ -16,7 +16,7 @@ async function suite(browser, label, ctxOpts, touch) {
   const ctx = await browser.newContext(ctxOpts), page = await ctx.newPage(), errs = [];
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
-  await page.goto(BASE + '/games/tube-shooter/?debug=1', { waitUntil: 'load' }); await sleep(500);
+  await page.goto(BASE + '/games/tube-shooter/?debug=1&huntfuse=0', { waitUntil: 'load' }); await sleep(500);
   if (touch) { const v = page.viewportSize(); await page.touchscreen.tap(v.width / 2, v.height * 0.3); } else await page.keyboard.press('KeyZ');
   await sleep(300);
 
