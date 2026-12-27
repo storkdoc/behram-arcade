@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'deed-and-desist',
+    title: 'DEED & DESIST',
+    marquee: 'neon',
+    tagline: 'Twice-daily narrated family drama, legal maneuvering and payback, with photorealistic video.',
+    description: "A prestige-drama series of narrated stories about family drama, legal maneuvering and payback, with a new episode every morning and every evening (Eastern Time). Each episode runs six narrated acts over photorealistic cinematic video, with a different neural narrator voice, synced captions and an original synthesized tense score. In Play Mode the story pauses at turning points for your Legal / Payback Move: petty-brilliant, surgical legal or bold confrontation. Each move shifts the LEGAL STANDING, LEVERAGE and PAYBACK meters and plays its own narrated reaction, and the episode ends with a Case Verdict and a Payback Grade from S to C. Sit Back & Watch plays the whole story straight through, and the Episode Archive holds every past edition. Launch episodes: The Fiber at the Crossroads (morning, Dec 27, 2026), where a retired homeowner whose son and daughter-in-law moved in answers a bedroom takeover and rearranged furniture with the internet account and the fiber drop at the crossroads, and Right of First Refusal (evening, Dec 27, 2026), where a sister springs a recorded co-ownership agreement and tax lien on a brother-in-law's sloppy lake-house LLC at the holiday dinner.",
+    controls: 'SPACE / ENTER pause or resume · ← → previous or next act · 1 2 3 choose a move · W switch Play / Watch · C captions · M mute · A archive · ESC title screen · gamepad: A pause, LB/RB or D-pad left/right acts, X captions, Y Play/Watch, B mute, at a choice X Y B pick a move',
+    touch: 'tap PLAY EPISODE or SIT BACK & WATCH · tap a move card to choose · tap the picture to pause · on-screen buttons for acts, captions, mute and the archive · portrait and landscape on iPhone, iPad and the car screen',
+    thumb: 'games/deed-and-desist/thumb.webp',
+    added: '2026-12-27',
+    genre: 'DRAMA',
+    year: '2026',
+    accent: '#d8b46a'
+  },
+  {
     slug: 'straight-face-news',
     title: 'STRAIGHT FACE NEWS',
     marquee: 'neon',

@@ -1,0 +1,113 @@
+# DEED & DESIST — episode format
+
+Twice-daily narrated family-drama / legal-payback episodes. The player reads
+`games/deed-and-desist/episodes.json` at load time (cache: no-cache), so a new
+episode goes live as soon as it is committed and pushed to `main`.
+
+## Manifest: `episodes.json`
+
+```json
+{
+  "game": "DEED & DESIST",
+  "version": 1,
+  "timezone": "America/New_York",
+  "eveningStartsAt": "17:00",
+  "episodes": [ ...newest first... ]
+}
+```
+
+### Episode object
+
+| field | type | notes |
+|---|---|---|
+| `id` | string | `YYYY-MM-DD-morning` or `YYYY-MM-DD-evening`. Unique. |
+| `date` | string | `YYYY-MM-DD` (Eastern Time calendar date). |
+| `edition` | string | `"morning"` or `"evening"`. |
+| `episodeNumber` | integer | Sequential across all editions, starting at 1. |
+| `title` | string | Episode title. |
+| `tagline` | string | One-line hook shown on the launch card and in the archive. |
+| `setting` | string | Optional. Fictional place. |
+| `narratorVoice` | object | `{ "voice", "rate", "pitch", "label" }`. edge-tts voice id, e.g. `en-US-AndrewNeural`. Use a different voice from the previous episode. |
+| `cast` | array | `[{ "name", "role" }]`. All names and towns must be fictional. Never include a real address. |
+| `poster` | string | Path relative to the game folder, e.g. `media/2026-12-28-morning-poster.jpg`. 16:9 JPG. |
+| `startMeters` | object | Optional. `{ "legal": 50, "leverage": 40, "payback": 10 }`. |
+| `scenes` | array | 5–6 acts, in order (see below). |
+| `verdict` | object | `{ "headline", "summary" }` shown on the Case Verdict screen. |
+
+### Scene object
+
+| field | type | notes |
+|---|---|---|
+| `chapter` | string | `"Act One: Title"`. Text before the colon becomes the small kicker. |
+| `video` | string | Muted H.264 MP4, relative path. A clip may be reused by more than one act. |
+| `audio` | string | Narration MP3, relative path. |
+| `narration` | string | Full narration text. Also used for synced captions (split into sentences automatically). |
+| `choice` | object | Optional. A Legal / Payback Move shown after this act's narration ends (Play Mode only). Use 2–3 choices per episode, never on the final act. |
+
+### Choice object
+
+```json
+"choice": {
+  "prompt": "Colin has just asked you to give up the master bedroom. What is your move?",
+  "options": [
+    {
+      "id": "a",
+      "style": "Petty-brilliant",
+      "label": "Short description of the move shown on the card.",
+      "reaction": "Narrated reaction to this move.",
+      "reactionAudio": "audio/2026-12-28-morning-act2-choice-a.mp3",
+      "meters": { "legal": 0, "leverage": 8, "payback": 14 }
+    }
+  ]
+}
+```
+
+- Exactly 3 options, ids `"a"`, `"b"`, `"c"`. Convention: a = petty-brilliant, b = surgical legal, c = bold confrontation.
+- `meters` deltas are integers (may be negative). Meters are clamped to 0–100.
+- Payback Grade: each option scores `legal + leverage + payback`. The player's total is compared with the best and worst possible totals across the episode's choices:
+  S ≥ 90%, A ≥ 65%, B ≥ 35%, otherwise C. Skipped choices (jumping ahead) score 0.
+  Make sure the best option differs between choices so no single style always wins.
+- The story always continues to the canonical climax after the reaction plays.
+- Best grade per episode is saved in `localStorage` under `deedAndDesist.v1`.
+
+## Edition selection
+
+Eastern Time. Before 17:00 ET the launch screen features today's morning edition;
+from 17:00 ET it features today's evening edition. If that edition does not exist,
+it falls back to the latest edition that is not in the future, then to the newest.
+The archive lists every episode, newest first. `?ep=<id>` preselects an episode on the launch screen.
+
+## Asset naming
+
+```
+audio/YYYY-MM-DD-m-actN.mp3            morning narration for act N (1-based)
+audio/YYYY-MM-DD-m-actN-choice-a.mp3   morning reaction for act N, option a
+audio/YYYY-MM-DD-e-actN.mp3            evening narration
+audio/YYYY-MM-DD-e-actN-choice-b.mp3   evening reaction
+media/YYYY-MM-DD-morning-<scene>.mp4   video clip
+media/YYYY-MM-DD-morning-<scene>.jpg   poster frame of that clip (same basename; the player derives it from the .mp4 path)
+media/YYYY-MM-DD-morning-poster.jpg    episode poster (launch background / archive thumbnail)
+```
+
+(The two launch episodes use `media/e1s*.mp4` / `media/e2s*.mp4`; new episodes should use the dated names above.)
+
+## Compression specs
+
+- Video: H.264 High, `yuv420p`, 960×540 (or 1280×720), 24 fps, no audio track, `+faststart`.
+  Target 0.4–1.5 MB per clip.
+  `ffmpeg -i in.mp4 -an -vf scale=960:540 -c:v libx264 -profile:v high -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart out.mp4`
+- Poster JPG: 960×540, quality ~4 (`ffmpeg -ss 1 -i clip.mp4 -frames:v 1 -q:v 4 out.jpg`), under ~120 KB.
+- Narration: edge-tts neural voice, then
+  `ffmpeg -i in.mp3 -af "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11" -ar 44100 -c:a libmp3lame -b:a 80k -ac 1 out.mp3`
+- Verify every MP3 is complete (edge-tts can drop connections mid-file): check duration against word count, or transcribe.
+
+## Twice-daily routine checklist
+
+1. `git pull --rebase origin main` in a separate worktree (never the main checkout).
+2. Write a new episode with new fictional characters, setting and legal trap.
+3. Generate 4+ photorealistic 16:9 stills, animate them into clips, inspect frames, encode.
+4. Generate narration + reactions with edge-tts, normalize, verify completeness.
+5. Insert the episode at the TOP of `episodes` in `episodes.json`.
+6. Run `node games/deed-and-desist/tests/smoke.test.js`.
+7. Commit as storkdoc, `git pull --rebase origin main`, push to `main` (never force-push).
+8. Check the live URL returns 200 for `episodes.json` and the new assets.

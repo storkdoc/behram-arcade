@@ -1,0 +1,367 @@
+{
+  "game": "DEED & DESIST",
+  "version": 1,
+  "timezone": "America/New_York",
+  "eveningStartsAt": "17:00",
+  "episodes": [
+    {
+      "id": "2026-12-27-evening",
+      "date": "2026-12-27",
+      "edition": "evening",
+      "episodeNumber": 2,
+      "title": "Right of First Refusal",
+      "tagline": "They signed away the lake house at midnight. She had recorded her rights in 2011.",
+      "setting": "The fictional Calder lake house on Lake Tamsin",
+      "narratorVoice": {
+        "voice": "en-US-AriaNeural",
+        "rate": "-5%",
+        "pitch": "-1Hz",
+        "label": "Aria, cool and precise"
+      },
+      "cast": [
+        {
+          "name": "June Calder",
+          "role": "Narrator. Elder sister. Paid the lake house taxes for nine years and keeps every document in a labeled binder."
+        },
+        {
+          "name": "Lydia Pritchard",
+          "role": "June's younger sister. Avoids conflict, and signs things to make it stop."
+        },
+        {
+          "name": "Grant Pritchard",
+          "role": "Lydia's husband. Founded an LLC on a Tuesday and called himself managing member by Wednesday."
+        }
+      ],
+      "poster": "media/e2s1-lakehouse.jpg",
+      "startMeters": {
+        "legal": 50,
+        "leverage": 40,
+        "payback": 10
+      },
+      "scenes": [
+        {
+          "chapter": "Act One: The Lake House",
+          "video": "media/e2s1-lakehouse.mp4",
+          "narration": "My name is June Calder, and our parents left the lake house on Lake Tamsin to my sister Lydia and me, in equal shares. It was written plainly in their will. Equal shares. For nine years I paid the property taxes, because Lydia and her husband Grant were always between things. I fixed the dock. I replaced the roof. I kept every receipt in a blue binder labeled LAKE, because I am the kind of person who labels binders. Grant is the kind of person who says, we should really think of the lake house as an investment, while sitting on the porch I paid to have rebuilt.",
+          "audio": "audio/2026-12-27-e-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: The Midnight Paperwork",
+          "video": "media/e2s2-papers.mp4",
+          "narration": "In November, Grant formed a limited liability company. He called it Tamsin Shore Holdings, which sounds impressive until you learn it was registered online in eleven minutes. Then, late one night, he had Lydia sign a quitclaim deed, transferring her half of the lake house to his new company. Lydia told me later that he said it was for taxes. It was not for taxes. Then Grant did something even sloppier. He recorded a second deed that described the whole property, both halves, as if the lake house belonged entirely to Tamsin Shore Holdings. He misspelled the parcel number. He also forgot one small thing. When we inherited the house, Lydia and I signed a co-ownership agreement, and we recorded it at the county. It said that neither of us could transfer our share without first offering it to the other, in writing. Lawyers call that a right of first refusal. I call it page four of the blue binder.",
+          "audio": "audio/2026-12-27-e-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: The County Records Office",
+          "video": "media/e2s5-county.mp4",
+          "narration": "I found out because the county sent me a notice. I drove to the records office on a Tuesday morning, and the clerk pulled the deeds for me. There was Lydia's quitclaim. There was Grant's deed to the whole property. And there, recorded in 2011, was our co-ownership agreement, with the right of first refusal, and a second clause our father had insisted on. If either sister ever paid more than her share of the taxes, the other sister's share would secure the difference, as a lien. I had paid more than my share for nine years. I asked the clerk for certified copies of everything. She stamped them, handed them across the counter, and said, somebody is going to have a bad holiday. I said, I hope not. I was not being entirely honest.",
+          "choice": {
+            "prompt": "You hold certified copies of the sloppy deeds, the recorded right of first refusal, and the tax lien clause. What is your move?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Mail Grant a holiday card with a photo of the lake house and the words, wish you were here. Offer expires soon.",
+                "reaction": "I mailed Grant a holiday card. On the front was a photo of the lake house in the snow. Inside I wrote, wish you were here. Offer expires soon. He texted Lydia to ask what it meant. Lydia texted me to ask what it meant. I replied with a photo of the blue binder.",
+                "meters": {
+                  "legal": 2,
+                  "leverage": 8,
+                  "payback": 18
+                },
+                "reactionAudio": "audio/2026-12-27-e-act3-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Have a lawyer send Tamsin Shore Holdings a formal notice enforcing the right of first refusal.",
+                "reaction": "I called an attorney, who sent Tamsin Shore Holdings a formal notice. It said that the transfer violated the recorded right of first refusal, that June Calder reserved all of her rights, and that the lien for nine years of taxes remained attached to Lydia's share. The letter was two pages long. Grant's reply was one sentence, and it was spelled wrong.",
+                "meters": {
+                  "legal": 14,
+                  "leverage": 8,
+                  "payback": 4
+                },
+                "reactionAudio": "audio/2026-12-27-e-act3-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Call Grant and tell him you have seen the deeds.",
+                "reaction": "I called Grant and told him I had seen the deeds. He laughed and said, June, it is just paperwork. I said, yes, Grant. That is exactly what it is. He hung up. It felt good, but I had shown my hand, and Grant spent the next week telling the family that I was being difficult.",
+                "meters": {
+                  "legal": 3,
+                  "leverage": -2,
+                  "payback": 8
+                },
+                "reactionAudio": "audio/2026-12-27-e-act3-choice-c.mp3"
+              }
+            ]
+          },
+          "audio": "audio/2026-12-27-e-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: The Holiday Dinner",
+          "video": "media/e2s3-dinner.mp4",
+          "narration": "The family gathered at the lake house for the holiday dinner, as we did every year. Grant carved the roast as if he had carved the lake itself. Halfway through dessert, he tapped his glass. Everyone, he said, I have some exciting news. The lake house is now part of Tamsin Shore Holdings. We are going to run it properly, as a rental. June, you are of course welcome to book it, like anyone else. He smiled at me across the table. Lydia looked down at her plate. My cousin stopped chewing. I set down my wine glass, folded my hands, and asked, Grant, did you bring the paperwork? He said, I did, actually, and pulled a folder from beside his chair. He had brought his own evidence to dinner. Some people gift wrap their mistakes.",
+          "choice": {
+            "prompt": "Grant has just announced at the dinner table that you may book the lake house, like anyone else. How do you respond?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Ask Grant for the rental rates, and whether family gets a discount for paying nine years of taxes.",
+                "reaction": "I asked Grant for the rental rates, and whether family received a discount for paying nine years of property taxes. My cousin laughed into her napkin. Grant said, we can talk about that later. I said, oh, we will.",
+                "meters": {
+                  "legal": 1,
+                  "leverage": 6,
+                  "payback": 12
+                },
+                "reactionAudio": "audio/2026-12-27-e-act4-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Ask him, politely, to read aloud the parcel number on his deed.",
+                "reaction": "I asked Grant, very politely, to read aloud the parcel number on his deed. He read it. I read the correct one from memory. They did not match. The table went very quiet, and Grant said the county must have made a typo. The county had not made a typo.",
+                "meters": {
+                  "legal": 14,
+                  "leverage": 12,
+                  "payback": 6
+                },
+                "reactionAudio": "audio/2026-12-27-e-act4-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Tell him in front of everyone that he cannot give away what he does not own.",
+                "reaction": "I told him, in front of everyone, that he could not give away what he did not own. Grant leaned back and said, actually, June, the company owns it now. He sounded very confident. Confidence, I have found, is not a recorded interest.",
+                "meters": {
+                  "legal": 4,
+                  "leverage": 2,
+                  "payback": 8
+                },
+                "reactionAudio": "audio/2026-12-27-e-act4-choice-c.mp3"
+              }
+            ]
+          },
+          "audio": "audio/2026-12-27-e-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: The Blue Binder",
+          "video": "media/e2s4-lien.mp4",
+          "narration": "I reached into my bag and brought out the blue binder. I stood up at the head of the table and held up the first certified copy. This, I said, is our co-ownership agreement, recorded in 2011. It gives each of us a right of first refusal. Lydia's share could not be transferred without a written offer to me. There was no offer. I held up the second. This is the lien clause. I have paid the taxes for nine years, and Lydia's share secures every dollar of it. I held up the third. And this is Grant's deed to the whole property, which includes my half, which Lydia could not sign away, because it was never hers. Also, Grant, the parcel number is wrong. Grant looked at Lydia. Lydia looked at the binder. My cousin asked if there was more pie. I said, Grant, your company may hold a claim to Lydia's share, subject to my lien, and subject to my right of first refusal. It holds nothing of mine. And until this is corrected, nobody is renting out my lake house.",
+          "audio": "audio/2026-12-27-e-act5.mp3"
+        },
+        {
+          "chapter": "Act Six: Corrected and Recorded",
+          "video": "media/e2s1-lakehouse.mp4",
+          "narration": "In January, Grant's attorney called mine. The deed to the whole property was withdrawn and corrected. Tamsin Shore Holdings agreed that it held, at most, Lydia's share, subject to my lien and my right of first refusal. Grant offered to sell me that share to cover the taxes he now realized were owed. I accepted, at a fair price, with a credit for nine years of receipts. Lydia cried a little, and then hugged me, and said she never wanted to be a landlord anyway. The lake house is in my name now, all of it, recorded properly at the county. Last weekend I sat on the porch I paid to rebuild, and watched the snow fall on Lake Tamsin. Grant sent a holiday card. It said, no hard feelings. I put it in the blue binder, under M, for mistakes.",
+          "audio": "audio/2026-12-27-e-act6.mp3"
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: CALDER v. TAMSIN SHORE HOLDINGS",
+        "summary": "The recorded right of first refusal and the tax lien held. The sloppy deed was corrected, and the lake house ended up recorded, properly, in June's name."
+      }
+    },
+    {
+      "id": "2026-12-27-morning",
+      "date": "2026-12-27",
+      "edition": "morning",
+      "episodeNumber": 1,
+      "title": "The Fiber at the Crossroads",
+      "tagline": "She wanted the master bedroom. He still had the deed, and the internet.",
+      "setting": "A tidy colonial in the fictional town of Marrow Creek",
+      "narratorVoice": {
+        "voice": "en-US-AndrewNeural",
+        "rate": "-6%",
+        "pitch": "-2Hz",
+        "label": "Andrew, warm and dry"
+      },
+      "cast": [
+        {
+          "name": "Walter Hensley",
+          "role": "Retired homeowner, narrator. Paid off the house in 2009 and kept every receipt."
+        },
+        {
+          "name": "Colin Hensley",
+          "role": "Walter's son. Means well. Cannot say no to his wife."
+        },
+        {
+          "name": "Brooke Hensley",
+          "role": "Colin's wife. Arrived with a clipboard, a color palette, and a five-year plan."
+        }
+      ],
+      "poster": "media/e1s1-movein.jpg",
+      "startMeters": {
+        "legal": 50,
+        "leverage": 40,
+        "payback": 10
+      },
+      "scenes": [
+        {
+          "chapter": "Act One: Just a Few Months",
+          "video": "media/e1s1-movein.mp4",
+          "narration": "My name is Walter Hensley, and this is the story of how my daughter-in-law tried to move me out of my own bedroom, and how a fiber-optic cable settled the matter. It began, as these things do, with a favor. My son Colin and his wife Brooke had sold their condo and were waiting on a new build. Just a few months, Colin said. Just until the drywall is up. I said yes, because he is my son, and because the guest room had been empty since the treadmill moved in. Brooke arrived with eleven boxes, a label maker, and a clipboard. She stood in my living room, looked around slowly, and said, Walter, this house has so much potential. I have been retired long enough to know that when someone says your house has potential, they mean it has potential for them.",
+          "audio": "audio/2026-12-27-m-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: The Master Bedroom Question",
+          "video": "media/e1s1-movein.mp4",
+          "narration": "By the second week, Brooke had opinions about the thermostat, the curtains, and the way I loaded the dishwasher, which, for the record, is the correct way. Then one evening Colin knocked on my door with the face he used to make when he broke a window. Dad, he said, Brooke and I were thinking. The master bedroom has the better closet, and the better light, and honestly, the two of us need the space more than you do. You could take the guest room. It is cozy. Cozy, in real estate, means small. I looked at my son, and I thought about the deed in the fireproof box in my closet. My closet. In the master bedroom. I did not say anything yet. I have learned that silence makes people explain themselves, and explanations are evidence.",
+          "choice": {
+            "prompt": "Colin has just asked you to give up the master bedroom. What is your move?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Agree cheerfully, then move your recliner, your CPAP, and your snoring into the guest room directly beneath theirs.",
+                "reaction": "I said yes. Of course, son. Then I moved my recliner, my reading lamp, and my CPAP machine into the guest room, which happens to sit directly beneath the master bedroom. Every night at ten I turned on the CPAP, which sounds like a small aircraft taxiing. By Thursday, Brooke was asking whether I might be more comfortable upstairs after all. I said I was very cozy.",
+                "meters": {
+                  "legal": 4,
+                  "leverage": 10,
+                  "payback": 16
+                },
+                "reactionAudio": "audio/2026-12-27-m-act2-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Say nothing, and leave a copy of the deed on the kitchen counter, open to the page with your name on it.",
+                "reaction": "I did not argue. I simply made a copy of the deed and left it on the kitchen counter, open to the line that reads, owner of record, Walter James Hensley. Brooke moved it to make room for a fruit bowl. Then she moved it again. By the end of the week it had traveled to the junk drawer, but she had read it. I could tell, because she stopped calling it our room.",
+                "meters": {
+                  "legal": 12,
+                  "leverage": 8,
+                  "payback": 4
+                },
+                "reactionAudio": "audio/2026-12-27-m-act2-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Tell them both at dinner that the master bedroom is not a timeshare.",
+                "reaction": "At dinner I set down my fork and said, Brooke, Colin, the master bedroom is not a timeshare. Brooke smiled the smile of a person who has already decided. Colin studied his peas. It felt wonderful for about four minutes, and then Brooke began talking about boundaries, which is a word people use when they want yours.",
+                "meters": {
+                  "legal": 2,
+                  "leverage": -2,
+                  "payback": 10
+                },
+                "reactionAudio": "audio/2026-12-27-m-act2-choice-c.mp3"
+              }
+            ]
+          },
+          "audio": "audio/2026-12-27-m-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: The Rearrangement",
+          "video": "media/e1s2-master.mp4",
+          "narration": "I did not move out of the master bedroom. So Brooke decided to move the master bedroom out from around me. It started with a rug. Then my dresser, the oak one my late wife Ruth picked out in 1987, was shoved against the far wall to make room for Brooke's vanity. My books went into boxes labeled WALTER, MISC. My reading chair was relocated to the basement, where it kept company with the treadmill. One afternoon I came home from the hardware store and found her pushing the dresser across the floor, and my framed photographs stacked in a cardboard box by the door. She looked up and said, I am just opening up the flow. I stood in the doorway and watched. And I remembered something Brooke had forgotten. Every bill in that house came in an envelope addressed to me. The electric. The water. The gas. The trash. And the internet, which Brooke used for her online boutique, her video calls, and a streaming service she watched at a volume that could be heard in the next county.",
+          "choice": {
+            "prompt": "Your furniture is in boxes and your chair is in the basement. How do you answer?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Put everything back at 2 a.m., including the lamp she called dated, and say nothing in the morning.",
+                "reaction": "At two in the morning, I put everything back. The dresser, the rug, the reading chair from the basement, and the lamp Brooke had called dated. Especially the lamp. At breakfast she walked in, looked around, and said, did anyone move things? I said, maybe the house is just finding its flow. Colin choked on his cereal.",
+                "meters": {
+                  "legal": 0,
+                  "leverage": 6,
+                  "payback": 12
+                },
+                "reactionAudio": "audio/2026-12-27-m-act3-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Photograph the original layout, and hand them a polite written note that guests may not alter the premises.",
+                "reaction": "I photographed every room, dated the photos, and handed them a polite written note. It said that guests staying in the home were welcome, and that alterations to the owner's property required the owner's written consent. Brooke read it twice and called it passive aggressive. My attorney, had I called one, would have called it a record.",
+                "meters": {
+                  "legal": 16,
+                  "leverage": 10,
+                  "payback": 6
+                },
+                "reactionAudio": "audio/2026-12-27-m-act3-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Ask Brooke, in front of Colin, whether she brought a lease or just a tape measure.",
+                "reaction": "I asked Brooke, right in front of Colin, whether she had brought a lease, or just a tape measure. She said, we are family, Walter. I said, family usually knocks. Colin said, Dad, please. Nobody moved the dresser back, but nobody moved it again that day either.",
+                "meters": {
+                  "legal": 3,
+                  "leverage": 2,
+                  "payback": 8
+                },
+                "reactionAudio": "audio/2026-12-27-m-act3-choice-c.mp3"
+              }
+            ]
+          },
+          "audio": "audio/2026-12-27-m-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: A Call to Customer Service",
+          "video": "media/e1s3-fiber.mp4",
+          "narration": "I am not a vengeful man. I am a patient one, which is worse. So one Tuesday morning, while Brooke was at yoga and Colin was at work, I called the internet company. I gave them my name, my account number, and the security answer, which was the name of my first dog, Biscuit. I told them I would like to cancel my service. The nice young man asked if I was sure. I said I was sure. He asked if there was anything they could do to keep me. I said, no, thank you, you have done plenty. Then I asked one more question. Could they also disconnect the fiber-optic line itself, out at the pedestal, the green box at the crossroads where the line comes in? He put me on hold. He came back and said, yes, sir, since the account is in your name, we can schedule a technician. That afternoon, a technician in a yellow vest knelt at the green box at the crossroads, opened it up, and disconnected the fiber drop. I knew it would affect them far more than me. I read books. They read the internet.",
+          "audio": "audio/2026-12-27-m-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: The Overheard Call",
+          "video": "media/e1s4-phone.mp4",
+          "narration": "That evening the house went quiet in a way it had not been quiet in months. No streaming. No video calls. No boutique. Brooke walked from room to room holding her phone up toward the ceiling, as if the signal were hiding. Then I heard Colin in the kitchen, on his cell phone, pacing. Yes, the Hensley account, he said. No, it just stopped. We need it reconnected today. My wife works from home. He spelled our last name twice. He gave them the address. And then he stopped talking, and I heard him say, what do you mean, the account holder requested it? I was sitting in my armchair in the next room with a cup of coffee, and I will admit, I took my time with that sip.",
+          "choice": {
+            "prompt": "Colin is on hold with the internet company, and he has just learned the account holder requested the disconnect. What do you do?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Stroll into the kitchen and ask Colin if the Wi-Fi is feeling under the weather.",
+                "reaction": "I strolled into the kitchen and asked Colin if the Wi-Fi was feeling under the weather. He covered the phone and whispered, Dad, did you do something? I said, I did a crossword this morning. Very difficult one. He went back to the call looking like a man who had just realized the crossword was him.",
+                "meters": {
+                  "legal": 2,
+                  "leverage": 8,
+                  "payback": 18
+                },
+                "reactionAudio": "audio/2026-12-27-m-act5-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Wait, then calmly explain that only the account holder can authorize a reconnection.",
+                "reaction": "I waited until he hung up. Then I explained, calmly, that the account was in my name, that the account holder had requested the disconnection, and that only the account holder could authorize a reconnection. Colin said, but we live here. I said, yes. As my guests. He had no answer for that, because there is not one.",
+                "meters": {
+                  "legal": 12,
+                  "leverage": 10,
+                  "payback": 4
+                },
+                "reactionAudio": "audio/2026-12-27-m-act5-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Walk in and tell him you heard everything, and that you are the one who made the call.",
+                "reaction": "I walked into the kitchen and said, Colin, I heard everything. I am the one who made the call. He stared at me. Brooke appeared in the doorway with her phone still raised to the ceiling. For a moment, nobody said anything, which was the longest the house had been quiet since they moved in.",
+                "meters": {
+                  "legal": 4,
+                  "leverage": 4,
+                  "payback": 12
+                },
+                "reactionAudio": "audio/2026-12-27-m-act5-choice-c.mp3"
+              }
+            ]
+          },
+          "audio": "audio/2026-12-27-m-act5.mp3"
+        },
+        {
+          "chapter": "Act Six: The Drop at the Crossroads",
+          "video": "media/e1s5-reveal.mp4",
+          "narration": "Colin came into the living room and said, Dad, the internet company says they cannot reconnect us, because the account holder cancelled. And they said something about the line being disconnected at the crossroads. I set down my coffee. Colin, I said, that is right. I cancelled the service. And I asked them to disconnect the fiber-optic drop at the pedestal at the crossroads. Brooke came in behind him. She said, you cannot do that. I said, I can, actually. It is my account. Then I went to the closet, my closet, in the master bedroom, and brought out the fireproof box. I laid the deed on the coffee table. Then the electric bill, the water bill, the gas bill, and the internet bill, every one of them addressed to Walter Hensley. I said, you are welcome in my home. You are not welcome to my bedroom, my furniture, or my name on the accounts. Brooke opened her mouth, and closed it again. Colin looked at the deed for a long time. The next morning, Brooke put my reading chair back upstairs herself. By the end of the month, their new build was finished, and they moved out, and they sent a very nice thank-you card. The internet came back on the day they left. I streamed a movie that night, at a very reasonable volume. The house was still in my name. It always had been.",
+          "audio": "audio/2026-12-27-m-act6.mp3"
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: HENSLEY v. THE HOUSEGUESTS",
+        "summary": "The deed, the accounts and the fiber drop were all in Walter's name. The master bedroom stayed his, the furniture went home, and the guests left with a thank-you card."
+      }
+    }
+  ]
+}
