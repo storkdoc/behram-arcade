@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#05081a">
+<title>STRAIGHT FACE NEWS</title>
+<link rel="icon" href="../../icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-label="Straight Face News broadcast">
+    <video id="vA" class="vid show" playsinline muted loop preload="auto"></video>
+    <video id="vB" class="vid" playsinline muted loop preload="auto"></video>
+    <div id="pip" class="pip hidden">
+      <div class="pipbox"><video id="vPipL" playsinline muted loop preload="auto"></video><span class="piptag">STUDIO</span></div>
+      <div class="pipbox"><video id="vPipR" playsinline muted loop preload="auto"></video><span class="piptag" id="pipLoc">LIVE</span></div>
+      <div class="pipsat">LIVE VIA SATELLITE</div>
+    </div>
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
+
+    <div id="topbar" class="topbar">
+      <div class="bug"><span class="bugmark">SFN</span><span class="bugtext">STRAIGHT FACE<br>NEWS</span></div>
+      <div class="livebox"><span class="livedot"></span><span class="livetxt">LIVE</span><span id="clock" class="clock">--:--:-- ET</span></div>
+    </div>
+    <div id="segchip" class="segchip">TONIGHT</div>
+    <div id="remote" class="remote hidden"><span class="livedot"></span> LIVE <span id="remoteLoc"></span></div>
+
+    <div id="lower" class="lower">
+      <div class="lt-main"><span id="chyron">STRAIGHT FACE NEWS</span></div>
+      <div class="lt-sub"><span id="subchyron">SATURDAY, DECEMBER 26, 2026</span></div>
+    </div>
+
+    <div id="cc" class="cc"><span id="ccSpeaker" class="cc-speaker"></span><span id="ccText"></span></div>
+
+    <div id="ticker" class="ticker">
+      <div class="tick-label"><span id="tickLabel">BREAKING</span></div>
+      <div class="tick-window"><div id="tickTrack" class="tick-track"></div></div>
+      <div class="tick-time" id="tickTime"></div>
+    </div>
+
+    <div id="paused" class="paused hidden">❚❚ PAUSED</div>
+  </div>
+
+  <div id="controls" class="controls">
+    <button id="btnPrev" class="ctl" aria-label="Previous segment" title="Previous segment (←)">⏮</button>
+    <button id="btnPlay" class="ctl" aria-label="Pause" title="Play/Pause (Space)">❚❚</button>
+    <button id="btnNext" class="ctl" aria-label="Next segment" title="Next segment (→)">⏭</button>
+    <div id="stories" class="stories" role="tablist" aria-label="Stories"></div>
+    <button id="btnCC" class="ctl on" aria-label="Captions" title="Captions (C)">CC</button>
+    <button id="btnLaugh" class="ctl" aria-label="Studio laughter" title="Studio laughter (L)">😂</button>
+    <button id="btnRefresh" class="ctl" aria-label="Refresh live feed" title="Refresh live feed (R)">⟳</button>
+    <button id="btnMute" class="ctl" aria-label="Mute" title="Mute (M)">🔊</button>
+    <input id="vol" class="vol" type="range" min="0" max="100" value="85" aria-label="Volume">
+    <a id="home" class="ctl home" href="../../" aria-label="Back to arcade">⌂</a>
+  </div>
+  <div id="feedStatus" class="feedstatus" aria-live="polite"></div>
+</div>
+
+<div id="slate" class="slate">
+  <div class="slate-inner">
+    <div class="slate-bug">SFN</div>
+    <h1>STRAIGHT FACE<br>NEWS</h1>
+    <p class="slate-tag">All the news. None of the smiling. Well, some of the smiling.</p>
+    <p class="slate-date" id="slateDate">Saturday, December 26, 2026 · Live from the desk</p>
+    <button id="tuneIn" class="tune">▶ TUNE IN · GO LIVE</button>
+    <p class="slate-hint">Anchors Grant Holloway &amp; Vivian Cross · Field reporters Tessa Quinn, Dale Brackett &amp; Miles Chen</p>
+    <p class="slate-hint small">Space / tap to start · ← → segments · C captions · M mute · R refresh live feed · Gamepad supported</p>
+    <p class="slate-fine">Simulated comedy newscast. Facts come from real news reports; the jokes are ours. Video footage is simulated.</p>
+  </div>
+</div>
+
+<script src="news-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

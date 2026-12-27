@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'straight-face-news',
+    title: 'STRAIGHT FACE NEWS',
+    marquee: 'neon',
+    tagline: 'A live comedy newscast: anchors Grant Holloway and Vivian Cross, three field reporters, and today\'s real headlines.',
+    description: "Tune in to Straight Face News, a simulated 24/7 comedy news channel. Anchors Grant Holloway and Vivian Cross trade deadpan, Weekend Update-style banter over today's real news, then toss to field reporters: storm tracker Dale Brackett on the nor'easter coast, consumer correspondent Tessa Quinn at the post-Christmas returns line, and sports correspondent Miles Chen on Boxing Day. Broadcast video includes the studio desk, solo anchor shots, live remotes, split-screen LIVE VIA SATELLITE handoffs and realistic B-roll of the storm, airports, return lines, movie theaters and football. Every anchor and reporter has a distinct neural voice, with original synthesized news fanfares, breaking-news chimes and satellite whooshes, plus synced closed captions. The rundown for Saturday, December 26, 2026 covers the nor'easter and holiday travel, return lines, the Dow at 50,539, the NFL Christmas games, Boxing Day, and the Christmas box office. A LIVE WIRE segment and the scrolling ticker pull fresh headlines in real time, falling back to the rundown when offline. Loops like a real news channel.",
+    controls: 'SPACE / ENTER play or pause · ← → previous or next segment · 1-8 jump to a segment · C captions · M mute · L studio laughter · R refresh live feed · click the picture to pause · gamepad: A or Start play/pause, LB/RB or D-pad left/right segments, X captions, Y refresh, B mute',
+    touch: 'tap TUNE IN to go live · tap the picture to pause · on-screen buttons for play, segments, captions, laughter, refresh and mute · swipe the story bar · portrait and landscape on iPhone, iPad and the car screen',
+    thumb: 'games/straight-face-news/thumb.webp',
+    added: '2026-12-26',
+    genre: 'COMEDY NEWS',
+    year: '2026',
+    accent: '#ff3b4f'
+  },
+  {
     slug: 'silverball-legends',
     title: 'SILVERBALL LEGENDS',
     marquee: 'neon',
