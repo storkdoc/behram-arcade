@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#05060a">
+<title>PLANETARY COMMUNIQUÉ — Grawth — Behram Arcade</title>
+<link rel="icon" href="thumb.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- LAUNCH -->
+  <section id="launch" class="screen">
+    <div class="launch-bg" id="launchBg"></div>
+    <div class="launch-inner">
+      <a class="back-arcade" href="../../index.html">‹ ARCADE</a>
+      <div class="sp-brand">
+        <img class="sp-logo" src="assets/savageplanets-logo.png" alt="SavagePlanets logo">
+        <div class="sp-tag">Where Dreams and Nightmares Collide</div>
+      </div>
+      <div class="brand-kicker">A SAVAGE<span class="sp-hl">PLANETS</span> PLANETARY COMMUNIQUÉ · OFFICIAL INTERGALACTIC TRANSMISSION</div>
+      <h1 class="brand">PLANETARY <span>COMMUNIQUÉ</span></h1>
+      <p class="brand-sub">From the Star-Flecked Despair of Overlord Grawth's Viewing Throne</p>
+      <p class="disclaimer">The Planetary Communiqué is a section reserved for the dissemination of official intergalactic communications from our galactic overlords to the subjugated planets and territories. The editorial staff does not endorse or hold opinions regarding the content of such communications. Frankly, we lost several of them who did! Therefore, Hojack requires compliance with all opinions and edicts issued by the Galactic potentate and its politburo.</p>
+      <div class="feature" id="feature">
+        <div class="feature-badge" id="featureBadge">COMMUNIQUÉ 1</div>
+        <h2 id="featureTitle">Loading…</h2>
+        <p id="featureTag"></p>
+        <p class="feature-cast" id="featureCast"></p>
+      </div>
+      <div class="launch-actions">
+        <button class="btn primary" id="btnPlay" data-focus>▶ PLAY MODE</button>
+        <button class="btn" id="btnWatch">◉ SIT BACK &amp; WATCH</button>
+        <button class="btn ghost" id="btnInterceptLaunch">📡 LIVE INTERCEPTS</button>
+        <button class="btn ghost" id="btnArchiveLaunch">COMMUNIQUÉ ARCHIVE</button>
+      </div>
+      <p class="launch-help" id="launchHelp">Play Mode pauses at three turning points for Grawth's Imperial Decree. Watch Mode broadcasts the whole communiqué straight through.</p>
+    </div>
+    <div class="ticker" id="tickerLaunch"><span class="tick-label" id="tickLabelLaunch">ORBITAL INTERCEPTS</span><div class="tick-window"><div class="tick-track" id="tickTrackLaunch"></div></div></div>
+  </section>
+
+  <!-- PLAYER -->
+  <section id="player" class="screen hidden">
+    <div class="stage" id="stage">
+      <video id="videoA" class="vid show" muted playsinline webkit-playsinline preload="auto" loop disablepictureinpicture></video>
+      <video id="videoB" class="vid" muted playsinline webkit-playsinline preload="auto" loop disablepictureinpicture></video>
+      <div class="vignette"></div>
+      <div class="scanlines"></div>
+
+      <header class="topbar">
+        <button class="icon-btn" id="btnHome" aria-label="Back to title">‹</button>
+        <img class="sp-logo small" src="assets/savageplanets-mark.png" alt="">
+        <div class="badge" id="editionBadge">COMMUNIQUÉ 1 · DEC 27</div>
+        <div class="ep-title" id="epTitle"></div>
+        <div class="top-spacer"></div>
+        <div class="mode-toggle" role="group" aria-label="Mode">
+          <button id="modePlay" class="mode-btn active">PLAY</button>
+          <button id="modeWatch" class="mode-btn">WATCH</button>
+        </div>
+        <button class="icon-btn txt-btn" id="btnIntercept" aria-label="Live intercepts">📡</button>
+        <button class="icon-btn" id="btnArchive" aria-label="Communiqué archive">☰</button>
+      </header>
+
+      <div class="meters" id="meters" aria-live="polite">
+        <div class="meter" data-m="contempt"><span class="meter-label">IMPERIAL CONTEMPT</span><span class="meter-track"><span class="meter-fill" id="mContempt"></span></span><span class="meter-val" id="vContempt">40</span></div>
+        <div class="meter" data-m="humiliation"><span class="meter-label">EARTH HUMILIATION</span><span class="meter-track"><span class="meter-fill" id="mHumiliation"></span></span><span class="meter-val" id="vHumiliation">20</span></div>
+        <div class="meter" data-m="readiness"><span class="meter-label">INVASION READINESS</span><span class="meter-track"><span class="meter-fill" id="mReadiness"></span></span><span class="meter-val" id="vReadiness">30</span></div>
+      </div>
+
+      <div class="chapter-card" id="chapterCard"><div class="chapter-kicker" id="chapterKicker"></div><div class="chapter-name" id="chapterName"></div></div>
+
+      <div class="captions" id="captions"><span id="captionText"></span></div>
+
+      <div class="choice-layer hidden" id="choiceLayer">
+        <div class="choice-panel">
+          <div class="choice-kicker">GRAWTH'S IMPERIAL DECREE · CHOOSE THE MOCKERY ANGLE</div>
+          <h3 id="choicePrompt"></h3>
+          <div class="choice-options" id="choiceOptions"></div>
+          <div class="choice-hint" id="choiceHint">Tap a decree · keys 1 2 3 · gamepad X Y B</div>
+        </div>
+      </div>
+
+      <div class="reaction-tag hidden" id="reactionTag"></div>
+
+      <div class="verdict hidden" id="verdict">
+        <div class="verdict-card">
+          <div class="verdict-kicker" id="verdictKicker">IMPERIAL ASSESSMENT</div>
+          <h2 id="verdictHeadline"></h2>
+          <p id="verdictSummary"></p>
+          <div class="grade-row" id="gradeRow">
+            <div class="grade" id="gradeLetter">A</div>
+            <div class="grade-info"><div class="grade-title" id="gradeTitle">PLANET EARTH GRADE</div><div class="grade-detail" id="gradeDetail"></div></div>
+          </div>
+          <div class="verdict-meters" id="verdictMeters"></div>
+          <div class="verdict-actions">
+            <button class="btn primary" id="btnReplay">↻ REPLAY</button>
+            <button class="btn" id="btnNextEp">NEXT COMMUNIQUÉ ›</button>
+            <button class="btn ghost" id="btnInterceptEnd">📡 LIVE INTERCEPTS</button>
+            <button class="btn ghost" id="btnArchiveEnd">ARCHIVE</button>
+          </div>
+          <div class="end-transmission">End transmission.</div>
+        </div>
+      </div>
+
+      <div class="ticker player-ticker" id="tickerPlayer"><span class="tick-label" id="tickLabel">ORBITAL INTERCEPTS</span><div class="tick-window"><div class="tick-track" id="tickTrack"></div></div></div>
+
+      <footer class="controls" id="controls">
+        <button class="ctl" id="btnPrev" aria-label="Previous act">⏮</button>
+        <button class="ctl big" id="btnPause" aria-label="Pause">❚❚</button>
+        <button class="ctl" id="btnNext" aria-label="Next act">⏭</button>
+        <div class="progress" id="progress"><div class="progress-chapters" id="progressChapters"></div><div class="progress-fill" id="progressFill"></div></div>
+        <div class="act-label" id="actLabel">ACT 1 / 6</div>
+        <button class="ctl txt" id="btnCaptions" aria-pressed="true">CC</button>
+        <button class="ctl txt" id="btnMute" aria-pressed="false">♪</button>
+        <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+      </footer>
+
+      <div class="paused-flag hidden" id="pausedFlag">TRANSMISSION PAUSED</div>
+    </div>
+  </section>
+
+  <!-- ARCHIVE DRAWER -->
+  <aside id="archive" class="drawer hidden" aria-label="Communiqué archive">
+    <div class="drawer-head"><h2>COMMUNIQUÉ ARCHIVE</h2><button class="icon-btn" id="btnArchiveClose" aria-label="Close archive">✕</button></div>
+    <p class="drawer-sub">Official transmissions from Overlord Grawth, relayed by Underlord Hojack.</p>
+    <div class="drawer-list" id="archiveList"></div>
+  </aside>
+
+  <!-- LIVE INTERCEPT PANEL -->
+  <aside id="intercept" class="drawer intercept hidden" aria-label="Live Earth intercepts">
+    <div class="drawer-head"><h2>LIVE EARTH INTERCEPTS</h2><button class="icon-btn" id="btnInterceptClose" aria-label="Close intercepts">✕</button></div>
+    <p class="drawer-sub" id="feedStatus">Tuning the orbital receivers…</p>
+    <div class="intercept-nav">
+      <button class="mini" id="btnInterceptPrev">‹ PREVIOUS</button>
+      <span id="interceptCount"></span>
+      <button class="mini" id="btnInterceptNext">NEXT ›</button>
+      <button class="mini" id="btnInterceptRefresh">⟳ REFRESH</button>
+    </div>
+    <div class="intercept-card" id="interceptCard">
+      <div class="ic-kicker">INTERCEPTED EARTH TRANSMISSION</div>
+      <h3 id="interceptHeadline"></h3>
+      <div class="ic-kicker mock">GRAWTH RESPONDS</div>
+      <p id="interceptMock"></p>
+    </div>
+    <div class="drawer-list intercept-list" id="interceptList"></div>
+  </aside>
+  <div id="scrim" class="scrim hidden"></div>
+  <audio id="narration" preload="auto"></audio>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

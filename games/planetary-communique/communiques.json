@@ -1,0 +1,245 @@
+{
+  "game": "PLANETARY COMMUNIQUÉ",
+  "version": 1,
+  "timezone": "America/New_York",
+  "communiques": [
+    {
+      "id": "2026-12-27-c1",
+      "date": "2026-12-27",
+      "communiqueNumber": 1,
+      "title": "The Laughter Protocols: Holiday Edition",
+      "tagline": "Earthlings fly home through a nor'easter, return the gifts they just received, and cheer grown men chasing an oblong ball. Overlord Grawth is delighted.",
+      "dateline": "From the Star-Flecked Despair of Overlord Grawth's Viewing Throne",
+      "byline": "Transmitted by Hojack, Underlord and Celestial Envoy to Earth",
+      "narratorVoice": {
+        "voice": "en-GB-RyanNeural",
+        "rate": "-6%",
+        "pitch": "-6Hz",
+        "label": "Ryan, imperious and theatrical"
+      },
+      "cast": [
+        {
+          "name": "Overlord Grawth",
+          "role": "The Gaseous. The Gorgeous Ginormous Gargantuan. Galactic potentate, owner of six stomachs, and Earth's most disappointed audience."
+        },
+        {
+          "name": "Hojack",
+          "role": "Underlord and Celestial Envoy to Earth. Briefly institutionalized after the First Annual Triumph Parade. Requires compliance with all edicts."
+        }
+      ],
+      "poster": "media/grawth-bridge.jpg",
+      "startMeters": {
+        "contempt": 40,
+        "humiliation": 20,
+        "readiness": 30
+      },
+      "newsSources": [
+        "Nor'easter could disrupt travel as millions head home after Christmas; Christmas-week storms contributed to more than 2,000 canceled U.S. flights since Wednesday (NPR / AP, Dec 26, 2026)",
+        "Post-Christmas return lines; Adobe Analytics projects returns up 25 to 35 percent; NRF says nearly 19 percent of holiday sales are returned (Dec 26, 2026)",
+        "Dow closed Christmas Eve at 50,539.15, up 432.69 points; Fed minutes due Wednesday; U.S.-China trade truce extended through July 2027 (Dec 26, 2026)",
+        "NFL Christmas Day: Bears beat Packers 21-19 to clinch a playoff berth; Bills beat Broncos 24-20; Seahawks beat Rams 20-13. Boxing Day: Brighton beat Fulham 4-0 (Dec 25-26, 2026)",
+        "Anthropic opens Claude Saved Logins beta to US paid users, letting the assistant store website passwords and sign in for users (Dec 26, 2026)",
+        "Jumanji: Open World sets a Christmas Day opening record with $25.85 million; Avengers: Doomsday stays number one (Dec 25-26, 2026)"
+      ],
+      "scenes": [
+        {
+          "chapter": "Act One: Begin the Laughter Protocols",
+          "video": "media/grawth-bridge.mp4",
+          "narration": "Earthlings. Your Overlord Grawth, the Gaseous, the Gorgeous Ginormous Gargantuan, has graciously permitted this Planetary Communiqué to reach your puny receivers. I am Hojack, your underlord and celestial envoy to Earth, and from the viewing deck of his silent cruiser, orbiting just beyond your gaseous moon, His Greatness has declared: begin the laughter protocols. It is the season you call the holidays. You have spent it wrapping objects in shiny paper, flying across your continent to sit in rooms with relatives you avoid the rest of the year, and then flying home again. Our comedy channel, Sapiens in Space, has already renewed you for another cycle. The ratings, as always, are the only thing saving you from the wrath of Lord Grawth. Try to do something semi-intelligent. You will not. We are counting on it.",
+          "audio": "audio/c1-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: The Nor'easter and the Great Migration Home",
+          "video": "media/airport-storm.mp4",
+          "narration": "Observe, Earthlings, your great holiday migration. Millions of you are attempting to fly home after Christmas, and your atmosphere, which you still cannot control, has scheduled a nor'easter to greet you. The storms of Christmas week already contributed to more than two thousand canceled flights. Temperatures on the East Coast have plunged by as much as thirty degrees, turning flooded streets into ice. And now a fresh nor'easter is lining up for the start of the week, with more than sixty million of you under a flood watch. You built machines that cross oceans, and yet a stiff breeze from the northeast reduces you to sleeping on terminal floors beside your luggage, eating pretzels, and refreshing a glowing rectangle. Our schoolchildren build more advanced vessels to travel to nearby solar systems. For homework. Pathetic.",
+          "audio": "audio/c1-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: The Sacred Ritual of Giving It Back",
+          "video": "media/returns-line.mp4",
+          "narration": "Next, the most honest of your holiday traditions: giving it back. The day after Christmas, lines formed at your stores as humans returned the gifts they had received only hours earlier. Your analysts project that returns will surge by twenty-five to thirty-five percent, and nearly nineteen percent of all holiday sales eventually come back to the store. Clothing and footwear lead the parade of regret. One human discovered that his gift of interlocking plastic bricks had already been assembled, which rather defeats the purpose of interlocking plastic bricks. Another gave her mother a present with the security tag still attached. You exchange objects you do not want, for store credit you will spend on objects you do not need. Magnificent. Even our bureaucrats are impressed.",
+          "audio": "audio/c1-act3.mp3",
+          "choice": {
+            "prompt": "The returns lines stretch to the horizon. How shall Overlord Grawth answer this ritual?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Pompous Condescension",
+                "label": "Sigh grandly and explain that a truly advanced species keeps what it is given, out of sheer gratitude.",
+                "meters": {
+                  "contempt": 8,
+                  "humiliation": 4,
+                  "readiness": 2
+                },
+                "points": 14,
+                "reaction": "A pompous sigh echoes across the bridge. Grawth explains, very slowly, that gratitude is the mark of a civilized species. It is a fine lecture. It is also, frankly, a little dull, and the ratings dip.",
+                "reactionAudio": "audio/c1-act3-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Bureaucratic Cosmic Sanction",
+                "label": "Issue the Edict of Reciprocal Returns: every returned gift must be re-gifted, re-returned, and logged in triplicate.",
+                "meters": {
+                  "contempt": 10,
+                  "humiliation": 12,
+                  "readiness": 8
+                },
+                "points": 30,
+                "reaction": "The decree stamp slams down. By order of the Galactic potentate and its politburo, the Edict of Reciprocal Returns is issued. Every returned gift shall be re-gifted, re-returned, and logged in triplicate. Hojack weeps with bureaucratic joy. The politburo applauds. Earth, predictably, complies.",
+                "reactionAudio": "audio/c1-act3-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Theatrical Overlord Ridicule",
+                "label": "Broadcast the returns line to the outer arm of the galaxy with a laugh track and a receipt-shaped trophy.",
+                "meters": {
+                  "contempt": 6,
+                  "humiliation": 10,
+                  "readiness": 4
+                },
+                "points": 20,
+                "reaction": "Grawth throws the transmission wide open to the outer arm of the galaxy. The returns line plays on every comedy channel, complete with a laugh track and a trophy shaped like a receipt. The audience roars. His Greatness is amused, though not yet magnificent.",
+                "reactionAudio": "audio/c1-act3-choice-c.mp3"
+              }
+            ]
+          }
+        },
+        {
+          "chapter": "Act Four: Fifty Thousand Points of Nothing",
+          "video": "media/trading-floor.mp4",
+          "narration": "Now to your markets, where humans trade pieces of paper, and increasingly, pieces of nothing, with tremendous seriousness. On Christmas Eve, your Dow Jones index closed at fifty thousand five hundred thirty-nine, up four hundred thirty-two points, and back above fifty thousand after your December sell-off. Your investors are watching for what you call a Santa Claus rally, named for a bearded man you invented to deliver gifts down chimneys. Meanwhile, your central bank raised its rates this month to between four and four and a quarter percent, and Washington and Beijing agreed to extend their trade truce through July of twenty twenty-seven, which is diplomacy's way of saying, let us just get through the holidays. And in your technology sector, one of your artificial minds has begun a beta that stores your website passwords and signs in for you, and even runs scheduled tasks while you are away. You have built a servant, handed it your keys, and gone to nap. Lord Grawth has six stomachs, and all six of them are laughing.",
+          "audio": "audio/c1-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: Grown Adults, One Oblong Ball",
+          "video": "media/football-snow.mp4",
+          "narration": "And now, sport. On Christmas Day, your National Football League staged a tripleheader, and millions of you watched grown adults in padded armor chase an oblong ball across frozen grass. The Bears defeated the Packers, twenty-one to nineteen, to clinch a playoff berth. The Bills came from behind to beat the Broncos, twenty-four to twenty. And the defending champion Seahawks defeated the Rams, twenty to thirteen. Across the ocean, it was Boxing Day, and Brighton crushed Fulham four to nothing, while Fulham remained winless in their last ten matches, which is not a slump, it is a lifestyle. You paint your faces, scream at strangers, and weep openly over the trajectory of inflated leather. On our worlds, athletic contests are decided by orbital mechanics and quiet dignity. But we confess, we watch yours. Hiding the popcorn.",
+          "audio": "audio/c1-act5.mp3",
+          "choice": {
+            "prompt": "The stadiums roar over an oblong ball. Choose Grawth's mockery angle.",
+            "options": [
+              {
+                "id": "a",
+                "style": "Theatrical Overlord Ridicule",
+                "label": "Stage a galactic replay in slow motion, with Grawth providing pompous commentary on every fumble.",
+                "meters": {
+                  "contempt": 12,
+                  "humiliation": 14,
+                  "readiness": 6
+                },
+                "points": 32,
+                "reaction": "The laughter protocols reach full power. Grawth orders a galactic replay in slow motion and provides the commentary himself, narrating every fumble with majestic contempt. Somewhere in the outer arm, a Slashveganian falls off his tripod laughing. A triumph of theatrical ridicule.",
+                "reactionAudio": "audio/c1-act5-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Pompous Condescension",
+                "label": "Declare football beneath the notice of a galactic empire, and change the channel to Extinct Species.",
+                "meters": {
+                  "contempt": 10,
+                  "humiliation": 3,
+                  "readiness": 3
+                },
+                "points": 16,
+                "reaction": "Grawth sniffs that football is beneath the notice of a galactic empire, and changes the channel to Extinct Species. Dignified, certainly. But the viewers at home wanted the fumbles, and the ratings sag.",
+                "reactionAudio": "audio/c1-act5-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bureaucratic Cosmic Sanction",
+                "label": "Issue the Edict of Oblong Ball Containment: all playoff berths must be approved by the politburo.",
+                "meters": {
+                  "contempt": 7,
+                  "humiliation": 9,
+                  "readiness": 7
+                },
+                "points": 23,
+                "reaction": "The stamp comes down on the Edict of Oblong Ball Containment. All playoff berths must now be approved by the Galactic politburo, in writing, with the ball's trajectory attached. The paperwork alone humiliates several franchises. Respectable.",
+                "reactionAudio": "audio/c1-act5-choice-c.mp3"
+              }
+            ]
+          }
+        },
+        {
+          "chapter": "Act Six: The Edicts and the Imperial Assessment",
+          "video": "media/ai-desk.mp4",
+          "narration": "Finally, your entertainment. At your cinemas, Avengers Doomsday remained number one on Christmas Day, while Jumanji Open World opened with twenty-five point eight five million dollars, the biggest Christmas Day opening ever for a film debuting on the holiday. Its plot: a board game escapes and spills into the real world. Earthlings, if a board game can invade your planet, imagine what we could do. And so, from the heart of the cosmos, the Galactic Authority issues its edicts. Edict of Symbolic Sanity: Earth shall cease naming market rallies after imaginary gift-givers. Edict of Resource Allocation: cease flying home during nor'easters, or at least stop acting surprised. Edict of Hojack's Trauma Counseling: we remain ever-vigilant, though occasionally from behind lead-lined curtains. Earthlings, please bow your heads. Should you declare war through the medium of a returns receipt next, we will be watching. Laughing. Hiding the popcorn. If I, Grawth, remain in this sector too long, my flatulence might just tear the atmosphere from your planet. It has happened before, as I laughed at other species' antics. End transmission.",
+          "audio": "audio/c1-act6.mp3",
+          "choice": {
+            "prompt": "Before the Imperial Assessment, deliver Grawth's final decree on humanity's holidays.",
+            "options": [
+              {
+                "id": "a",
+                "style": "Bureaucratic Cosmic Sanction",
+                "label": "File humanity under Form 7-G, Pending Review, and schedule the invasion for after the ratings sweep.",
+                "meters": {
+                  "contempt": 6,
+                  "humiliation": 6,
+                  "readiness": 8
+                },
+                "points": 20,
+                "reaction": "Grawth files humanity under Form Seven G, Pending Review, and schedules the invasion for after the ratings sweep. The politburo is satisfied. The audience is not. Bureaucracy rarely makes anyone laugh.",
+                "reactionAudio": "audio/c1-act6-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Theatrical Overlord Ridicule",
+                "label": "Award Earth a golden receipt and a tiny plastic brick, presented on a velvet cushion.",
+                "meters": {
+                  "contempt": 8,
+                  "humiliation": 9,
+                  "readiness": 4
+                },
+                "points": 21,
+                "reaction": "Grawth awards Earth a golden receipt and a single tiny plastic brick, presented on a velvet cushion by Hojack. It is a charming ceremony. It is also slightly less devastating than His Greatness intended.",
+                "reactionAudio": "audio/c1-act6-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Pompous Condescension",
+                "label": "Lean into the camera and ask, softly: Are you frightened, little human? Then answer for them.",
+                "meters": {
+                  "contempt": 14,
+                  "humiliation": 12,
+                  "readiness": 6
+                },
+                "points": 32,
+                "reaction": "Grawth leans slowly toward the camera. Are you frightened, little human? He pauses. You should be. Not of us. Of yourselves, and your receipts. The bridge falls silent, then erupts. Pompous, perfect, and devastating.",
+                "reactionAudio": "audio/c1-act6-choice-c.mp3"
+              }
+            ]
+          }
+        }
+      ],
+      "verdict": {
+        "headline": "IMPERIAL ASSESSMENT COMPLETE",
+        "summary": "Overlord Grawth has reviewed Earth's holiday conduct: the nor'easter migration, the returns lines, the fifty-thousand-point Dow, the oblong ball, and the board game that escaped. Planet Earth remains, as ever, one of evolution's greatest jokes."
+      },
+      "watchEdicts": [
+        "Edict of Symbolic Sanity: Earth shall cease naming market rallies after imaginary gift-givers.",
+        "Edict of Resource Allocation: cease flying home during nor'easters, or at least stop acting surprised.",
+        "Edict of Hojack's Trauma Counseling: we remain ever-vigilant, though occasionally from behind lead-lined curtains."
+      ]
+    }
+  ],
+  "interceptFallback": [
+    "Nor'easter could disrupt travel as millions head home after Christmas",
+    "Dow closed Christmas Eve at 50,539.15, up 432.69 points",
+    "Return lines form the day after Christmas",
+    "Bears beat Packers 21-19 on Christmas Day to clinch a playoff berth",
+    "Brighton beat Fulham 4-0 on Boxing Day to climb to second",
+    "Anthropic opens Claude Saved Logins beta to US paid users",
+    "Jumanji: Open World sets a Christmas Day opening record with $25.85 million",
+    "Serbians vote to elect a president",
+    "Maldives reverses restrictions on Christmas celebrations at tourist resorts",
+    "Google finds year-old backdoor in Debian anacron"
+  ],
+  "mockeryTemplates": [
+    "Grawth regards this and sighs across six stomachs: \"{h}\"? Earthlings, you continue to mistake activity for progress.",
+    "Hojack logs it for Sapiens in Space: \"{h}\". The ratings, mercifully, will be excellent.",
+    "From his viewing throne, Overlord Grawth decrees: let this be entered into the record as further evidence. \"{h}\". Pathetic. Hilarious. Continue.",
+    "The Galactic politburo has reviewed \"{h}\" and recommends hiding the popcorn.",
+    "\"{h}\". Are you frightened, little human? You should be, of your own headlines.",
+    "Our schoolchildren would have handled \"{h}\" before lunch. For homework."
+  ]
+}

@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'planetary-communique',
+    title: 'PLANETARY COMMUNIQUÉ',
+    marquee: 'neon',
+    tagline: 'Overlord Grawth of SavagePlanets mocks humanity\'s latest news, with photorealistic video.',
+    description: "From the Star-Flecked Despair of Overlord Grawth's Viewing Throne: the pompous alien overlord of SavagePlanets, relayed by his underlord Hojack, dissects real human current events in his Planetary Communiqué. Six narrated acts over photorealistic video, with neural narration, synced captions and an original synthesized sci-fi broadcast score. In Play Mode the broadcast pauses at three turning points where you choose Grawth's Imperial Decree and mockery angle: Pompous Condescension, Bureaucratic Cosmic Sanction or Theatrical Overlord Ridicule. Each decree shifts the IMPERIAL CONTEMPT, EARTH HUMILIATION and INVASION READINESS meters and plays Grawth's narrated reaction, and the broadcast ends with an Imperial Assessment and a Planet Earth Grade from S to C. Sit Back & Watch plays the whole communiqué straight through. A live orbital ticker and the Live Intercept panel pull real-time Earth headlines and pair each one with instant Grawth-style mockery. Launch communiqué: The Laughter Protocols: Holiday Edition (December 27, 2026), covering the nor'easter holiday travel mess, post-Christmas returns, the Dow above 50,000, AI assistants storing passwords, Christmas NFL football and the Jumanji: Open World opening.",
+    controls: 'SPACE / ENTER pause or resume · ← → previous or next act · 1 2 3 choose a decree · W switch Play / Watch · I live intercepts · C captions · M mute · A archive · ESC title screen · gamepad: A pause, LB/RB or D-pad left/right acts, X captions, Y Play/Watch, B mute, at a choice X Y B pick a decree',
+    touch: 'tap PLAY MODE or SIT BACK & WATCH · tap a decree card to choose · tap LIVE INTERCEPTS for fresh headlines with Grawth commentary · tap the picture to pause · portrait and landscape on iPhone, iPad and the car screen',
+    thumb: 'games/planetary-communique/thumb.webp',
+    added: '2026-12-27',
+    genre: 'SATIRE',
+    year: '2026',
+    accent: '#e02b2f'
+  },
+  {
     slug: 'deed-and-desist',
     title: 'DEED & DESIST',
     marquee: 'neon',
