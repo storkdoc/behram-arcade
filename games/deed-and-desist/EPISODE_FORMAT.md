@@ -27,7 +27,7 @@ episode goes live as soon as it is committed and pushed to `main`.
 | `title` | string | Episode title. |
 | `tagline` | string | One-line hook shown on the launch card and in the archive. |
 | `setting` | string | Optional. Fictional place. |
-| `narratorVoice` | object | `{ "voice", "rate", "pitch", "label" }`. edge-tts voice id, e.g. `en-US-AndrewNeural`. Use a different voice from the previous episode. |
+| `narratorVoice` | object | `{ "voice", "rate", "pitch", "label" }`. edge-tts voice id, e.g. `en-US-AndrewNeural`. Use a different voice from the previous episode. The voice gender must match the narrating character (see Narration and video rules). |
 | `cast` | array | `[{ "name", "role" }]`. All names and towns must be fictional. Never include a real address. |
 | `poster` | string | Path relative to the game folder, e.g. `media/2026-12-28-morning-poster.jpg`. 16:9 JPG. |
 | `startMeters` | object | Optional. `{ "legal": 50, "leverage": 40, "payback": 10 }`. |
@@ -39,7 +39,7 @@ episode goes live as soon as it is committed and pushed to `main`.
 | field | type | notes |
 |---|---|---|
 | `chapter` | string | `"Act One: Title"`. Text before the colon becomes the small kicker. |
-| `video` | string | Muted H.264 MP4, relative path. A clip may be reused by more than one act. |
+| `video` | string | Muted H.264 MP4, relative path. Never show the same clip back-to-back within an act or in consecutive acts (see Narration and video rules). |
 | `audio` | string | Narration MP3, relative path. |
 | `narration` | string | Full narration text. Also used for synced captions (split into sentences automatically). |
 | `choice` | object | Optional. A Legal / Payback Move shown after this act's narration ends (Play Mode only). Use 2–3 choices per episode, never on the final act. |
@@ -69,6 +69,12 @@ episode goes live as soon as it is committed and pushed to `main`.
   Make sure the best option differs between choices so no single style always wins.
 - The story always continues to the canonical climax after the reaction plays.
 - Best grade per episode is saved in `localStorage` under `deedAndDesist.v1`.
+
+## Narration and video rules
+
+- **Voice gender must match the narrator.** Strictly match the narrator TTS voice gender to the gender of the narrating character. If the cast lists a female character as the Narrator (for example Miriam Pell in Episode 3, "The Dollar-a-Year Barn"), every act narration and every choice reaction must use a female neural voice (e.g. `en-US-AvaNeural`, `en-US-EmmaNeural`, `en-US-JennyNeural`, `en-US-AriaNeural`). If the narrator is male, use a male neural voice. Check the narrator's gender in `cast` before generating audio, and listen to or check the pitch of at least one clip before publishing.
+- Keep the speaker identity, spoken voice, on-screen speaker label and any sign-off consistent across every act and reaction.
+- **Never loop or repeat the same video clip back-to-back**, either during an act or across consecutive acts. Do not loop one short clip under a longer narration; cut across multiple distinct clips or camera angles synced to the narration, and make sure the clip that ends one act differs from the clip that opens the next. Generate extra distinct shots if an act's narration is longer than its available footage.
 
 ## Edition selection
 
@@ -105,8 +111,8 @@ media/YYYY-MM-DD-morning-poster.jpg    episode poster (launch background / archi
 
 1. `git pull --rebase origin main` in a separate worktree (never the main checkout).
 2. Write a new episode with new fictional characters, setting and legal trap.
-3. Generate 4+ photorealistic 16:9 stills, animate them into clips, inspect frames, encode.
-4. Generate narration + reactions with edge-tts, normalize, verify completeness.
+3. Generate 4+ photorealistic 16:9 stills, animate them into clips, inspect frames, encode. Confirm no clip plays back-to-back within an act or across consecutive acts.
+4. Generate narration + reactions with edge-tts in a voice whose gender matches the narrating character, normalize, verify completeness.
 5. Insert the episode at the TOP of `episodes` in `episodes.json`.
 6. Run `node games/deed-and-desist/tests/smoke.test.js`.
 7. Commit as storkdoc, `git pull --rebase origin main`, push to `main` (never force-push).

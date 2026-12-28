@@ -13,10 +13,10 @@
       "tagline": "He claimed the barn by using it. She had the license he signed for a dollar a year.",
       "setting": "Pell Orchard in the fictional town of Wren Hollow",
       "narratorVoice": {
-        "voice": "en-US-ChristopherNeural",
+        "voice": "en-US-AvaNeural",
         "rate": "-5%",
-        "pitch": "-2Hz",
-        "label": "Christopher, steady and grave"
+        "pitch": "+0Hz",
+        "label": "Ava, warm and steady (female narrator Miriam Pell)"
       },
       "cast": [
         {
