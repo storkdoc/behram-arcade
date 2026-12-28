@@ -33,6 +33,8 @@ export class Input {
     const sv = this.stickVec(); let steer = sx, thr = Math.max(0, fx), brk = Math.max(0, -fx);
     if (sv) { fx = -sv.y; sx = sv.x; steer = sv.x; }
     if (k('T_gas')) thr = 1; if (k('T_brake')) brk = 1;
+    // 2026-12-27: on-screen ◀ ▶ turn buttons (touch). Held = full lock, same steer/strafe axes as A/D and the stick.
+    if (k('T_left') || k('T_right')) { const b = (k('T_right') ? 1 : 0) - (k('T_left') ? 1 : 0); sx = b; steer = b; }
     if (p) { if (Math.abs(p.ax) > 0.15) { sx = p.ax; steer = p.ax; } if (Math.abs(p.ay) > 0.2) fx = -p.ay; thr = Math.max(thr, p.RT); brk = Math.max(brk, p.LT); if (Math.abs(p.rx) > 0.15) { this.look.dx += p.rx * 14; this.lastLook = performance.now(); } if (Math.abs(p.ry) > 0.15) { this.look.dy += p.ry * 10; this.lastLook = performance.now(); } }
     const o = {
       fx, sx, steer, throttle: thr, brake: brk, run: k('ShiftLeft', 'ShiftRight', 'T_run') || (p && p.L3 > 0.5), boost: k('ShiftLeft', 'ShiftRight') || (p && p.RB > 0.5 && false),

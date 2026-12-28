@@ -32,7 +32,7 @@
   <p><b>GPS:</b> G opens the navigation search: type any street or place in Potomac, Rockville, Gaithersburg, Bethesda, DC or Arlington. M opens the full map (tap a spot to navigate there). The route follows real one-way streets and turn rules, with voice directions.</p>
   <p><b>Cars:</b> You own two Model X SUVs, light grey and dark grey. X swaps between them, V summons the other one to you.</p>
   <p><b>Story:</b> E interacts: take photos, talk, deliver. Battery matters on long trips; charge at real charging stations. R changes the radio station. C changes the camera (chase, close, cockpit). P or Esc pauses and saves.</p>
-  <p><b>Touch:</b> left thumb steers or walks, drag on the right to look, pedals and buttons on the right. <b>Gamepad:</b> left stick, RT/LT pedals, A handbrake/jump, Y in/out, X act, B camera, LB GPS, RB radio.</p>
+  <p><b>Touch:</b> ◀ ▶ turn buttons (bottom left) or the left thumb stick steer or walk, drag on the right to look, pedals and buttons on the right. <b>Gamepad:</b> left stick, RT/LT pedals, A handbrake/jump, Y in/out, X act, B camera, LB GPS, RB radio.</p>
   <button class="back">Back</button></div>
 <div id="credits" class="panel sheet"><h2>Map data &amp; credits</h2>
   <p>Roads, street names, one-ways, lanes, speed limits, traffic signals, turn restrictions, bridges, building footprints and heights, parks, water and places come from <b>© OpenStreetMap contributors</b>, available under the Open Database License (openstreetmap.org/copyright), via Geofabrik extracts.</p>
@@ -56,6 +56,8 @@
   <div id="flash"></div>
 </div>
 <div id="touchUI">
+  <!-- 2026-12-27: visible turn buttons (player suggestion "add turn control", touch session Dec 26). The left-thumb stick is invisible until touched. -->
+  <button data-k="left" class="steer sl" aria-label="Turn left">◀</button><button data-k="right" class="steer sr" aria-label="Turn right">▶</button>
   <button data-k="gas" class="pedal gas">GO</button><button data-k="brake" class="pedal brk">BRAKE</button>
   <button data-k="enter" class="tb t1">IN/OUT</button><button data-k="act" class="tb t2">ACT</button><button data-k="hb" class="tb t3">DRIFT</button><button data-k="jump" class="tb t3b">JUMP</button><button data-k="run" class="tb t4">RUN</button>
   <div class="topbtns"><button data-k="gps">GPS</button><button data-k="map">MAP</button><button data-k="radio">RADIO</button><button data-k="cam">CAM</button><button data-k="horn">HORN</button><button data-k="doors">DOORS</button><button data-k="summon">SUMMON</button><button data-k="swap">SWAP</button><button data-k="menu">☰</button></div>

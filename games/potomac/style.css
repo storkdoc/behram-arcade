@@ -56,3 +56,10 @@ body.touch #miniWrap { width: 140px; height: 140px; } body.touch #street, body.t
    touch button grid instead of on top of GPS / CAM / HORN. */
 @media (pointer: coarse) { #title { padding-top: calc(var(--sat) + max(8vh, 96px)); } }
 @media (max-width: 520px) { body.touch #toast { top: auto; bottom: calc(100% - var(--sat) - 134px); max-width: 72vw; font-size: 22px; } body.touch #toast small { font-size: 14px; } }
+
+/* 2026-12-27: visible ◀ ▶ turn buttons for touch players, side by side just above the minimap (bottom-left), clear of the speed-limit
+   sign, street label, DRIFT, the pedals and the feedback sticker (top-left on phones). The invisible left-thumb stick still works. */
+#touchUI button.steer { width: 62px; height: 62px; font-size: 24px; bottom: calc(var(--sab) + 162px); background: rgba(20,26,34,0.62); }
+#touchUI button.steer.sl { left: calc(var(--sal) + 14px); }
+#touchUI button.steer.sr { left: calc(var(--sal) + 84px); }
+@media (max-width: 520px) { #touchUI button.steer { width: 52px; height: 52px; font-size: 20px; bottom: calc(var(--sab) + 132px); } #touchUI button.steer.sl { left: calc(var(--sal) + 12px); } #touchUI button.steer.sr { left: calc(var(--sal) + 70px); } }
