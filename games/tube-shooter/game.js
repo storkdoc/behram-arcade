@@ -2237,7 +2237,7 @@ function fuseHunt() { return !pool.length && enemies.every(o => o.dead || o.type
    FIZZLES out (no points) and the warp starts. So the hunt is a choice with a clock: catch them mid-hop for 250-750 (and
    FUSE CHAIN) or just outlast the fuse. The clock only runs while the claw is alive. ?huntfuse=0 = the old endless hunt. */
 const HUNT_FUSE = { sec: 7, on: params.get('huntfuse') !== '0' };
-const huntFuse = { t: 0, L: -1, burns: 0, fizzled: 0, frames: 0, ticks: 0 };
+const huntFuse = { t: 0, L: -1, burns: 0, fizzled: 0, frames: 0, ticks: 0, labelFrames: 0, label: '' };
 function huntFuseLive() { return HUNT_FUSE.on && state === 'play' && huntFuse.L === level && enemies.some(e => !e.dead) && fuseHunt(); }
 function huntFuseUpdate(dt) {
   if (!HUNT_FUSE.on || !player.alive || zap.active || !enemies.some(e => !e.dead) || !fuseHunt()) return;
@@ -2293,6 +2293,16 @@ function drawHuntFuse() {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  // Day 58 (2026-12-27): FUSE COUNTDOWN. The burning rim shows how far the fuse has burned, but not how many seconds are
+  // left, and on a phone the spark is small; a player deciding whether to chase a hopping fuseball or dodge and outlast
+  // the fuse could not read the time. A small 'FUSE n' readout under LEVEL counts the whole seconds left (7..1), turns
+  // red and pulses on each of the last 3 s ticks. Purely visual: the 7 s clock and the fizzle are unchanged.
+  if (HUNT_FUSE.label !== false) {
+    const secs = Math.max(1, Math.ceil(left - 1e-6)), lab = 'FUSE ' + secs;
+    const pulse = urgent ? 0.7 + 0.3 * Math.abs(Math.sin(T * 8)) : 1;
+    text(lab, W / 2, SA.t + U * 8.0, U * 2.0, urgent ? '#ff4a3a' : '#ffd27a', 'center', pulse);
+    huntFuse.labelFrames++; huntFuse.label = lab;
+  }
 }
 const fuseLock = { opens: 0, cues: 0, frames: 0, kills: 0 };
 function fuseOpen(e) { return e.type === 'fuseball' && !e.atRim && e.jumping && e.jt >= FUSE_OPEN[0] && e.jt <= FUSE_OPEN[1]; }
@@ -4518,7 +4528,7 @@ window.VORTEX = {
   aimTo: c => aimTo(c),
   rightStick: () => ({ on: RS.on, ax: pad.ax, rx: pad.rx, ry: pad.ry, rm: pad.rm, aims: rsStats.aims, frames: rsStats.frames, aim: player.aim, pos: player.pos, lane: player.lane, closed: web.closed, n: web.n }),   // the mouse / touch absolute-aim path (tests)
   fuseArrive: () => fuseArrive.slice(), panLog: () => Sound.panLog.slice(), threatPan: f => threatPan(f), panOn: v => { if (v != null) { Sound.panOn = !!v; store.set('pan3d', Sound.panOn); } return Sound.panOn; }, audioReady: () => !!(Sound.ac && Sound.ac.createStereoPanner), fuseChase: () => Object.assign({}, fuseChase),
-  huntFuse: () => ({ on: HUNT_FUSE.on, sec: HUNT_FUSE.sec, t: +huntFuse.t.toFixed(3), L: huntFuse.L, live: huntFuseLive(), left: huntFuse.L === level ? Math.max(0, HUNT_FUSE.sec - huntFuse.t) : HUNT_FUSE.sec, burns: huntFuse.burns, fizzled: huntFuse.fizzled, frames: huntFuse.frames, ticks: huntFuse.ticks }),
+  huntFuse: () => ({ on: HUNT_FUSE.on, label: huntFuse.label, labelFrames: huntFuse.labelFrames, sec: HUNT_FUSE.sec, t: +huntFuse.t.toFixed(3), L: huntFuse.L, live: huntFuseLive(), left: huntFuse.L === level ? Math.max(0, HUNT_FUSE.sec - huntFuse.t) : HUNT_FUSE.sec, burns: huntFuse.burns, fizzled: huntFuse.fizzled, frames: huntFuse.frames, ticks: huntFuse.ticks }),
   fuseHop: () => ({ hops: FUSE_HOP.hops, linger: FUSE_HOP.linger, drops: FUSE_HOP.drops, hunts: FUSE_HOP.hunts, told: FUSE_HOP.toldL === level, hunting: fuseHunt() }),
   fuseLock: () => Object.assign({ window: FUSE_OPEN.slice() }, fuseLock),
   fuseOpen: id => { const e = enemies.find(e => e.id === id); return !!(e && fuseOpen(e)); },
