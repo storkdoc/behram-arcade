@@ -5,6 +5,210 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2026-12-28-morning",
+      "date": "2026-12-28",
+      "edition": "morning",
+      "episodeNumber": 3,
+      "title": "The Dollar-a-Year Barn",
+      "tagline": "He claimed the barn by using it. She had the license he signed for a dollar a year.",
+      "setting": "Pell Orchard in the fictional town of Wren Hollow",
+      "narratorVoice": {
+        "voice": "en-US-ChristopherNeural",
+        "rate": "-5%",
+        "pitch": "-2Hz",
+        "label": "Christopher, steady and grave"
+      },
+      "cast": [
+        {
+          "name": "Miriam Pell",
+          "role": "Narrator. Widow and owner of Pell Orchard. Writes everything down, and keeps every receipt."
+        },
+        {
+          "name": "Sloane Ames",
+          "role": "Miriam's stepdaughter. Wants everyone to get along, and lets her husband do the talking."
+        },
+        {
+          "name": "Derek Ames",
+          "role": "Sloane's husband. Runs a landscaping business, and believes that using something long enough makes it his."
+        },
+        {
+          "name": "Curtis Bell",
+          "role": "A buyer who wants the back strip of the orchard for a gravel yard, and believes what Derek tells him."
+        }
+      ],
+      "poster": "media/2026-12-28-morning-poster.jpg",
+      "startMeters": {
+        "legal": 50,
+        "leverage": 40,
+        "payback": 10
+      },
+      "scenes": [
+        {
+          "chapter": "Act One: Pell Orchard",
+          "video": "media/2026-12-28-morning-orchard.mp4",
+          "narration": "My name is Miriam Pell, and I own Pell Orchard, in the town of Wren Hollow. My husband, Thomas, planted the first rows of apple trees the year we were married. When he got sick, he deeded the orchard and the farmhouse to me, and we recorded that deed at the county, because Thomas believed in doing important things in daylight. After he died, his daughter Sloane came by with casseroles. Her husband, Derek, came by with a tape measure. Derek runs a landscaping business out of a pickup truck and a great deal of confidence. He likes to say that land should work for the family. By family, he usually means himself.",
+          "audio": "audio/2026-12-28-m-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: The Notice on the Door",
+          "video": "media/2026-12-28-morning-barndoor.mp4",
+          "narration": "Three springs ago, Derek asked if he could store a few mowers in my old barn, just until a space opened up at the storage yard. I said yes, because the barn was empty, and because I am not unkind. But I wrote it down. A storage license, for one dollar a year. Derek signed it at my kitchen table, and laughed, and said, Miriam, you and your paperwork. He paid the dollar. I deposited it. He paid it again the next year, and the year after that. Then, one gray morning in December, I walked out to the barn and found a notice stapled to the door. It said that the barn, and the strip of land around it, now belonged to Derek Ames, by open and continuous use. Sloane stood beside him in a new coat and said, it is just practical, Miriam. You have more buildings than you need.",
+          "audio": "audio/2026-12-28-m-act2.mp3",
+          "choice": {
+            "prompt": "Derek has stapled a notice to your barn door, claiming the barn by open and continuous use. What is your move?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Leave the notice up, and tape his three one-dollar receipts beside it, each one labeled RENT.",
+                "reaction": "I left the notice exactly where it was. Beside it, I taped Derek's three receipts, one for each dollar, and on each receipt I wrote a single word. Rent. By lunchtime, Derek had taken the receipts down. By supper, half of Wren Hollow had already seen them.",
+                "meters": {
+                  "legal": 3,
+                  "leverage": 9,
+                  "payback": 16
+                },
+                "reactionAudio": "audio/2026-12-28-m-act2-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Photograph the notice, and send Derek a short letter reminding him that his use of the barn is under a signed storage license.",
+                "reaction": "I photographed the notice with the date showing on my phone, and mailed Derek a short, polite letter. It reminded him that he used the barn under a storage license he had signed, for one dollar a year. I kept a copy. Derek did not answer, which is also a kind of answer.",
+                "meters": {
+                  "legal": 15,
+                  "leverage": 11,
+                  "payback": 5
+                },
+                "reactionAudio": "audio/2026-12-28-m-act2-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Rip the notice down in front of Derek and tell him a barn is not a prize for showing up.",
+                "reaction": "I pulled the notice off the door right in front of Derek and told him a barn is not a prize for showing up. He smiled and said, go ahead, Miriam, there are plenty of staples. He put up a new notice the next morning. I had lost the first one, and it would have made a very nice exhibit.",
+                "meters": {
+                  "legal": -2,
+                  "leverage": -2,
+                  "payback": 9
+                },
+                "reactionAudio": "audio/2026-12-28-m-act2-choice-c.mp3"
+              }
+            ]
+          }
+        },
+        {
+          "chapter": "Act Three: The Folder Marked BARN",
+          "video": "media/2026-12-28-morning-license.mp4",
+          "narration": "I did not argue with a staple gun. I went to the desk in the farmhouse and opened the folder marked BARN. There was the storage license, signed by Derek Ames, and renewed twice. It said he could store equipment. It said the barn remained mine. It said I could end the permission in writing. Behind it were the deposit slips for three one-dollar checks. Lawyers have a phrase for Derek's situation. Use that begins with permission is not hostile, and use that is not hostile does not ripen into ownership, no matter how many mowers you park. Derek had not taken my barn. He had rented it, for a dollar, and thanked me for the favor. I also pulled the deed that Thomas recorded, with my name alone on it. I drove to the county clerk and asked for certified copies of everything. She stamped them, looked at the license, and said, one dollar a year? I said, it was never about the dollar.",
+          "audio": "audio/2026-12-28-m-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: Sunday Supper",
+          "video": "media/2026-12-28-morning-supper.mp4",
+          "narration": "Sloane invited me to Sunday supper at their house, which should have warned me. When I arrived, there was a fourth place set, for a man named Curtis Bell, who wanted to buy the back strip of the orchard for a gravel yard. Curtis shook my hand and said Derek had assured him the barn and the strip came with the deal. Derek smiled across the table and said, Miriam is going to be reasonable. Sloane passed the rolls and did not look at me. Then Curtis slid a one-page boundary agreement across the tablecloth, with a blank line waiting for my signature, and beside it, a check he called a courtesy.",
+          "audio": "audio/2026-12-28-m-act4.mp3",
+          "choice": {
+            "prompt": "Curtis has slid a boundary agreement across the supper table, and Derek says you are going to be reasonable. What is your move?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Ask Curtis whether the courtesy check includes the three dollars of rent, and offer to write him a receipt.",
+                "reaction": "I asked Curtis whether his courtesy check included the three dollars of rent Derek had paid me, and offered to write him a receipt. Curtis looked at Derek. Derek looked at his plate. Curtis said, rent? And nobody passed the rolls after that.",
+                "meters": {
+                  "legal": 3,
+                  "leverage": 10,
+                  "payback": 17
+                },
+                "reactionAudio": "audio/2026-12-28-m-act4-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Leave the agreement unsigned, and ask Curtis, politely, whether he has checked whose name is on the recorded deed.",
+                "reaction": "I left the agreement exactly where it was, unsigned, and asked Curtis, politely, whether he had checked whose name was on the recorded deed. He said his lawyer would look into it. That was the first sensible thing anyone had said all evening.",
+                "meters": {
+                  "legal": 14,
+                  "leverage": 9,
+                  "payback": 4
+                },
+                "reactionAudio": "audio/2026-12-28-m-act4-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Stand up and tell Derek, in front of Curtis, that he is selling a barn he rents for a dollar.",
+                "reaction": "I stood up and told Derek, in front of Curtis, that he was selling a barn he rented for a dollar. Derek said I was making a scene. Sloane said, Miriam, please. Curtis folded the agreement back into his jacket, and said he would call when things settled down. I had been loud, and I had not shown anyone a single piece of paper.",
+                "meters": {
+                  "legal": 2,
+                  "leverage": 0,
+                  "payback": 10
+                },
+                "reactionAudio": "audio/2026-12-28-m-act4-choice-c.mp3"
+              }
+            ]
+          }
+        },
+        {
+          "chapter": "Act Five: The Workbench",
+          "video": "media/2026-12-28-morning-workbench.mp4",
+          "narration": "I did not sign the agreement. I put it in my bag, unsigned, because an unsigned paper can be useful too. The next morning, I walked out to the barn with the certified copies. Derek was inside, showing Curtis the loft. I laid the license on the workbench. This, I said, is your storage license. You signed it. You paid a dollar a year, and I deposited every dollar. Your use of this barn was permission, and permission is not a claim. Then I laid down the deed. And this is the deed, recorded, in my name alone. Sloane had followed us in, and she read the license twice. Derek said a license was just a formality. I said, formalities are the things people sign.",
+          "audio": "audio/2026-12-28-m-act5.mp3",
+          "choice": {
+            "prompt": "The license and the deed are on the workbench, and Derek calls the license a formality. What is your move?",
+            "options": [
+              {
+                "id": "a",
+                "style": "Petty-brilliant",
+                "label": "Pin the three dollar receipts to the barn door beneath a handwritten sign that says, PAID IN FULL. STILL MINE.",
+                "reaction": "I pinned the three receipts to the barn door, beneath a small handwritten sign. It said, paid in full, still mine. Derek took it down before noon. Curtis had already taken a picture of it.",
+                "meters": {
+                  "legal": 1,
+                  "leverage": 7,
+                  "payback": 15
+                },
+                "reactionAudio": "audio/2026-12-28-m-act5-choice-a.mp3"
+              },
+              {
+                "id": "b",
+                "style": "Surgical legal",
+                "label": "Hand Derek a written notice ending the storage license, keep a copy, and say nothing more.",
+                "reaction": "I handed Derek a written notice ending the storage license, and kept a copy for the folder. I said nothing more. Derek read it, folded it, and put it in his pocket, as if a pocket could make it go away.",
+                "meters": {
+                  "legal": 15,
+                  "leverage": 10,
+                  "payback": 4
+                },
+                "reactionAudio": "audio/2026-12-28-m-act5-choice-b.mp3"
+              },
+              {
+                "id": "c",
+                "style": "Bold confrontation",
+                "label": "Turn to Curtis and tell him, plainly, that if he pays Derek for this barn, he is paying the wrong landlord, then hand Derek the written termination.",
+                "reaction": "I turned to Curtis and said, plainly, if you pay Derek for this barn, you are paying the wrong landlord. Then I handed Derek the written notice ending his license, in front of the man he had promised it to. Curtis thanked me for my time. Derek had nothing to say, which was new.",
+                "meters": {
+                  "legal": 8,
+                  "leverage": 12,
+                  "payback": 14
+                },
+                "reactionAudio": "audio/2026-12-28-m-act5-choice-c.mp3"
+              }
+            ]
+          }
+        },
+        {
+          "chapter": "Act Six: The Winter Market",
+          "video": "media/2026-12-28-morning-market.mp4",
+          "narration": "My written notice gave Derek thirty days to remove his equipment, because he had claimed my barn as his own and brought a buyer onto my land. He moved the mowers out on the twenty-ninth day, in a light snow, while half of Wren Hollow pretended not to watch. Curtis withdrew his offer, and sent me a note apologizing for the supper. A week later, Sloane came by without Derek. She said she had not understood about the dollar. I said, the dollar was the point. It was never a gift, and it was never a sale. It was rent. I leased the barn for the winter to the Wren Hollow farmers market. On the first Saturday, it smelled of cider and fresh bread instead of gasoline. Derek drove past slowly. I waved, politely, the way you wave at a former tenant. The orchard was still in my name. The barn was still mine. And the notice he had stapled to the door is in the folder marked BARN, behind the receipts, under a tab I labeled CLAIMS.",
+          "audio": "audio/2026-12-28-m-act6.mp3"
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: PELL v. THE DOLLAR-A-YEAR TENANT",
+        "summary": "Derek's claim failed because his use of the barn began with permission, under a storage license he signed for a dollar a year. The recorded deed stayed in Miriam's name, the mowers left on the twenty-ninth day, and the barn opened as the winter farmers market."
+      }
+    },
+    {
       "id": "2026-12-27-evening",
       "date": "2026-12-27",
       "edition": "evening",
