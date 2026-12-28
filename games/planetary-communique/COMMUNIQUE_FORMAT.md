@@ -44,6 +44,14 @@ Communiqués live in `communiques.json`. The player (`game.js`) reads this file 
 | `narration` | Full narration text, also used for synced captions. |
 | `audio` | One narration `.mp3` for the act. Six acts, six files. Do not record decree-reaction MP3s. |
 
+## Voice & Comedy Tone
+
+Planetary Communiqué derives its humor from three interlocking pillars. Every new communiqué must uphold all three:
+
+1. **Grawth's dry, deeply derogatory pompousness:** Overlord Grawth is a towering, aristocratic galactic sovereign who regards humans as bafflingly primitive, self-congratulatory soft bipedal primates. His comedy comes from deadpan, weary condescension and genuine bewilderment at why humans do what they do—never cartoon shouting, exclamation-mark theatrics, sitcom punchlines, or cheesy puns. Humanity is an anthropological enigma to him.
+2. **Hojack's eerie, earnest hero-worship (the cosmic irony):** Hojack, Celestial Envoy to Earth, treats Overlord Grawth with unsettling, deadpan, almost religious reverence—marveling at Grawth's "unmatched splendor," "effortless majesty," "glorious indolence," and "merciful restraint" in not vaporizing Earth yet. The irony is central to the show: Grawth is fat, lazy, petty, vain, and has zero redeeming moral value, yet he commands terrifying galactic power and could crush civilizations on a whim—and Hojack sincerely worships him for it while presenting Earth's pathetic news exhibits. Neither character winks at the audience.
+3. **Sci-fi / alien-anthropological defamiliarization:** Every real Earth news item is examined through physics, biology, thermodynamics, and cosmic scale so ordinary human customs reveal their absurdity—such as harvesting forty years of solar photosynthesis to pulp trees into glossy sheets solely to wrap plastic objects that will be mailed back to a warehouse 72 hours later, excavating neutron-star debris (gold) just to re-bury it in concrete vaults, or building orbital telecommunications networks and neural networks to digitally stuff green grapes into selfies.
+
 ## Speakers, voices, and sign-off
 
 Only two speakers narrate a communiqué.
@@ -51,7 +59,7 @@ Only two speakers narrate a communiqué.
 - **Hojack**, badge `HOJACK · CELESTIAL ENVOY`. Wry, crisp, aristocratic British envoy. Voice: `en-GB-RyanNeural`, rate `-2%`, pitch `+0Hz`, then a light clean master. Hojack relays field reports and refers to Grawth in the third person. Hojack never says “I, Overlord Grawth”, “I am Overlord Grawth”, or “I, Grawth”, and never signs off as Grawth.
 - **Overlord Grawth**, badge `OVERLORD GRAWTH`. Dramatically deeper, booming, guttural, and animalistic, but still intelligible. Base voice: `en-US-ChristopherNeural`, rate `-12%`, pitch `-10Hz`, then the creature DSP in the production notes: about 5 semitones down, a sub-octave growl layer, low-mid growl resonance, soft saturation, throne-room reverb, presence at 3 kHz, loudness normalization, and a short growl lead-in. Grawth speaks in the first person and signs off as Overlord Grawth.
 
-Standard casting: Act 1 and Act 6 are Grawth. Acts 2–5 are Hojack. The speaker, the recorded voice, the words, the sign-off, and the on-screen badge must agree on every act.
+Standard casting: Act 1 and Act 6 are always Grawth; middle acts may feature Grawth prominently (e.g., Grawth on Acts 1, 3, 5, 6 and Hojack on Acts 2, 4) or Hojack on Acts 2–5. The speaker, the recorded voice, the words, the sign-off, and the on-screen badge must agree 100% on every act.
 
 ## Picture: never the same video back to back
 

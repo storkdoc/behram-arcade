@@ -44,9 +44,9 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
   const html = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
   const js = fs.readFileSync(path.join(GAME, 'game.js'), 'utf8');
   const fmt = fs.readFileSync(path.join(GAME, 'COMMUNIQUE_FORMAT.md'), 'utf8');
-  check(manifest.communiques.length >= 2, 'manifest has the Dec 28 and Dec 27 communiqués');
-  check(manifest.communiques[0].id === '2026-12-28' && manifest.communiques[0].date === '2026-12-28', 'Dec 28 communiqué is first');
-  check(manifest.communiques.some(e => e.id === '2026-12-27'), 'Dec 27 communiqué remains in the archive');
+  check(manifest.communiques.length >= 3, 'manifest has Communiqué 3 plus Dec 28 and Dec 27 archive communiqués');
+  check(manifest.communiques[0].id === '2026-12-28-c3' && manifest.communiques[0].date === '2026-12-28' && manifest.communiques[0].communiqueNumber === 3, 'Communiqué 3 (2026-12-28-c3) is featured first');
+  check(manifest.communiques.some(e => e.id === '2026-12-28') && manifest.communiques.some(e => e.id === '2026-12-27'), 'Dec 28 c2 and Dec 27 communiqués remain in the archive');
   check(/straight-through/i.test(manifest.format || ''), 'manifest format is the straight-through video show');
   check(Array.isArray(manifest.interceptFallback) && manifest.interceptFallback.length >= 5, 'manifest has intercept fallback headlines');
   check(!/btnWatch|modePlay|modeWatch|choiceLayer|id="meters"|gradeLetter/.test(html), 'page has no watch toggle, mode switch, choice modal, meters, or grade');
@@ -62,7 +62,7 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
     check(ep.scenes.length === 6, ep.id + ' has 6 acts');
     check(ep.scenes.every(s => !s.choice), ep.id + ' has no decree choices');
     check(ep.scenes[0].speaker === 'grawth' && ep.scenes[5].speaker === 'grawth', ep.id + ' opens and closes with Grawth');
-    check(ep.scenes.slice(1, 5).every(s => s.speaker === 'hojack'), ep.id + ' acts 2-5 are Hojack');
+    check(ep.scenes.every(s => s.speaker === 'grawth' || s.speaker === 'hojack') && ep.scenes.some(s => s.speaker === 'hojack'), ep.id + ' uses only grawth/hojack speakers and includes Hojack');
     let prev = null;
     ep.scenes.forEach((s, i) => {
       const clips = s.clips || [];
@@ -82,14 +82,15 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
     check(fs.existsSync(path.join(GAME, ep.poster)), ep.id + ' poster exists');
   }
   const diskAudio = fs.readdirSync(path.join(GAME, 'audio')).filter(f => f.endsWith('.mp3'));
-  check(diskAudio.length === 12 && !diskAudio.some(f => /choice/.test(f)), 'exactly 12 act narrations, no decree-reaction MP3s (' + diskAudio.length + ')');
+  const expectedAudio = manifest.communiques.length * 6;
+  check(diskAudio.length === expectedAudio && !diskAudio.some(f => /choice/.test(f)), 'exactly ' + expectedAudio + ' act narrations, no decree-reaction MP3s (' + diskAudio.length + ')');
   let audioOk = true;
   for (const a of audioFiles) {
     const f = path.join(GAME, a);
     const d = fs.existsSync(f) ? dur(f) : 0;
     if (!(fs.existsSync(f) && fs.statSync(f).size > 5000 && d > 5)) { audioOk = false; console.log('   bad audio ' + a + ' ' + d); }
   }
-  check(audioOk && audioFiles.length === 12, 'all ' + audioFiles.length + ' narration MP3s are non-empty and longer than 5 s');
+  check(audioOk && audioFiles.length === expectedAudio, 'all ' + audioFiles.length + ' narration MP3s are non-empty and longer than 5 s');
   const mp4s = fs.readdirSync(path.join(GAME, 'media')).filter(f => f.endsWith('.mp4'));
   const vidOk = mp4s.every(f => {
     const info = execSync('ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of csv=p=0 "' + path.join(GAME, 'media', f) + '"').toString().trim().split('\n');
@@ -120,7 +121,7 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
       watch: !!document.getElementById('btnWatch'),
       mode: !!document.getElementById('modePlay') || !!document.getElementById('modeWatch')
     }));
-    check(/Bomb Cyclone/.test(feat.title) && /DEC 28/.test(feat.badge), 'launch features the Dec 28 communiqué (' + feat.badge + ' · ' + feat.title + ')');
+    check(/Photosynthesis/.test(feat.title) && /DEC 28/.test(feat.badge), 'launch features Communiqué 3 (' + feat.badge + ' · ' + feat.title + ')');
     check(/COMMUNIQUÉ/.test(feat.h1), 'launch shows Planetary Communiqué');
     check(feat.logo > 0, 'SavagePlanets logo loaded');
     check(/PLAY/.test(feat.play) && !/MODE/.test(feat.play) && !feat.watch && !feat.mode, 'launch is a single Play, with no mode choice');
@@ -160,7 +161,7 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
       meters: !!document.getElementById('meters'),
       grade: !!document.getElementById('gradeLetter')
     }));
-    check(st.phase === 'scene' && st.ep === '2026-12-28', 'Play starts the Dec 28 show straight through');
+    check(st.phase === 'scene' && st.ep === '2026-12-28-c3', 'Play starts Communiqué 3 (2026-12-28-c3) straight through');
     check(st.who === 'grawth' && st.speaker === 'OVERLORD GRAWTH', 'opening badge is OVERLORD GRAWTH');
     check(st.rs >= 2 && st.loop === false, 'video loaded and is not looping');
     check(st.t > 0 && st.d > 5, 'narration audio playing (' + st.t.toFixed(1) + 's / ' + (st.d || 0).toFixed(1) + 's)');
@@ -240,12 +241,13 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
     let repeat = false;
     for (let k = 1; k < end.log.length; k++) if (end.log[k] === end.log[k - 1]) repeat = true;
     check(end.log.length >= 6 && !repeat, 'shot log has no back-to-back clip repeats (' + end.log.length + ' shots)');
-    check(speakers[0] === 'OVERLORD GRAWTH' && speakers[5] === 'OVERLORD GRAWTH' && speakers.slice(1, 5).every(s => s === 'HOJACK · CELESTIAL ENVOY'), 'speaker badges stay consistent across the six acts');
+    const expectedBadges = manifest.communiques[0].scenes.map(s => s.speaker === 'hojack' ? 'HOJACK · CELESTIAL ENVOY' : 'OVERLORD GRAWTH');
+    check(speakers.length === 6 && speakers.every((b, idx) => b === expectedBadges[idx]), 'speaker badges stay 100% consistent with declared speakers across all six acts');
 
     await page.click('#btnArchiveEnd');
     await page.waitForTimeout(300);
     const arch = await page.evaluate(() => ({ n: document.querySelectorAll('.ep-item').length, watch: document.querySelectorAll('.ep-item [data-act=watch]').length, text: document.getElementById('archiveList').innerText }));
-    check(arch.n >= 2 && /Bomb Cyclone/.test(arch.text) && /Laughter Protocols/.test(arch.text), 'archive lists both communiqués');
+    check(arch.n >= 3 && /Photosynthesis/.test(arch.text) && /Bomb Cyclone/.test(arch.text) && /Laughter Protocols/.test(arch.text), 'archive lists all three communiqués');
     check(arch.watch === 0 && !/BEST GRADE/.test(arch.text), 'archive has one Play per episode and no grades');
     await page.keyboard.press('Escape');
 

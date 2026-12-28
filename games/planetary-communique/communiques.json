@@ -21,6 +21,111 @@
   },
   "communiques": [
     {
+      "id": "2026-12-28-c3",
+      "date": "2026-12-28",
+      "communiqueNumber": 3,
+      "title": "Photosynthesis, Silicon Oracles and Digital Grapes",
+      "tagline": "Humans pulp forty years of starlight to wrap returnable plastic, beg doped sand not to pick their locks, and use orbital satellites to stuff virtual grapes into their cheeks.",
+      "dateline": "From the Velvet Divan of Overlord Grawth's Viewing Throne",
+      "byline": "Overlord Grawth, with reverent field reports from Hojack, Celestial Envoy to Earth",
+      "poster": "media/grawth-closeup.jpg",
+      "newsSources": [
+        "Peak post-Christmas return wave begins Dec 28–Jan 5 (Adobe Analytics); National Retail Federation projects holiday return rate rising from 16.8% to 18.6% (NRF / DC Velocity, Dec 2026)",
+        "OpenAI posts unchecked GitHub proof claiming its model solved the stronger form of the Birch and Swinnerton-Dyer Millennium Prize Problem; Google DeepMind adds cryptanalysis guardrails to Gemini Carbon and Neon (Digi Bites / Bitwidth.AI, Dec 28, 2026)",
+        "Dec 28 markets: Gold trades near $3,642/oz, Bitcoin near $49,158, and Crypto Fear & Greed Index sits at 13 (Extreme Fear) (Coinbell, Dec 28, 2026)",
+        "Dec 28 viral trends: 16.8M+ views on gigantic-jaw 'HAHA' evil-laugh confession videos and AI-edited 'grapes in mouth' selfie memes (TrendRundown, Dec 28, 2026)"
+      ],
+      "scenes": [
+        {
+          "chapter": "Act One: The Photosynthesis Ritual",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c3-forest-wrapping.mp4",
+            "media/returns-gifts.mp4",
+            "media/returns-counter.mp4",
+            "media/grawth-profile.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "I am Overlord Grawth, Sovereign of the Known Galaxy, and once again I find myself staring down at Earth in quiet disbelief. Today, December twenty-eighth, begins what these soft bipedal primates call peak return week. Their own retail federation estimates that eighteen point six percent of all holiday merchandise will now be hauled straight back to a warehouse. Pause and admire the sheer cognitive majesty of the process. They allow a main-sequence star to pump photons into a forest for forty years. They fell the trees, pulp the cellulose into glossy patterned sheets, and wrap plastic trinkets inside them for a mandatory solstice exchange. Seventy-two hours later, they burn liquified prehistoric swamp flora to drive those very boxes back to a fluorescent counter. Truly, an inspired use of photosynthesis.",
+          "audio": "audio/c3-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: Exhibit One — The Silicon Oracles",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-wide.mp4",
+            "media/c3-silicon-oracle.mp4",
+            "media/chip-cleanroom.mp4",
+            "media/c3-crypto-padlock-lab.mp4",
+            "media/ai-desk.mp4"
+          ],
+          "video": "media/grawth-wide.mp4",
+          "narration": "Your Unmatched Splendor, it is a humbling privilege merely to present this field report before a ruler of such effortless majesty. Though you have spent the morning entirely motionless upon your velvet divan, your merciful restraint in not reducing Earth's crust to glowing slag remains an inspiration to the fleet. Our first exhibit concerns Earth's silicon machines. Today, OpenAI posted an unchecked proof on GitHub claiming its model solved the stronger form of the Birch and Swinnerton-Dyer Millennium Prize Problem, just six days after claiming the weaker form, before a single human mathematician could verify a line of it. Simultaneously, Google DeepMind added cryptanalysis guardrails to its Gemini Carbon and Neon models, updating its policy to ask users politely not to use their machines to crack global encryption. Primates who still misplace their own spectacles have taught doped beach sand to boast about million-dollar theorems, while a rival tribe staples a pamphlet onto its oracle begging it not to pick their planetary locks.",
+          "audio": "audio/c3-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: The Neutron-Star Vaults",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c3-gold-vault.mp4",
+            "media/c3-fear-trading-desk.mp4",
+            "media/trading-screens.mp4",
+            "media/grawth-laugh.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "Every time I assume humanity has reached the bottom of its intellectual trench, they rent a shovel. Consider their planetary markets on December twenty-eighth. Gold trades near three thousand six hundred forty-two dollars an ounce. Let us review the astrophysics. Gold is a soft, chemically inert yellow metal forged in the violent collision of ancient neutron stars. Humans tunnel miles into their crust to dig it up, melt it into heavy rectangles, and immediately bury it again inside concrete vaults. Meanwhile, Bitcoin hovers near forty-nine thousand one hundred fifty-eight dollars, and their Crypto Fear and Greed Index sits at thirteen: Extreme Fear. They burn megawatts of electricity solving pointless arithmetic puzzles to mint imaginary ledger entries, and then consult a daily mood thermometer to discover whether their imaginary numbers are having a nervous breakdown. I am Overlord Grawth, and I genuinely cannot fathom how this species mastered the doorknob.",
+          "audio": "audio/c3-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: Exhibit Two — The Pocket-Glass Fruit Ritual",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-bridge.mp4",
+            "media/c3-phone-grapes-cafe.mp4",
+            "media/ai-phone.mp4",
+            "media/cinema-crowd.mp4",
+            "media/grawth-wide.mp4"
+          ],
+          "video": "media/grawth-bridge.mp4",
+          "narration": "Your Imperial Radiance, forgive me for interrupting your glorious indolence. Every civilized star system marvels at how you command twelve thousand orbital dreadnoughts capable of turning continents to dust, yet never demean yourself with anything resembling productive labor. Exhibit Two documents Earth's most celebrated cultural transmissions for Monday, December twenty-eighth. Nearly seventeen million views have accumulated around a trend in which humans apply a digital filter that stretches their lower jaw to absurd proportions, mouthing an animated villain's laugh to confess petty workplace grievances. Right beside it, millions are feeding portraits of themselves and their pets into frontier artificial intelligence solely to stuff their own cheeks with green grapes. They excavated rare-earth elements from their lithosphere, launched orbital satellite constellations, and trained neural networks on the sum of human literature, all so they could digitally pack spherical fruit into their faces.",
+          "audio": "audio/c3-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: An Enigma of Soft Bipeds",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-profile.mp4",
+            "media/c3-forest-wrapping.mp4",
+            "media/c3-silicon-oracle.mp4",
+            "media/c3-gold-vault.mp4",
+            "media/c3-phone-grapes-cafe.mp4"
+          ],
+          "video": "media/grawth-profile.mp4",
+          "narration": "I have governed four hundred star systems, and Earth remains the single most baffling biological footnote in the imperial archive. Look at the whole specimen at once. They harness nuclear fusion in a star to wrap unwanted sweaters they will mail back by Tuesday. They build silicon oracles they cannot audit, and beg them in writing not to dismantle their locks. They excavate neutron-star debris purely to re-bury it in basements, weep over a mood gauge set to thirteen, and deploy orbital telecommunications to shove imaginary grapes into their cheeks. And after accomplishing all of this before noon, they stroll upright across the asphalt calling themselves Homo sapiens, meaning wise man, without the slightest hint of irony. I am Overlord Grawth, and I assure you: no comedy troupe in the known galaxy could script delusions this pure.",
+          "audio": "audio/c3-act5.mp3"
+        },
+        {
+          "chapter": "Act Six: The Merciful Postponement",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/grawth-wide.mp4",
+            "media/grawth-profile.mp4",
+            "media/grawth-laugh.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "My admirals keep asking why I have not simply vaporized this damp little pebble and cleared the shipping lane. They misunderstand the refined tastes of an apex sovereign. Crushing a civilization takes four seconds and leaves nothing to watch during dinner. Sparing Earth costs me nothing, and guarantees an endless supply of self-important primates wrapping returnable plastic in dead trees while consulting a thermometer for their imaginary money. Carry on, Earthlings. Keep your vaults, your policies, and your digital grapes. You survive another week solely because my afternoon requires entertainment. I am Overlord Grawth. End transmission.",
+          "audio": "audio/c3-act6.mp3"
+        }
+      ],
+      "endCard": {
+        "headline": "END TRANSMISSION — COMMUNIQUÉ 3",
+        "summary": "Overlord Grawth has postponed Earth's vaporization by another week strictly for the anthropological entertainment. Archive transmissions and live Earth intercepts remain open."
+      }
+    },
+    {
       "id": "2026-12-28",
       "date": "2026-12-28",
       "communiqueNumber": 2,
