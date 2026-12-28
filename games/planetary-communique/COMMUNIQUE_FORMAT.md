@@ -1,76 +1,75 @@
-# PLANETARY COMMUNIQUÉ — communiqué format
+# PLANETARY COMMUNIQUÉ — video-show format
 
-Communiqués live in `communiques.json`. The player (`game.js`) reads this file at load, so a new
-transmission only needs new media, new narration and one new entry in `communiques`.
+Planetary Communiqué is a pure, watchable video show. The viewer taps **PLAY** and the featured communiqué runs straight through, like a TV or YouTube episode: six narrated acts, multi-shot picture, synced captions, a speaker badge, SavagePlanets branding, the Episode Archive, and the Live Earth Intercepts ticker.
+
+There are no Play Mode choice stops, no Play Mode / Watch Mode toggle, no score meters, and no S–C grade screen. The show does not pause for decrees. When the last act ends, a simple **END TRANSMISSION** card offers replay, the next communiqué, intercepts, and the archive. It is not a score.
+
+Communiqués live in `communiques.json`. The player (`game.js`) reads this file at load, so a new transmission needs new media, six narration files, and one new entry at the top of `communiques`.
 
 ## Top level
 
 | Field | Meaning |
 | --- | --- |
 | `game` | `PLANETARY COMMUNIQUÉ` |
-| `version` | Format version, currently `1`. |
+| `version` | Format version, currently `2`. |
+| `format` | `straight-through video show`. |
 | `timezone` | `America/New_York`. The featured communiqué is the newest one dated on or before today in Eastern Time. |
-| `communiques` | Array of communiqué objects. |
-| `interceptFallback` | Headlines shown in the orbital ticker and Live Intercept panel when live feeds cannot be reached. |
-| `mockeryTemplates` | Grawth commentary templates for intercepted headlines. `{h}` is replaced by the headline. |
+| `speakers` | Voice recipes for `grawth` and `hojack`. |
+| `communiques` | Array of communiqué objects, newest first. |
+| `interceptFallback` | Headlines shown in the Live Earth Intercepts ticker and panel when live feeds cannot be reached. |
+| `mockeryTemplates` | Commentary templates for intercepted headlines. `{h}` is replaced by the headline. |
 
 ## Communiqué object
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Unique id, e.g. `2026-12-27-c1`. Used by `?ep=<id>` and by saved grades. |
+| `id` | Unique id, e.g. `2026-12-28`. Used by `?ep=<id>`. |
 | `date` | `YYYY-MM-DD`. |
 | `communiqueNumber` | Running number shown as COMMUNIQUÉ N. |
 | `title`, `tagline` | Shown on the launch screen and in the archive. |
-| `dateline`, `byline` | Magazine-style credit, e.g. From the Star-Flecked Despair of Overlord Grawth's Viewing Throne. |
-| `narratorVoice` | `{ voice, rate, pitch, label }` describing the edge-tts voice used. |
-| `cast` | `[{ name, role }]`. |
+| `dateline`, `byline` | Magazine-style credit. |
 | `poster` | Launch background image, relative to this folder. |
-| `startMeters` | `{ contempt, humiliation, readiness }`, each 0–100. |
 | `newsSources` | Real news items the communiqué mocks, for the record. |
-| `scenes` | 5–6 acts (see below). Exactly 3 acts carry a `choice`. |
-| `verdict` | `{ headline, summary }` for the Imperial Assessment. |
-| `watchEdicts` | Optional list of edicts quoted from the broadcast. |
+| `scenes` | Exactly 6 narrated acts. No `choice` objects. |
+| `endCard` | `{ headline, summary }` for the closing END TRANSMISSION card. No grade. |
 
 ## Act (scene)
 
 | Field | Meaning |
 | --- | --- |
 | `chapter` | `Act One: Title`. The part before the colon becomes the small kicker. |
-| `video` | Muted H.264 960×540 `.mp4`, relative path. The poster is the same name with `.jpg`. |
+| `speaker` | `grawth` or `hojack`. Drives the badge and must match the voice, the script, and the sign-off. |
+| `clips` | Ordered list of muted H.264 960×540 shots for this act. Each shot plays once. |
+| `video` | First shot, kept for posters and older readers. |
 | `narration` | Full narration text, also used for synced captions. |
-| `audio` | Narration `.mp3`. |
-| `choice` | Optional turning point. |
+| `audio` | One narration `.mp3` for the act. Six acts, six files. Do not record decree-reaction MP3s. |
 
-## Choice
+## Speakers, voices, and sign-off
 
-```json
-"choice": {
-  "prompt": "Question put to the decree-maker",
-  "options": [
-    {
-      "id": "a",
-      "style": "Pompous Condescension",
-      "label": "The decree as shown on the card",
-      "meters": { "contempt": 8, "humiliation": 4, "readiness": 2 },
-      "points": 14,
-      "reaction": "Grawth's narrated reaction",
-      "reactionAudio": "audio/....mp3"
-    }
-  ]
-}
-```
+Only two speakers narrate a communiqué.
 
-- Each choice has exactly 3 options. `id` is `a`, `b` or `c` and colours the card.
-- `style` is one of `Pompous Condescension`, `Bureaucratic Cosmic Sanction`, `Theatrical Overlord Ridicule`.
-- `meters` are deltas applied to IMPERIAL CONTEMPT, EARTH HUMILIATION and INVASION READINESS.
-- `points` scores the decree. The Planet Earth Grade compares the chosen points with the best and worst possible totals: S at 90% or more, A at 65%, B at 35%, otherwise C. Vary which option scores highest from one turning point to the next.
-- In Play Mode the act pauses after its narration for the decree, then plays the reaction. Sit Back & Watch skips the decree and the reaction and continues straight through.
-- Best grades are saved in `localStorage` under `planetaryCommunique.v1`.
+- **Hojack**, badge `HOJACK · CELESTIAL ENVOY`. Wry, crisp, aristocratic British envoy. Voice: `en-GB-RyanNeural`, rate `-2%`, pitch `+0Hz`, then a light clean master. Hojack relays field reports and refers to Grawth in the third person. Hojack never says “I, Overlord Grawth”, “I am Overlord Grawth”, or “I, Grawth”, and never signs off as Grawth.
+- **Overlord Grawth**, badge `OVERLORD GRAWTH`. Dramatically deeper, booming, guttural, and animalistic, but still intelligible. Base voice: `en-US-ChristopherNeural`, rate `-12%`, pitch `-10Hz`, then the creature DSP in the production notes: about 5 semitones down, a sub-octave growl layer, low-mid growl resonance, soft saturation, throne-room reverb, presence at 3 kHz, loudness normalization, and a short growl lead-in. Grawth speaks in the first person and signs off as Overlord Grawth.
+
+Standard casting: Act 1 and Act 6 are Grawth. Acts 2–5 are Hojack. The speaker, the recorded voice, the words, the sign-off, and the on-screen badge must agree on every act.
+
+## Picture: never the same video back to back
+
+- Video elements must not loop.
+- Each act is a multi-shot sequence. Play the listed `clips` in order, once each, cutting when a shot ends (about every 6 seconds for the older shots, or the full length of a longer distinct shot).
+- Never play the same clip twice in a row inside an act.
+- Never start an act on the clip that ended the previous act.
+- If the shots finish before the narration, hold the last frame. Do not loop, and do not restart the same clip.
+- The combined length of an act's distinct shots should cover that act's narration.
+
+## News
+
+Mock real, current news. Skip casualty, disaster, and tragedy stories.
 
 ## Adding a communiqué
 
-1. Write 6 acts in Grawth / Hojack voice that mock real, current news. Avoid making light of deaths or disasters.
-2. Generate 6 photorealistic clips and encode them as muted 960×540 H.264 MP4 plus JPG posters in `media/`.
-3. Record narration and reactions with `/workspace/news-tts/bin/edge-tts`, and check every MP3's duration.
-4. Add the entry to `communiques.json`, run `node games/planetary-communique/tests/smoke.test.js`, then publish.
+1. Put the new communiqué at the top of `communiques`.
+2. Write 6 acts with the speaker rules above.
+3. Prepare distinct photorealistic shots and encode them as muted 960×540 H.264 MP4 plus JPG posters in `media/`. Reuse the fat, green, red-caped Grawth bridge shots for throne scenes.
+4. Record exactly 6 narration MP3s, one per act, in the matching voice. Check duration and intelligibility.
+5. Run `node games/planetary-communique/tests/smoke.test.js`, then publish.

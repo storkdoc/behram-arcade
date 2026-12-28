@@ -30,12 +30,11 @@
         <p class="feature-cast" id="featureCast"></p>
       </div>
       <div class="launch-actions">
-        <button class="btn primary" id="btnPlay" data-focus>▶ PLAY MODE</button>
-        <button class="btn" id="btnWatch">◉ SIT BACK &amp; WATCH</button>
+        <button class="btn primary" id="btnPlay" data-focus>▶ PLAY</button>
         <button class="btn ghost" id="btnInterceptLaunch">📡 LIVE INTERCEPTS</button>
         <button class="btn ghost" id="btnArchiveLaunch">COMMUNIQUÉ ARCHIVE</button>
       </div>
-      <p class="launch-help" id="launchHelp">Play Mode pauses at three turning points for Grawth's Imperial Decree. Watch Mode broadcasts the whole communiqué straight through.</p>
+      <p class="launch-help" id="launchHelp">Tap Play and watch the full narrated communiqué straight through.</p>
     </div>
     <div class="ticker" id="tickerLaunch"><span class="tick-label" id="tickLabelLaunch">ORBITAL INTERCEPTS</span><div class="tick-window"><div class="tick-track" id="tickTrackLaunch"></div></div></div>
   </section>
@@ -43,8 +42,8 @@
   <!-- PLAYER -->
   <section id="player" class="screen hidden">
     <div class="stage" id="stage">
-      <video id="videoA" class="vid show" muted playsinline webkit-playsinline preload="auto" loop disablepictureinpicture></video>
-      <video id="videoB" class="vid" muted playsinline webkit-playsinline preload="auto" loop disablepictureinpicture></video>
+      <video id="videoA" class="vid show" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+      <video id="videoB" class="vid" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
       <div class="vignette"></div>
       <div class="scanlines"></div>
 
@@ -54,45 +53,24 @@
         <div class="badge" id="editionBadge">COMMUNIQUÉ 1 · DEC 27</div>
         <div class="ep-title" id="epTitle"></div>
         <div class="top-spacer"></div>
-        <div class="mode-toggle" role="group" aria-label="Mode">
-          <button id="modePlay" class="mode-btn active">PLAY</button>
-          <button id="modeWatch" class="mode-btn">WATCH</button>
-        </div>
         <button class="icon-btn txt-btn" id="btnIntercept" aria-label="Live intercepts">📡</button>
         <button class="icon-btn" id="btnArchive" aria-label="Communiqué archive">☰</button>
       </header>
 
-      <div class="meters" id="meters" aria-live="polite">
-        <div class="meter" data-m="contempt"><span class="meter-label">IMPERIAL CONTEMPT</span><span class="meter-track"><span class="meter-fill" id="mContempt"></span></span><span class="meter-val" id="vContempt">40</span></div>
-        <div class="meter" data-m="humiliation"><span class="meter-label">EARTH HUMILIATION</span><span class="meter-track"><span class="meter-fill" id="mHumiliation"></span></span><span class="meter-val" id="vHumiliation">20</span></div>
-        <div class="meter" data-m="readiness"><span class="meter-label">INVASION READINESS</span><span class="meter-track"><span class="meter-fill" id="mReadiness"></span></span><span class="meter-val" id="vReadiness">30</span></div>
-      </div>
+
+      <div class="speaker-badge" id="speakerBadge" data-speaker="grawth">OVERLORD GRAWTH</div>
 
       <div class="chapter-card" id="chapterCard"><div class="chapter-kicker" id="chapterKicker"></div><div class="chapter-name" id="chapterName"></div></div>
 
       <div class="captions" id="captions"><span id="captionText"></span></div>
 
-      <div class="choice-layer hidden" id="choiceLayer">
-        <div class="choice-panel">
-          <div class="choice-kicker">GRAWTH'S IMPERIAL DECREE · CHOOSE THE MOCKERY ANGLE</div>
-          <h3 id="choicePrompt"></h3>
-          <div class="choice-options" id="choiceOptions"></div>
-          <div class="choice-hint" id="choiceHint">Tap a decree · keys 1 2 3 · gamepad X Y B</div>
-        </div>
-      </div>
 
-      <div class="reaction-tag hidden" id="reactionTag"></div>
 
       <div class="verdict hidden" id="verdict">
         <div class="verdict-card">
-          <div class="verdict-kicker" id="verdictKicker">IMPERIAL ASSESSMENT</div>
+          <div class="verdict-kicker" id="verdictKicker">END TRANSMISSION</div>
           <h2 id="verdictHeadline"></h2>
           <p id="verdictSummary"></p>
-          <div class="grade-row" id="gradeRow">
-            <div class="grade" id="gradeLetter">A</div>
-            <div class="grade-info"><div class="grade-title" id="gradeTitle">PLANET EARTH GRADE</div><div class="grade-detail" id="gradeDetail"></div></div>
-          </div>
-          <div class="verdict-meters" id="verdictMeters"></div>
           <div class="verdict-actions">
             <button class="btn primary" id="btnReplay">↻ REPLAY</button>
             <button class="btn" id="btnNextEp">NEXT COMMUNIQUÉ ›</button>

@@ -8,31 +8,22 @@
 
   const S = {
     manifest: null, episodes: [], featured: null, ep: null,
-    mode: 'play', idx: 0, phase: 'launch', // launch | scene | choice | reaction | verdict
-    meters: { contempt: 40, humiliation: 20, readiness: 30 },
-    picks: [], paused: false, captions: true, muted: false, volume: 1,
-    front: 'A', cues: [], cueText: '', reactionPick: null, started: false,
-    durations: {}, choiceCount: 0
+    idx: 0, phase: 'launch', // launch | scene | verdict
+    paused: false, captions: true, muted: false, volume: 1,
+    front: 'A', cues: [], cueText: '', started: false,
+    shots: [], shot: 0, shotLog: [], lastClip: null
   };
 
   const els = {
     launch: $('launch'), player: $('player'), stage: $('stage'),
     vA: $('videoA'), vB: $('videoB'), audio: $('narration'),
     captions: $('captionText'), chapterCard: $('chapterCard'),
-    choiceLayer: $('choiceLayer'), verdict: $('verdict'), archive: $('archive'), scrim: $('scrim')
+    verdict: $('verdict'), archive: $('archive'), scrim: $('scrim')
   };
 
   /* ---------------- storage ---------------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
   function saveStore(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {} }
-  const GRADE_RANK = { S: 4, A: 3, B: 2, C: 1 };
-  function recordResult(epId, result) {
-    const st = loadStore(); st.results = st.results || {};
-    const prev = st.results[epId];
-    if (!prev || (GRADE_RANK[result.grade] || 0) > (GRADE_RANK[prev.grade] || 0)) st.results[epId] = result;
-    st.last = epId; saveStore(st);
-  }
-  function bestFor(epId) { const st = loadStore(); return st.results && st.results[epId]; }
 
   /* ---------------- Eastern Time edition selection ---------------- */
   function easternNow(d) {
@@ -158,11 +149,12 @@
   function backVideo() { return S.front === 'A' ? els.vB : els.vA; }
   function showVideo(src, poster) {
     const cur = frontVideo();
-    if (cur.dataset.src === src) { cur.play().catch(() => {}); return; }
+    if (cur.dataset.src === src && !cur.ended) { if (!S.paused) cur.play().catch(() => {}); return; }
     const nxt = backVideo();
     nxt.dataset.src = src;
     if (poster) nxt.poster = poster;
-    nxt.src = src; nxt.muted = true; nxt.loop = true;
+    nxt.src = src; nxt.muted = true; nxt.loop = false; nxt.removeAttribute('loop');
+    try { nxt.currentTime = 0; } catch (e) {}
     const swap = () => {
       nxt.classList.add('show'); cur.classList.remove('show');
       S.front = S.front === 'A' ? 'B' : 'A';
@@ -200,20 +192,6 @@
     if (cue.text !== S.cueText) { S.cueText = cue.text; els.captions.textContent = cue.text; }
   }
 
-  /* ---------------- meters ---------------- */
-  const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
-  function renderMeters() {
-    [['contempt', 'Contempt'], ['humiliation', 'Humiliation'], ['readiness', 'Readiness']].forEach(([k, n]) => {
-      $('m' + n).style.width = S.meters[k] + '%';
-      $('v' + n).textContent = S.meters[k];
-    });
-  }
-  function resetMeters() {
-    const s = (S.ep && S.ep.startMeters) || { contempt: 40, humiliation: 20, readiness: 30 };
-    S.meters = { contempt: s.contempt, humiliation: s.humiliation, readiness: s.readiness };
-    S.picks = []; renderMeters();
-  }
-
   /* ---------------- progress ---------------- */
   function renderProgress() {
     const n = S.ep.scenes.length;
@@ -240,19 +218,58 @@
   }
 
   /* ---------------- episode flow ---------------- */
-  function posterFor(scene) { return scene.video ? scene.video.replace(/\.mp4$/, '.jpg') : (S.ep.poster || ''); }
+  function clipsOf(scene) {
+    if (scene.clips && scene.clips.length) return scene.clips.slice();
+    if (scene.video) return [scene.video];
+    return [];
+  }
+  function posterOf(src) { return src ? src.replace(/\.mp4$/, '.jpg') : ((S.ep && S.ep.poster) || ''); }
+  const SPEAKER_LABEL = { grawth: 'OVERLORD GRAWTH', hojack: 'HOJACK · CELESTIAL ENVOY' };
+  function setSpeaker(scene) {
+    const sp = scene.speaker === 'hojack' ? 'hojack' : 'grawth';
+    const el = $('speakerBadge');
+    el.dataset.speaker = sp;
+    el.textContent = SPEAKER_LABEL[sp];
+  }
+  function startShots(scene) {
+    S.shots = clipsOf(scene);
+    S.shot = 0;
+    if (!S.shots.length) return;
+    if (S.lastClip && S.shots[0] === S.lastClip && S.shots.length > 1) {
+      const swap = S.shots[1]; S.shots[1] = S.shots[0]; S.shots[0] = swap;
+    }
+    showVideo(S.shots[0], posterOf(S.shots[0]));
+    S.lastClip = S.shots[0];
+    S.shotLog.push({ act: S.idx, clip: S.shots[0] });
+  }
+  function holdLastFrame() {
+    const v = frontVideo();
+    try { v.pause(); } catch (e) {}
+  }
+  function advanceShot() {
+    if (S.phase !== 'scene' || S.paused) return;
+    if (S.shot + 1 < S.shots.length) {
+      let next = S.shot + 1;
+      if (S.shots[next] === S.lastClip) {
+        const alt = S.shots.findIndex((c, i) => i > S.shot && c !== S.lastClip);
+        if (alt < 0) { holdLastFrame(); return; }
+        next = alt;
+      }
+      S.shot = next;
+      showVideo(S.shots[S.shot], posterOf(S.shots[S.shot]));
+      S.lastClip = S.shots[S.shot];
+      S.shotLog.push({ act: S.idx, clip: S.shots[S.shot] });
+    } else holdLastFrame();
+  }
 
-  function startEpisode(ep, mode) {
-    S.ep = ep; S.mode = mode || 'play'; S.idx = 0; S.started = true; S.paused = false;
-    resetMeters();
+  function startEpisode(ep) {
+    S.ep = ep; S.idx = 0; S.started = true; S.paused = false;
+    S.shotLog = []; S.lastClip = null;
     els.launch.classList.add('hidden'); els.player.classList.remove('hidden');
     closeArchive();
-    els.stage.classList.toggle('watch', S.mode === 'watch');
     els.stage.classList.remove('ended');
     $('editionBadge').textContent = editionLabel(ep);
     $('epTitle').textContent = ep.title;
-    $('modePlay').classList.toggle('active', S.mode === 'play');
-    $('modeWatch').classList.toggle('active', S.mode === 'watch');
     Sound.unlock(); Sound.startScore();
     renderProgress();
     playScene(0);
@@ -272,11 +289,11 @@
     S.idx = Math.max(0, Math.min(scenes.length - 1, i));
     const sc = scenes[S.idx];
     S.phase = 'scene'; S.paused = false;
-    els.stage.classList.remove('choosing', 'ended');
-    els.choiceLayer.classList.add('hidden'); els.verdict.classList.add('hidden');
-    $('reactionTag').classList.add('hidden');
+    els.stage.classList.remove('ended');
+    els.verdict.classList.add('hidden');
     $('pausedFlag').classList.add('hidden'); $('btnPause').textContent = '❚❚';
-    showVideo(sc.video, posterFor(sc));
+    setSpeaker(sc);
+    startShots(sc);
     showChapter(sc);
     Sound.whoosh();
     playAudio(sc.audio, sc.narration);
@@ -285,106 +302,36 @@
   }
   function preloadNext() {
     const nx = S.ep.scenes[S.idx + 1];
-    if (nx && nx.video) { const v = backVideo(); if (v.dataset.src !== nx.video && !frontVideo().dataset.src !== nx.video) { /* let browser cache */ const l = document.createElement('link'); l.rel = 'preload'; l.as = 'video'; l.href = nx.video; } }
+    const upcoming = [];
+    if (S.shot + 1 < S.shots.length) upcoming.push(S.shots[S.shot + 1]);
+    if (nx) upcoming.push.apply(upcoming, clipsOf(nx).slice(0, 1));
+    upcoming.forEach(src => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'video'; l.href = src; document.head.appendChild(l); });
     if (nx && nx.audio) { fetch(nx.audio, { cache: 'force-cache' }).catch(() => {}); }
   }
 
   function onAudioEnded() {
-    if (S.phase === 'reaction') { afterReaction(); return; }
     if (S.phase !== 'scene') return;
-    const sc = S.ep.scenes[S.idx];
-    if (S.mode === 'play' && sc.choice && !S.picks.find(p => p.idx === S.idx)) { showChoice(sc.choice); return; }
     advance();
   }
   function advance() {
     if (S.idx + 1 < S.ep.scenes.length) playScene(S.idx + 1);
     else showVerdict();
   }
-
-  function showChoice(choice) {
-    S.phase = 'choice';
-    els.stage.classList.add('choosing');
-    $('choicePrompt').textContent = choice.prompt;
-    const box = $('choiceOptions'); box.innerHTML = '';
-    choice.options.forEach((o, k) => {
-      const b = document.createElement('button');
-      b.className = 'choice-card'; b.dataset.style = o.id; b.dataset.k = k;
-      b.innerHTML = '<span class="style">' + esc(o.style.toUpperCase()) + '</span><span class="label">' + esc(o.label) + '</span><span class="num">DECREE ' + (k + 1) + '</span>';
-      b.addEventListener('click', () => choose(k));
-      box.appendChild(b);
-    });
-    els.choiceLayer.classList.remove('hidden');
-    els.chapterCard.classList.remove('show');
-    Sound.chime();
-    const first = box.querySelector('button'); if (first) first.focus({ preventScroll: true });
-  }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  function choose(k) {
-    if (S.phase !== 'choice') return;
-    const sc = S.ep.scenes[S.idx];
-    const o = sc.choice.options[k]; if (!o) return;
-    const dm = o.meters || {};
-    ['contempt', 'humiliation', 'readiness'].forEach(m => { S.meters[m] = clamp(S.meters[m] + (dm[m] || 0)); });
-    S.picks.push({ idx: S.idx, k, id: o.id, style: o.style });
-    renderMeters();
-    els.choiceLayer.classList.add('hidden');
-    els.stage.classList.remove('choosing');
-    Sound.stamp();
-    S.phase = 'reaction'; S.reactionPick = o;
-    const tag = $('reactionTag'); tag.textContent = 'IMPERIAL DECREE · ' + o.style.toUpperCase(); tag.classList.remove('hidden');
-    playAudio(o.reactionAudio, o.reaction);
-  }
-  function afterReaction() { $('reactionTag').classList.add('hidden'); advance(); }
-
-  /* ---------------- verdict ---------------- */
-  function gradeFor() {
-    const choices = S.ep.scenes.map((s, i) => ({ s, i })).filter(x => x.s.choice);
-    const value = (o) => (typeof o.points === 'number' ? o.points : (() => { const m = o.meters || {}; return (m.contempt || 0) + (m.humiliation || 0) + (m.readiness || 0); })());
-    let got = 0, best = 0, worst = 0;
-    choices.forEach(({ s, i }) => {
-      const vals = s.choice.options.map(value);
-      best += Math.max(...vals); worst += Math.min(...vals);
-      const p = S.picks.find(x => x.idx === i);
-      got += p ? value(s.choice.options[p.k]) : 0;
-    });
-    const pct = best > worst ? (got - worst) / (best - worst) : 1;
-    const grade = pct >= 0.9 ? 'S' : pct >= 0.65 ? 'A' : pct >= 0.35 ? 'B' : 'C';
-    return { grade, pct, got, best };
-  }
-  const GRADE_TEXT = {
-    S: 'Magnificent contempt. Grawth laughs so hard he ejects three of his six stomachs.',
-    A: 'Splendid ridicule. The politburo applauds, and Hojack takes notes.',
-    B: 'Adequate mockery. Earth is embarrassed, but the ratings could be higher.',
-    C: 'A merciful broadcast. Grawth expected better from his own decree-maker.'
-  };
+  /* ---------------- end card ---------------- */
   function showVerdict() {
     S.phase = 'verdict';
     els.audio.pause();
+    holdLastFrame();
     els.stage.classList.add('ended');
     els.chapterCard.classList.remove('show');
     els.captions.textContent = '';
-    const v = S.ep.verdict || {};
-    $('verdictHeadline').textContent = v.headline || 'IMPERIAL ASSESSMENT COMPLETE';
+    const v = S.ep.endCard || S.ep.verdict || {};
+    $('verdictHeadline').textContent = v.headline || 'END TRANSMISSION';
     $('verdictSummary').textContent = v.summary || '';
-    if (S.mode === 'play') {
-      const g = gradeFor();
-      $('gradeRow').classList.remove('hidden');
-      $('gradeLetter').textContent = g.grade;
-      $('gradeTitle').textContent = 'PLANET EARTH GRADE';
-      $('gradeDetail').textContent = GRADE_TEXT[g.grade] + ' (' + S.picks.length + ' decrees issued)';
-      $('verdictMeters').textContent = '';
-      [['IMPERIAL CONTEMPT', 'contempt'], ['EARTH HUMILIATION', 'humiliation'], ['INVASION READINESS', 'readiness']].forEach(([n, k]) => {
-        const s = document.createElement('span'); s.textContent = n + ' ' + S.meters[k]; $('verdictMeters').appendChild(s);
-      });
-      recordResult(S.ep.id, { grade: g.grade, meters: Object.assign({}, S.meters), picks: S.picks.map(p => p.id), at: Date.now() });
-      Sound.alert(); setTimeout(() => Sound.sting(), 650);
-    } else {
-      $('gradeRow').classList.add('hidden');
-      $('verdictMeters').textContent = 'WATCH MODE · Play the communiqué to issue Grawth\'s decrees and earn a Planet Earth Grade.';
-      Sound.sting();
-    }
-    $('verdictKicker').textContent = 'IMPERIAL ASSESSMENT · ' + editionLabel(S.ep);
+    $('verdictKicker').textContent = 'END TRANSMISSION · ' + editionLabel(S.ep);
+    Sound.sting();
     els.verdict.classList.remove('hidden');
     $('progressFill').style.width = '100%';
     $('btnReplay').focus({ preventScroll: true });
@@ -392,28 +339,18 @@
 
   /* ---------------- controls ---------------- */
   function togglePause() {
-    if (S.phase !== 'scene' && S.phase !== 'reaction') return;
+    if (S.phase !== 'scene') return;
     const a = els.audio;
-    if (S.paused) { S.paused = false; a.play().catch(() => {}); frontVideo().play().catch(() => {}); $('pausedFlag').classList.add('hidden'); $('btnPause').textContent = '❚❚'; }
+    if (S.paused) { S.paused = false; a.play().catch(() => {}); const v = frontVideo(); if (!v.ended) v.play().catch(() => {}); $('pausedFlag').classList.add('hidden'); $('btnPause').textContent = '❚❚'; }
     else { S.paused = true; a.pause(); frontVideo().pause(); $('pausedFlag').classList.remove('hidden'); $('btnPause').textContent = '▶'; }
   }
   function nextAct() {
     if (S.phase === 'verdict') return;
-    if (S.phase === 'choice') return;
     if (S.idx + 1 < S.ep.scenes.length) playScene(S.idx + 1); else showVerdict();
   }
   function prevAct() {
     if (S.phase === 'verdict') { playScene(S.ep.scenes.length - 1); return; }
     if (S.idx > 0) playScene(S.idx - 1); else playScene(0);
-  }
-  function setMode(mode) {
-    if (!S.ep || S.mode === mode) return;
-    S.mode = mode;
-    els.stage.classList.toggle('watch', mode === 'watch');
-    $('modePlay').classList.toggle('active', mode === 'play');
-    $('modeWatch').classList.toggle('active', mode === 'watch');
-    if (mode === 'watch' && S.phase === 'choice') { els.choiceLayer.classList.add('hidden'); els.stage.classList.remove('choosing'); advance(); }
-    if (mode === 'play') { resetMeters(); }
   }
   function setCaptions(on) { S.captions = on; $('btnCaptions').setAttribute('aria-pressed', String(on)); if (!on) els.captions.textContent = ''; else { S.cueText = ''; updateCaption(); } const st = loadStore(); st.captions = on; saveStore(st); }
   function setMuted(m) { S.muted = m; els.audio.muted = m; $('btnMute').setAttribute('aria-pressed', String(!m)); $('btnMute').textContent = m ? '✕' : '♪'; Sound.setLevel(); }
@@ -432,10 +369,8 @@
     S.episodes.forEach(ep => {
       const item = document.createElement('div'); item.className = 'ep-item' + (S.featured && ep.id === S.featured.id ? ' current' : '');
       item.dataset.id = ep.id;
-      const best = bestFor(ep.id);
-      item.innerHTML = '<img alt="" src="' + esc(ep.poster || '') + '"><div><div class="eb">' + esc(editionLabel(ep)) + (S.featured && ep.id === S.featured.id ? ' · NOW TRANSMITTING' : '') + '</div><h3>' + esc(ep.title) + '</h3><p class="tg">' + esc(ep.tagline || '') + '</p><div class="row"><button class="mini primary" data-act="play">▶ PLAY</button><button class="mini" data-act="watch">◉ WATCH</button>' + (best ? '<span class="best">BEST GRADE ' + esc(best.grade) + '</span>' : '') + '</div></div>';
-      item.querySelector('[data-act=play]').addEventListener('click', () => { Sound.unlock(); startEpisode(ep, 'play'); });
-      item.querySelector('[data-act=watch]').addEventListener('click', () => { Sound.unlock(); startEpisode(ep, 'watch'); });
+      item.innerHTML = '<img alt="" src="' + esc(ep.poster || '') + '"><div><div class="eb">' + esc(editionLabel(ep)) + (S.featured && ep.id === S.featured.id ? ' · NOW TRANSMITTING' : '') + '</div><h3>' + esc(ep.title) + '</h3><p class="tg">' + esc(ep.tagline || '') + '</p><div class="row"><button class="mini primary" data-act="play">▶ PLAY</button></div></div>';
+      item.querySelector('[data-act=play]').addEventListener('click', () => { Sound.unlock(); startEpisode(ep); });
       list.appendChild(item);
     });
     els.archive.classList.remove('hidden'); els.scrim.classList.remove('hidden');
@@ -446,7 +381,7 @@
   function nextEpisode() {
     const i = S.episodes.findIndex(e => e.id === S.ep.id);
     const ep = S.episodes[(i + 1) % S.episodes.length];
-    startEpisode(ep, S.mode);
+    startEpisode(ep);
   }
 
   /* ---------------- launch ---------------- */
@@ -457,14 +392,13 @@
     $('featureBadge').textContent = editionLabel(ep);
     $('featureTitle').textContent = ep.title;
     $('featureTag').textContent = ep.tagline || '';
-    $('featureCast').textContent = (ep.cast || []).map(c => c.name).join(' · ');
+    $('featureCast').textContent = 'OVERLORD GRAWTH · HOJACK · CELESTIAL ENVOY';
     if (ep.poster) $('launchBg').style.backgroundImage = 'url("' + ep.poster + '")';
   }
 
   /* ---------------- input ---------------- */
   function bindUI() {
-    $('btnPlay').addEventListener('click', () => { Sound.unlock(); startEpisode(S.featured, 'play'); });
-    $('btnWatch').addEventListener('click', () => { Sound.unlock(); startEpisode(S.featured, 'watch'); });
+    $('btnPlay').addEventListener('click', () => { Sound.unlock(); startEpisode(S.featured); });
     $('btnArchiveLaunch').addEventListener('click', openArchive);
     $('btnInterceptLaunch').addEventListener('click', () => { Sound.unlock(); Intercept.open(); });
     $('btnIntercept').addEventListener('click', () => Intercept.open());
@@ -484,9 +418,7 @@
     $('btnCaptions').addEventListener('click', () => setCaptions(!S.captions));
     $('btnMute').addEventListener('click', () => setMuted(!S.muted));
     $('volume').addEventListener('input', (e) => setVolume(parseFloat(e.target.value)));
-    $('modePlay').addEventListener('click', () => setMode('play'));
-    $('modeWatch').addEventListener('click', () => setMode('watch'));
-    $('btnReplay').addEventListener('click', () => startEpisode(S.ep, S.mode));
+    $('btnReplay').addEventListener('click', () => startEpisode(S.ep));
     $('btnNextEp').addEventListener('click', nextEpisode);
     // tap picture to pause (not on buttons/overlays)
     els.stage.addEventListener('click', (e) => {
@@ -503,26 +435,27 @@
       if (archiveOpen()) { if (k === 'Escape' || k === 'Backspace') { closeArchive(); e.preventDefault(); } return; }
       if (k === 'i' || k === 'I') { Intercept.open(); return; }
       if (S.phase === 'launch') {
-        if (k === 'Enter' || k === ' ') { Sound.unlock(); startEpisode(S.featured, 'play'); e.preventDefault(); }
-        if (k === 'w' || k === 'W') { Sound.unlock(); startEpisode(S.featured, 'watch'); }
+        if (k === 'Enter' || k === ' ') { Sound.unlock(); startEpisode(S.featured); e.preventDefault(); }
         if (k === 'a' || k === 'A') openArchive();
         return;
       }
-      if (S.phase === 'choice' && ['1', '2', '3'].includes(k)) { choose(parseInt(k, 10) - 1); e.preventDefault(); return; }
       if (k === ' ' || k === 'Enter') { if (S.phase === 'verdict') return; if (e.target.tagName !== 'BUTTON' || k === ' ') { togglePause(); e.preventDefault(); } }
       else if (k === 'ArrowRight') { nextAct(); e.preventDefault(); }
       else if (k === 'ArrowLeft') { prevAct(); e.preventDefault(); }
       else if (k === 'c' || k === 'C') setCaptions(!S.captions);
       else if (k === 'm' || k === 'M') setMuted(!S.muted);
-      else if (k === 'w' || k === 'W') setMode(S.mode === 'watch' ? 'play' : 'watch');
       else if (k === 'a' || k === 'A') openArchive();
       else if (k === 'Escape') goHome();
     });
     // retry audio after autoplay rejection
-    document.addEventListener('pointerdown', () => { if (S.needsGesture && (S.phase === 'scene' || S.phase === 'reaction') && !S.paused) { S.needsGesture = false; els.audio.play().catch(() => {}); } if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume().catch(() => {}); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && !S.paused && (S.phase === 'scene' || S.phase === 'reaction')) togglePause(); });
+    document.addEventListener('pointerdown', () => { if (S.needsGesture && (S.phase === 'scene') && !S.paused) { S.needsGesture = false; els.audio.play().catch(() => {}); } if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && !S.paused && (S.phase === 'scene')) togglePause(); });
 
     els.audio.addEventListener('ended', onAudioEnded);
+    [els.vA, els.vB].forEach(v => {
+      v.loop = false;
+      v.addEventListener('ended', () => { if (v === frontVideo()) advanceShot(); });
+    });
     els.audio.addEventListener('timeupdate', () => { updateCaption(); if (S.ep) updateProgress(); });
     els.audio.addEventListener('error', () => { /* keep going: allow manual next */ });
   }
@@ -539,28 +472,18 @@
       const hit = (n) => now[n] && !padPrev[n];
       if (archiveOpen()) { if (hit('b') || hit('start')) closeArchive(); }
       else if (S.phase === 'launch') {
-        if (hit('a') || hit('start')) { Sound.unlock(); startEpisode(S.featured, 'play'); }
-        if (hit('y')) { Sound.unlock(); startEpisode(S.featured, 'watch'); }
+        if (hit('a') || hit('start')) { Sound.unlock(); startEpisode(S.featured); }
         if (hit('x')) openArchive();
-      } else if (S.phase === 'choice') {
-        if (hit('x')) choose(0); if (hit('y')) choose(1); if (hit('b')) choose(2);
-        if (hit('dl')) moveChoiceFocus(-1); if (hit('dr')) moveChoiceFocus(1);
-        if (hit('a')) { const f = document.activeElement; if (f && f.classList.contains('choice-card')) choose(parseInt(f.dataset.k, 10)); }
       } else {
-        if (hit('a') || hit('start')) { if (S.phase === 'verdict') startEpisode(S.ep, S.mode); else togglePause(); }
+        if (hit('a') || hit('start')) { if (S.phase === 'verdict') startEpisode(S.ep); else togglePause(); }
         if (hit('rb') || hit('dr')) nextAct();
         if (hit('lb') || hit('dl')) prevAct();
         if (hit('x')) setCaptions(!S.captions);
-        if (hit('y')) setMode(S.mode === 'watch' ? 'play' : 'watch');
         if (hit('b')) { if (S.phase === 'verdict') openArchive(); else setMuted(!S.muted); }
       }
       Object.assign(padPrev, now);
     }
     requestAnimationFrame(pollPad);
-  }
-  function moveChoiceFocus(d) {
-    const cards = Array.from(document.querySelectorAll('.choice-card'));
-    let i = cards.indexOf(document.activeElement); i = (i + d + cards.length) % cards.length; cards[i].focus({ preventScroll: true });
   }
 
 
@@ -604,7 +527,7 @@
         const items = picks.filter(Boolean).map(pp => this.clean(pp.title)).filter(Boolean);
         if (items.length >= 3) { this.set(items, 'tech headlines wire', true); this.loading = false; return true; }
       } catch (e) { /* fall through */ }
-      this.set(this.fallback(), 'orbital archive · December 27, 2026', false);
+      this.set(this.fallback(), 'orbital archive', false);
       this.loading = false;
       return false;
     },
@@ -622,13 +545,13 @@
         tr.innerHTML = html + html;
         tr.style.animationDuration = Math.max(40, items.join(' ').length * 0.16) + 's';
       });
-      const label = this.ok ? 'LIVE ORBITAL INTERCEPTS' : 'ORBITAL INTERCEPTS · DEC 27';
+      const label = this.ok ? 'LIVE EARTH INTERCEPTS' : 'EARTH INTERCEPTS';
       ['tickLabel', 'tickLabelLaunch'].forEach(id => { if ($(id)) $(id).textContent = label; });
     },
     renderPanel() {
       const hs = this.headlines;
       const when = this.updated ? this.updated.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET' : '';
-      $('feedStatus').textContent = !this.updated ? 'Tuning the orbital receivers…' : (this.ok ? ('Live feed: ' + hs.length + ' Earth headlines from ' + this.source + ' · intercepted ' + when) : 'Live feed unavailable · showing archived Earth headlines from December 27, 2026');
+      $('feedStatus').textContent = !this.updated ? 'Tuning the orbital receivers…' : (this.ok ? ('Live feed: ' + hs.length + ' Earth headlines from ' + this.source + ' · intercepted ' + when) : 'Live feed unavailable · showing archived Earth headlines');
       if (!hs.length) return;
       const h = hs[this.idx];
       $('interceptHeadline').textContent = h;
@@ -663,18 +586,16 @@
     } catch (e) { S.manifest = { communiques: [] }; }
     S.episodes = sortEpisodes(S.manifest.communiques || []);
     renderLaunch();
-    Intercept.set(Intercept.fallback(), 'orbital archive · December 27, 2026', false);
+    Intercept.set(Intercept.fallback(), 'orbital archive', false);
     Intercept.updated = null;
     Intercept.refresh();
     setInterval(() => Intercept.refresh(), 5 * 60 * 1000);
     requestAnimationFrame(pollPad);
-    const coarse = matchMedia('(pointer: coarse)').matches;
-    $('choiceHint').textContent = coarse ? 'Tap a decree' : 'Click a decree · keys 1 2 3 · gamepad X Y B';
     const qep = params.get('ep');
-    if (qep) { const ep = S.episodes.find(e => e.id === qep); if (ep) { S.featured = ep; $('featureBadge').textContent = editionLabel(ep); $('featureTitle').textContent = ep.title; $('featureTag').textContent = ep.tagline || ''; $('featureCast').textContent = (ep.cast || []).map(c => c.name).join(' · '); if (ep.poster) $('launchBg').style.backgroundImage = 'url("' + ep.poster + '")'; } }
+    if (qep) { const ep = S.episodes.find(e => e.id === qep); if (ep) { S.featured = ep; $('featureBadge').textContent = editionLabel(ep); $('featureTitle').textContent = ep.title; $('featureTag').textContent = ep.tagline || ''; $('featureCast').textContent = 'OVERLORD GRAWTH · HOJACK · CELESTIAL ENVOY'; if (ep.poster) $('launchBg').style.backgroundImage = 'url("' + ep.poster + '")'; } }
     window.PC = {
       intercept: Intercept,
-      state: S, easternNow, pickFeatured, startEpisode, choose, setMode, gradeFor,
+      state: S, easternNow, pickFeatured, startEpisode, clipsOf,
       jumpTo(i) { playScene(i); }, finishScene() { els.audio.pause(); onAudioEnded(); },
       seekEnd() { const a = els.audio; if (a.duration && isFinite(a.duration)) a.currentTime = Math.max(0, a.duration - 0.15); }
     };

@@ -298,3 +298,10 @@ html,body{background:var(--ink)}
 @media (max-height: 520px){
   .chapter-card{top:calc(max(8px,env(safe-area-inset-top)) + 58px);bottom:auto}
 }
+
+/* straight-through show: speaker badge */
+.speaker-badge{position:absolute;left:18px;top:64px;z-index:6;padding:6px 12px;border-radius:999px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.12em;border:1px solid rgba(255,255,255,.35);background:rgba(4,8,12,.72);color:#f4f7fb;backdrop-filter:blur(6px)}
+.speaker-badge[data-speaker=grawth]{border-color:rgba(120,220,90,.8);color:#d8ffb0;box-shadow:0 0 18px rgba(80,180,60,.25)}
+.speaker-badge[data-speaker=hojack]{border-color:rgba(232,196,110,.85);color:#ffe7b0}
+@media (max-width:520px){.speaker-badge{left:10px;top:54px;font-size:10px;padding:5px 9px}}
+@media (max-height:520px){.speaker-badge{top:48px;font-size:10px}}
