@@ -117,3 +117,11 @@ media/YYYY-MM-DD-morning-poster.jpg    episode poster (launch background / archi
 6. Run `node games/deed-and-desist/tests/smoke.test.js`.
 7. Commit as storkdoc, `git pull --rebase origin main`, push to `main` (never force-push).
 8. Check the live URL returns 200 for `episodes.json` and the new assets.
+
+## Straight-through video episodes and multi-shot acts
+
+An episode may be a pure watchable video episode. Set `"format": "straight-through"` and give it no `choice` objects, no `startMeters`. The player then hides the meters and the Play / Watch toggle, never stops for a choice, and ends on the Case Verdict without a grade.
+
+Optional `narrator`: the narrating character's name. When present, the player shows a `NARRATED BY <NAME>` badge on every act.
+
+Optional scene `clips`: an ordered list of distinct muted shots for that act. Each shot plays once (no looping) and the player cuts to the next when a shot ends; if the shots run out before the narration, the last frame holds. `video` stays the first shot, for posters and older readers. The combined length of an act's shots should cover that act's narration, the same clip must never play back-to-back inside an act, and an act must not open on the clip that ended the previous act. Each clip has a `.jpg` poster frame with the same basename.

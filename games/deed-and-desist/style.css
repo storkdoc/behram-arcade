@@ -171,3 +171,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   *{animation-duration:.001s!important;transition-duration:.001s!important}
   .launch-bg{animation:none}
 }
+
+/* straight-through video episodes: no meters, no mode toggle */
+.stage.straight .meters, .stage.straight .mode-toggle{display:none}
+.speaker-badge{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 52px);left:max(12px,env(safe-area-inset-left));z-index:5;background:rgba(0,0,0,.5);border:1px solid rgba(216,180,106,.35);border-radius:999px;padding:5px 12px;color:#e8d3a2;font-size:12px;letter-spacing:.14em;backdrop-filter:blur(6px);pointer-events:none}
+.speaker-badge.hidden{display:none}
+@media (max-width:600px){.speaker-badge{font-size:10px;padding:4px 9px}}

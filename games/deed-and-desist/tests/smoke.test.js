@@ -40,11 +40,25 @@ const VIEWS = [
   for (const ep of manifest.episodes) {
     check(ep.scenes.length >= 5 && ep.scenes.length <= 6, ep.id + ' has 5-6 acts');
     const choices = ep.scenes.filter(s => s.choice);
-    check(choices.length >= 2 && choices.length <= 3, ep.id + ' has 2-3 choice points');
+    const straight = ep.format === 'straight-through';
+    if (straight) check(choices.length === 0, ep.id + ' is straight-through with no choice stops');
+    else check(choices.length >= 2 && choices.length <= 3, ep.id + ' has 2-3 choice points');
     check(choices.every(s => s.choice.options.length === 3), ep.id + ' choices have 3 options');
     check(!ep.scenes[ep.scenes.length - 1].choice, ep.id + ' final act has no choice');
     const files = [ep.poster];
-    ep.scenes.forEach(s => { files.push(s.video, s.audio); if (s.choice) s.choice.options.forEach(o => files.push(o.reactionAudio)); });
+    ep.scenes.forEach(s => { files.push(s.video, s.audio); if (s.clips) s.clips.forEach(c => { files.push(c, c.replace(/\.mp4$/, '.jpg')); }); if (s.choice) s.choice.options.forEach(o => files.push(o.reactionAudio)); });
+    if (ep.scenes.some(s => s.clips && s.clips.length)) {
+      let prevLast = null, okSeq = true, why = [];
+      ep.scenes.forEach((s, i) => {
+        const clips = (s.clips && s.clips.length) ? s.clips : [s.video];
+        if (clips.length < 2) { okSeq = false; why.push('act ' + (i + 1) + ' has fewer than 2 shots'); }
+        for (let k = 1; k < clips.length; k++) if (clips[k] === clips[k - 1]) { okSeq = false; why.push('repeat in act ' + (i + 1)); }
+        if (prevLast && clips[0] === prevLast) { okSeq = false; why.push('act ' + (i + 1) + ' opens on the clip that ended the previous act'); }
+        prevLast = clips[clips.length - 1];
+      });
+      const all = ep.scenes.flatMap(s => s.clips || [s.video]);
+      check(okSeq && new Set(all).size === all.length, ep.id + ' multi-shot acts use distinct clips, never back-to-back (' + all.length + ' shots)' + (why.length ? ': ' + why.join('; ') : ''));
+    }
     const missing = files.filter(f => !f || !fs.existsSync(path.join(ROOT, 'games/deed-and-desist', f)));
     check(missing.length === 0, ep.id + ' all referenced assets exist' + (missing.length ? ' missing: ' + missing.join(',') : ''));
   }
@@ -78,8 +92,15 @@ const VIEWS = [
     const et = await page.evaluate(() => DD.easternNow(new Date('2026-12-27T23:30:00Z')));
     check(et.date === '2026-12-27' && et.hour === 18, 'Eastern Time conversion (' + JSON.stringify(et) + ')');
 
-    // PLAY MODE
-    await page.click('#btnPlay');
+    // PLAY MODE (straight-through episodes have no choices, so play a choice episode here)
+    const featHasChoices = await page.evaluate(() => DD.state.episodes.find(e => e.id === document.querySelector('#featureTitle') && false) ? true : DD.pickFeatured(DD.state.episodes).scenes.some(s => s.choice));
+    if (featHasChoices) await page.click('#btnPlay');
+    else {
+      await page.click('#btnArchiveLaunch');
+      await page.waitForTimeout(300);
+      const cid = await page.evaluate(() => DD.state.episodes.find(e => e.scenes.some(s => s.choice)).id);
+      await page.click('.ep-item[data-id="' + cid + '"] [data-act="play"]');
+    }
     await page.waitForTimeout(1200);
     let st = await page.evaluate(() => ({ mode: DD.state.mode, phase: DD.state.phase, ep: DD.state.ep.id, rs: document.querySelector('video.show').readyState, ap: !document.getElementById('narration').paused, t: document.getElementById('narration').currentTime }));
     check(st.mode === 'play' && st.phase === 'scene', 'Play Mode starts');
@@ -161,11 +182,46 @@ const VIEWS = [
     await page.waitForTimeout(500);
     check(await page.evaluate(() => DD.state.phase === 'verdict' && document.getElementById('gradeRow').classList.contains('hidden')), 'watch mode ends on verdict without grade');
 
-    // toggle to play mode
+    // toggle to play mode (straight-through episodes have no mode toggle, meters or grade)
+    const watchedStraight = await page.evaluate(() => DD.isStraight(DD.state.ep));
     await page.click('#btnReplay');
     await page.waitForTimeout(300);
-    await page.click('#modePlay');
-    check(await page.evaluate(() => DD.state.mode === 'play'), 'mode toggle switches to Play');
+    if (watchedStraight) {
+      const ui = await page.evaluate(() => ({ meters: getComputedStyle(document.getElementById('meters')).display, toggle: getComputedStyle(document.querySelector('.mode-toggle')).display, straight: DD.state.straight }));
+      check(ui.straight && ui.meters === 'none' && ui.toggle === 'none', 'straight-through episode hides meters and mode toggle (' + JSON.stringify(ui) + ')');
+    } else {
+      await page.click('#modePlay');
+      check(await page.evaluate(() => DD.state.mode === 'play'), 'mode toggle switches to Play');
+    }
+
+    // STRAIGHT-THROUGH episode: plays through every act with no choice stops, meters or grade, cutting between distinct shots
+    const sid = await page.evaluate(() => { const e = DD.state.episodes.find(e => DD.isStraight(e)); return e ? e.id : null; });
+    if (sid) {
+      await page.goto(base + '/games/deed-and-desist/?ep=' + sid);
+      await page.waitForSelector('body[data-ready="1"]');
+      await page.click('#btnPlay');
+      await page.waitForTimeout(1200);
+      const s0 = await page.evaluate(() => ({ ep: DD.state.ep.id, straight: DD.state.straight, phase: DD.state.phase, meters: getComputedStyle(document.getElementById('meters')).display, badge: document.getElementById('speakerBadge').textContent, shots: DD.state.shots.length }));
+      check(s0.ep === sid && s0.straight && s0.phase === 'scene', 'straight-through episode starts (' + sid + ')');
+      check(s0.meters === 'none', 'straight-through episode shows no meters');
+      check(s0.shots >= 2, 'straight-through act has multiple shots (' + s0.shots + ')');
+      const nActs = await page.evaluate(() => DD.state.ep.scenes.length);
+      let choiceSeen = false;
+      for (let i = 0; i < nActs; i++) {
+        await page.evaluate((i) => DD.jumpTo(i), i);
+        await page.waitForTimeout(250);
+        await page.evaluate(() => DD.finishScene());
+        await page.waitForTimeout(250);
+        if (await page.evaluate(() => DD.state.phase === 'choice')) choiceSeen = true;
+      }
+      await page.waitForTimeout(300);
+      const s1 = await page.evaluate(() => ({ phase: DD.state.phase, gradeHidden: document.getElementById('gradeRow').classList.contains('hidden'), log: DD.state.shotLog.map(x => x.clip), badges: document.getElementById('speakerBadge').textContent }));
+      check(!choiceSeen, 'straight-through episode never stops for a choice');
+      check(s1.phase === 'verdict' && s1.gradeHidden, 'straight-through episode ends on verdict without grade');
+      let rep2 = false;
+      for (let k = 1; k < s1.log.length; k++) if (s1.log[k] === s1.log[k - 1]) rep2 = true;
+      check(!rep2 && s1.log.length >= nActs, 'no clip played back-to-back across act boundaries (' + s1.log.length + ' shots logged)');
+    }
 
     const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, bw: document.body.scrollWidth }));
     check(ov.sw <= ov.iw && ov.bw <= ov.iw, 'no horizontal overflow (' + ov.sw + '/' + ov.iw + ')');

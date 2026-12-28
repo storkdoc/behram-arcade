@@ -5,6 +5,126 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2026-12-28-evening",
+      "date": "2026-12-28",
+      "edition": "evening",
+      "episodeNumber": 4,
+      "title": "The Gate on the Gravel Lane",
+      "tagline": "He locked the only dry road to the farmhouse. The deed said the lane was his uncle's, and no gate could shut the owner out.",
+      "setting": "A stone farmhouse above the river in the fictional town of Hollis Ferry",
+      "format": "straight-through",
+      "narrator": "Gideon Marsh",
+      "narratorVoice": {
+        "voice": "en-US-BrianNeural",
+        "rate": "-5%",
+        "pitch": "+0Hz",
+        "label": "Brian, warm and unhurried (male narrator Gideon Marsh)"
+      },
+      "cast": [
+        {
+          "name": "Gideon Marsh",
+          "role": "Narrator. Retired surveyor who owns the stone farmhouse and the gravel lane below it. Trusts lines that were drawn on purpose."
+        },
+        {
+          "name": "Tessa Wynn",
+          "role": "Gideon's niece. Inherited her mother Anne's river cottage. Hates a quarrel, and lets her husband carry the keys."
+        },
+        {
+          "name": "Bram Wynn",
+          "role": "Tessa's husband. Wants to sell the cottage to a cabin developer, and thinks a padlock is a negotiating position."
+        },
+        {
+          "name": "Nadine Crowe",
+          "role": "A developer who wants the river meadow for rental cabins, and reads a deed before she signs a check."
+        }
+      ],
+      "poster": "media/2026-12-28-evening-poster.jpg",
+      "scenes": [
+        {
+          "chapter": "Act One: The Lane at Hollis Ferry",
+          "video": "media/2026-12-28-evening-act1-shot1.mp4",
+          "clips": [
+            "media/2026-12-28-evening-act1-shot1.mp4",
+            "media/2026-12-28-evening-act1-shot2.mp4",
+            "media/2026-12-28-evening-act1-shot3.mp4",
+            "media/2026-12-28-evening-act1-shot4.mp4",
+            "media/2026-12-28-evening-act1-shot5.mp4"
+          ],
+          "narration": "My name is Gideon Marsh, and I own the stone farmhouse on the rise above the river, in the town of Hollis Ferry. The only dry road to my door is a gravel lane my father laid himself. Below the rise sits the river cottage where my sister, Anne, lived for thirty years. When Anne died, she left the cottage to her daughter, Tessa. Tessa's husband, Bram, arrived with a pickup, a drone, and a plan. He likes to say that family property should be unlocked for opportunity. By opportunity, he usually means a buyer.",
+          "audio": "audio/2026-12-28-e-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: The Chain on the Gate",
+          "video": "media/2026-12-28-evening-act2-shot1.mp4",
+          "clips": [
+            "media/2026-12-28-evening-act2-shot1.mp4",
+            "media/2026-12-28-evening-act2-shot2.mp4",
+            "media/2026-12-28-evening-act2-shot3.mp4",
+            "media/2026-12-28-evening-act2-shot4.mp4",
+            "media/2026-12-28-evening-act2-shot5.mp4"
+          ],
+          "narration": "The river road floods every spring, so the cottage has always reached town by my lane. Anne asked me, years ago, and I said yes. Then, one cold morning, I came down the lane and found a steel gate across it, chained and locked. A note was zip-tied to the bars. It said the lane was shared family access, and that the gate would stay locked until I signed an agreement. The agreement would let Bram widen the lane, cut the hedgerow, and give a developer the right to build rental cabins on the meadow. Tessa stood by the gate and said, it is only a signature, Uncle Gideon. Bram held up the key and smiled.",
+          "audio": "audio/2026-12-28-e-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: The Map Drawer",
+          "video": "media/2026-12-28-evening-act3-shot1.mp4",
+          "clips": [
+            "media/2026-12-28-evening-act3-shot1.mp4",
+            "media/2026-12-28-evening-act3-shot2.mp4",
+            "media/2026-12-28-evening-act3-shot3.mp4",
+            "media/2026-12-28-evening-act3-shot4.mp4",
+            "media/2026-12-28-evening-act3-shot5.mp4"
+          ],
+          "narration": "I did not cut the chain. I went inside and opened the map drawer, where I keep the papers from the year our father split the land. I am a retired surveyor. I trust lines that were drawn on purpose. The deed gave the farmhouse and the gravel lane to me. It gave the cottage a right of way over that lane, for coming and going to a single family home. It said the right of way could not be widened, or turned into a commercial road. And it said the owner of the lane could not be shut out of it. A right of way lets you pass. It does not let you lock out the owner, and it does not let you sell the road to a cabin company. I drove the long way around, and had the deed certified at the county.",
+          "audio": "audio/2026-12-28-e-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: The Developer's Walkthrough",
+          "video": "media/2026-12-28-evening-act4-shot1.mp4",
+          "clips": [
+            "media/2026-12-28-evening-act4-shot1.mp4",
+            "media/2026-12-28-evening-act4-shot2.mp4",
+            "media/2026-12-28-evening-act4-shot3.mp4",
+            "media/2026-12-28-evening-act4-shot4.mp4",
+            "media/2026-12-28-evening-act4-shot5.mp4"
+          ],
+          "narration": "Two days later, Bram brought the developer up the lane on foot, because the gate he had locked was locked against his own tour as well. Her name was Nadine Crowe. She wore city boots and carried a folder of cabin sketches. Bram told her the lane would be paved by spring, once his uncle signed. Nadine shook my hand and said the cabins would be good for Hollis Ferry. Then Bram held out the agreement again, and a pen, and said I was going to be reasonable. Tessa looked at the river. I asked Nadine if she had read the deed to the lane. Bram laughed, and said deeds were a formality.",
+          "audio": "audio/2026-12-28-e-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: The Certified Copy",
+          "video": "media/2026-12-28-evening-act5-shot1.mp4",
+          "clips": [
+            "media/2026-12-28-evening-act5-shot1.mp4",
+            "media/2026-12-28-evening-act5-shot2.mp4",
+            "media/2026-12-28-evening-act5-shot3.mp4",
+            "media/2026-12-28-evening-act5-shot4.mp4",
+            "media/2026-12-28-evening-act5-shot5.mp4"
+          ],
+          "narration": "I took the certified copy from my coat. This, I said, is the deed that split the land. The lane is part of my parcel. The cottage has a right of way for a single family home, and nothing more. No widening. No commercial road. And no gate that shuts out the owner. Nadine read it herself, twice. She asked Bram why the gate was locked, if the lane was not his to close. Bram said a lock was just leverage. I said leverage is a poor substitute for a deed. Nadine closed her folder. She said she would not buy a cottage whose road could not legally carry a cabin business, and she would not buy a quarrel. She walked back down the lane, around the gate, and did not look back.",
+          "audio": "audio/2026-12-28-e-act5.mp3"
+        },
+        {
+          "chapter": "Act Six: The Open Lane",
+          "video": "media/2026-12-28-evening-act6-shot1.mp4",
+          "clips": [
+            "media/2026-12-28-evening-act6-shot1.mp4",
+            "media/2026-12-28-evening-act6-shot2.mp4",
+            "media/2026-12-28-evening-act6-shot3.mp4",
+            "media/2026-12-28-evening-act6-shot4.mp4",
+            "media/2026-12-28-evening-act6-shot5.mp4"
+          ],
+          "narration": "Bram took the gate down the next morning, in a light snow, while the chain went into the bed of his truck. The sale did not happen. A week later, Tessa came up to the farmhouse alone. She said she had not known what the deed said. I told her the right of way was still hers, for the cottage, for coming and going, the way her mother used it. I asked only that the lane stay open, and stay a lane. She agreed. That evening I drove down to the river and back, on gravel my father laid, with nothing across it. The lane was still mine. It always had been. This is Gideon Marsh, from Hollis Ferry.",
+          "audio": "audio/2026-12-28-e-act6.mp3"
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: MARSH v. THE LOCKED GATE",
+        "summary": "The recorded deed kept the gravel lane in Gideon Marsh's parcel. The cottage held only a residential right of way, which could not be widened, sold for cabins, or used to lock out the owner. The gate came down, the sale fell through, and the lane stayed open."
+      }
+    },
+    {
       "id": "2026-12-28-morning",
       "date": "2026-12-28",
       "edition": "morning",
