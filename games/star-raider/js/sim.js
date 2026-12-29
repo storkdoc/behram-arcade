@@ -246,6 +246,7 @@
       const o = inp.pose; p.pos = o.pos; p.q = o.q; p.speed = o.speed; p.view = o.view || p.view; if (o.thr != null) p.thr = o.thr;
       if (o.warp && !p.inTransit) { p.inTransit = true; p.warpRemote = o.warp; }
     }
+    if (p.spawnT > 0) p.spawnT = p.inTransit ? 0 : Math.max(0, p.spawnT - dt);
     p.hitT = Math.max(0, p.hitT - dt); p.shieldT = Math.max(0, p.shieldT - dt); p.cool = Math.max(0, p.cool - dt);
     if (inp.view) p.view = inp.view;
     if (inp.shields != null) p.shields = !!inp.shields;
@@ -320,7 +321,7 @@
     const pos = V.add(V.add(pose.pos, V.mul(r, sx)), V.add(V.mul(u, -0.9), V.mul(dir, 2)));
     const sp = 190 + (aft ? -1 : 1) * V.dot(dir, f) * (pose.speed || 0);
     const s = { id: G.nextId++, own: p.idx, sk: key(p.sx, p.sy), pos, vel: V.mul(dir, Math.max(120, sp)), life: 1.5, tgt: p.lock ? p.targetId : 0, kind: 'torp', side: p.side };
-    G.shots.push(s); p.cool = p.dmg.P ? 0.6 : 0.26; use(G, p, 8);
+    G.shots.push(s); p.spawnT = 0; p.cool = p.dmg.P ? 0.6 : 0.26; use(G, p, 8);
     ev(G, { e: 'torp', p: p.idx, side: p.side, aft });
   }
   function kill(G, p, why) {
@@ -336,16 +337,42 @@
       ev(G, { e: 'rescue', p: p.idx, why, left });
       return;
     }
-    p.alive = false; p.warp = null; p.dock = null; p.lock = false; p.inTransit = false; G.stats.deaths++;
+    p.alive = false; p.spawnT = 0; p.warp = null; p.dock = null; p.lock = false; p.inTransit = false; G.stats.deaths++;
     ev(G, { e: 'pdead', p: p.idx, pos: p.pos, sk: key(p.sx, p.sy), why }); G.lastDeath = why;
     if (G.war) { warDeath(G, p); return; }
     const coop = G.players.filter(Boolean).length > 1;
     if (coop && G.bases.some(b => b.alive)) { p.respawn = 9; msg(G, 'PILOT ' + (p.idx + 1) + ' LOST · NEW SHIP IN 9 SECONDS', 'alert'); }
   }
+  // 2026-12-29: respawn at the safest friendly starbase, away from the sector where the pilot was destroyed.
+  // Previously the base was random, so a new ship could appear right beside the enemy that had just killed it.
+  function respawnRisk(G, p, b) {
+    const sk = key(b.x, b.y), hostileFleet = f => G.war ? f.team !== p.team && !f.decoy : true;
+    let danger = 0;
+    for (const f of G.fleets) if (f.x === b.x && f.y === b.y && hostileFleet(f)) danger += 1 + (f.d || 0) + 2 * (f.l || 0) + 2 * (f.h || 0);
+    for (const sh of G.ships) if (!sh.gone && sh.hp > 0 && sh.sk === sk && hostileTo(sh.team, p.team)) danger += 1;
+    let nearest = 6;
+    for (const o of G.players) if (G.war && o && o !== p && o.alive && !o.inTransit && o.team !== p.team) {
+      const d = Math.hypot(o.sx - b.x, o.sy - b.y); if (d < 0.5) danger += 10; nearest = Math.min(nearest, d);
+    }
+    if (G.war) for (const m of G.war.mines) if (m.team !== p.team && m.x === b.x && m.y === b.y && m.n > 0) danger += 10;
+    for (const f of G.fleets) if (hostileFleet(f)) nearest = Math.min(nearest, Math.hypot(f.x - b.x, f.y - b.y));
+    return { danger, same: b.x === p.sx && b.y === p.sy ? 1 : 0, nearest };
+  }
   function respawn(G, p) {
-    const live = G.bases.filter(b => b.alive && (!G.war || b.team === p.team)), b = live[G.R.i(Math.max(1, live.length))]; if (!b) return;
-    Object.assign(p, { alive: true, sx: b.x, sy: b.y, pos: [0, 0, 40], q: [0, 0, 0, 1], speed: 0, thr: 0, energy: p.emax, shields: false, dmg: { P: 0, E: 0, S: 0, C: 0, L: 0, R: 0 }, warp: null, dock: null, inTransit: false, respawned: (p.respawned || 0) + 1 });
-    ev(G, { e: 'respawn', p: p.idx }); arriveSector(G, p);
+    const live = G.bases.filter(b => b.alive && (!G.war || b.team === p.team)); if (!live.length) return;
+    let b = null, best = null;
+    for (const c of live) {
+      const r = respawnRisk(G, p, c);
+      const away = Math.min(4, Math.hypot(c.x - p.sx, c.y - p.sy));
+      // safe sector first, then a different sector from the death, then the least dangerous one
+      const score = [r.danger > 0 ? 1 : 0, r.same, r.danger, -(Math.min(r.nearest, 3) + 0.35 * away) + (c.siege || 0) * 0.01];
+      let better = !b;
+      if (b) for (let i = 0; i < score.length; i++) { if (Math.abs(score[i] - best[i]) > 1e-9) { better = score[i] < best[i]; break; } }
+      if (better) { b = c; best = score; }
+    }
+    Object.assign(p, { alive: true, sx: b.x, sy: b.y, pos: [0, 0, 40], q: [0, 0, 0, 1], speed: 0, thr: 0, energy: p.emax, shields: false, dmg: { P: 0, E: 0, S: 0, C: 0, L: 0, R: 0 }, warp: null, dock: null, inTransit: false, respawned: (p.respawned || 0) + 1, hitT: 0, spawnT: 3 });
+    ev(G, { e: 'respawn', p: p.idx }); msg(G, 'NEW SHIP READY · 3 S PROTECTION UNTIL YOU FIRE', 'good', p.idx);
+    arriveSector(G, p);
   }
   function arriveSector(G, p) {
     const f = fleetAt(G, p.sx, p.sy);
@@ -615,7 +642,7 @@
     if (by >= 0) { const p = G.players[by]; if (p) p.kills++; G.stats.kills[s.kind]++; G.stats.killPts += K.pts; }
   }
   function hitPlayer(G, p, at, sev) {
-    if (!p.alive || p.hitT > 0.15) return;
+    if (!p.alive || p.hitT > 0.15 || p.spawnT > 0) return;
     const C = G.C, R = G.R;
     p.hitT = 0.5;
     const shieldsUp = p.shields && p.dmg.S < 2 && (p.dmg.S === 0 || R() < 0.75);
@@ -761,6 +788,7 @@
   function warArrive(G, p) {
     const Wd = G.war;
     for (const m of Wd.mines) if (m.team !== p.team && m.x === p.sx && m.y === p.sy && m.n > 0) {
+      if (p.spawnT > 0) { msg(G, 'RECOVERY PROTECTION: WARP OUT, THERE IS A MINEFIELD HERE', 'warn', p.idx); continue; }
       m.n--; hitPlayer(G, p, V.add(p.pos, [2, 0, -6]), 1); damageSys(G, p);
       msg(G, 'MINEFIELD! HULL DAMAGE', 'alert', p.idx); wmsg(G, m.team, `ENEMY FLAGSHIP HIT YOUR MINES AT ${m.x},${m.y}`, 'good', true);
       ev(G, { e: 'mine', p: p.idx, pos: V.add(p.pos, [2, 0, -6]), sk: key(p.sx, p.sy) });
@@ -798,7 +826,7 @@
     }
   }
   function pvpHit(G, o, sh) {
-    const R = G.R; if (!o.alive || o.hitT > 0.15) return;
+    const R = G.R; if (!o.alive || o.hitT > 0.15 || o.spawnT > 0) return;
     o.hitT = 0.5;
     const up = o.shields && o.dmg.S < 2 && (o.dmg.S === 0 || R() < 0.7);
     if (up) { use(G, o, 380); o.shieldT = 0.6; if (R() < 0.3) damageSys(G, o); ev(G, { e: 'phit', p: o.idx, shield: true, pos: sh.pos }); }

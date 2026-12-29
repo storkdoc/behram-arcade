@@ -46,6 +46,7 @@ export class Hud {
     for (const m of st.msgs || []) { if (m.id <= this.seenMsg) continue; this.seenMsg = m.id;
       if (m.who === -2 && st.me.dmg.R >= 2) continue; // radio destroyed: no subspace reports
       if (m.who >= 0 && m.who !== st.me.idx) continue;
+      if (m.text.startsWith('NEW SHIP READY')) this.msgs = this.msgs.filter(o => !/LOST · NEW SHIP/.test(o.text));
       this.msgs.push({ text: m.text, kind: m.kind, t: 0 }); if (this.msgs.length > 4) this.msgs.shift(); }
     for (const m of this.msgs) m.t += st.dt; this.msgs = this.msgs.filter(m => m.t < 6);
   }
