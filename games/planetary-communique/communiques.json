@@ -21,6 +21,113 @@
   },
   "communiques": [
     {
+      "id": "2026-12-29",
+      "date": "2026-12-29",
+      "communiqueNumber": 4,
+      "title": "Balloon Boxing, Belated Letters and Migrating Beer Mugs",
+      "tagline": "Humans award titles for hastening entropy with boxing gloves, deliver a letter fifty-nine orbits late, quarrel over ancient sunlight, and sail ten thousand beer mugs across the planet.",
+      "dateline": "From the Velvet Divan of Overlord Grawth's Viewing Throne",
+      "byline": "Overlord Grawth, with reverent field reports from Hojack, Celestial Envoy to Earth",
+      "poster": "media/grawth-closeup.jpg",
+      "newsSources": [
+        "Idaho man dons boxing gloves, bursts 747 balloons in one minute: David Rush reclaims Guinness World Records title (UPI, Dec 28, 2026)",
+        "Letter mailed in 1967 finally arrives at Toronto bedding store (UPI, Dec 28, 2026) https://www.upi.com/Odd_News/2026/12/28/canada-toronto-letter-1967-late-delivery/6101798474691/",
+        "Trump's attempts to prop up coal aren't working: coal use down over 6% from a year ago, wind and solar still expanding (Ars Technica, Dec 28, 2026) https://arstechnica.com/science/2026/12/trumps-attempts-to-prop-up-coal-arent-working/",
+        "DHL’s most unusual deliveries of 2026: more than 10,000 custom-made glass beer mugs shipped from Germany to Seoul for its first Oktoberfest (Air Cargo News, Dec 29, 2026) https://www.aircargonews.net/freight-forwarder/2026/12/dhls-most-unusual-deliveries-of-2026/",
+        "Harry Potter series reaches 46.8m global viewers, Skydance says (BBC, Dec 29, 2026) https://www.bbc.co.uk/news/articles/cqvggpd4z5dvo"
+      ],
+      "scenes": [
+        {
+          "chapter": "Act One: The Competitive Destruction of Air",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c4-a1-boxing.mp4",
+            "media/c4-a1-latex.mp4",
+            "media/c4-a1-inflate.mp4",
+            "media/c4-a1-earth.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "I am Overlord Grawth. Begin the laughter protocols, quietly. My third stomach is still working. From Idaho, my observers report that a human named David Rush has reclaimed a Guinness World Records title by wearing boxing gloves and bursting seven hundred forty-seven balloons in one minute. He returned to the contest because another competitor had beaten his previous record by two balloons. Consider what a balloon is. A thin membrane of synthetic polymer, stretched around a pocket of gas at higher pressure than the surrounding air. The universe will equalize that pressure eventually. Entropy requires no human assistance. Yet these soft primates have established a ranking to determine which of them can accelerate it fastest, using hands deliberately padded to make the task more difficult. I could burst every balloon on their planet with a thought. I have never understood why anyone would want to. I am Overlord Grawth.",
+          "audio": "audio/c4-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: Exhibit One — Fifty-Nine Orbits in the Mail",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-wide.mp4",
+            "media/c4-a2-letter.mp4",
+            "media/c4-a2-store.mp4",
+            "media/c4-a2-sorting.mp4",
+            "media/c4-a2-orbit.mp4"
+          ],
+          "video": "media/grawth-wide.mp4",
+          "narration": "Your Infinite Supremacy, Overlord Grawth, merely standing within range of your shadow is the highest honor my existence could receive. The fact that you have not vaporized a single moon this morning is further evidence of your exquisite self-control. Today's first exhibit comes from Toronto. A bedding store received a letter bearing a stamp from nineteen sixty-seven, addressed to the president of a furniture company that no longer exists and once occupied that address. Canada Post says the cause of the delay is unclear, noting that old mail is sometimes discovered when equipment is repaired or changed. While that envelope remained in transit, Earth circled its star fifty-nine times. Humans write messages in dried liquid upon thin sheets of plant fiber, and then entrust those sheets to machines, expecting molecules to preserve both the ink and the recipient. The molecules, in this case, outlasted the business. This is Hojack, Celestial Envoy to Earth, ending my report.",
+          "audio": "audio/c4-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: The Politics of Ancient Sunlight",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-profile.mp4",
+            "media/c4-a3-coal.mp4",
+            "media/c4-a3-powerplant.mp4",
+            "media/c4-a3-wind.mp4",
+            "media/c4-a3-capitol.mp4"
+          ],
+          "video": "media/grawth-profile.mp4",
+          "narration": "I am Overlord Grawth, and I turn now to the political life of the American primates. Ars Technica reports that President Trump's efforts to prop up coal are not working. American coal use is down by more than six percent from a year earlier, even as overall electricity demand grows. Wind and solar continue to expand. Let me review the physics for these creatures, slowly. Their star fuses atomic nuclei and sends energy across a hundred and fifty million kilometers of vacuum. Humans may collect that energy directly, or capture the wind that arises largely because the star heats their atmosphere unevenly. They may also exhume the buried remains of ancient plants and set them on fire. In essence, each of these is sunlight, sooner or later. Yet the humans have arranged themselves into opposing tribes over which era of sunlight deserves their loyalty. I govern through fear. Compared with this, it is remarkably straightforward. I am Overlord Grawth.",
+          "audio": "audio/c4-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: Exhibit Two — The Migration of Drinking Vessels",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-bridge.mp4",
+            "media/c4-a4-mugs.mp4",
+            "media/c4-a4-glass.mp4",
+            "media/c4-a4-rotterdam.mp4",
+            "media/c4-a4-seoul.mp4"
+          ],
+          "video": "media/grawth-bridge.mp4",
+          "narration": "Most Magnificent Overlord Grawth, I prostrate myself before the six stomachs that sustain your unparalleled glory. It humbles me that a sovereign capable of collapsing the orbit of Earth's moon chooses instead to watch its freight shipments. My second exhibit concerns the shipping company DHL, which has recounted its unusual deliveries of the year. For the first Oktoberfest held in Seoul, organizers ordered more than ten thousand custom-made glass beer mugs from Germany. The mugs traveled by truck to Rotterdam, and then by sea for about two months to South Korea. Glass is made largely from sand melted at extreme temperatures. The beer it holds depends on yeast, whose metabolic waste products include alcohol. To celebrate a German festival named for October, in October, humans transported fragile containers halfway around their spinning planet. Seoul, my survey confirms, is located on the same planet as Germany, and its crust likewise contains minerals. This is Hojack, Celestial Envoy to Earth.",
+          "audio": "audio/c4-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: The Third Serving of the Same Wizard",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c4-a5-livingroom.mp4",
+            "media/c4-a5-books.mp4",
+            "media/c4-a5-castle.mp4",
+            "media/c4-a5-datacenter.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "I am Overlord Grawth. Behold a species that voluntarily narrows its entire sensory world to a glowing rectangle. Skydance says the new Harry Potter television series has reached more than forty-six point eight million global viewers since its release on Christmas Day, breaking HBO's record for a series premiere. The story first appeared in a novel nearly thirty years ago. They then produced a film franchise of eight films. They are now adapting the books again for television, in a production planned to take ten years. A human life lasts only a few dozen orbits. Much of it is spent unconscious, in the state they call sleep. In the hours remaining, millions of them sit motionless while diodes send patterned photons into their eyes, depicting young humans waving sticks at one another. I possess a cruiser that can darken a star. These primates envy a fictional schoolboy. I do not understand them. I am Overlord Grawth.",
+          "audio": "audio/c4-act5.mp3"
+        },
+        {
+          "chapter": "Act Six: Edicts from Grawth",
+          "speaker": "grawth",
+          "clips": [
+            "media/c4-a6-fleet.mp4",
+            "media/c4-a6-balloons-desk.mp4",
+            "media/c4-a6-banquet.mp4",
+            "media/grawth-laugh.mp4",
+            "media/c4-a6-moon.mp4"
+          ],
+          "video": "media/c4-a6-fleet.mp4",
+          "narration": "I am Overlord Grawth, and I have consumed all of today's Earth report that my six stomachs will allow. Hear the Edicts from Grawth. First: humans shall leave pressure to the laws of physics, and shall stop awarding titles for hastening entropy. Second: a human letter shall reach its destination within the lifetime of the business to which it is addressed. Third: humans shall choose a single form of sunlight and cease quarreling over the alternatives. Fourth: any human who wishes to ship ten thousand drinking vessels across an ocean shall first explain to me why a hollow vessel must originate in the country being celebrated. I expect none of these edicts to be obeyed. Disobedience is the only predictable feature of your species, and it is the reason I keep my guns idle. A vaporized planet sends no further reports. The laughter protocols may now adjourn. I am Overlord Grawth. End transmission.",
+          "audio": "audio/c4-act6.mp3"
+        }
+      ],
+      "endCard": {
+        "headline": "END TRANSMISSION — COMMUNIQUÉ 4",
+        "summary": "Overlord Grawth has issued his edicts and adjourned the laughter protocols. Earth remains intact so that it can continue to send reports. Archive transmissions and live Earth intercepts remain open."
+      }
+    },
+    {
       "id": "2026-12-28-c3",
       "date": "2026-12-28",
       "communiqueNumber": 3,
