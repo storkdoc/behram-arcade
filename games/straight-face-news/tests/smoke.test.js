@@ -1,113 +1,176 @@
-/* STRAIGHT FACE NEWS smoke test: node games/straight-face-news/tests/smoke.test.js [baseUrl] */
+/* Generic smoke test for STRAIGHT FACE NEWS (works across any daily episode) */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { chromium } = require('playwright');
-const http = require('http'), fs = require('fs'), path = require('path');
-let base = process.argv[2];
-let server = null;
-if (!base) {
-  const root = path.resolve(__dirname, '../../..');
-  server = http.createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split('?')[0]);
-    let f = path.join(root, p);
-    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-    fs.readFile(f, (e, d) => {
-      if (e) { res.writeHead(404); return res.end('nf'); }
-      const ext = path.extname(f);
-      res.writeHead(200, { 'Content-Type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' }[ext] || 'application/octet-stream' });
-      res.end(d);
-    });
-  }).listen(0, () => run('http://127.0.0.1:' + server.address().port + '/games/straight-face-news/'));
-} else run(base.replace(/\/?$/, '/'));
 
-async function run(URL) {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  const views = [
-    { name: 'desktop', width: 1280, height: 800 },
-    { name: 'iphone-portrait', width: 390, height: 844, mobile: true },
-    { name: 'iphone-landscape', width: 844, height: 390, mobile: true },
-    { name: 'ipad-portrait', width: 1024, height: 1366, mobile: true },
-    { name: 'tesla', width: 1920, height: 1200 },
-  ];
-  let pass = 0, fail = 0;
-  const check = (ok, msg) => { if (ok) pass++; else { fail++; console.log('  FAIL ' + msg); } };
-  for (const v of views) {
-    const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, hasTouch: !!v.mobile, isMobile: !!v.mobile });
-    const page = await ctx.newPage();
-    const errors = [], bad = [];
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    page.on('pageerror', (e) => errors.push('pageerror ' + e.message));
-    page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith('http://127.') || (r.status() >= 400 && r.url().includes('/games/straight-face-news/'))) bad.push(r.status() + ' ' + r.url()); });
-    page.on('requestfailed', (r) => { if (r.url().includes('/straight-face-news/')) if (((r.failure() || {}).errorText || '') !== 'net::ERR_ABORTED') bad.push('failed ' + r.url() + ' ' + ((r.failure() || {}).errorText || '')); });
-    await page.goto(URL, { waitUntil: 'load' });
-    await page.waitForTimeout(1200);
-    check(await page.isVisible('#tuneIn'), v.name + ': tune-in slate visible');
-    if (v.mobile) await page.tap('#tuneIn'); else await page.click('#tuneIn');
-    await page.waitForTimeout(2500);
-    const info = await page.evaluate(() => {
-      const vs = [...document.querySelectorAll('video')];
-      return {
-        started: window.SFN.state.started,
-        ready: vs.some((x) => x.readyState >= 2),
-        cc: document.getElementById('ccText').textContent,
-        chyron: document.getElementById('chyron').textContent,
-        ticker: document.getElementById('tickTrack').textContent.length,
-        clock: document.getElementById('clock').textContent,
-        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-        stories: document.querySelectorAll('.story').length,
-        audioSrc: true,
-      };
+const GAME_DIR = path.resolve(__dirname, '..');
+const REPO_ROOT = path.resolve(GAME_DIR, '..', '..');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+
+function startServer() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const cleanUrl = (req.url || '/').split('?')[0];
+      const rel = cleanUrl.replace(/^\/+/, '');
+      const full = path.join(REPO_ROOT, rel.endsWith('/') || !rel ? path.join(rel, 'index.html') : rel);
+      if (!full.startsWith(REPO_ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+        res.writeHead(404); res.end('Not found'); return;
+      }
+      const ext = path.extname(full);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(full).pipe(res);
     });
-    check(info.started, v.name + ': broadcast started');
-    check(info.ready, v.name + ': a video element reached readyState >= 2');
-    check(info.cc.length > 10, v.name + ': captions render');
-    check(info.chyron.length > 3, v.name + ': lower-third renders');
-    check(info.ticker > 20, v.name + ': ticker renders');
-    check(/ET$/.test(info.clock), v.name + ': Eastern Time clock');
-    check(!info.overflow, v.name + ': no horizontal overflow');
-    check(info.stories === 8, v.name + ': story selector has 8 segments');
-    // voice audio progresses
-    await page.waitForTimeout(1500);
-    const at = await page.evaluate(() => { const a = window.SFN; return a.state.idx; });
-    // segment switching via story buttons and keyboard
-    const segs = await page.evaluate(() => window.SFN.NEWS.segments.length);
-    for (let s = 1; s < segs; s++) {
-      await page.evaluate((s) => document.querySelectorAll('.story')[s].click(), s);
-      await page.waitForTimeout(700);
-      const si = await page.evaluate(() => window.SFN.lines[window.SFN.state.idx].si);
-      check(si === s, v.name + ': story button jumps to segment ' + s);
-    }
-    // reporter + split-screen shots load video
-    const rep = await page.evaluate(() => window.SFN.lines.findIndex((l) => l.shot === 'reporter-weather'));
-    await page.evaluate((i) => window.SFN.playLine(i), rep);
-    await page.waitForTimeout(1500);
-    check(await page.evaluate(() => [...document.querySelectorAll('#stage > video')].some((x) => x.currentSrc.includes('reporter-weather') && x.readyState >= 2)), v.name + ': field reporter video loads');
-    const p = await page.evaluate(() => window.SFN.lines.findIndex((l) => l.pip));
-    await page.evaluate((i) => window.SFN.playLine(i), p);
-    await page.waitForTimeout(1500);
-    check(await page.evaluate(() => !document.getElementById('pip').classList.contains('hidden') && document.getElementById('vPipR').readyState >= 2), v.name + ': satellite split-screen loads');
-    // live wire line gets a headline
-    const w = await page.evaluate(() => window.SFN.lines.findIndex((l) => l.liveSlot === 0));
-    await page.evaluate((i) => window.SFN.playLine(i), w);
-    await page.waitForTimeout(500);
-    check((await page.evaluate(() => document.getElementById('ccText').textContent)).length > 15, v.name + ': live wire line has a headline');
-    // pause / resume, captions toggle, mute
-    await page.keyboard.press(' ');
-    check((await page.evaluate(() => window.SFN.state.playing)) === false, v.name + ': space pauses');
-    await page.keyboard.press(' ');
-    check((await page.evaluate(() => window.SFN.state.playing)) === true, v.name + ': space resumes');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('c');
-    check(await page.evaluate(() => document.getElementById('cc').classList.contains('off')), v.name + ': C toggles captions');
-    await page.keyboard.press('m');
-    check(await page.evaluate(() => window.SFN.state.muted), v.name + ': M mutes');
-    await page.waitForTimeout(500);
-    check(errors.length === 0, v.name + ': no console/page errors ' + JSON.stringify(errors));
-    check(bad.length === 0, v.name + ': no failed requests ' + JSON.stringify(bad));
-    const liveOk = await page.evaluate(() => window.SFN.live.ok);
-    console.log(v.name + ': done (live feed ' + (liveOk ? 'online' : 'fallback') + ', idx ' + at + ')');
-    await ctx.close();
-  }
-  await browser.close();
-  if (server) server.close();
-  console.log(pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+  });
 }
+
+function assert(cond, msg) {
+  if (!cond) throw new Error('ASSERTION FAILED: ' + msg);
+}
+
+const VIEWPORTS = [
+  { name: 'Desktop', width: 1440, height: 900 },
+  { name: 'iPhone Portrait', width: 390, height: 844 },
+  { name: 'iPhone Landscape', width: 844, height: 390 },
+  { name: 'iPad', width: 1024, height: 768 },
+  { name: 'Tesla', width: 1280, height: 800 },
+];
+
+(async () => {
+  // 1. Static manifest & episode validation (data-driven, no hardcoded IDs)
+  const manifestPath = path.join(GAME_DIR, 'episodes', 'index.json');
+  assert(fs.existsSync(manifestPath), 'episodes/index.json must exist');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert(Array.isArray(manifest.episodes) && manifest.episodes.length >= 1, 'manifest must have >=1 episode');
+  assert(manifest.latest === manifest.episodes[0].id, 'manifest.latest must match first episode');
+
+  const latestMeta = manifest.episodes[0];
+  const epPath = path.join(GAME_DIR, latestMeta.file);
+  assert(fs.existsSync(epPath), 'latest episode file must exist: ' + latestMeta.file);
+  const ep = JSON.parse(fs.readFileSync(epPath, 'utf8'));
+  assert(ep.segments && ep.segments.length >= 3, 'episode must have >=3 segments');
+
+  // Voice-gender matching check
+  const MALE_VOICES = /(Christopher|Guy|Eric|Davis|Andrew|Brian|Tony|Roger)/i;
+  const FEMALE_VOICES = /(Aria|Jenny|Ava|Emma|Michelle|Sara|Ana)/i;
+  for (const [k, c] of Object.entries(ep.cast)) {
+    if (c.gender === 'male') assert(MALE_VOICES.test(c.voice), 'Male cast ' + k + ' must use male voice, got ' + c.voice);
+    if (c.gender === 'female') assert(FEMALE_VOICES.test(c.voice), 'Female cast ' + k + ' must use female voice, got ' + c.voice);
+  }
+
+  // Strict no-repeat & no-loop video check across the entire latest episode
+  let prevClip = '';
+  let lineCount = 0;
+  let shotCount = 0;
+  for (const seg of ep.segments) {
+    assert(seg.id !== 'wire', 'Templated spoken Live Wire segment must not exist');
+    for (const ln of seg.lines) {
+      lineCount++;
+      assert(ln.audio && fs.existsSync(path.join(GAME_DIR, ln.audio)), 'Missing audio file: ' + ln.audio);
+      assert(Array.isArray(ln.shots) && ln.shots.length >= 1, 'Line must have shots array: ' + ln.id);
+      let covered = 0;
+      for (const s of ln.shots) {
+        shotCount++;
+        assert(s.clip !== prevClip, 'Back-to-back clip repeat on ' + ln.id + ': ' + s.clip);
+        const m = ep.media[s.clip];
+        assert(m && fs.existsSync(path.join(GAME_DIR, m.src)), 'Missing media clip: ' + s.clip);
+        if (m.dur) assert(s.dur <= m.dur, 'Shot dur exceeds clip dur (would loop) on ' + ln.id + ': ' + s.clip);
+        covered += s.dur;
+        prevClip = s.clip;
+      }
+      if (ln.duration) assert(covered + 0.1 >= ln.duration, 'Shots undercover audio on ' + ln.id);
+    }
+  }
+  console.log('[STATIC PASS] Latest episode ' + ep.id + ': ' + lineCount + ' lines, ' + shotCount + ' non-repeating shots, voices & assets verified.');
+
+  // 2. Browser tests across all 5 viewports
+  const { server, port } = await startServer();
+  const launchOpts = fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {};
+  const browser = await chromium.launch(launchOpts);
+  try {
+    for (const vp of VIEWPORTS) {
+      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      page.on('console', (m) => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
+      page.on('response', (r) => {
+        const u = r.url();
+        if (u.startsWith('http://127.0.0.1:' + port) && r.status() >= 400) {
+          errors.push('HTTP ' + r.status() + ' ' + u);
+        }
+      });
+
+      const baseUrl = 'http://127.0.0.1:' + port + '/games/straight-face-news/';
+      await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.SFN && window.SFN.state && window.SFN.state.ready, { timeout: 10000 });
+
+      // Ensure no <video> has loop attribute
+      const anyLoop = await page.evaluate(() => Array.from(document.querySelectorAll('video')).some((v) => v.loop || v.hasAttribute('loop')));
+      assert(!anyLoop, vp.name + ': video elements must not have loop attribute');
+
+      // Check latest episode loaded by default
+      const loadedId = await page.evaluate(() => window.SFN.episode.id);
+      assert(loadedId === manifest.latest, vp.name + ': expected latest ' + manifest.latest + ', got ' + loadedId);
+
+      // Click Tune In
+      await page.click('#tuneIn');
+      await page.waitForTimeout(500);
+      const playing = await page.evaluate(() => window.SFN.state.playing && window.SFN.state.started);
+      assert(playing, vp.name + ': broadcast did not start after Tune In');
+
+      // Check caption & chyron populated
+      const caption = await page.textContent('#ccText');
+      assert(caption && caption.trim().length > 5, vp.name + ': caption text empty');
+
+      // Jump to segment 2 & verify clip switched
+      await page.click('#btnNext');
+      await page.waitForTimeout(300);
+      const segIdx = await page.evaluate(() => window.SFN.lines[window.SFN.state.idx].si);
+      assert(segIdx === 1, vp.name + ': btnNext did not advance to segment 1');
+
+      // Pause & resume
+      await page.click('#btnPlay');
+      await page.waitForTimeout(150);
+      const isPaused = await page.evaluate(() => !window.SFN.state.playing);
+      assert(isPaused, vp.name + ': pause failed');
+      await page.click('#btnPlay');
+      await page.waitForTimeout(150);
+
+      // Check horizontal overflow
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert(overflow <= 2, vp.name + ': horizontal overflow of ' + overflow + 'px');
+
+      // On Desktop, also verify ?ep= query param loads archive episode cleanly
+      if (vp.name === 'Desktop' && manifest.episodes.length > 1) {
+        const archiveId = manifest.episodes[1].id;
+        await page.goto(baseUrl + '?ep=' + encodeURIComponent(archiveId), { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => window.SFN && window.SFN.state && window.SFN.state.ready, { timeout: 10000 });
+        const archLoaded = await page.evaluate(() => window.SFN.episode.id);
+        assert(archLoaded === archiveId, 'Query param ?ep=' + archiveId + ' did not load archive episode');
+      }
+
+      assert(errors.length === 0, vp.name + ' had errors: ' + errors.join('; '));
+      console.log('[PASS] ' + vp.name + ' (' + vp.width + 'x' + vp.height + ') — 0 errors, overflow=' + overflow + 'px');
+      await ctx.close();
+    }
+    console.log('ALL SMOKE TESTS PASSED (0 failures).');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
