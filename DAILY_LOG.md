@@ -1869,3 +1869,68 @@ wrote this entry right after.
 ### For tomorrow
 - Neuro Arena: held-out-word fitness for `text`; investigate `pong` plateau and the `dots` reap regression.
 - Hub drive test: confirm whether the stairs timeout reproduces on an idle box.
+
+## 2026-12-29 (day 58): Congressional OB GYN key-repeat fix, Star Raider safe respawns, VORTEX WARDEN OVERLOAD
+
+### Process
+- Fresh worktree from origin/main (ac97573) at /workspace/arcade-daily-2026-12-29. The latest previous log entry is Dec 25; there are no entries for Dec 26-28. Commits on Dec 28 added VORTEX FUSE COUNTDOWN (6e5ef30) and Potomac Quest touch turn buttons (2a83269). Left DEED & DESIST, Planetary Communiqué and Straight Face News unchanged because other workers are active on the video shows.
+
+### Player feedback (Dec 28 ET)
+- node tools/read-feedback.mjs --date 2026-12-28 --include-test --no-sync --json: **0 submissions**, real or test. No Fun / Okay / Skip ratings, suggestions or session records for any game. Rechecked before writing this log with the same result.
+- The last 96 hours contained one older real suggestion: Potomac Quest, unrated, "add turn control" (Dec 26, 12:29 PM ET, 124 s, last screen play, touch). Already addressed by 2a83269.
+
+### Evaluation (headless Chrome, desktop 1280x800 and iPhone 390x844 touch)
+- **Smoke:** home + all 35 home-page games + the Congressional OB GYN redirect path = 74 loads, starting with Congressional OB GYN, Star Raider, MELTDOWN and VORTEX. Brief keyboard, mouse, touch and simulated gamepad input. No local page errors, local HTTP errors or horizontal overflow. Name That Groove logged errors only because the test harness blocked external non-GET YouTube requests. Neuro Storm timed out after 30 s on iPhone under high box load; the retry loaded on both viewports with no errors. The general smoke pass was brief; deeper play was done through the priority games' tests. WebKit is not installed, so real Safari was not tested.
+- **Congressional OB GYN (redirects to games/dr-behrams-office):** access, core, bank-cues, answer-length, hub, labs and page tests passed. Student codes opened the game on desktop, iPhone and iPad; a wrong instructor PIN was refused and a throwaway test PIN (swapped in memory) opened the code panel. The actual instructor PIN was not used. The Dec 25 hub drive timeout did not recur. Across 309 questions (257 clinic, 38 surgery, 14 triage), the correct answer is never strictly the longest by characters or words. A sample of encounters and questions looked medically accurate; answers and scoring are randomized/consistent per the core tests. Copy uses "Student name"; no student faces.
+- **Congressional bug:** holding Space from the patient chart opened question 1, then auto-repeated into answering the first focused option and advancing to question 2, skipping the explanation. Holding Enter after an answer spent a hint. Fixed below.
+- **Star Raider:** sim and war tests passed. Campaign win rates, sloppy bot (skill .35): Novice 100%, Pilot 67%, Warrior 0%, Commander 0%; sharp bot: 100%, 100%, 50%, 17%. Difficulty rises steeply but each level was won by a stronger bot, and the stronger CPU commander usually wins in war. The hints test initially failed 3 desktop gamepad-hint checks; a rerun passed completely. The full browser page test hit its 300 s timeout under load: 47 passed, 4 failed, starting with iPhone portrait "warp completes", followed by the browser closing. Not rerun in full; the new respawn browser test passed on desktop and iPhone landscape.
+- **Star Raider respawn bug:** co-op and war respawns chose a random friendly base, which could be the sector where the player had just died or one occupied by enemies.
+- **MELTDOWN (games/reactor):** sim (47/47), firstcall, restart, page and touch-hints passed. Minor: it clears held controls on blur but does not auto-pause when the page becomes hidden.
+- **VORTEX (games/tube-shooter):** fusecountdown, huntfuse, powerups, breakfree, continue and runreport passed. Killing a warden during its vent window by waiting gave no more reward than breaking its shield or hitting it mid-flip, so there was little reason to time the shot.
+- **Other games:** Cubertron and Me & My Placenta mention keyboard controls on iPhone, but both also give touch instructions. No other specific regressions were observed in the smoke pass.
+
+### Neuro Arena (seed 1229; 5 rounds x K=3 = 15 generations, Lamarck, 15 s, size 1400; all 16 contests completed)
+The "reaps" column, kept for consistency with earlier logs, counts champion replacements (newChamp).
+
+| contest | chance | champ duel acc curve r1..r5 | full end | prior (full) | beyond | ablate none -> all | reaps | lv | Dec 25 full |
+|---|---|---|---|---|---|---|---|---|---|
+| pong | - | 32 32 36 36 40 | 40% | 65% | -0.23 | 40% -> 24% | 0 | 0 | 36% |
+| add | 5% | 6 17 17 22 22 | 4% | 10% | -0.06 | 4% -> 2% | 0 | 0 | 4% |
+| add5 | 11% | 16 16 16 16 14 | 14% | 20% | - | 14% -> 8% | 1 | 0 | 18% |
+| sub | 10% | 25 50 50 50 50 | 16% | 18% | -0.02 | 16% -> 16% | 1 | 0 | 16% |
+| big | 50% | 52 52 52 53 53 | 53% | 78% | -0.24 | 53% -> 50% | 0 | 0 | 58% |
+| divisor | 8% | 9 39 45 51 51 | 43% | 66% | -0.33 | 43% -> 43% | 1 | 0 | 39% |
+| evenodd | 50% | 70 80 85 85 95 | 73% | 47% | +0.21 | 73% -> 80% | 1 | 0 | 76% |
+| text | 8% | 12 14 16 16 16 | 4% | 25% | -0.21 | 4% -> 10% | 0 | 0 | 10% |
+| text3 | 10% | 13 28 28 28 28 | 28% | 69% | - | 28% -> 3% | 1 | 0 | 16% |
+| rps | 33% | 50 67 67 67 67 | 67% | 33% | - | 67% -> 17% | 0 | 0 | 50% |
+| echo | 13% | 19 19 19 25 25 | 25% | 13% | - | 25% -> 6% | 0 | 0 | 31% |
+| dots | 17% | 42 42 42 42 42 | 42% | 17% | - | 42% -> 0% | 0 | 0 | 8% |
+| pattern | 13% | 15 30 30 30 30 | 30% | 50% | -0.20 | 30% -> 10% | 0 | 0 | 20% |
+| simon | 25% | 32 39 45 58 58 | 34% | 26% | +0.08 | 34% -> 27% | 1 | 0 | 26% |
+| simon2 | 11% | 28 28 28 28 28 | 28% | 33% | - | 28% -> 0% | 0 | 0 | 28% |
+| tug | 50% | 50 50 50 50 75 | 75% | 100% | - | 75% -> 50% | 1 | 0 | 100% |
+
+- Understanding-probe accuracy (final): pong 12.5% (first round 22.5%), add 2.5%, sub 2.5%, big 57.1%, divisor 0%, evenodd 62.1% (first round 27.6%), text 6.7%, pattern 0%, simon 47.5%. Other contests do not report this probe.
+- Honest read: only **evenodd** (73% vs 47% prior), **rps** (67% vs 33%), **echo** (25% vs 13%), **dots** (42% vs 17%) and **simon** (34% vs 26%) beat their full prior. The other 11 contests are below it. Only evenodd (+0.21) and simon (+0.08) have a positive beyond-reflex score.
+- **dots** recovered from 8% on Dec 25 to 42%, with no champion replacement; its duel accuracy was flat at 42% throughout. Removing its units drops dots to 0%. **text3** rose from 16% to 28% (still far below 69%). **rps** rose from 50% to 67%.
+- Declines since Dec 25: **text** 10% -> 4%, **tug** 100% -> 75%, **echo** 31% -> 25%, **add5** 18% -> 14%, **big** 58% -> 53%. These are separate single-seed runs, so differences may include seed variation.
+- Champion replacements: one each in add5, sub, divisor, evenodd, text3, simon and tug (7 total). tug improved to 75% in the same final round as its replacement, but remained below its 100% prior.
+- Stagnation: all 16 contests ended at level 0. dots and simon2 never changed their duel accuracy; sub, divisor, text, text3, rps and pattern were flat for the last rounds. add5, dots, simon2 and tug flagged a plateau in round 5.
+- Ablation: removing all units hurt pong, text3, rps, echo, dots, pattern, simon2 and tug, which shows those units affect behavior but does not by itself prove understanding. In evenodd, removing all units **improved** full accuracy from 73% to 80%; in text it improved 4% to 10%. sub and divisor were unchanged by full ablation.
+- Memorization: text scored 12% on new words and 8.7% on familiar words, both low, so there is no sign of memorization; it is simply failing to learn the task.
+
+### Changes (committed, pushed to origin/main; live files verified byte-for-byte against commit fe7465a)
+1. **1e53c9d Congressional OB GYN - ignore auto-repeated Space, Enter and 1-6 keys:** each deliberate press performs one action. Arrow-key repeats and typing in text fields are unchanged. New office/tests/key-repeat.test.js passes on desktop and iPhone with keyboard, mouse, touch and gamepad. https://storkdoc.github.io/behram-arcade/games/congressional-obgyn/
+2. **796390b Star Raider - safe respawns:** destroyed co-op and war players respawn at the safest friendly starbase, avoiding the death sector, enemy fleets, rival flagships and mines, and receive 3 s of recovery protection that ends on firing or warping. The HUD replaces the obsolete death notice with the new-ship notice. In a constructed comparison of 300 respawns per mode, war respawns in the death sector went from 98 to 0 and respawns among hostiles from 203 to 100 (the remaining 100 were cases where every base was occupied); co-op death-sector respawns went from 78 to 0 and hostile respawns from 158 to 8. New respawn.test.js (11 checks) and respawn-page.test.js (desktop and iPhone landscape) pass. https://storkdoc.github.io/behram-arcade/games/star-raider/
+3. **fe7465a VORTEX - WARDEN OVERLOAD (mandatory Tempest change):** the player's own shot that kills a venting warden awards +300, fully cools the barrel and destroys enemy shots in that lane and its two neighbors, with lightning, shard effects and sound. Players choose between an immediate kill mid-flip and waiting for the vent. Droid, Superzapper, mid-flip and non-venting kills remain normal; ?wardenoverload=0 disables it. New tests/vortex-wardenoverload.test.js passes on desktop (keyboard, mouse, gamepad), iPhone portrait and landscape (touch, gamepad) and disabled mode. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+
+### Compared with Dec 25 - still weak / stuck
+1. Player feedback remains very sparse.
+2. Neuro Arena pong, text, add, divisor, pattern, big and text3 remain below their priors; text is worse than on Dec 25. The dots regression from Dec 25 did not recur.
+3. Star Raider browser tests remain sensitive to high machine load.
+4. Resolved: the Congressional hub test passed, including the instructor PIN check.
+
+### For tomorrow
+- Rerun the full Star Raider browser page test on a less loaded machine.
+- Neuro Arena: text and the other contests below their priors need a different training approach; consider removing units that hurt evenodd.
