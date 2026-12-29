@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#09080a">
+<title>ALEX TALKS — Stand-Up Comedy</title>
+<link rel="icon" href="thumb.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- LAUNCH SCREEN -->
+  <section id="launch" class="screen">
+    <div class="launch-bg" id="launchBg"></div>
+    <div class="launch-inner">
+      <a class="back-arcade" href="../../index.html">‹ ARCADE</a>
+      <div class="brand-kicker">LIVE AT THE BRICK WALL · STAND-UP COMEDY</div>
+      <h1 class="brand">ALEX <span>TALKS</span></h1>
+      <p class="brand-sub">Dry, deadpan one-liners. One spotlight. Zero small talk.</p>
+
+      <div class="feature" id="featureCard">
+        <div class="feature-top">
+          <span class="feature-badge" id="featureBadge">SET 1</span>
+          <span class="feature-meta" id="featureMeta">Loading…</span>
+        </div>
+        <h2 id="featureTitle">Opening Remarks</h2>
+        <p id="featureSub"></p>
+      </div>
+
+      <div class="launch-actions">
+        <button class="btn primary" id="btnPlay" type="button">▶ PLAY SET</button>
+        <button class="btn ghost" id="btnSetsLaunch" type="button">☰ ALL SETS</button>
+      </div>
+
+      <p class="launch-help">Tap Play to watch straight through · Space/Tap pause · ← → skip joke · C captions · M mute</p>
+    </div>
+  </section>
+
+  <!-- PLAYER SCREEN -->
+  <section id="player" class="screen hidden">
+    <div class="stage" id="stage">
+      <video id="videoA" class="vid show" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+      <video id="videoB" class="vid" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+      <div class="vignette"></div>
+
+      <header class="topbar" id="topbar">
+        <button class="icon-btn" id="btnHome" type="button" aria-label="Back to title">‹</button>
+        <div class="badge" id="setBadge">SET 1</div>
+        <div class="set-title" id="setTitle"></div>
+        <div class="top-spacer"></div>
+        <div class="joke-counter" id="jokeCounter">1 / 7</div>
+        <button class="icon-btn" id="btnSets" type="button" aria-label="Choose a set">☰</button>
+      </header>
+
+      <div class="pause-indicator hidden" id="pauseIndicator" aria-hidden="true">❚❚ PAUSED</div>
+
+      <div class="captions" id="captions"><span id="captionText"></span></div>
+
+      <div class="controls" id="controls">
+        <div class="progress-wrap" id="progressWrap" role="slider" aria-label="Set progress" tabindex="0">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-ticks" id="progressTicks"></div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <div class="ctrl-left">
+            <button class="ctrl-btn" id="btnPrev" type="button" aria-label="Previous joke">⏮</button>
+            <button class="ctrl-btn play-btn" id="btnPlayPause" type="button" aria-label="Play or pause">❚❚</button>
+            <button class="ctrl-btn" id="btnNext" type="button" aria-label="Next joke">⏭</button>
+            <span class="time-label" id="timeLabel">0:00 / 0:00</span>
+          </div>
+          <div class="ctrl-right">
+            <button class="ctrl-btn txt-btn active" id="btnCaptions" type="button" aria-label="Toggle captions">CC</button>
+            <button class="ctrl-btn" id="btnMute" type="button" aria-label="Toggle mute">🔊</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- END OF SET OVERLAY -->
+      <div class="end-overlay hidden" id="endOverlay">
+        <div class="end-card">
+          <div class="end-kicker" id="endKicker">END OF SET 1</div>
+          <h2 id="endTitle">Opening Remarks</h2>
+          <p id="endNextHint"></p>
+          <div class="end-actions">
+            <button class="btn primary" id="btnNextSet" type="button">▶ NEXT SET</button>
+            <button class="btn ghost" id="btnReplay" type="button">↻ REPLAY</button>
+            <button class="btn ghost" id="btnEndSets" type="button">☰ ALL SETS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SET PICKER DRAWER -->
+  <div class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-label="Choose a set">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-kicker">ALEX TALKS</div>
+          <h2>Choose a Set</h2>
+        </div>
+        <button class="icon-btn" id="btnCloseDrawer" type="button" aria-label="Close set list">✕</button>
+      </div>
+      <div class="set-list" id="setList"></div>
+    </div>
+  </div>
+
+  <audio id="audio" preload="auto"></audio>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
