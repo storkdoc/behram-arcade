@@ -16,7 +16,6 @@
     muted: false,
     volume: 0.85,
     cc: true,
-    laugh: false,
     lineToken: 0,
     timer: null,
     shotTimers: [],
@@ -93,30 +92,7 @@
     const g = AC.createGain(); g.gain.value = gain;
     src.connect(bp); bp.connect(g); g.connect(master); src.start(t0);
   }
-  // Restrained, warm studio audience chuckle (filtered pink-noise swell, no harsh beeps)
-  function playSoftStudioLaugh() {
-    if (!AC || state.muted) return;
-    const dur = 1.15;
-    const len = Math.floor(AC.sampleRate * dur);
-    const buf = AC.createBuffer(1, len, AC.sampleRate);
-    const d = buf.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / len;
-      const white = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + white * 0.029;
-      b1 = 0.985 * b1 + white * 0.032;
-      b2 = 0.950 * b2 + white * 0.048;
-      const env = Math.sin(Math.PI * Math.pow(t, 0.7)) * (0.72 + 0.28 * Math.sin(t * Math.PI * 7.5));
-      d[i] = (b0 + b1 + b2) * env;
-    }
-    const src = AC.createBufferSource(); src.buffer = buf;
-    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 760; bp.Q.value = 1.1;
-    const g = AC.createGain(); g.gain.value = 0.14;
-    src.connect(bp); bp.connect(g); g.connect(master);
-    src.start(AC.currentTime + 0.02);
-  }
-  const stings = {
+    const stings = {
     open() {
       const t = AC.currentTime + 0.04;
       const seq = [[0, 392], [0.16, 523.25], [0.32, 659.25], [0.54, 783.99]];
@@ -135,7 +111,6 @@
       noiseBurst(t, 0.5, 0.14, 300, 3600);
       tone(1567.98, t + 0.38, 0.14, 'sine', 0.05);
     },
-    laugh() { playSoftStudioLaugh(); },
     end() {
       const t = AC.currentTime + 0.02;
       [[0, 783.99], [0.16, 659.25], [0.34, 523.25]].forEach(([dt, f], i) => tone(f, t + dt, i === 2 ? 1.2 : 0.2, 'triangle', 0.08));
@@ -317,8 +292,7 @@
 
     const done = () => {
       if (token !== state.lineToken || !state.playing) return;
-      if (state.laugh && line.punchline) sting('laugh');
-      const pauseMs = line.punchline ? 380 : 240;
+      const pauseMs = line.punchline ? 150 : 180;
       state.timer = setTimeout(() => { if (token === state.lineToken) playLine(i + 1); }, pauseMs);
     };
 
@@ -472,11 +446,6 @@
   });
   function toggleCC() { state.cc = !state.cc; $('cc').classList.toggle('off', !state.cc); $('btnCC').classList.toggle('on', state.cc); }
   $('btnCC').addEventListener('click', toggleCC);
-  $('btnLaugh').addEventListener('click', () => {
-    state.laugh = !state.laugh;
-    $('btnLaugh').classList.toggle('on', state.laugh);
-    if (state.laugh) { initAudio(); sting('laugh'); }
-  });
   $('btnRefresh').addEventListener('click', () => { refreshLive(); sting('alert'); });
   function toggleMute() { state.muted = !state.muted; $('btnMute').textContent = state.muted ? '🔇' : '🔊'; applyVolume(); }
   $('btnMute').addEventListener('click', toggleMute);
@@ -497,7 +466,6 @@
     else if (k === 'c' || k === 'C') toggleCC();
     else if (k === 'm' || k === 'M') toggleMute();
     else if (k === 'r' || k === 'R') $('btnRefresh').click();
-    else if (k === 'l' || k === 'L') $('btnLaugh').click();
     else if (/^[1-8]$/.test(k)) jumpSegment(+k - 1);
   });
 

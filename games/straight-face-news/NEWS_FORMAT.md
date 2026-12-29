@@ -1,6 +1,6 @@
 # STRAIGHT FACE NEWS — Daily Production & Comedy Format Guide
 
-This document is the authoritative production bible for **Straight Face News** (`games/straight-face-news/`). The automated daily morning routine follows this guide to research, write, synthesize, shoot, verify, and publish a fresh 3–5 minute comedy newscast every morning.
+This document is the authoritative production bible for **Straight Face News** (`games/straight-face-news/`). The automated daily morning routine follows this guide to research, write, synthesize, shoot, verify, and publish a fresh 3–4 minute comedy newscast every morning.
 
 ---
 
@@ -15,7 +15,9 @@ Straight Face News is modeled on the craft of late-night satirical news desks (s
 4. **Hard Punchlines Over Whimsical Riffs**: Avoid cute similes ("like spilling coffee on a shirt you already spilled coffee on"), dad puns ("the weather has begun with us"), filler ("can you believe it?"), or self-congratulation ("Most of it hilarious"). Never announce that a joke is funny.
 5. **Punch Up at Power & Absurdity**: Take real broadcast-TV swings at politicians (both parties), billionaires, Big Tech, corporations, sports leagues, and cultural madness. Never invent factual allegations about real people — setup facts stay strictly verified, and punchlines read as unmistakable comedy.
 6. **Callbacks**: Plant 1–2 concrete comic details in the first half (e.g., an absurd study finding or bizarre sports stunt) and pay them off in a correspondent bit and/or the closing kicker.
-7. **Ruthless Cutting**: Draft 1.5–2× as many jokes as you need, then cut the bottom 40%. Target **3 to 5 minutes** (~26–32 tight lines).
+7. **Six-Candidate Rule & Ruthless Cutting**: For EVERY story, draft at least **six candidate punchlines**, discard the obvious first angle and any mild/muddled quip, and keep only the single sharpest, most surprising reveal. Target **3 to 4 minutes** (~25–29 tight, short one-liners).
+8. **Morning Show Greeting**: Straight Face News is a **morning show**. Always open with "Good morning" and close with a morning/daytime sign-off (e.g., "Have a great Tuesday"). Never say "Good evening" or "Good night".
+9. **No Repeated Templates or Joke Explaining**: Never reuse the same structural crutch ("with the exact X of Y") twice in one show, and never explain a correspondent's comic angle in the toss (e.g., never say "with completely unwarranted gravitas" — let the performance sell it).
 
 ---
 
@@ -53,10 +55,10 @@ Include at least **2 anchor-to-anchor tags/roasts** per episode where Vivian or 
 
 ## 4. Audio Production & Comic Timing
 
-- Synthesize every line with `/workspace/news-tts/bin/edge-tts`, saving to `audio/YYYY-MM-DD/<line-id>.mp3`.
-- **Comic Timing Beats**: Mark the pause before a punchline with `[BEAT]` in the draft script. Synthesize the setup and punchline separately and concatenate via `ffmpeg` with **250ms of silence** at `[BEAT]` and **380ms of trailing room** on `punchline: true` lines. Strip `[BEAT]` from the displayed caption `text`.
+- Synthesize every line with `/workspace/news-tts/bin/edge-tts`, saving to `audio/YYYY-MM-DD/<line-id>.mp3` (and when republishing/rewriting an existing date, always use a new folder like `audio/YYYY-MM-DD-v2/<line-id>.mp3` so browser/CDN caches never serve old lines).
+- **Comic Timing Beats**: Mark the pause before a punchline with `[BEAT]` in the draft script. Synthesize the setup and punchline separately and concatenate via `ffmpeg` with **250ms of silence** at `[BEAT]` and **1.15s of trailing room** on `punchline: true` lines (+ 150ms player gap = **~1.3s of real room** for every punchline to land). Strip `[BEAT]` from the displayed caption `text`.
 - **Whisper Verification (Required)**: Run `/workspace/whisper-venv/bin/python3 /workspace/grawth-voice/transcribe.py` on every generated MP3 and inspect the output to catch mispronunciations, dropped words, or truncated audio.
-- **Studio Laughter**: Off by default; when toggled on (`L`), only plays a restrained soft studio chuckle after lines marked `"punchline": true`.
+- **No Synthesized Laughter**: Never use synthesized or fake WebAudio laugh tracks. Let the 1.15–1.5s post-punchline silence carry the deadpan timing cleanly.
 
 ---
 

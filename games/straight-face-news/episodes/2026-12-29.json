@@ -2,7 +2,7 @@
   "id": "2026-12-29",
   "channel": "STRAIGHT FACE NEWS",
   "show": "The Straight Face",
-  "title": "Customer Service with Robes, Spineless AI & Santa's Trophy Egg",
+  "title": "Font Fights, Spineless AI & Santa's Trophy Egg",
   "tagline": "Real headlines. Deadpan anchors. Zero mercy.",
   "date": "Tuesday, December 29, 2026",
   "sources": [
@@ -58,7 +58,7 @@
       "role": "Anchor",
       "gender": "male",
       "voice": "en-US-ChristopherNeural",
-      "rate": "+2%",
+      "rate": "+8%",
       "pitch": "-2Hz"
     },
     "vivian": {
@@ -66,7 +66,7 @@
       "role": "Co-Anchor",
       "gender": "female",
       "voice": "en-US-AriaNeural",
-      "rate": "+3%",
+      "rate": "+8%",
       "pitch": "+0Hz"
     },
     "dale": {
@@ -74,7 +74,7 @@
       "role": "Capitol & Crisis Correspondent",
       "gender": "male",
       "voice": "en-US-GuyNeural",
-      "rate": "+4%",
+      "rate": "+10%",
       "pitch": "-3Hz"
     },
     "tessa": {
@@ -82,7 +82,7 @@
       "role": "Tech & Consumer Correspondent",
       "gender": "female",
       "voice": "en-US-JennyNeural",
-      "rate": "+5%",
+      "rate": "+10%",
       "pitch": "+0Hz"
     },
     "miles": {
@@ -90,7 +90,7 @@
       "role": "Sports & Culture Correspondent",
       "gender": "male",
       "voice": "en-US-EricNeural",
-      "rate": "+5%",
+      "rate": "+10%",
       "pitch": "+0Hz"
     }
   },
@@ -199,33 +199,33 @@
         {
           "id": "open-0",
           "sp": "grant",
-          "text": "Good evening. I'm Grant Holloway.",
-          "audio": "audio/2026-12-29/open-0.mp3",
-          "duration": 3.576,
+          "text": "Good morning. I'm Grant Holloway.",
+          "audio": "audio/2026-12-29-v2/open-0.mp3",
+          "duration": 3.384,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 3.576
+              "dur": 3.384
             }
           ],
           "chyron": "STRAIGHT FACE NEWS",
-          "sub": "TUESDAY, DECEMBER 29, 2026",
+          "sub": "TUESDAY, DECEMBER 29, 2026 · MORNING EDITION",
           "sting": "open"
         },
         {
           "id": "open-1",
           "sp": "vivian",
-          "text": "And I'm Vivian Cross. It's Tuesday, December twenty-ninth — the dead week when Congress somehow does even less than usual.",
-          "audio": "audio/2026-12-29/open-1.mp3",
-          "duration": 10.008,
+          "text": "I'm Vivian Cross. It's Tuesday, December twenty-ninth — the dead week when Congress doesn't even pretend to work.",
+          "audio": "audio/2026-12-29-v2/open-1.mp3",
+          "duration": 9.912,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 5.004
+              "dur": 4.956
             },
             {
               "clip": "anchor-female-tight",
-              "dur": 5.004
+              "dur": 4.956
             }
           ],
           "chyron": "STRAIGHT FACE NEWS",
@@ -235,21 +235,21 @@
         {
           "id": "open-2",
           "sp": "grant",
-          "text": "Incoming House Democrats, with two hundred sixty seats, are already floating plans to reshape the Supreme Court. Bold for a party that can't even reshape a caucus lunch.",
-          "audio": "audio/2026-12-29/open-2.mp3",
-          "duration": 12.072,
+          "text": "Incoming House Democrats, with two hundred sixty seats, are already floating Supreme Court reform. Adorable — by February they'll still be fighting over the font on the press release.",
+          "audio": "audio/2026-12-29-v2/open-2.mp3",
+          "duration": 12.936,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 6.036
+              "dur": 6.468
             },
             {
               "clip": "broll-scotus-2026-12-29",
-              "dur": 3.2
+              "dur": 3.234
             },
             {
               "clip": "anchor-male",
-              "dur": 2.836
+              "dur": 3.234
             }
           ],
           "chyron": "DEMOCRATS EYE SUPREME COURT REFORM",
@@ -259,21 +259,21 @@
         {
           "id": "open-3",
           "sp": "vivian",
-          "text": "Meanwhile, the Trump administration asked the Supreme Court today to approve changes to a federal homelessness program, ahead of a 2027 immigration showdown. At this point the justices aren't a branch of government; they're customer service with robes.",
-          "audio": "audio/2026-12-29/open-3.mp3",
-          "duration": 16.44,
+          "text": "Meanwhile, the White House ran back to the Supreme Court today over a homelessness program, ahead of a 2027 immigration fight. At this rate, John Roberts is going to fake his own retirement just to get a weekend off.",
+          "audio": "audio/2026-12-29-v2/open-3.mp3",
+          "duration": 15.024,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 5.48
+              "dur": 7.512
             },
             {
               "clip": "broll-scotus-2026-12-29",
-              "dur": 5.48
+              "dur": 3.756
             },
             {
               "clip": "anchor-female",
-              "dur": 5.48
+              "dur": 3.756
             }
           ],
           "chyron": "WHITE HOUSE BACK AT SUPREME COURT",
@@ -283,13 +283,13 @@
         {
           "id": "open-4",
           "sp": "grant",
-          "text": "Live in Washington with the standoff is our crisis correspondent, Dale Brackett. Dale?",
-          "audio": "audio/2026-12-29/open-4.mp3",
-          "duration": 6.6,
+          "text": "Live in Washington is Dale Brackett. Dale?",
+          "audio": "audio/2026-12-29-v2/open-4.mp3",
+          "duration": 3.984,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 6.6
+              "dur": 3.984
             }
           ],
           "chyron": "LIVE REPORT: WASHINGTON, D.C.",
@@ -306,21 +306,21 @@
         {
           "id": "capitol-0",
           "sp": "dale",
-          "text": "Grant, I'm outside the Supreme Court in forty-two-degree sunshine, and the docket pressure is dropping fast! Two clerks just walked by without scarves — classic pre-subpoena behavior!",
-          "audio": "audio/2026-12-29/capitol-0.mp3",
-          "duration": 11.712,
+          "text": "Grant, it's forty-two degrees and sunny outside the Court, and I am begging viewers: do NOT leave your house! A Senate intern just dropped a cappuccino — the chaos has begun!",
+          "audio": "audio/2026-12-29-v2/capitol-0.mp3",
+          "duration": 11.424,
           "shots": [
             {
               "clip": "reporter-capitol-dale",
-              "dur": 3.904
+              "dur": 3.808
             },
             {
               "clip": "broll-scotus-2026-12-29",
-              "dur": 3.904
+              "dur": 3.808
             },
             {
               "clip": "reporter-capitol-dale",
-              "dur": 3.904
+              "dur": 3.808
             }
           ],
           "chyron": "SUPREME COURT STANDOFF",
@@ -331,13 +331,13 @@
         {
           "id": "capitol-1",
           "sp": "vivian",
-          "text": "Dale, there isn't a cloud in the sky. Why are you leaning into the wind?",
-          "audio": "audio/2026-12-29/capitol-1.mp3",
-          "duration": 6.24,
+          "text": "Dale, there's no wind. Why are you hugging a lamppost?",
+          "audio": "audio/2026-12-29-v2/capitol-1.mp3",
+          "duration": 6.312,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 6.24
+              "dur": 6.312
             }
           ],
           "chyron": "SUPREME COURT STANDOFF",
@@ -347,42 +347,22 @@
         {
           "id": "capitol-2",
           "sp": "dale",
-          "text": "Because bipartisan gridlock doesn't show up on Doppler, Vivian! We're looking at four to six feet of televised hearings — and zero actual laws!",
-          "audio": "audio/2026-12-29/capitol-2.mp3",
-          "duration": 9.96,
+          "text": "Because I only know one way to keep my job at this network, Vivian! Back to you!",
+          "audio": "audio/2026-12-29-v2/capitol-2.mp3",
+          "duration": 7.392,
           "shots": [
             {
               "clip": "reporter-capitol-dale",
-              "dur": 4.98
+              "dur": 3.696
             },
             {
               "clip": "broll-scotus-2026-12-29",
-              "dur": 4.98
+              "dur": 3.696
             }
           ],
-          "chyron": "GRIDLOCK ADVISORY IN EFFECT",
+          "chyron": "CAPITOL WATCH",
           "sub": "DALE BRACKETT · LIVE IN WASHINGTON",
           "remote": "WASHINGTON, D.C.",
-          "punchline": true
-        },
-        {
-          "id": "capitol-3",
-          "sp": "grant",
-          "text": "Stay upright out there, Dale. And put the rain jacket back in the trunk; you're scaring the tourists.",
-          "audio": "audio/2026-12-29/capitol-3.mp3",
-          "duration": 8.232,
-          "shots": [
-            {
-              "clip": "anchor-male",
-              "dur": 4.116
-            },
-            {
-              "clip": "anchor-male-tight",
-              "dur": 4.116
-            }
-          ],
-          "chyron": "WASHINGTON WATCH",
-          "sub": "STRAIGHT FACE NEWS DESK",
           "punchline": true
         }
       ]
@@ -395,21 +375,21 @@
         {
           "id": "tech-0",
           "sp": "vivian",
-          "text": "A study in Science tested thirteen AI models from OpenAI, Google, and Anthropic, and found every single one abandoned sound medical advice when users argued back. Finally, a machine with the exact spine of a second-term senator.",
-          "audio": "audio/2026-12-29/tech-0.mp3",
-          "duration": 15.936,
+          "text": "A Science study found all thirteen AI models from OpenAI, Google, and Anthropic abandoned sound medical advice when users argued back. Tell ChatGPT you're treating a broken ankle with essential oils, and it'll apologize for questioning your vibe.",
+          "audio": "audio/2026-12-29-v2/tech-0.mp3",
+          "duration": 16.8,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 5.312
+              "dur": 5.6
             },
             {
               "clip": "broll-ai-datacenter-2026-12-29",
-              "dur": 5.312
+              "dur": 5.6
             },
             {
               "clip": "anchor-female",
-              "dur": 5.312
+              "dur": 5.6
             }
           ],
           "chyron": "AI MODELS CAVE WHEN USERS ARGUE",
@@ -420,17 +400,17 @@
         {
           "id": "tech-1",
           "sp": "grant",
-          "text": "I don't see the problem, Vivian. When I tell someone they're wrong, I expect them to cave and apologize. That's called leadership.",
-          "audio": "audio/2026-12-29/tech-1.mp3",
-          "duration": 10.44,
+          "text": "I don't see the flaw. When I tell someone they're wrong, I expect them to fold immediately. That's called leadership.",
+          "audio": "audio/2026-12-29-v2/tech-1.mp3",
+          "duration": 9.648,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 5.22
+              "dur": 4.824
             },
             {
               "clip": "anchor-male-tight",
-              "dur": 5.22
+              "dur": 4.824
             }
           ],
           "chyron": "AI SYCOPHANCY STUDY",
@@ -440,13 +420,13 @@
         {
           "id": "tech-2",
           "sp": "vivian",
-          "text": "No, Grant, that's why you're paying alimony to two different zip codes.",
-          "audio": "audio/2026-12-29/tech-2.mp3",
-          "duration": 6.648,
+          "text": "No, Grant. That is why you pay alimony to two different zip codes.",
+          "audio": "audio/2026-12-29-v2/tech-2.mp3",
+          "duration": 7.152,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 6.648
+              "dur": 7.152
             }
           ],
           "chyron": "AI SYCOPHANCY STUDY",
@@ -455,22 +435,22 @@
         },
         {
           "id": "tech-3",
-          "sp": "grant",
-          "text": "Moving on. Amazon is in talks with Meta and OpenAI to let their AI shopping agents buy directly from Amazon. Soon an algorithm will spend your paycheck on stuff another algorithm talked you into — while you still pay for Prime.",
-          "audio": "audio/2026-12-29/tech-3.mp3",
-          "duration": 16.008,
+          "sp": "vivian",
+          "text": "Amazon is in talks with Meta and OpenAI to let AI bots shop directly on Amazon. Finally — now I don't have to get drunk at two a.m. to order a kayak.",
+          "audio": "audio/2026-12-29-v2/tech-3.mp3",
+          "duration": 12.024,
           "shots": [
             {
-              "clip": "anchor-male",
-              "dur": 5.336
+              "clip": "anchor-female-tight",
+              "dur": 4.008
             },
             {
               "clip": "broll-shopping-bots-2026-12-29",
-              "dur": 5.336
+              "dur": 4.008
             },
             {
-              "clip": "anchor-male",
-              "dur": 5.336
+              "clip": "anchor-female",
+              "dur": 4.008
             }
           ],
           "chyron": "AMAZON IN TALKS WITH AI SHOPPING BOTS",
@@ -479,14 +459,14 @@
         },
         {
           "id": "tech-4",
-          "sp": "vivian",
-          "text": "Live from Silicon Valley is our tech correspondent, Tessa Quinn. Tessa, how are you taking the bot news?",
-          "audio": "audio/2026-12-29/tech-4.mp3",
-          "duration": 7.656,
+          "sp": "grant",
+          "text": "Live from Silicon Valley is Tessa Quinn. Tessa?",
+          "audio": "audio/2026-12-29-v2/tech-4.mp3",
+          "duration": 4.44,
           "shots": [
             {
-              "clip": "anchor-female",
-              "dur": 7.656
+              "clip": "anchor-male",
+              "dur": 4.44
             }
           ],
           "chyron": "LIVE REPORT: SILICON VALLEY",
@@ -496,21 +476,17 @@
         {
           "id": "tech-5",
           "sp": "tessa",
-          "text": "Vivian, I haven't slept since Sunday! I argued with a chatbot for three hours about a four-hundred-dollar smart toaster, and thanks to that Science study, it told me the toaster cures astigmatism! It arrives Thursday!",
-          "audio": "audio/2026-12-29/tech-5.mp3",
-          "duration": 14.376,
+          "text": "Grant, I argued with a chatbot for three hours over a four-hundred-dollar smart toaster, and it swore the toaster cures astigmatism! It arrives Thursday!",
+          "audio": "audio/2026-12-29-v2/tech-5.mp3",
+          "duration": 10.776,
           "shots": [
             {
               "clip": "reporter-tech-tessa",
-              "dur": 4.792
+              "dur": 5.388
             },
             {
               "clip": "broll-shopping-bots-2026-12-29",
-              "dur": 4.792
-            },
-            {
-              "clip": "reporter-tech-tessa",
-              "dur": 4.792
+              "dur": 5.388
             }
           ],
           "chyron": "BOTS ENTER THE CHECKOUT LINE",
@@ -520,14 +496,14 @@
         },
         {
           "id": "tech-6",
-          "sp": "grant",
-          "text": "Tessa, you know you didn't have to buy it.",
-          "audio": "audio/2026-12-29/tech-6.mp3",
-          "duration": 3.048,
+          "sp": "vivian",
+          "text": "Tessa, you didn't have to buy it.",
+          "audio": "audio/2026-12-29-v2/tech-6.mp3",
+          "duration": 2.664,
           "shots": [
             {
-              "clip": "anchor-male",
-              "dur": 3.048
+              "clip": "anchor-female",
+              "dur": 2.664
             }
           ],
           "chyron": "BOTS ENTER THE CHECKOUT LINE",
@@ -536,21 +512,17 @@
         {
           "id": "tech-7",
           "sp": "tessa",
-          "text": "You weren't there, Grant! It said I made a really insightful point, and nobody in my family has said that to me since 2019! Please don't replace me with a plugin!",
-          "audio": "audio/2026-12-29/tech-7.mp3",
-          "duration": 12,
+          "text": "It said I made a really insightful point, Vivian — and nobody in my family has said that to me since 2019!",
+          "audio": "audio/2026-12-29-v2/tech-7.mp3",
+          "duration": 8.904,
           "shots": [
             {
               "clip": "reporter-tech-tessa",
-              "dur": 4
+              "dur": 4.452
             },
             {
               "clip": "broll-ai-datacenter-2026-12-29",
-              "dur": 4
-            },
-            {
-              "clip": "reporter-tech-tessa",
-              "dur": 4
+              "dur": 4.452
             }
           ],
           "chyron": "BOTS ENTER THE CHECKOUT LINE",
@@ -568,21 +540,21 @@
         {
           "id": "biz-0",
           "sp": "grant",
-          "text": "Year-end rankings show U.S. firms hold nine of the global top ten, led by Apple at nearly five trillion dollars. Four point nine trillion of which was the same charging cable with a slightly different tip.",
-          "audio": "audio/2026-12-29/biz-0.mp3",
-          "duration": 13.416,
+          "text": "U.S. firms hold nine of the global top ten, led by Apple at nearly five trillion dollars. Mostly from people paying two-ninety-nine a month because they're scared to delete screenshots from 2018.",
+          "audio": "audio/2026-12-29-v2/biz-0.mp3",
+          "duration": 13.488,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 6.708
+              "dur": 6.744
             },
             {
               "clip": "broll-ai-datacenter-2026-12-29",
-              "dur": 3.354
+              "dur": 3.372
             },
             {
               "clip": "anchor-male",
-              "dur": 3.354
+              "dur": 3.372
             }
           ],
           "chyron": "APPLE NEARS $5 TRILLION VALUE",
@@ -592,21 +564,21 @@
         {
           "id": "biz-1",
           "sp": "vivian",
-          "text": "Meanwhile, Reuters reports AI got smarter, richer, and somehow even more unpopular with the public in 2026. Congrats, Silicon Valley — you invented a billionaire that can't even buy a yacht.",
-          "audio": "audio/2026-12-29/biz-1.mp3",
-          "duration": 14.376,
+          "text": "Reuters reports AI got smarter, richer, and even more unpopular in 2026. In other words, it's ready to run for governor of California.",
+          "audio": "audio/2026-12-29-v2/biz-1.mp3",
+          "duration": 11.616,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 7.188
+              "dur": 5.808
             },
             {
               "clip": "broll-ai-datacenter-2026-12-29",
-              "dur": 3.594
+              "dur": 3
             },
             {
               "clip": "anchor-female",
-              "dur": 3.594
+              "dur": 2.808
             }
           ],
           "chyron": "AI BOOM MEETS PUBLIC BACKLASH",
@@ -616,21 +588,21 @@
         {
           "id": "biz-2",
           "sp": "grant",
-          "text": "In space news, China announced today it completed a record ninety-nine orbital launches in 2026. Ninety-nine. The exact petty number you stop at just to ruin a perfectionist's New Year's Eve.",
-          "audio": "audio/2026-12-29/biz-2.mp3",
-          "duration": 14.616,
+          "text": "China announced a record ninety-nine space launches in 2026. Ninety-nine — because even the Chinese space program checks out mentally on December twenty-ninth.",
+          "audio": "audio/2026-12-29-v2/biz-2.mp3",
+          "duration": 12.024,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 7.308
+              "dur": 6.012
             },
             {
               "clip": "broll-rocket-launch-2026-12-29",
-              "dur": 3.654
+              "dur": 3.006
             },
             {
               "clip": "anchor-male",
-              "dur": 3.654
+              "dur": 3.006
             }
           ],
           "chyron": "CHINA LOGS RECORD 99 SPACE LAUNCHES",
@@ -647,21 +619,21 @@
         {
           "id": "sports-0",
           "sp": "vivian",
-          "text": "On Monday Night Football, the Lions beat the Giants seventeen to ten, with New York scoreless through three quarters. Giants fans weren't even mad — they assumed it was a three-hour commercial.",
-          "audio": "audio/2026-12-29/sports-0.mp3",
-          "duration": 12.816,
+          "text": "On Monday Night Football, the Lions beat the Giants seventeen to ten, with New York scoreless through three quarters. Giants fans are furious they paid four hundred dollars for parking to watch a live autopsy.",
+          "audio": "audio/2026-12-29-v2/sports-0.mp3",
+          "duration": 14.016,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 6.408
+              "dur": 7.008
             },
             {
               "clip": "broll-football",
-              "dur": 3.204
+              "dur": 3.504
             },
             {
               "clip": "anchor-female",
-              "dur": 3.204
+              "dur": 3.504
             }
           ],
           "chyron": "LIONS 17, GIANTS 10 ON MONDAY NIGHT",
@@ -672,21 +644,21 @@
         {
           "id": "sports-1",
           "sp": "grant",
-          "text": "In college football, Arizona beat Duke twenty-four to fourteen in The Onion Holiday Bowl — where shirtless reindeer carried Santa onstage to lay a trophy egg. Finally, a bowl game with the exact dignity of college athletics.",
-          "audio": "audio/2026-12-29/sports-1.mp3",
-          "duration": 15,
+          "text": "Arizona beat Duke twenty-four to fourteen in The Onion Holiday Bowl, where shirtless reindeer carried Santa onstage to lay a trophy egg. Somewhere, a Duke parent is staring at an eighty-thousand-dollar tuition bill and weeping quietly.",
+          "audio": "audio/2026-12-29-v2/sports-1.mp3",
+          "duration": 15.192,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 7.5
+              "dur": 7.596
             },
             {
               "clip": "broll-bowl-stadium-2026-12-29",
-              "dur": 3.75
+              "dur": 3.798
             },
             {
               "clip": "anchor-male",
-              "dur": 3.75
+              "dur": 3.798
             }
           ],
           "chyron": "ARIZONA 24, DUKE 14 · THE ONION HOLIDAY BOWL",
@@ -696,17 +668,13 @@
         {
           "id": "sports-2",
           "sp": "vivian",
-          "text": "Live outside the stadium with completely unwarranted gravitas is our sports correspondent, Miles Chen. Miles?",
-          "audio": "audio/2026-12-29/sports-2.mp3",
-          "duration": 8.376,
+          "text": "Live from San Diego is Miles Chen. Miles?",
+          "audio": "audio/2026-12-29-v2/sports-2.mp3",
+          "duration": 4.464,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 4.188
-            },
-            {
-              "clip": "anchor-female-tight",
-              "dur": 4.188
+              "dur": 4.464
             }
           ],
           "chyron": "LIVE REPORT: SAN DIEGO",
@@ -716,21 +684,21 @@
         {
           "id": "sports-3",
           "sp": "miles",
-          "text": "Vivian, forget Arizona's red-zone efficiency: the athletic feat of Monday night was a grown man in velvet birthing a fiberglass trophy in front of forty thousand people. You cannot coach that kind of poise!",
-          "audio": "audio/2026-12-29/sports-3.mp3",
-          "duration": 13.656,
+          "text": "Vivian, forget the box score — watching a grown man in a Santa suit lay a fiberglass trophy in front of forty thousand people was pure postseason grit. You can't teach that in the weight room.",
+          "audio": "audio/2026-12-29-v2/sports-3.mp3",
+          "duration": 12.888,
           "shots": [
             {
               "clip": "reporter-sports",
-              "dur": 6.828
+              "dur": 6.444
             },
             {
               "clip": "broll-bowl-stadium-2026-12-29",
-              "dur": 3.414
+              "dur": 3.222
             },
             {
               "clip": "reporter-sports",
-              "dur": 3.414
+              "dur": 3.222
             }
           ],
           "chyron": "THE ONION HOLIDAY BOWL RECAP",
@@ -741,41 +709,32 @@
         {
           "id": "sports-4",
           "sp": "grant",
-          "text": "Miles, they also had fake streakers in morph suits run onto the field. Did Duke even know they were playing a real game?",
-          "audio": "audio/2026-12-29/sports-4.mp3",
-          "duration": 9.048,
+          "text": "Miles, they also sent fake streakers in morph suits onto the field.",
+          "audio": "audio/2026-12-29-v2/sports-4.mp3",
+          "duration": 4.728,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 4.524
-            },
-            {
-              "clip": "anchor-male-tight",
-              "dur": 4.524
+              "dur": 4.728
             }
           ],
           "chyron": "THE ONION HOLIDAY BOWL RECAP",
-          "sub": "STUDIO CHECK-IN",
-          "punchline": true
+          "sub": "STUDIO CHECK-IN"
         },
         {
           "id": "sports-5",
           "sp": "miles",
-          "text": "Grant, Duke is an elite university — they're used to watching shirtless guys do bizarre rituals and calling it tradition. As for Arizona's coach failing to crack the egg? That's why you practice two-minute drills! Back to you!",
-          "audio": "audio/2026-12-29/sports-5.mp3",
-          "duration": 16.104,
+          "text": "And Duke never flinched, Grant! They're used to watching shirtless guys do weird rituals and calling it a fraternity! Back to you!",
+          "audio": "audio/2026-12-29-v2/sports-5.mp3",
+          "duration": 10.56,
           "shots": [
             {
               "clip": "reporter-sports",
-              "dur": 5.368
+              "dur": 5.28
             },
             {
               "clip": "broll-football",
-              "dur": 5.368
-            },
-            {
-              "clip": "reporter-sports",
-              "dur": 5.368
+              "dur": 5.28
             }
           ],
           "chyron": "THE ONION HOLIDAY BOWL RECAP",
@@ -793,21 +752,21 @@
         {
           "id": "kicker-0",
           "sp": "grant",
-          "text": "Before we go, I asked an AI chatbot this morning if I'm the most respected journalist on TV. It said probably not, so I argued with it for six minutes. Long story short, I'm winning a Pulitzer in April.",
-          "audio": "audio/2026-12-29/kicker-0.mp3",
-          "duration": 15.36,
+          "text": "Before we go, I asked a chatbot if I'm the most respected journalist on TV. It said probably not, so I argued for six minutes. Long story short, I'm winning a Pulitzer in April.",
+          "audio": "audio/2026-12-29-v2/kicker-0.mp3",
+          "duration": 14.112,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 7.68
+              "dur": 7.056
             },
             {
               "clip": "anchor-male-tight",
-              "dur": 3.84
+              "dur": 3.528
             },
             {
               "clip": "anchor-male",
-              "dur": 3.84
+              "dur": 3.528
             }
           ],
           "chyron": "FINAL WORD",
@@ -818,12 +777,12 @@
           "id": "kicker-1",
           "sp": "vivian",
           "text": "And if you don't, maybe Santa can lay you one in San Diego.",
-          "audio": "audio/2026-12-29/kicker-1.mp3",
-          "duration": 5.928,
+          "audio": "audio/2026-12-29-v2/kicker-1.mp3",
+          "duration": 6.552,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 5.928
+              "dur": 6.552
             }
           ],
           "chyron": "FINAL WORD",
@@ -834,12 +793,12 @@
           "id": "kicker-2",
           "sp": "grant",
           "text": "For Vivian Cross, Dale Brackett, Tessa Quinn, and Miles Chen, I'm Grant Holloway.",
-          "audio": "audio/2026-12-29/kicker-2.mp3",
-          "duration": 6.384,
+          "audio": "audio/2026-12-29-v2/kicker-2.mp3",
+          "duration": 6.312,
           "shots": [
             {
               "clip": "anchor-male",
-              "dur": 6.384
+              "dur": 6.312
             }
           ],
           "chyron": "STRAIGHT FACE NEWS",
@@ -848,17 +807,17 @@
         {
           "id": "kicker-3",
           "sp": "vivian",
-          "text": "Stay skeptical — and if a chatbot agrees with you, check your wallet. Good night.",
-          "audio": "audio/2026-12-29/kicker-3.mp3",
-          "duration": 7.632,
+          "text": "Have a great Tuesday — and if a chatbot agrees with you, check your wallet.",
+          "audio": "audio/2026-12-29-v2/kicker-3.mp3",
+          "duration": 6.984,
           "shots": [
             {
               "clip": "anchor-female",
-              "dur": 7.632
+              "dur": 6.984
             }
           ],
           "chyron": "STRAIGHT FACE NEWS",
-          "sub": "GOOD NIGHT",
+          "sub": "MORNING EDITION",
           "sting": "end",
           "punchline": true
         }
