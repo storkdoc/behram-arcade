@@ -163,6 +163,10 @@
   }
   addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Holding Space or Enter to begin/advance used to auto-repeat into the next question: it could answer (and score)
+    // an unread question, skip its explanation, or spend a hint. Only a fresh press may commit an action.
+    var typing = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+    if (e.repeat && !typing && (e.key === ' ' || e.key === 'Enter' || /^[1-6]$/.test(e.key))) { e.preventDefault(); return; }
     if (onKey(e.key, e)) e.preventDefault();
   });
   document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('[data-nav]'); if (t && !isTouch && !t.classList.contains('focus') && root() && root().contains(t)) { clearFocus(); t.classList.add('focus'); focusIdx = navEls().indexOf(t); } });
