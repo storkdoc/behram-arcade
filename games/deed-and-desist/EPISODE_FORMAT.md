@@ -76,6 +76,17 @@ episode goes live as soon as it is committed and pushed to `main`.
 - Keep the speaker identity, spoken voice, on-screen speaker label and any sign-off consistent across every act and reaction.
 - **Never loop or repeat the same video clip back-to-back**, either during an act or across consecutive acts. Do not loop one short clip under a longer narration; cut across multiple distinct clips or camera angles synced to the narration, and make sure the clip that ends one act differs from the clip that opens the next. Generate extra distinct shots if an act's narration is longer than its available footage.
 
+## Photorealistic video and English-only text rules
+
+- **Every shot must be photorealistic live-action moving video.** Real people, natural skin texture and lighting, believable human movement, and consistent character appearances across acts. Never ship animation, illustration, painterly/plastic CGI, or Ken Burns still-image pans.
+- **All visible text must be correct, legible English.** Prefer shots with no visible text at all (blank covers, sealed envelopes turned blank-side up, documents angled away or softly out of focus). Whenever a document, note, receipt, or sign is essential to the story, keep the text to a few short English words, inspect start, middle, and end frames at full resolution, and regenerate immediately if any foreign script, pseudo-text, or garbled lettering appears.
+- **Practical workflow that works:**
+  1. Generate 16:9 photorealistic 35mm cinema reference stills for each recurring character and hero prop first, and visually inspect them.
+  2. Generate per-shot 16:9 keyframes passing those reference images (or pass the reference images directly to `generateVideo` at 720p), keeping prompts explicitly grounded in natural live-action cinematography with zero text/signs.
+  3. Generate moving 720p clips (at most 4 `generateVideo` calls per cell; always use only the exact paths returned by `generateVideo`, since other workers may write to the shared assets directory).
+  4. Extract and visually inspect start, middle, and end frames of every clip (and full-resolution frames for any shot containing English text); trim or regenerate any clip with unnatural cuts, morphing, or garbled text.
+  5. Encode as muted 1280×720 (or 960×540) 24 fps H.264 High (`yuv420p`, `+faststart`) with matching `.jpg` posters, and use a new filename suffix (e.g. `-v2`) when replacing published shots so cached old clips are not served.
+
 ## Edition selection
 
 Eastern Time. Before 17:00 ET the launch screen features today's morning edition;
