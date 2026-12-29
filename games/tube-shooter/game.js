@@ -166,7 +166,7 @@ const PALETTES = [
 // v4 enemies: fixed colours (distinct from every palette's classic enemies), intro level, attract-screen tip
 const NEWE = {
   phaser: { col: '#ffa33d', ghost: '#ffd29a', intro: 4, name: 'PHASER', pts: 250, tip: 'BLINKS 2-3 LANES. SHOOT WHERE THE GHOST IS' },
-  warden: { col: '#9fb4ff', shield: '#36e6ff', intro: 5, name: 'WARDEN', pts: 300, tip: 'SHIELDED. HIT IT MID-FLIP OR WHILE IT VENTS' },
+  warden: { col: '#9fb4ff', shield: '#36e6ff', intro: 5, name: 'WARDEN', pts: 300, tip: 'SHOOT IT WHILE IT VENTS TO OVERLOAD IT' },
   spark: { col: '#bffcff', core: '#36e6ff', intro: 7, name: 'SPARK', pts: 150, tip: 'HOMES IN. DODGE LATE OR LURE IT ONTO RIM FOES' },
   layer: { col: '#ff4fd8', mine: '#ff3a3a', intro: 8, name: 'MINE LAYER', pts: 350, tip: 'ITS MINES ARM ON THE RIM AND WALL OFF LANES' },
 };
@@ -991,6 +991,7 @@ function msg(t, dur = 2, y = 0.5, color = '#fff', size = 5) { msgs = msgs.filter
 
 /* ============================== flow ============================== */
 function startGame() {
+  wardenTold = false;
   fireLock = true; zrcReset();
   deathTipCount = {}; spikeGuide.tipShown = false; fuseWarnFrames = 0; fuseWarnCues = 0; fuseWarnCd = 0; grabImminentCues = 0; zapWarnCues = 0; zapWarnCd = 0; zapWarnArmed = false;
   pups = []; power = { laser: false, droid: null, jump: false, n: 0 }; jump = { t: -1, cd: 0, n: 0, dodged: 0, lastDodge: -9 }; stopStats = { n: 0, close: 0, droid: 0, tip: false, lastPop: -9, pts: 0 }; shortStats = { n: 0, tip: false, lastPop: -9, pts: 0, charging: 0, zapping: 0 }; rimStats = { n: 0, clutch: 0, tip: false, lastPop: -9, pts: 0 }; rimFlash = null; chainStats = { n: 0, kills: 0, best: 0, pts: 0, roots: 0, shots: 0, tip: false, hint: 0, lastPop: -9, last: null }; chainRings = []; tube = { laid: false, cuts: 0, n: 0, pts: 0, hint: false, hintShown: 0, last: null }; pupKills = 0; pupNext = randi(7, 9); seenPup = new Set(); pupStats = { dropped: 0, caught: 0, missed: 0, droidKills: 0 };
@@ -1205,7 +1206,7 @@ function runReport() {
   const ks = Object.keys(run.deaths), total = ks.reduce((a, k) => a + run.deaths[k], 0);
   let top = null; for (const k of run.order) if (!top || run.deaths[k] >= run.deaths[top]) top = k;   // ties: the most recent
   const lost = ks.sort((a, b) => run.deaths[b] - run.deaths[a]).map(k => (DEATH_SHORT[k] || k.toUpperCase()) + ' ' + run.deaths[k]).join('   ');
-  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.chains) extra.push('FUSE CHAINS ' + run.chains); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (run.zrc) extra.push('ZAPS RECHARGED ' + run.zrc); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
+  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.chains) extra.push('FUSE CHAINS ' + run.chains); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (run.zrc) extra.push('ZAPS RECHARGED ' + run.zrc); if (run.overloads) extra.push('WARDEN OVERLOADS ' + run.overloads); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
   const bf = breakFreeStats.used - run.bf0; if (bf > 0) extra.push('BREAK-FREES ' + bf);
   return { total, last: run.last, top, from: run.from, stops: run.stops || 0, to: level, score, kills: run.kills, newBest: level > run.best0 && run.from < level,
     lines: { final: run.last && DEATH_TIPS[run.last] ? 'FINAL LIFE: ' + DEATH_TIPS[run.last][0] : '', levels: 'LEVEL ' + run.from + (level > run.from ? ' → ' + level : '') + '   SCORE ' + score,
@@ -1920,9 +1921,34 @@ function killEnemy(e, byShot) {
   if (byShot && !zapped) maybeDropPup(e, c);
   if (shorted) pulsarShorted(e, c);
   if (rimHit) rimShot(e, c);
+  if (e.type === 'warden') wardenOverload(e, c, byShot);
   if (blast) fuseChain(e, c);
   if (e.pack) packKill(e, zapped);
   if (e.type === 'tanker' && byShot) { splitTanker(e); Sound.play('tanker'); } else Sound.play(zapped ? 'zkill' : 'hit');
+}
+/* 2026-12-29: WARDEN OVERLOAD. Breaking a warden's shield by force and waiting for its vent used to give the same kill.
+   Now your own shot into a venting warden overloads it: +300, your barrel cools
+   completely, and its pulse clears every enemy shot in its lane and the two neighbouring lanes. Killing it outside the vent,
+   hitting it mid-flip, droid kills and Superzappers give the normal kill. ?wardenoverload=0 turns it off. */
+const WARDEN_OVERLOAD_ON = params.get('wardenoverload') !== '0';
+let wardenTold = false;
+function wardenOverload(e, c, byShot) {
+  if (!WARDEN_OVERLOAD_ON || byShot !== true || zap.active || zap.kill || state !== 'play' || !player.alive) return;
+  if (!(e.vent > 0) || e.flipping || e.z <= 0) return;
+  addScore(300); run.overloads = (run.overloads || 0) + 1;
+  player.heat = 0; player.overheat = false; player.fireCd = Math.min(player.fireCd, 0);
+  for (const es of eshots) {
+    if (es.dead || Math.abs(laneDiff(es.lane, e.lane)) > 1) continue;
+    es.dead = true;
+    const m = laneMid(es.lane);
+    if (bolts.length < 24) bolts.push({ a: [c[0], c[1], c[2]], b: [m[0], m[1], es.z * LL], t: 0, dur: 0.35 });
+    shardBurst(m, es.z * LL, [NEWE.warden.shield, '#ffffff'], 8, 0.7);
+  }
+  fx.push({ x: c[0], y: c[1], zw: c[2], t: 0, dur: 0.7, size: 1.0, rays: 24, colors: ['#ffffff', NEWE.warden.shield, '#9fb4ff'], seed: 3, big: true });
+  shardBurst(c, c[2], [NEWE.warden.shield, '#ffffff', '#9fb4ff'], 20, 1.2);
+  Sound.playAt('parry', threatPan(e.lane + 0.5));
+  msg('WARDEN OVERLOAD +300', 1.6, 0.4, NEWE.warden.shield, 3.2);
+  if (!wardenTold) { wardenTold = true; msg('BARREL COOLED · NEARBY ENEMY SHOTS CLEARED', 2.6, 0.46, '#ffffff', 1.5); }
 }
 function startFlip(e, dir, dur) {
   let t = e.lane + dir;
@@ -4466,6 +4492,16 @@ window.VORTEX = {
   key(code, down) { keys[code] = !!down; },
   step(sec, until, noRender) { const n = Math.round(sec * 120); let done = sec; for (let i = 0; i < n; i++) { update(1 / 120); if (until && until()) { done = i / 120; break; } } if (!noRender) { render(); touchSync(); } return done; }, // noRender: fast headless bots
   clearEShots() { eshots = []; },
+  wardenTest(id, o) {
+    const e = enemies.find(x => x.id === id);
+    if (e && o) Object.assign(e, o);
+    return e ? { id: e.id, z: e.z, lane: e.lane, vent: e.vent, shield: e.shield, flipping: e.flipping, dead: e.dead } : null;
+  },
+  overloadTest: {
+    setup(o) { if (o.heat != null) { player.heat = o.heat; player.overheat = !!o.overheat; } for (const l of o.shots || []) eshots.push({ lane: wrapLane(l), z: 0.8, pz: 0.8, spin: 0 }); },
+    get: () => ({ heat: player.heat, overheat: !!player.overheat, score, eshots: eshots.filter(x => !x.dead).map(x => x.lane), bolts: bolts.length, overloads: run.overloads || 0, lanes: web.n, closed: web.closed }),
+    clearShots(l) { eshots.forEach(x => { if (x.lane === l) x.dead = true; }); eshots = eshots.filter(x => !x.dead); }
+  },
   emptyField() { pool = []; enemies = []; eshots = []; pshots = []; mines = []; pups = []; spikes.fill(0); },
   pups: () => pups.map(p => ({ lane: p.lane, z: p.z, rimT: p.rimT })),
   dropPup(lane, z) { pups.push({ lane: wrapLane(lane), z: z == null ? 0.5 : z, t: 0, rimT: 0, spin: 0 }); pupStats.dropped++; },
