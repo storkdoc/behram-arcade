@@ -5,6 +5,98 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2026-12-29-evening",
+      "date": "2026-12-29",
+      "edition": "evening",
+      "episodeNumber": 6,
+      "title": "The Silver Trolley",
+      "tagline": "His brother-in-law tried to sell a borrowed wedding trolley. The owner showed up with the title and drove the newlyweds home himself.",
+      "setting": "A trolley workshop and snowy streets in the fictional town of Brindlewick",
+      "format": "straight-through",
+      "narrator": "Elias Navarro",
+      "narratorVoice": {
+        "voice": "en-US-ChristopherNeural",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "label": "Christopher, steady and wry (male narrator Elias Navarro)"
+      },
+      "cast": [
+        {
+          "name": "Elias Navarro",
+          "role": "Narrator. A man in his fifties who restores old trolley cars and knows every bolt on his silver car."
+        },
+        {
+          "name": "Vernon Pike",
+          "role": "Elias's brother-in-law. A snobbish wedding agent who confuses borrowing something with owning it."
+        },
+        {
+          "name": "Lucia Navarro",
+          "role": "Elias's wife and Vernon's sister, who overhears Vernon's plan and stands by her husband."
+        },
+        {
+          "name": "Haruki Sato",
+          "role": "A collector of vintage vehicles who insists on seeing a clear title before buying."
+        }
+      ],
+      "poster": "media/2026-12-29-evening-poster.jpg",
+      "scenes": [
+        {
+          "chapter": "Act One: The Silver Trolley",
+          "video": "media/2026-12-29-evening-act1-shot1.mp4",
+          "clips": [
+            "media/2026-12-29-evening-act1-shot1.mp4",
+            "media/2026-12-29-evening-act1-shot2.mp4"
+          ],
+          "narration": "My name is Elias Navarro, and I restore old trolley cars in the town of Brindlewick. My brother-in-law, Vernon Pike, runs the local wedding agency and looks down on anyone who works with grease under their nails. When Vernon needed a trolley for his winter weddings, I offered him my silver car, on hire for one season. He wanted to buy it outright. I refused, so he smiled and signed the hire agreement.",
+          "audio": "audio/2026-12-29-e-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: A Wedding Without Me",
+          "video": "media/2026-12-29-evening-act2-shot1.mp4",
+          "clips": [
+            "media/2026-12-29-evening-act2-shot1.mp4",
+            "media/2026-12-29-evening-act2-shot2.mp4"
+          ],
+          "narration": "By December, Vernon had put white flowers all over my trolley and was telling everyone he owned it. He even stopped letting me ride along to check the brakes. Then my wife, Lucia, overheard him planning to sell it after her niece's wedding. Lucia was furious. I was annoyed, mostly because Vernon had tied a ribbon around the emergency brake. I called my lawyer and asked her to bring one thing to the wedding.",
+          "audio": "audio/2026-12-29-e-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: Read the Small Print",
+          "video": "media/2026-12-29-evening-act3-shot1.mp4",
+          "clips": [
+            "media/2026-12-29-evening-act3-shot1.mp4",
+            "media/2026-12-29-evening-act3-shot2.mp4"
+          ],
+          "narration": "Our agreement was a lease, not a sale, and the trolley's title stayed in my name. Vernon could use it until the end of the season, provided he never tried to transfer it. Any attempt to sell ended the lease immediately, with written notice. That afternoon, my lawyer delivered the notice. Vernon tore up his copy in front of her. She thanked him for the witnesses. The whole wedding crew had been standing there.",
+          "audio": "audio/2026-12-29-e-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: All Aboard",
+          "video": "media/2026-12-29-evening-act4-shot1.mp4",
+          "clips": [
+            "media/2026-12-29-evening-act4-shot1.mp4",
+            "media/2026-12-29-evening-act4-shot2.mp4"
+          ],
+          "narration": "On the wedding afternoon, Vernon offered the trolley to a collector, who had already asked for the title. Vernon told him the paperwork was coming. So I arrived in my good suit and presented the original title to the collector myself. Lucia handed him my lawyer's termination notice. The collector put his checkbook away. Vernon turned to the guests and shouted that the wedding procession was ruined. I said, no, only your sale.",
+          "audio": "audio/2026-12-29-e-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: The Driver's Seat",
+          "video": "media/2026-12-29-evening-act5-shot1.mp4",
+          "clips": [
+            "media/2026-12-29-evening-act5-shot1.mp4",
+            "media/2026-12-29-evening-act5-shot2.mp4"
+          ],
+          "narration": "The bride and groom still needed a ride, so I drove them through town myself, free of charge. My lawyer then settled the rest. Vernon paid the remaining hire fees and the cost of repairing his decorations' scratches. He never got the trolley. At the reception, Lucia pinned a white flower on my suit and declared me the best vehicle in the family. Vernon spent the evening walking home. This is Elias Navarro, from Brindlewick.",
+          "audio": "audio/2026-12-29-e-act5.mp3"
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: NAVARRO v. THE BORROWED TROLLEY",
+        "summary": "Vernon's agreement was only a seasonal lease, and his attempt to sell the trolley ended it. The sale collapsed, Vernon paid the remaining fees and repair costs, and Elias drove the newlyweds himself."
+      }
+    },
+    {
       "id": "2026-12-29-morning",
       "date": "2026-12-29",
       "edition": "morning",
