@@ -135,7 +135,7 @@ export class World {
     this.cam.aspect = w / h;
     this.cam.fov = h > w ? 58 : 44;
     this.cam.updateProjectionMatrix();
-    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 20.6;
+    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 13.4;
     if (this.composer) this.composer.setSize(w, h);
   }
 
@@ -522,7 +522,7 @@ export class World {
     this.boards = [];
     for (const z of [-22, 142]) {
       const board = new THREE.Mesh(new THREE.PlaneGeometry(32, 8), new THREE.MeshBasicMaterial({ map: this.boardTex }));
-      board.position.set(FIELD_W / 2, 20.6, z);
+      board.position.set(FIELD_W / 2, 13.4, z);
       board.rotation.y = z < 0 ? 0 : Math.PI;
       this.scene.add(board);
       this.boards.push(board);
