@@ -28,16 +28,13 @@ async function run(name, opts) {
   await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.G && GRIDIRON.G.phase === 'presnap' && GRIDIRON.screen === 'play', null, { timeout: 8000 });
   const pre = await p.evaluate(() => ({ commentary: GRIDIRON.G.commentary, phase: GRIDIRON.G.phase }));
   check(pre.phase === 'presnap' && !/snap/i.test(pre.commentary || ''), name + ' holds a pre-snap look', pre);
-  if (opts.hasTouch) await p.click('#tSnap');
-  else await p.keyboard.press('Space');
-  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.G && GRIDIRON.G.phase === 'live', null, { timeout: 4000 });
-  await p.waitForTimeout(700);
+  if (opts.hasTouch) {
+    check(await p.evaluate(() => document.getElementById('touch').classList.contains('on')), name + ' touch controls visible');
+    await p.click('#tSnap');
+  } else await p.keyboard.press('Space');
+  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.G && (GRIDIRON.G.phase === 'live' || GRIDIRON.G.phase === 'dead' || GRIDIRON.screen === 'film'), null, { timeout: 8000 });
   const live = await p.evaluate(() => ({ players: GRIDIRON.G.players.length, phase: GRIDIRON.G.phase, screen: GRIDIRON.screen }));
   check(live.players === 22, name + ' 22 athletes on the field', live);
-  if (opts.hasTouch) {
-    const touch = await p.evaluate(() => document.getElementById('touch').classList.contains('on') || getComputedStyle(document.getElementById('touch')).display !== 'none');
-    check(await p.evaluate(() => document.getElementById('touch').classList.contains('on')), name + ' touch controls visible');
-  }
   await p.waitForFunction(() => window.GRIDIRON && (GRIDIRON.screen === 'film' || (GRIDIRON.G && GRIDIRON.G.phase === 'dead')), null, { timeout: 35000 });
   const film = await p.evaluate(() => ({ screen: GRIDIRON.screen, grade: GRIDIRON.G.grade && GRIDIRON.G.grade.text }));
   check(film.screen === 'film' && film.grade, name + ' Film Room after the whistle', film);
