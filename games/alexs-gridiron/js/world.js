@@ -135,7 +135,7 @@ export class World {
     this.cam.aspect = w / h;
     this.cam.fov = h > w ? 58 : 44;
     this.cam.updateProjectionMatrix();
-    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 22.4;
+    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 27.2;
     if (this.composer) this.composer.setSize(w, h);
   }
 
@@ -377,7 +377,7 @@ export class World {
         if (rnd(seed) < 0.035) continue;
         const z = 0.6 + i * 0.50 + (rnd(seed + 3) - 0.5) * 0.08;
         const lean = (rnd(seed + 5) - 0.5) * 0.16;
-        const scale = 0.96 + rnd(seed + 9) * 0.12;
+        const scale = 1.10 + rnd(seed + 9) * 0.12;
         const stand = rnd(seed + 11) > 0.90 ? 1.22 : 1;
         // Sit on the field side of the tread so the seat box does not hide the fan.
         spots.push([-6 - d + 0.52 + (rnd(seed + 7) - 0.5) * 0.08, y, z, Math.PI / 2 + lean, scale, stand]);
@@ -389,7 +389,7 @@ export class World {
         if (rnd(seed) < 0.035) continue;
         const x = 0.4 + i * 0.50 + (rnd(seed + 2) - 0.5) * 0.08;
         const lean = (rnd(seed + 4) - 0.5) * 0.14;
-        const scale = 0.96 + rnd(seed + 6) * 0.12;
+        const scale = 1.10 + rnd(seed + 6) * 0.12;
         const stand = rnd(seed + 12) > 0.90 ? 1.22 : 1;
         spots.push([x, y, -4 - d + 0.52, lean, scale, stand]);
         spots.push([x, y, 124 + d - 0.52, Math.PI + lean, scale, stand]);
@@ -522,7 +522,7 @@ export class World {
     this.boards = [];
     for (const z of [-22, 142]) {
       const board = new THREE.Mesh(new THREE.PlaneGeometry(32, 8), new THREE.MeshBasicMaterial({ map: this.boardTex }));
-      board.position.set(FIELD_W / 2, 22.4, z);
+      board.position.set(FIELD_W / 2, 27.2, z);
       board.rotation.y = z < 0 ? 0 : Math.PI;
       this.scene.add(board);
       this.boards.push(board);
