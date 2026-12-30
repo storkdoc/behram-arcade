@@ -5,6 +5,102 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2026-12-30-morning",
+      "date": "2026-12-30",
+      "edition": "morning",
+      "episodeNumber": 7,
+      "title": "The Spring Below the Terrace",
+      "tagline": "Her mother-in-law refused their final payment to resell the hot spring. The contract she signed made that refusal meaningless.",
+      "setting": "A hillside hot spring and bathhouse in the snowy fictional mountain town of Kessleworth",
+      "format": "straight-through",
+      "narrator": "Adaeze Morin",
+      "narratorVoice": {
+        "voice": "en-US-AriaNeural",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "label": "Aria, warm and confident (female narrator Adaeze Morin)"
+      },
+      "cast": [
+        {
+          "name": "Adaeze Morin",
+          "role": "Narrator. A woman in her forties who runs a hillside bathhouse with her husband."
+        },
+        {
+          "name": "Hugo Morin",
+          "role": "Adaeze's gentle, quiet husband, a carpenter who finally stands up to his mother."
+        },
+        {
+          "name": "Vivienne Morin",
+          "role": "Adaeze's controlling mother-in-law, who tries to undo a nearly completed sale for a bigger offer."
+        },
+        {
+          "name": "Isaiah Flint",
+          "role": "The independent escrow holder entrusted with the deed to the spring."
+        },
+        {
+          "name": "Petra Lund",
+          "role": "The resort director who insists on clear ownership before making a purchase."
+        }
+      ],
+      "poster": "media/2026-12-30-morning-poster.jpg",
+      "scenes": [
+        {
+          "chapter": "Act One: The Spring Below the Terrace",
+          "video": "media/2026-12-30-morning-act1-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-morning-act1-shot1.mp4",
+            "media/2026-12-30-morning-act1-shot2.mp4"
+          ],
+          "narration": "My name is Adaeze Morin. My husband, Hugo, and I run a small bathhouse in the mountain town of Kessleworth, where warm spring water steams even in the snow. Hugo's mother, Vivienne, owned the spring above us. Five years ago she agreed to sell it to us in installments. A neutral escrow holder would keep the deed until our final payment. Vivienne signed with a smile.",
+          "audio": "audio/2026-12-30-m-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: Lunch on the Terrace",
+          "video": "media/2026-12-30-morning-act2-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-morning-act2-shot1.mp4",
+            "media/2026-12-30-morning-act2-shot2.mp4"
+          ],
+          "narration": "One payment remained when a resort company offered Vivienne triple our price. She summoned us to lunch on her terrace and declared us unfit to own the spring. Hugo, she added, had always let me lead him around. She slid our final payment back across the table. Close the bathhouse by Friday, she said. The resort's director was touring on Saturday. Under the table, Hugo took my hand. I stayed silent.",
+          "audio": "audio/2026-12-30-m-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: Payment Delivered",
+          "video": "media/2026-12-30-morning-act3-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-morning-act3-shot1.mp4",
+            "media/2026-12-30-morning-act3-shot2.mp4"
+          ],
+          "narration": "But Vivienne had forgotten her own contract. Refusing our exact final payment would not cancel the sale. It allowed us to pay the escrow holder directly, and the sale would still close. That afternoon, Hugo and I paid Isaiah Flint, our escrow holder, the exact balance. He released the deed and recorded it in our names. With the certified copy in hand, I asked Isaiah to join us on Saturday.",
+          "audio": "audio/2026-12-30-m-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: The Saturday Tour",
+          "video": "media/2026-12-30-morning-act4-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-morning-act4-shot1.mp4",
+            "media/2026-12-30-morning-act4-shot2.mp4"
+          ],
+          "narration": "On Saturday, Vivienne led the resort director across her snowy terrace. She promised to sell the spring that very hour. Then she pointed down at our bathhouse and suggested tearing it down for parking. Hugo opened the lower gate and brought Isaiah and me up. I handed over our certified deed, and the director ended her tour. Vivienne demanded that Hugo return the spring. He looked at his mother and said no.",
+          "audio": "audio/2026-12-30-m-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: Warm Water, New Rules",
+          "video": "media/2026-12-30-morning-act5-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-morning-act5-shot1.mp4",
+            "media/2026-12-30-morning-act5-shot2.mp4"
+          ],
+          "narration": "Vivienne's lawyer read the contract and advised her to drop it. To settle, she acknowledged our ownership in writing, paid our legal fees, and withdrew every claim. The resort never returned. The next week, we hosted free baths for Kessleworth's older residents. When Vivienne arrived with her favorite robe, Hugo politely sent her to the end of the line. This is Adaeze Morin, from Kessleworth.",
+          "audio": "audio/2026-12-30-m-act5.mp3"
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: MORIN v. THE REFUSED PAYMENT",
+        "summary": "Vivienne's refusal of the final payment allowed Adaeze and Hugo to pay the escrow holder directly. The deed passed to them, the resort sale collapsed, and Vivienne paid their legal fees."
+      }
+    },
+    {
       "id": "2026-12-29-evening",
       "date": "2026-12-29",
       "edition": "evening",
