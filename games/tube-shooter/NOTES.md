@@ -758,3 +758,11 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   lane. Other enemies unchanged.
 - Test: tests/vortex-fusepup.test.js (desktop 1280x800 keyboard, iPhone 14 portrait + landscape touch). Fails on the Dec 19
   build (crystal in the spawn lane), passes now. vortex-powerups, vortex-zapsight, vortex-threatmusic, vortex-fusechain pass.
+
+## Day 59 (2026-12-30): PINCER BREAK
+- Why: SWARM rewarded clearing a whole pack, but PINCER waves gave no bonus for attacking both linked sides early.
+- What: linked PINCER pairs show magenta brackets and a dashed connection. Shoot both members yourself before either
+  reaches the rim: +400, then +600, then +800 for consecutive breaks in one wave until one pincer is missed. The break pushes climbing flippers,
+  pulsars, tankers, wardens and phasers back 0.12 and cancels their charging shots. Rim enemies stay on the rim.
+  Superzapper, droid and chain kills do not count. Pairs containing a fuseball are not linked.
+  ?pincerbreak=0 disables it. Test: tests/vortex-pincerbreak.test.js.
