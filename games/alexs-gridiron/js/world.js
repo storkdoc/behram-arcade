@@ -183,7 +183,7 @@ export class World {
         g.save();
         g.translate(x, Z(z));
         g.rotate(rot);
-        g.font = '900 78px Arial Black, Arial';
+        g.font = '900 96px Arial Black, Arial';
         g.lineWidth = 6;
         g.strokeStyle = 'rgba(8,24,12,.7)';
         g.strokeText(text, 0, 0);
@@ -198,8 +198,8 @@ export class World {
         g.beginPath(); g.moveTo(X(0.2), Z(z)); g.lineTo(X(FIELD_W - 0.2), Z(z)); g.stroke();
         if (yd % 10 === 0 && yd > 0 && yd < 100) {
           const n = String(yd <= 50 ? yd : 100 - yd);
-          paintNum(n, X(7.6), z, -Math.PI / 2);
-          paintNum(n, X(FIELD_W - 7.6), z, Math.PI / 2);
+          paintNum(n, X(9.4), z, -Math.PI / 2);
+          paintNum(n, X(FIELD_W - 9.4), z, Math.PI / 2);
           g.fillStyle = 'rgba(255,255,255,.95)';
           g.font = '900 16px Arial Black, Arial';
           g.textAlign = 'center';
@@ -297,7 +297,10 @@ export class World {
     const concrete = new THREE.MeshStandardMaterial({ color: '#2c3a52', roughness: 0.9 });
     const addBank = (place) => {
       for (let i = 0; i < 18; i++) {
-        const row = new THREE.Mesh(new THREE.BoxGeometry(place.len, 0.48, 1.02), i % 2 ? seat : concrete);
+        const row = new THREE.Mesh(
+          place.axis === 'x' ? new THREE.BoxGeometry(1.02, 0.48, place.len) : new THREE.BoxGeometry(place.len, 0.48, 1.02),
+          i % 2 ? seat : concrete
+        );
         const y = 0.9 + i * 0.62;
         const d = place.d0 + i * 1.05;
         row.position.set(place.x, y, place.z);
@@ -349,9 +352,10 @@ export class World {
         if (rnd(seed) < 0.035) continue;
         const z = 0.6 + i * 0.52 + (rnd(seed + 3) - 0.5) * 0.12;
         const lean = (rnd(seed + 5) - 0.5) * 0.16;
-        const scale = 1.02 + rnd(seed + 9) * 0.22;
-        spots.push([-6 - d + (rnd(seed + 7) - 0.5) * 0.1, y, z, Math.PI / 2 + lean, scale]);
-        spots.push([FIELD_W + 6 + d + (rnd(seed + 8) - 0.5) * 0.1, y, z, -Math.PI / 2 + lean, scale]);
+        const scale = 1.12 + rnd(seed + 9) * 0.18;
+        // Sit on the field side of the tread so the seat box does not hide the fan.
+        spots.push([-6 - d + 0.46 + (rnd(seed + 7) - 0.5) * 0.08, y, z, Math.PI / 2 + lean, scale]);
+        spots.push([FIELD_W + 6 + d - 0.46 + (rnd(seed + 8) - 0.5) * 0.08, y, z, -Math.PI / 2 + lean, scale]);
       }
       for (let i = 0; i < 108; i++) {
         if (i % 31 === 0) continue;
@@ -359,9 +363,9 @@ export class World {
         if (rnd(seed) < 0.035) continue;
         const x = 0.4 + i * 0.49 + (rnd(seed + 2) - 0.5) * 0.1;
         const lean = (rnd(seed + 4) - 0.5) * 0.14;
-        const scale = 1.02 + rnd(seed + 6) * 0.22;
-        spots.push([x, y, -4 - d, lean, scale]);
-        spots.push([x, y, 124 + d, Math.PI + lean, scale]);
+        const scale = 1.12 + rnd(seed + 6) * 0.18;
+        spots.push([x, y, -4 - d + 0.46, lean, scale]);
+        spots.push([x, y, 124 + d - 0.46, Math.PI + lean, scale]);
       }
     }
     // Spread seats through the list so a lower quality count still fills every row.
@@ -374,17 +378,17 @@ export class World {
     this.crowdSpots = spots;
     const crowd = this.crowd = new THREE.InstancedMesh(
       fanBody(),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, emissive: 0x243044, emissiveIntensity: 0.42 }),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
       spots.length
     );
     const heads = this.crowdHeads = new THREE.InstancedMesh(
       fanHead(),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, emissive: 0x3a2a1c, emissiveIntensity: 0.38 }),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
       spots.length
     );
     const legs = this.crowdLegs = new THREE.InstancedMesh(
       fanLegs(),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
       spots.length
     );
     const dummy = new THREE.Object3D();
@@ -401,6 +405,12 @@ export class World {
     crowd.instanceMatrix.needsUpdate = true;
     heads.instanceMatrix.needsUpdate = true;
     legs.instanceMatrix.needsUpdate = true;
+    crowd.frustumCulled = false;
+    heads.frustumCulled = false;
+    legs.frustumCulled = false;
+    crowd.computeBoundingSphere();
+    heads.computeBoundingSphere();
+    legs.computeBoundingSphere();
     this.scene.add(crowd);
     this.scene.add(heads);
     this.scene.add(legs);
@@ -577,16 +587,16 @@ export class World {
       const pts = [];
       for (let i = 0; i <= 12; i++) {
         const rp = routePoint(route, i * 0.22, p.x < FIELD_W / 2 ? -1 : 1);
-        pts.push(new THREE.Vector3(p.x + rp[0] * (dir > 0 ? 1 : -1), 0.52, p.z + rp[1] * dir));
+        pts.push(new THREE.Vector3(p.x + rp[0] * (dir > 0 ? 1 : -1), 0.09, p.z + rp[1] * dir));
       }
       const span = pts[0].distanceTo(pts[pts.length - 1]);
       if (span < 0.6) {
         pts.length = 0;
-        pts.push(new THREE.Vector3(p.x, 0.52, p.z));
-        pts.push(new THREE.Vector3(p.x, 0.52, p.z + 2.6 * dir));
+        pts.push(new THREE.Vector3(p.x, 0.09, p.z));
+        pts.push(new THREE.Vector3(p.x, 0.09, p.z + 2.6 * dir));
       }
       const curve = new THREE.CatmullRomCurve3(pts);
-      const paint = () => new THREE.MeshBasicMaterial({ color: 0xfff3a0, depthTest: false, depthWrite: false });
+      const paint = () => new THREE.MeshBasicMaterial({ color: 0xfff3a0, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
       const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.16, 6, false), paint());
       tube.renderOrder = 6;
       tube.frustumCulled = false;
@@ -606,13 +616,13 @@ export class World {
       const hole = play.hole || 0;
       const z1 = carrier.z + 5.5 * dir;
       const pts = [
-        new THREE.Vector3(carrier.x, 0.52, carrier.z),
-        new THREE.Vector3(carrier.x + hole * 0.35 * (dir > 0 ? 1 : -1), 0.52, carrier.z + 2.2 * dir),
-        new THREE.Vector3(carrier.x + hole * (dir > 0 ? 1 : -1), 0.52, z1),
+        new THREE.Vector3(carrier.x, 0.09, carrier.z),
+        new THREE.Vector3(carrier.x + hole * 0.35 * (dir > 0 ? 1 : -1), 0.09, carrier.z + 2.2 * dir),
+        new THREE.Vector3(carrier.x + hole * (dir > 0 ? 1 : -1), 0.09, z1),
       ];
       const tube = new THREE.Mesh(
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.18, 6, false),
-        new THREE.MeshBasicMaterial({ color: 0xfff3a0, depthTest: false, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0xfff3a0, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
       );
       tube.renderOrder = 6;
       tube.frustumCulled = false;
