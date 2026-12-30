@@ -21,6 +21,114 @@
   },
   "communiques": [
     {
+      "id": "2026-12-30",
+      "date": "2026-12-30",
+      "communiqueNumber": 5,
+      "title": "Orbital Glass, Pocket-Monster Dentistry and Tilted Stone",
+      "tagline": "Humans drop a pocket slab from the stratosphere for applause, barter cartoon creatures for molar extractions, lose secret mathematics on Christmas, and leap off a crooked monument.",
+      "dateline": "From the Velvet Divan of Overlord Grawth's Viewing Throne",
+      "byline": "Overlord Grawth, with reverent field reports from Hojack, Celestial Envoy to Earth",
+      "poster": "media/grawth-closeup.jpg",
+      "newsSources": [
+        "Smartphone undamaged after fall from near-space over England (UPI, Dec 29, 2026) https://www.upi.com/Odd_News/2026/12/29/guinness-world-records-oppo-phone-dropped-near-space/2701798552856/",
+        "Dentist accepts Pokémon cards as payment for procedures (UPI, Dec 29, 2026) https://www.upi.com/Odd_News/2026/12/29/latam-mexico-dentist-pokemon-cards/5191798556971/",
+        "Google says cutting-edge AI code stolen in Christmas hack (BBC, Dec 30, 2026) https://www.bbc.co.uk/news/articles/cw3dd82971jgo",
+        "A Trump-friendly planning panel wants to greenlight his projects on New Year's Eve (NPR, Dec 30, 2026) https://www.npr.org/2026/12/30/nx-s1-6088981/ncpc-new-years-meeting-lawsuit-trump-construction",
+        "Starbucks planning new food items in a bid to boost afternoon sales (NBC News, Dec 29, 2026) https://www.nbcnews.com/business/business-news/starbucks-planning-new-food-items-bid-boost-afternoon-sales-rcna616938",
+        "Man apprehended after parachuting from Leaning Tower of Pisa (UPI, Dec 29, 2026) https://www.upi.com/Odd_News/2026/12/29/italy-leaning-tower-pisa-BASE-jump/9481798584228/"
+      ],
+      "scenes": [
+        {
+          "chapter": "Act One: Gravity as a Marketing Ritual",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c5-a1-stratosphere.mp4",
+            "media/c5-a1-phone.mp4",
+            "media/c5-a1-england.mp4",
+            "media/c5-a1-meadow.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "I am Overlord Grawth, Sovereign of the Six Stomachs, speaking from the viewing divan as Earth prepares to tick its calendar by one meaningless orbit. Initiate Laughter Protocol One, gentle and deeply exhausted. UPI reports that a Chinese manufacturer teamed up with a British near-space launch crew to hoist an uncased smartphone ninety-seven thousand eight hundred thirty-six feet above England, more than eighteen miles high, and let it go. The glowing rectangle fell through the stratosphere, struck a field, and still placed calls, earning an official world record. Pause to admire the thermodynamic tragedy. These primates refined rare metals and fused silica into a pocket radio, hauled it nearly three times above their passenger aircraft, and surrendered it to planetary gravity simply to prove the glass survived their own boredom. I genuinely cannot fathom them. I am Overlord Grawth, and my bewilderment deepens.",
+          "audio": "audio/c5-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: The Calculus of Calcified Bone",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-wide.mp4",
+            "media/c5-a2-clinic.mp4",
+            "media/c5-a2-cards.mp4",
+            "media/c5-a2-molar.mp4",
+            "media/c5-a2-puebla.mp4"
+          ],
+          "video": "media/grawth-wide.mp4",
+          "narration": "Your Infinite Magnificence, Overlord Grawth, observing your six stomachs rest in effortless green majesty while you generously refrain from flattening this continent is the sole purpose of my existence. My first field exhibit comes from Puebla, Mexico. UPI reports that a thirty-five-year-old dentist named David Ochoa now accepts trading cards depicting imaginary pocket monsters as payment for dental procedures, crediting eighty percent of each card's collector value. One patient received thirty dollars off a seventy-five-dollar tooth extraction with a single Japanese card, while another knocked thirty-five dollars off two fillings with two cards. The dentist explained that humans spend more on illustrated cardboard than on their own decaying enamel. Consider the anthropology, Your Supremacy. Their skulls hold living mineral pegs required to chew calories, yet they value glossy rectangles of fictional beasts so highly that a surgeon must barter in cartoons to keep their jaws functional. This is Hojack, Celestial Envoy to Earth, bowing in awe.",
+          "audio": "audio/c5-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: Pilfered Oracles on the Gift Festival",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-profile.mp4",
+            "media/c5-a3-datacenter.mp4",
+            "media/c5-a3-terminal.mp4",
+            "media/c5-a3-christmas.mp4",
+            "media/c5-a3-vault.mp4"
+          ],
+          "video": "media/grawth-profile.mp4",
+          "narration": "I am Overlord Grawth, and I now examine humanity's proudest silicon priesthood. The BBC reports that Google suffered a cyber intrusion on December twenty-fourth and twenty-fifth, during which an attacker exploited an employee credential to enter a testing platform and copy the secret code behind two cutting-edge artificial intelligence models, Gemini Four Hydrogen and its most advanced system, Gemini Four Carbon. Google is now consulting the Federal Bureau of Investigation. Observe the comedy of their priorities. This species drains entire power grids to train autonomous mathematical minds capable of imitating reason, names them after fundamental elements of the cosmos, and then guards the blueprints behind a single human password on the night they hang socks above fireplaces. An entire civilization teaching sand to think, undone by a misplaced key. I am Overlord Grawth, and I would vaporize their servers if they were not already doing such splendid work humiliating themselves.",
+          "audio": "audio/c5-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: Bureaucracy at the Edge of the Orbit",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-bridge.mp4",
+            "media/c5-a4-zoom.mp4",
+            "media/c5-a4-monument.mp4",
+            "media/c5-a4-golf.mp4",
+            "media/c5-a4-clock.mp4"
+          ],
+          "video": "media/grawth-bridge.mp4",
+          "narration": "Your Unrivaled Splendor, Overlord Grawth, your sheer motionless grandeur makes every parliament on this mudball look like ants quarreling over a crumb. My second dispatch concerns American civic ritual. NPR reports that the National Capital Planning Commission has scheduled a special thirteen-hour Zoom meeting on New Year's Eve, running from ten in the morning until eleven at night and possibly past midnight, to vote on four federal construction proposals in Washington, including redeveloping the municipal golf course at East Potomac Park and building a promenade near the Lincoln Memorial. The meeting arrives days before the commission's membership shifts, and the District of Columbia has sued to halt it. Notice the exquisite terrestrial irony, Your Majesty. As the planet completes another silent revolution around its yellow dwarf star, hundreds of primates will stare into glowing rectangles for thirteen hours arguing over manicured grass and marble walkways before the committee chairs are reshuffled. This is Hojack, Celestial Envoy to Earth, ending my field report.",
+          "audio": "audio/c5-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: The Afternoon Stimulant Collapse",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c5-a5-espresso.mp4",
+            "media/c5-a5-pizza.mp4",
+            "media/c5-a5-cafe.mp4",
+            "media/c5-a5-bacon.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "I am Overlord Grawth, and even my six stomachs recoil at Earth's latest commercial crisis. NBC News reports that Starbucks, whose food division already generates six billion dollars a year, will begin testing pizza-inspired bites, new egg bite flavors, cookies, cakes, and revamped sandwiches with thicker, crispier bacon in an effort to boost afternoon sales. Let us apply basic biology. This global corporation built a temple network dedicated to roasting bitter tropical seeds, grinding them to dust, and pouring scalding water through them so exhausted mammals can tolerate fluorescent offices at sunrise. Yet once the sun passes zenith, human nervous systems decline further doses of bean extract. Confronted with circadian physiology, the executives did not surrender; they engineered miniature melted cheese spheres and fortified swine strips to lure the primates back through the glass doors at three o'clock. I am Overlord Grawth, and I marvel that a species can invent orbital rockets yet remain baffled by lunch.",
+          "audio": "audio/c5-act5.mp3"
+        },
+        {
+          "chapter": "Act Six: The Crooked Cylinder and the Final Edict",
+          "speaker": "grawth",
+          "clips": [
+            "media/c5-a6-tower.mp4",
+            "media/c5-a6-chute.mp4",
+            "media/c5-a6-piazza.mp4",
+            "media/grawth-laugh.mp4",
+            "media/c5-a6-orbit.mp4"
+          ],
+          "video": "media/c5-a6-tower.mp4",
+          "narration": "I am Overlord Grawth, delivering our closing exhibit and today's Edict. UPI reports that Italian police apprehended a thirty-two-year-old man from Milan after he bought admission tickets on both Monday and Tuesday, climbed over barriers at the seventh level of the Leaning Tower of Pisa, leaped one hundred sixty-four feet under a small parachute into the square below before hundreds of tourists, and was stopped in his van for unlawful use of cultural heritage property. Pause and savor this monument. Medieval humans built a stone cylinder on soft soil so incompetently that it tilted sideways; their descendants turned the structural failure into a shrine and charged entry fees; and now a primate paid twice just to hurl himself off the mistake. Initiate Laughter Protocol Four, slow and reverberating. Hear my Edict for December thirtieth: Earth is granted one more orbit solely so I may watch whether its inhabitants next pay admission to fall off a flat sidewalk. I am Overlord Grawth. Transmission ends.",
+          "audio": "audio/c5-act6.mp3"
+        }
+      ],
+      "endCard": {
+        "headline": "TRANSMISSION CONCLUDED · COMMUNIQUÉ 5",
+        "summary": "Overlord Grawth has issued the December 30 Edict. Earth remains under orbital observation until its primates distinguish gravity from achievement."
+      }
+    },
+    {
       "id": "2026-12-29",
       "date": "2026-12-29",
       "communiqueNumber": 4,
