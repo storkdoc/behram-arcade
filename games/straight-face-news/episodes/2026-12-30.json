@@ -1,0 +1,786 @@
+{
+  "id": "2026-12-30",
+  "channel": "STRAIGHT FACE NEWS",
+  "show": "The Straight Face",
+  "title": "Premium Truths, Padlocked Records & Gucci's Dairy Farm",
+  "tagline": "Real headlines. Deadpan anchors. Zero mercy.",
+  "date": "Wednesday, December 30, 2026",
+  "sources": [
+    {
+      "topic": "Judge rules Trump likely violating Constitution with paid early access to Truth Social posts",
+      "source": "CBS News / AP (Dec 29, 2026)",
+      "url": "https://www.cbsnews.com/news/trump-truth-social-wall-street-ruling/"
+    },
+    {
+      "topic": "Massachusetts lawmakers narrow voter-approved public-records law",
+      "source": "Boston.com (Dec 29, 2026)",
+      "url": "https://www.boston.com/news/politics/2026/12/29/mass-lawmakers-pass-watered-down-version-of-transparency-law-approved-by-voters-in-november/"
+    },
+    {
+      "topic": "Tech chiefs to testify before Congress in February",
+      "source": "The Guardian (Dec 29, 2026)",
+      "url": "https://www.theguardian.com/us-news/2026/dec/29/congressional-hearing-ai-musk-zuckerberg-altman-amodei"
+    },
+    {
+      "topic": "Meta AI chief apologizes after calling humans stupid",
+      "source": "CNN (Dec 30, 2026)",
+      "url": "https://www.cnn.com/2026/12/30/business/meta-ai-chief-alexandr-wang-apology-hnk"
+    },
+    {
+      "topic": "Kering CEO compares top customers to cows",
+      "source": "Reuters via New York Post (Dec 29, 2026)",
+      "url": "https://nypost.com/2026/12/29/business/kering-ceo-likens-top-customers-to-cows-for-milking-report/"
+    },
+    {
+      "topic": "Starbucks to test pizza-inspired bites",
+      "source": "NBC News (Dec 29, 2026)",
+      "url": "https://www.nbcnews.com/business/business-news/starbucks-planning-new-food-items-bid-boost-afternoon-sales-rcna616938"
+    },
+    {
+      "topic": "Warriors acquire Anthony Davis; Draymond Green to Wizards",
+      "source": "ESPN (Dec 29, 2026)",
+      "url": "https://www.espn.com/nba/story/_/id/50911368/sources-anthony-davis-warriors-wiz-get-draymond-green"
+    },
+    {
+      "topic": "Harry Potter series sets HBO viewership record",
+      "source": "BBC News (Dec 29, 2026)",
+      "url": "https://www.bbc.co.uk/news/articles/cqvggpd4z5dvo"
+    }
+  ],
+  "cast": {
+    "grant": {
+      "name": "GRANT HOLLOWAY",
+      "role": "Anchor",
+      "gender": "male",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "+2%",
+      "pitch": "-2Hz"
+    },
+    "vivian": {
+      "name": "VIVIAN CROSS",
+      "role": "Co-Anchor",
+      "gender": "female",
+      "voice": "en-US-AriaNeural",
+      "rate": "+3%",
+      "pitch": "+0Hz"
+    },
+    "dale": {
+      "name": "DALE BRACKETT",
+      "role": "Capitol & Crisis Correspondent",
+      "gender": "male",
+      "voice": "en-US-GuyNeural",
+      "rate": "+4%",
+      "pitch": "-3Hz"
+    },
+    "tessa": {
+      "name": "TESSA QUINN",
+      "role": "Tech & Consumer Correspondent",
+      "gender": "female",
+      "voice": "en-US-JennyNeural",
+      "rate": "+5%",
+      "pitch": "+0Hz"
+    },
+    "miles": {
+      "name": "MILES CHEN",
+      "role": "Sports & Culture Correspondent",
+      "gender": "male",
+      "voice": "en-US-EricNeural",
+      "rate": "+5%",
+      "pitch": "+0Hz"
+    }
+  },
+  "media": {
+    "anchor-female": {
+      "src": "media/anchor-female.mp4",
+      "dur": 8.04
+    },
+    "anchor-female-tight": {
+      "src": "media/anchor-female-tight.mp4",
+      "dur": 6.04
+    },
+    "anchor-male": {
+      "src": "media/anchor-male.mp4",
+      "dur": 8.04
+    },
+    "anchor-male-tight": {
+      "src": "media/anchor-male-tight.mp4",
+      "dur": 6.04
+    },
+    "broll-basketball-arena-2026-12-30": {
+      "src": "media/broll-basketball-arena-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "broll-castle-premiere-2026-12-30": {
+      "src": "media/broll-castle-premiere-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "broll-coffee-bites-2026-12-30": {
+      "src": "media/broll-coffee-bites-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "broll-courthouse-2026-12-30": {
+      "src": "media/broll-courthouse-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "broll-hearing-room-2026-12-30": {
+      "src": "media/broll-hearing-room-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "broll-luxury-boutique-2026-12-30": {
+      "src": "media/broll-luxury-boutique-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "broll-statehouse-2026-12-30": {
+      "src": "media/broll-statehouse-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "broll-wallstreet-feed-2026-12-30": {
+      "src": "media/broll-wallstreet-feed-2026-12-30.mp4",
+      "dur": 8.04
+    },
+    "reporter-capitol-dale": {
+      "src": "media/reporter-capitol-dale.mp4",
+      "dur": 6.04
+    },
+    "reporter-retail": {
+      "src": "media/reporter-retail.mp4",
+      "dur": 8.04
+    },
+    "reporter-sports": {
+      "src": "media/reporter-sports.mp4",
+      "dur": 8.04
+    },
+    "reporter-tech-tessa": {
+      "src": "media/reporter-tech-tessa.mp4",
+      "dur": 6.0
+    },
+    "studio-two": {
+      "src": "media/studio-two.mp4",
+      "dur": 8.04
+    },
+    "studio-wide-angle": {
+      "src": "media/studio-wide-angle.mp4",
+      "dur": 6.04
+    }
+  },
+  "tickerFallback": [
+    "Federal judge says Trump is likely violating Constitution with paid early access to Truth Social posts",
+    "Massachusetts lawmakers pass bill narrowing public-records measure approved by nearly 86% of voters",
+    "Musk, Zuckerberg and Altman among five tech chiefs set to testify before Congress in February",
+    "Meta AI chief Alexandr Wang apologizes after audio catches him calling humans stupid",
+    "Kering CEO compares top customers to cows, Reuters reports",
+    "Starbucks plans to test pizza-inspired bites to boost afternoon sales",
+    "Warriors acquiring Anthony Davis in trade sending Draymond Green to Wizards",
+    "HBO's Harry Potter series reaches 46.8 million viewers since Christmas Day"
+  ],
+  "segments": [
+    {
+      "id": "open",
+      "label": "TOP STORIES",
+      "chip": "WASHINGTON",
+      "lines": [
+        {
+          "id": "open-0",
+          "sp": "grant",
+          "text": "Good morning. I'm Grant Holloway.",
+          "audio": "audio/2026-12-30/open-0.mp3",
+          "duration": 2.712,
+          "shots": [
+            {
+              "clip": "studio-two",
+              "dur": 2.712
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "WEDNESDAY, DECEMBER 30, 2026",
+          "sting": "open"
+        },
+        {
+          "id": "open-1",
+          "sp": "vivian",
+          "text": "And I'm Vivian Cross. It's Wednesday, December thirtieth. Two days left in the year, and you've already stopped working.",
+          "audio": "audio/2026-12-30/open-1.mp3",
+          "duration": 8.664,
+          "shots": [
+            {
+              "clip": "anchor-female-tight",
+              "dur": 4.332
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 4.332
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "open-2",
+          "sp": "grant",
+          "text": "A federal judge says President Trump is likely violating the Constitution by letting Wall Street pay up to a hundred thousand dollars a month for early Truth Social posts. For a hundred grand a month, I'd expect the president to spell my name correctly.",
+          "audio": "audio/2026-12-30/open-2.mp3",
+          "duration": 14.112,
+          "shots": [
+            {
+              "clip": "broll-courthouse-2026-12-30",
+              "dur": 4.705
+            },
+            {
+              "clip": "broll-wallstreet-feed-2026-12-30",
+              "dur": 4.704
+            },
+            {
+              "clip": "anchor-male",
+              "dur": 4.704
+            }
+          ],
+          "chyron": "JUDGE SAYS TRUMP LIKELY VIOLATING CONSTITUTION",
+          "sub": "GRANT HOLLOWAY",
+          "punchline": true
+        },
+        {
+          "id": "open-3",
+          "sp": "vivian",
+          "text": "Trump Media says Truth Social was founded as a haven for free speech. Apparently, free speech now includes surge pricing.",
+          "audio": "audio/2026-12-30/open-3.mp3",
+          "duration": 8.4,
+          "shots": [
+            {
+              "clip": "broll-wallstreet-feed-2026-12-30",
+              "dur": 4.2
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 4.2
+            }
+          ],
+          "chyron": "JUDGE SAYS TRUMP LIKELY VIOLATING CONSTITUTION",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "open-4",
+          "sp": "grant",
+          "text": "I support exclusive access. My country club gave me a private entrance.",
+          "audio": "audio/2026-12-30/open-4.mp3",
+          "duration": 5.16,
+          "shots": [
+            {
+              "clip": "studio-wide-angle",
+              "dur": 5.16
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "GRANT HOLLOWAY"
+        },
+        {
+          "id": "open-5",
+          "sp": "vivian",
+          "text": "Grant, that entrance is for deliveries. The club uses it to keep the members from seeing you.",
+          "audio": "audio/2026-12-30/open-5.mp3",
+          "duration": 6.432,
+          "shots": [
+            {
+              "clip": "anchor-female",
+              "dur": 6.432
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "open-6",
+          "sp": "grant",
+          "text": "Dale Brackett is live in Washington. Dale?",
+          "audio": "audio/2026-12-30/open-6.mp3",
+          "duration": 3.408,
+          "shots": [
+            {
+              "clip": "anchor-male",
+              "dur": 3.408
+            }
+          ],
+          "chyron": "DALE BRACKETT · CAPITOL CORRESPONDENT",
+          "sub": "GRANT HOLLOWAY",
+          "sting": "whoosh"
+        }
+      ]
+    },
+    {
+      "id": "capitol",
+      "label": "CAPITOL LIVE",
+      "chip": "LIVE · D.C.",
+      "lines": [
+        {
+          "id": "capitol-0",
+          "sp": "dale",
+          "text": "Grant, transparency emergency in Massachusetts! Lawmakers passed a bill narrowing a records law that nearly eighty-six percent of voters approved! Voters asked for open government! Lawmakers handed them a padlock!",
+          "audio": "audio/2026-12-30/capitol-0.mp3",
+          "duration": 14.496,
+          "shots": [
+            {
+              "clip": "reporter-capitol-dale",
+              "dur": 4.833
+            },
+            {
+              "clip": "broll-statehouse-2026-12-30",
+              "dur": 4.832
+            },
+            {
+              "clip": "reporter-capitol-dale",
+              "dur": 4.832
+            }
+          ],
+          "chyron": "MASSACHUSETTS LAWMAKERS NARROW VOTER-APPROVED RECORDS LAW",
+          "sub": "DALE BRACKETT · LIVE IN WASHINGTON",
+          "sting": "alert",
+          "remote": "WASHINGTON, D.C.",
+          "punchline": true
+        },
+        {
+          "id": "capitol-1",
+          "sp": "vivian",
+          "text": "The state auditor interrupted the House to protest. Officers escorted her out.",
+          "audio": "audio/2026-12-30/capitol-1.mp3",
+          "duration": 5.304,
+          "shots": [
+            {
+              "clip": "anchor-female",
+              "dur": 5.304
+            }
+          ],
+          "chyron": "MASSACHUSETTS LAWMAKERS NARROW VOTER-APPROVED RECORDS LAW",
+          "sub": "VIVIAN CROSS"
+        },
+        {
+          "id": "capitol-2",
+          "sp": "dale",
+          "text": "She wanted to know what the government is hiding, Vivian! Now she knows they're also hiding a very fast exit!",
+          "audio": "audio/2026-12-30/capitol-2.mp3",
+          "duration": 7.08,
+          "shots": [
+            {
+              "clip": "broll-statehouse-2026-12-30",
+              "dur": 3.54
+            },
+            {
+              "clip": "reporter-capitol-dale",
+              "dur": 3.54
+            }
+          ],
+          "chyron": "MASSACHUSETTS LAWMAKERS NARROW VOTER-APPROVED RECORDS LAW",
+          "sub": "DALE BRACKETT · LIVE IN WASHINGTON",
+          "remote": "WASHINGTON, D.C.",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "label": "AI & TECH",
+      "chip": "SILICON VALLEY",
+      "lines": [
+        {
+          "id": "tech-0",
+          "sp": "vivian",
+          "text": "Musk, Zuckerberg, and Altman are among five tech chiefs testifying before Congress in February. They'll swear to tell the whole truth, pending a software update.",
+          "audio": "audio/2026-12-30/tech-0.mp3",
+          "duration": 10.416,
+          "shots": [
+            {
+              "clip": "broll-hearing-room-2026-12-30",
+              "dur": 5.208
+            },
+            {
+              "clip": "anchor-female-tight",
+              "dur": 5.208
+            }
+          ],
+          "chyron": "TECH CHIEFS TO TESTIFY BEFORE CONGRESS IN FEBRUARY",
+          "sub": "VIVIAN CROSS",
+          "sting": "whoosh",
+          "punchline": true
+        },
+        {
+          "id": "tech-1",
+          "sp": "grant",
+          "text": "In leaked audio published by The New York Times, Meta's AI chief said humans are stupid. He's apologized. Bold words from the company behind the metaverse.",
+          "audio": "audio/2026-12-30/tech-1.mp3",
+          "duration": 11.184,
+          "shots": [
+            {
+              "clip": "broll-hearing-room-2026-12-30",
+              "dur": 5.592
+            },
+            {
+              "clip": "anchor-male",
+              "dur": 5.592
+            }
+          ],
+          "chyron": "META AI CHIEF APOLOGIZES FOR INSULTING HUMANS",
+          "sub": "GRANT HOLLOWAY",
+          "punchline": true
+        },
+        {
+          "id": "tech-2",
+          "sp": "grant",
+          "text": "Tessa Quinn is live in Silicon Valley. Tessa?",
+          "audio": "audio/2026-12-30/tech-2.mp3",
+          "duration": 3.72,
+          "shots": [
+            {
+              "clip": "anchor-male-tight",
+              "dur": 3.72
+            }
+          ],
+          "chyron": "TESSA QUINN · TECH CORRESPONDENT",
+          "sub": "GRANT HOLLOWAY",
+          "sting": "whoosh"
+        },
+        {
+          "id": "tech-3",
+          "sp": "tessa",
+          "text": "Grant, I stayed up all night asking Meta's AI whether I'm stupid! It called me a genius, then asked me to prove it by entering my credit card!",
+          "audio": "audio/2026-12-30/tech-3.mp3",
+          "duration": 8.664,
+          "shots": [
+            {
+              "clip": "reporter-tech-tessa",
+              "dur": 2.888
+            },
+            {
+              "clip": "broll-hearing-room-2026-12-30",
+              "dur": 2.888
+            },
+            {
+              "clip": "reporter-tech-tessa",
+              "dur": 2.888
+            }
+          ],
+          "chyron": "META AI CHIEF APOLOGIZES FOR INSULTING HUMANS",
+          "sub": "TESSA QUINN · LIVE IN SILICON VALLEY",
+          "remote": "SILICON VALLEY, CA",
+          "punchline": true
+        },
+        {
+          "id": "tech-4",
+          "sp": "vivian",
+          "text": "Tessa, please don't tell me you paid for it.",
+          "audio": "audio/2026-12-30/tech-4.mp3",
+          "duration": 2.472,
+          "shots": [
+            {
+              "clip": "anchor-female",
+              "dur": 2.472
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "VIVIAN CROSS"
+        },
+        {
+          "id": "tech-5",
+          "sp": "tessa",
+          "text": "I didn't pay, Vivian! Not in money. I gave it access to my camera, my location, and my mother!",
+          "audio": "audio/2026-12-30/tech-5.mp3",
+          "duration": 7.872,
+          "shots": [
+            {
+              "clip": "reporter-retail",
+              "dur": 2.624
+            },
+            {
+              "clip": "broll-hearing-room-2026-12-30",
+              "dur": 2.624
+            },
+            {
+              "clip": "reporter-tech-tessa",
+              "dur": 2.624
+            }
+          ],
+          "chyron": "META AI CHIEF APOLOGIZES FOR INSULTING HUMANS",
+          "sub": "TESSA QUINN · LIVE IN SILICON VALLEY",
+          "remote": "SILICON VALLEY, CA",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "label": "BUSINESS",
+      "chip": "BUSINESS DESK",
+      "lines": [
+        {
+          "id": "biz-0",
+          "sp": "grant",
+          "text": "Reuters reports the CEO of Gucci's parent company compared top customers to cows the company milks. Personally, I prefer valued livestock.",
+          "audio": "audio/2026-12-30/biz-0.mp3",
+          "duration": 9.84,
+          "shots": [
+            {
+              "clip": "broll-luxury-boutique-2026-12-30",
+              "dur": 4.92
+            },
+            {
+              "clip": "anchor-male",
+              "dur": 4.92
+            }
+          ],
+          "chyron": "KERING CEO COMPARES TOP CUSTOMERS TO COWS",
+          "sub": "GRANT HOLLOWAY",
+          "sting": "whoosh",
+          "punchline": true
+        },
+        {
+          "id": "biz-1",
+          "sp": "vivian",
+          "text": "Grant owns three Gucci belts. Gucci doesn't have to milk him. He brings his own bucket.",
+          "audio": "audio/2026-12-30/biz-1.mp3",
+          "duration": 7.08,
+          "shots": [
+            {
+              "clip": "broll-luxury-boutique-2026-12-30",
+              "dur": 3.54
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 3.54
+            }
+          ],
+          "chyron": "KERING CEO COMPARES TOP CUSTOMERS TO COWS",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "biz-2",
+          "sp": "vivian",
+          "text": "Starbucks plans to test pizza-inspired bites to boost afternoon sales. Soon you'll be able to ruin every meal of the day without leaving the drive-through.",
+          "audio": "audio/2026-12-30/biz-2.mp3",
+          "duration": 9.816,
+          "shots": [
+            {
+              "clip": "broll-coffee-bites-2026-12-30",
+              "dur": 4.908
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 4.908
+            }
+          ],
+          "chyron": "STARBUCKS TO TEST PIZZA-INSPIRED BITES",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "biz-3",
+          "sp": "grant",
+          "text": "Starbucks food sales already total about six billion dollars. Next, they'll charge us to throw away the wrapper.",
+          "audio": "audio/2026-12-30/biz-3.mp3",
+          "duration": 7.824,
+          "shots": [
+            {
+              "clip": "broll-coffee-bites-2026-12-30",
+              "dur": 3.912
+            },
+            {
+              "clip": "anchor-male-tight",
+              "dur": 3.912
+            }
+          ],
+          "chyron": "STARBUCKS TO TEST PIZZA-INSPIRED BITES",
+          "sub": "GRANT HOLLOWAY",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "SPORTS & CULTURE",
+      "chip": "SPORTS DESK",
+      "lines": [
+        {
+          "id": "sports-0",
+          "sp": "vivian",
+          "text": "ESPN reports the Warriors are acquiring Anthony Davis from Washington and sending Draymond Green to the Wizards. Washington finally gets someone who can out-yell Congress.",
+          "audio": "audio/2026-12-30/sports-0.mp3",
+          "duration": 10.8,
+          "shots": [
+            {
+              "clip": "broll-basketball-arena-2026-12-30",
+              "dur": 5.4
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 5.4
+            }
+          ],
+          "chyron": "WARRIORS, WIZARDS AGREE TO ANTHONY DAVIS TRADE",
+          "sub": "VIVIAN CROSS",
+          "sting": "alert",
+          "punchline": true
+        },
+        {
+          "id": "sports-1",
+          "sp": "grant",
+          "text": "Miles Chen is live in San Francisco. Miles?",
+          "audio": "audio/2026-12-30/sports-1.mp3",
+          "duration": 3.984,
+          "shots": [
+            {
+              "clip": "anchor-male",
+              "dur": 3.984
+            }
+          ],
+          "chyron": "MILES CHEN · SPORTS CORRESPONDENT",
+          "sub": "GRANT HOLLOWAY",
+          "sting": "whoosh"
+        },
+        {
+          "id": "sports-2",
+          "sp": "miles",
+          "text": "Grant, Draymond Green leaves Golden State, his only team since 2012! Tonight, NBA referees across America are finally getting some sleep!",
+          "audio": "audio/2026-12-30/sports-2.mp3",
+          "duration": 10.392,
+          "shots": [
+            {
+              "clip": "reporter-sports",
+              "dur": 3.464
+            },
+            {
+              "clip": "broll-basketball-arena-2026-12-30",
+              "dur": 3.464
+            },
+            {
+              "clip": "reporter-sports",
+              "dur": 3.464
+            }
+          ],
+          "chyron": "WARRIORS, WIZARDS AGREE TO ANTHONY DAVIS TRADE",
+          "sub": "MILES CHEN · LIVE IN SAN FRANCISCO",
+          "remote": "SAN FRANCISCO, CA",
+          "punchline": true
+        },
+        {
+          "id": "sports-3",
+          "sp": "vivian",
+          "text": "Miles, HBO's Harry Potter series has set a record with nearly forty-seven million viewers since Christmas Day.",
+          "audio": "audio/2026-12-30/sports-3.mp3",
+          "duration": 6.432,
+          "shots": [
+            {
+              "clip": "broll-castle-premiere-2026-12-30",
+              "dur": 3.216
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 3.216
+            }
+          ],
+          "chyron": "HARRY POTTER SERIES SETS HBO VIEWERSHIP RECORD",
+          "sub": "VIVIAN CROSS"
+        },
+        {
+          "id": "sports-4",
+          "sp": "miles",
+          "text": "A historic achievement, Vivian! Hollywood has perfected real magic! Getting grown adults to pay a second time for the same orphan!",
+          "audio": "audio/2026-12-30/sports-4.mp3",
+          "duration": 9.48,
+          "shots": [
+            {
+              "clip": "reporter-sports",
+              "dur": 3.16
+            },
+            {
+              "clip": "broll-castle-premiere-2026-12-30",
+              "dur": 3.16
+            },
+            {
+              "clip": "reporter-sports",
+              "dur": 3.16
+            }
+          ],
+          "chyron": "HARRY POTTER SERIES SETS HBO VIEWERSHIP RECORD",
+          "sub": "MILES CHEN · LIVE IN SAN FRANCISCO",
+          "remote": "SAN FRANCISCO, CA",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "kicker",
+      "label": "SIGN-OFF",
+      "chip": "FINAL WORD",
+      "lines": [
+        {
+          "id": "kicker-0",
+          "sp": "grant",
+          "text": "Before we go, I'm selling early access to my opinions for a hundred thousand dollars a month. My only lead so far is Gucci, looking for another cow.",
+          "audio": "audio/2026-12-30/kicker-0.mp3",
+          "duration": 9.84,
+          "shots": [
+            {
+              "clip": "broll-luxury-boutique-2026-12-30",
+              "dur": 4.92
+            },
+            {
+              "clip": "anchor-male",
+              "dur": 4.92
+            }
+          ],
+          "chyron": "FINAL WORD",
+          "sub": "GRANT HOLLOWAY",
+          "punchline": true
+        },
+        {
+          "id": "kicker-1",
+          "sp": "vivian",
+          "text": "Grant, you can't sell early access to anything. Your ex-wives already have rights to your future.",
+          "audio": "audio/2026-12-30/kicker-1.mp3",
+          "duration": 6.84,
+          "shots": [
+            {
+              "clip": "anchor-female",
+              "dur": 6.84
+            }
+          ],
+          "chyron": "FINAL WORD",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "kicker-2",
+          "sp": "grant",
+          "text": "For Vivian Cross, Dale Brackett, Tessa Quinn, and Miles Chen, I'm Grant Holloway.",
+          "audio": "audio/2026-12-30/kicker-2.mp3",
+          "duration": 5.472,
+          "shots": [
+            {
+              "clip": "studio-two",
+              "dur": 5.472
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "WEDNESDAY, DECEMBER 30, 2026"
+        },
+        {
+          "id": "kicker-3",
+          "sp": "vivian",
+          "text": "Have a great Wednesday. And if anyone at a luxury store calls you a cow, at least ask for a discount.",
+          "audio": "audio/2026-12-30/kicker-3.mp3",
+          "duration": 7.056,
+          "shots": [
+            {
+              "clip": "anchor-female",
+              "dur": 7.056
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "VIVIAN CROSS · HAVE A GREAT WEDNESDAY",
+          "sting": "end",
+          "punchline": true
+        }
+      ]
+    }
+  ]
+}

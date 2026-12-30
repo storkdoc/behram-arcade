@@ -1,8 +1,15 @@
 {
   "channel": "STRAIGHT FACE NEWS",
   "show": "The Straight Face",
-  "latest": "2026-12-29",
+  "latest": "2026-12-30",
   "episodes": [
+    {
+      "id": "2026-12-30",
+      "date": "Wednesday, December 30, 2026",
+      "title": "Premium Truths, Padlocked Records & Gucci's Dairy Farm",
+      "summary": "Paid early access to Truth Social, Massachusetts transparency, AI chiefs in Congress, Kering's cow comment, Starbucks pizza bites, the Warriors trade, and HBO's Harry Potter.",
+      "file": "episodes/2026-12-30.json"
+    },
     {
       "id": "2026-12-29",
       "date": "Tuesday, December 29, 2026",
