@@ -116,6 +116,7 @@ export class World {
     this.cam.aspect = w / h;
     this.cam.fov = h > w ? 58 : 44;
     this.cam.updateProjectionMatrix();
+    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 18;
     if (this.composer) this.composer.setSize(w, h);
   }
 
@@ -499,11 +500,13 @@ export class World {
       g.font = '700 36px Arial';
       g.fillText('EVERY POSITION   ·   EVERY SNAP', w / 2, 180);
     });
+    this.boards = [];
     for (const z of [-22, 142]) {
       const board = new THREE.Mesh(new THREE.PlaneGeometry(32, 8), new THREE.MeshBasicMaterial({ map: this.boardTex }));
       board.position.set(FIELD_W / 2, 18, z);
       board.rotation.y = z < 0 ? 0 : Math.PI;
       this.scene.add(board);
+      this.boards.push(board);
     }
     const bank = new THREE.MeshStandardMaterial({ color: '#1a1e28', emissive: '#fff3c4', emissiveIntensity: 1.8 });
     for (const z of [-18.5, 138.5]) {
