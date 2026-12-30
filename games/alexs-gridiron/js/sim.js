@@ -607,10 +607,12 @@ function desireOff(G, p, play, dir) {
   }
   // blocking
   const tgt = blockTarget(G, p, play);
-    if (tgt) {
+  if (tgt) {
     const pull = play && play.pull === p.role;
     if (pull) return { x: tgt.x, z: tgt.z - 0.3 * dir };
     const qb = byRole(G, 'off', 'QB');
+    // A beaten rusher who has crossed behind the blocker is no longer this blocker's man.
+    if ((tgt.z - p.z) * dir < -0.55) return { x: p.homeX, z: p.homeZ + 0.35 * dir };
     // Stay between the rusher and the quarterback instead of chasing him into the backfield.
     if (play && play.type === 'pass' && qb) {
       return { x: lerp(tgt.x, qb.x, 0.28), z: lerp(tgt.z, qb.z, 0.22) };
@@ -631,6 +633,10 @@ function desireDef(G, p, def, dir) {
   if (G.ball.thrown || G.ball.kicked) {
     return { x: G.ball.x, z: G.ball.z };
   }
+  const blocker = offense(G).find(o => o.engaged === p.id);
+  if (blocker && blocker.blockWin >= -0.18) {
+    return { x: blocker.x, z: blocker.z + 0.45 * dir };
+  }
   if (car && car.side === 'off' && car.role !== 'QB') {
     const crossed = (car.z - G.los) * dir > 0.6;
     const late = G.playTime > 1.2;
@@ -643,7 +649,8 @@ function desireDef(G, p, def, dir) {
   if (p.assign && p.assign.rush) {
     const gap = { LE: -3.4, DT: -1.1, NT: 1.15, RE: 3.4, LOLB: -4.4, MLB: 0.2, ROLB: 4.4 }[p.role] || 0;
     const lane = p.assign.contain ? (p.x < MID_X ? -1 : 1) * 1.6 : gap;
-    const tgt = qb || car;
+    const runCar = car && car.role !== 'QB' && G.offPlay && G.offPlay.type === 'run' ? car : null;
+    const tgt = runCar || qb || car;
     const getoff = 0.55 + sk * 0.45;
     const beaten = tgt && (p.z - tgt.z) * dir < 1.15;
     if (tgt && beaten) return { x: tgt.x, z: tgt.z };
@@ -757,9 +764,15 @@ function resolveBlocks(G) {
       o.blockWin = lerp(o.blockWin, clamp(win, -1, 1), 0.12);
       // shed / seal
       if (o.blockWin > 0.12) {
-        d.x = lerp(d.x, o.x, 0.15);
-        d.z = lerp(d.z, o.z + 0.7 * dir, 0.12);
-        d.vx *= 0.7; d.vz *= 0.7;
+        const seal = G.offPlay.type === 'run' ? (o.x >= MID_X ? 0.85 : -0.85) : 0;
+        d.x = lerp(d.x, o.x + seal, 0.16);
+        d.z = lerp(d.z, o.z + 0.45 * dir, 0.12);
+        d.vx *= 0.55; d.vz *= 0.55;
+      } else if (o.blockWin >= -0.18) {
+        // A square block still occupies the rusher at the line.
+        d.x = lerp(d.x, o.x, 0.08);
+        d.z = lerp(d.z, o.z + 0.5 * dir, 0.08);
+        d.vx *= 0.62; d.vz *= 0.62;
       } else if (o.blockWin < -0.08) {
         o.x = lerp(o.x, d.x, 0.1);
         if (G.rng() < 0.02 * SKILL[G.difficulty].shed * (0.6 + dSk)) {
@@ -976,7 +989,7 @@ function resolveTackles(G) {
     if (car.jukeT > 0) p *= 0.4;
     if (car.role === 'QB' && G.offPlay && G.offPlay.type === 'run' && G.playTime < 0.5 && !G.fourth) p *= 0.15;
     if (!shortYard && G.playTime < 1.15) p *= 0.42;
-    if (shortYard && runPlayNow) p *= 0.62;
+    if (shortYard && runPlayNow) p *= 0.46;
     if (sneakNow) p *= 0.7;
     if (G.rng() < p * 0.36) {
       // wrap
