@@ -438,7 +438,7 @@ function readInput() {
 
 function loop(t) {
   requestAnimationFrame(loop);
-  const raw = Math.max(0, (t - App.last) / 1000) || 0.016; App.last = t;
+  const raw = App.last ? Math.min(2, Math.max(0.001, (t - App.last) / 1000)) : 0.016; App.last = t;
   const dt = Math.min(0.25, raw);
   const G = App.G;
   if (G && App.screen === 'play' && !App.paused && App.ready !== false) {
