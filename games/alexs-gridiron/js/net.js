@@ -98,10 +98,16 @@ const Net = (() => {
   function mainClose() { if (st.status === 'connected') { st.status = 'error'; st.error = 'YOUR BUDDY DISCONNECTED.'; cleanup(true); } }
   function startHeartbeat() {
     clearInterval(hb);
+    let lastBeat = now();
     hb = setInterval(() => {
+      const t = now();
+      const gap = t - lastBeat;
+      lastBeat = t;
       if (!conn || !conn.open) return;
-      safe(() => conn.send({ t: 'ping', ts: now() }));
-      if (now() - st.lastRx > 8000) { st.status = 'error'; st.error = 'CONNECTION LOST.'; cleanup(true); }
+      // A long main-thread hitch (texture build, tab stall) is not a dead peer.
+      if (gap > 2500) st.lastRx = t;
+      safe(() => conn.send({ t: 'ping', ts: t }));
+      if (t - st.lastRx > 8000) { st.status = 'error'; st.error = 'CONNECTION LOST.'; cleanup(true); }
     }, 1000);
   }
 

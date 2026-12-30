@@ -25,8 +25,13 @@ async function run(name, opts) {
   const cards = await p.evaluate(() => document.querySelectorAll('#playCards button').length);
   check(cards >= 3, name + ' Fourth & One play cards', cards);
   await p.click('#btnLock');
-  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.G && (GRIDIRON.G.phase === 'live' || GRIDIRON.G.phase === 'presnap' || GRIDIRON.screen === 'play'), null, { timeout: 8000 });
-  await p.waitForTimeout(1200);
+  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.G && GRIDIRON.G.phase === 'presnap' && GRIDIRON.screen === 'play', null, { timeout: 8000 });
+  const pre = await p.evaluate(() => ({ commentary: GRIDIRON.G.commentary, phase: GRIDIRON.G.phase }));
+  check(pre.phase === 'presnap' && !/snap/i.test(pre.commentary || ''), name + ' holds a pre-snap look', pre);
+  if (opts.hasTouch) await p.click('#tSnap');
+  else await p.keyboard.press('Space');
+  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.G && GRIDIRON.G.phase === 'live', null, { timeout: 4000 });
+  await p.waitForTimeout(700);
   const live = await p.evaluate(() => ({ players: GRIDIRON.G.players.length, phase: GRIDIRON.G.phase, screen: GRIDIRON.screen }));
   check(live.players === 22, name + ' 22 athletes on the field', live);
   if (opts.hasTouch) {

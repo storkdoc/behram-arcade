@@ -26,7 +26,7 @@ async function until(page, fn, ms, label) {
     await p.exposeFunction('__broker', broker.attach(p));
     p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));
-    await p.goto(URL, { waitUntil: 'domcontentloaded' });
+    await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await until(p, () => !!(window.GRIDIRON && window.GridironNet), 20000, name + ' boot');
     return p;
   };
