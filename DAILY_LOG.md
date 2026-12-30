@@ -1934,3 +1934,69 @@ The "reaps" column, kept for consistency with earlier logs, counts champion repl
 ### For tomorrow
 - Rerun the full Star Raider browser page test on a less loaded machine.
 - Neuro Arena: text and the other contests below their priors need a different training approach; consider removing units that hurt evenodd.
+
+
+## 2026-12-30 (day 59): Arcade home ALL GAMES catalog, MELTDOWN background pause, VORTEX PINCER BREAK
+
+### Process
+- Fresh worktree from origin/main (c1bc566) at /workspace/arcade-daily-2026-12-30; rebased on 7a0c182 before pushing. Left Alex's Gridiron, Alex Talks, Straight Face News, DEED & DESIST and Planetary Communiqué unchanged because other workers are active on them; they were only smoke-tested.
+
+### Player feedback (Dec 29 ET)
+- node tools/read-feedback.mjs --date 2026-12-29 --include-test --no-sync --json: **2 real submissions, 0 test entries**, both from the arcade home page. Rechecked before writing this log with the same result.
+- **arcade-home: Fun 0, Okay 0, Skip 1, unrated 1.** No individual game received feedback.
+- Skip, no text: desktop mouse, started 11:00 AM ET, 50 s (36 s active), last screen BEHRAM ARCADE, one stall. No reason was given; the new home catalog is a general improvement to finding games and cannot be tied to a stated cause.
+- Suggestion cluster 1, new games: unrated request for a mobile, ultra-high-definition football game for Alex in which the player can play any position. iPhone landscape touch, started 6:19 PM ET, 46 s, last screen BEHRAM ARCADE. Already addressed by Alex's Gridiron, added later that night; no duplicate was built.
+
+### Evaluation (headless Chrome, desktop 1280x800 and iPhone 390x844 touch)
+- **Smoke:** home + Congressional OB GYN redirect + all 37 registered games = 78 loads, starting with Congressional OB GYN, Star Raider, MELTDOWN and VORTEX. Brief keyboard, mouse, touch and simulated gamepad input. All returned 200; no local page errors, local HTTP errors or horizontal overflow. Name That Groove logged console errors only because the harness blocked external non-GET YouTube requests. Other non-priority games received only this brief pass. WebKit is not installed, so real Safari was not tested.
+- **Congressional OB GYN (redirects to games/dr-behrams-office):** access, core, bank-cues, answer-length, labs, page and triage tests passed. The hub test initially timed out on iPad because the hospital drive finished and navigated before the test tapped it; desktop and iPhone passed, and a full rerun passed on all three. Made-up and expired student codes were rejected; valid codes opened the office, Feud, surgery and triage. A wrong instructor PIN was refused and a throwaway test PIN opened the code panel. The actual instructor PIN was not used; only a salted hash is stored. Across 309 questions (257 clinic, 38 surgery, 14 triage), the correct answer is never strictly the longest by characters or words. Sampled questions looked medically accurate. Browser tests completed encounters and checked scoring; correct answer positions are randomized. Copy uses "Student name"; images show Dr. Behram or fictional characters, not student faces.
+- **Star Raider:** sim and war tests passed. Campaign win rates are unchanged: sloppy bot Novice 100%, Pilot 67%, Warrior 0%, Commander 0%; sharp bot 100%, 100%, 50%, 17%. The jump to Warrior and Commander remains steep, but every level was won by the stronger bot; the stronger CPU commander wins in war. The hints test failed 6 gamepad-hint checks (desktop and iPhone landscape; iPhone portrait passed), after 3 similar desktop failures on Dec 29 that disappeared on rerun. The full page test timed out at 300 s: 63 passed, 2 failed when the browser closed during iPhone landscape and iPad. Both failures recur from previous days under high machine load.
+- **MELTDOWN (games/reactor):** the hidden-page issue noted on Dec 29 was reproduced: the reactor kept running when the page was hidden. Also reproduced: gamepad button 8 closed CONTROLS by removing the title or pause menu, and the delayed first-trip teaching card replaced the pause menu. Fixed below. Sim (47/47), firstcall, restart and full page tests passed on the changed code. The touch-hints test had 1 failing iPhone check: a turbine latch attempt reported "Latch needs reactor power ≥ 8 %" instead of the expected MSIV message; desktop passed. The touch message itself was not shown, so this did not demonstrate a wording regression.
+- **VORTEX (games/tube-shooter):** SWARM rewarded clearing a pack, but PINCER waves gave no bonus for shooting both sides before they reached the rim. Existing fusecountdown, huntfuse, powerups, breakfree, continue and runreport tests passed after the change. The existing vortex-waves test also passed. The existing arcade landing test passed every functional check, with one desktop error-check failure: two requests failed (Planetary Communiqué communiques.json and the external rss2json news feed); the local file itself returns HTTP 200, consistent with requests cancelled by navigation.
+
+### Neuro Arena (seed 1230; 5 rounds x K=3 = 15 generations, Lamarck, 15 s, size 1400; all 16 contests completed)
+The "reaps" column counts champion replacements (newChamp). Today's run is a fresh run with a different seed from Dec 29.
+
+| contest | chance | champ duel acc curve r1..r5 | full end | prior (full) | beyond | ablate none -> all | reaps | lv | Dec 29 full |
+|---|---|---|---|---|---|---|---|---|---|
+| pong | - | 30 32 32 32 32 | 32% | 65% | +0.02 | 32% -> 34% | 0 | 0 | 40% |
+| add | 5% | 22 22 22 22 22 | 3% | 10% | -0.07 | 3% -> 2% | 0 | 0 | 4% |
+| add5 | 11% | 14 14 18 18 20 | 20% | 20% | - | 20% -> 10% | 0 | 0 | 14% |
+| sub | 10% | 33 33 33 33 33 | 13% | 18% | +0.00 | 13% -> 11% | 1 | 0 | 16% |
+| big | 50% | 62 62 62 62 62 | 62% | 78% | -0.16 | 62% -> 57% | 0 | 0 | 53% |
+| divisor | 8% | 16 30 39 50 50 | 36% | 66% | -0.30 | 36% -> 45% | 1 | 0 | 43% |
+| evenodd | 50% | 85 95 77 79 79 | 72% | 47% | +0.27 | 72% -> 78% | 0 | 1 | 73% |
+| text | 8% | 14 24 24 24 28 | 11% | 25% | -0.11 | 11% -> 1% | 0 | 0 | 4% |
+| text3 | 10% | 13 22 22 22 22 | 22% | 69% | - | 22% -> 6% | 1 | 0 | 28% |
+| rps | 33% | 33 33 33 33 33 | 33% | 33% | - | 33% -> 33% | 1 | 0 | 67% |
+| echo | 13% | 25 25 25 25 25 | 25% | 13% | - | 25% -> 13% | 1 | 0 | 25% |
+| dots | 17% | 25 33 33 33 33 | 33% | 17% | - | 33% -> 17% | 0 | 0 | 42% |
+| pattern | 13% | 10 15 15 20 25 | 25% | 50% | -0.25 | 25% -> 15% | 0 | 0 | 30% |
+| simon | 25% | 34 40 45 45 45 | 30% | 26% | +0.04 | 30% -> 38% | 0 | 0 | 34% |
+| simon2 | 11% | 17 17 17 17 17 | 17% | 33% | - | 17% -> 6% | 0 | 0 | 28% |
+| tug | 50% | 50 75 100 100 100 | 100% | 100% | - | 100% -> 50% | 2 | 0 | 75% |
+- Understanding-probe accuracy (final; first round): pong 25% (15%), add 2.5% (0%), sub 0% (7.5%), big 35.7% (42.9%), divisor 2.5% (10%), evenodd 62.1% (31%), text 1.7% (6.7%), pattern 20% (0%), simon 32.5% (27.5%). Other contests do not report this probe.
+- Honest read: only **evenodd** (72% vs 47% prior), **echo** (25% vs 13%), **dots** (33% vs 17%) and **simon** (30% vs 26%) beat their full prior. tug (100%), add5 (20%) and rps (33%) match it; the other 9 are below it. Only **evenodd** (+0.27), **simon** (+0.04) and **pong** (+0.02) have a positive beyond-reflex score.
+- **evenodd** is today's only contest to finish above level 0: it reached level 1. Its full accuracy is essentially unchanged from Dec 29 (73% -> 72%).
+- **tug** rose from 75% to 100% after two champion replacements, but it only matches its 100% prior. **big** rose from 53% to 62% and **text** from 4% to 11%; both remain below their priors.
+- **rps** fell from 67% to 33% (chance and prior), immediately with its round-1 champion replacement. Other declines since Dec 29: dots 42% -> 33%, simon2 28% -> 17%, pong 40% -> 32%, divisor 43% -> 36%, text3 28% -> 22%, pattern 30% -> 25%, simon 34% -> 30%, sub 16% -> 13%, add 4% -> 3%. Single-seed differences may include seed variation.
+- Champion replacements: one each in sub, divisor, text3, rps and echo, and two in tug (7 total). Divergence between duel and full accuracy remains large: add duel 22% vs full 3%, sub 33% vs 13%, divisor 50% vs 36%, simon 45% vs 30%.
+- Stagnation: add, sub, big, rps, echo and simon2 never changed their duel accuracy across the five rounds. Most other curves flattened before round 5; only add5, text and pattern improved in the final round, while evenodd fell from 95% to 79%. add, sub, big, rps and echo flagged a plateau in round 5. 15 of 16 contests remain at level 0.
+- Ablation: removing all units hurt add5, big, sub, add, text, text3, echo, dots, pattern, simon2 and tug. It **improved** pong 32% -> 34%, divisor 36% -> 45%, evenodd 72% -> 78% and simon 30% -> 38%; rps stayed at 33%. The repeated evenodd result (also 73% -> 80% on Dec 29) suggests some of its units are harmful.
+- Memorization: text scored 13.0% on familiar words and 6.0% on new words. Yesterday it was the reverse (8.7% familiar, 12% new). Today's gap is a weak sign that could indicate partial memorization, but both values are very low and the samples are small; text is still far below its 25% prior. No strong evidence of broad memorization.
+
+### Changes (committed, pushed to origin/main; live files verified byte-for-byte against commit 24abd5f)
+1. **24abd5f Arcade home - ALL GAMES catalog:** a searchable grid of every game with type filters. Keyboard (/ to open), mouse, touch and gamepad (Y opens, D-pad moves, LB/RB changes filter, A plays, B closes). The previous carousel showed only part of 37 games at a time. New tests/landing-catalog.test.js passes on desktop and iPhone portrait and landscape. https://storkdoc.github.io/behram-arcade/
+2. **8eb3e4d MELTDOWN - background pause and consistent menu returns:** hiding or leaving the page pauses an active game, releases held controls and cancels SCRAM holds, and restores any card or menu that was open when the player resumes. Gamepad closes CONTROLS back to the title or pause menu; the delayed first-trip teaching card waits until resume. New tests/background-pause.test.mjs passes on desktop and iPhone. https://storkdoc.github.io/behram-arcade/games/reactor/
+3. **36aac2b VORTEX - PINCER BREAK (mandatory Tempest change):** linked PINCER pairs are marked with magenta brackets and a dashed line. Shooting both with the player's own shots before either reaches the rim gives +400, +600, then +800 for consecutive breaks, pushes climbing enemies back and cancels charging shots. Superzapper, droid and chain kills do not count; ?pincerbreak=0 disables it. New tests/vortex-pincerbreak.test.js passes on desktop (keyboard, mouse, gamepad), iPhone portrait and landscape (touch, gamepad), and disabled mode. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+
+### Compared with Dec 29 - still weak / stuck
+1. Player feedback remains very sparse; still no feedback on individual games.
+2. Neuro Arena remains mostly below prior baselines. pong, add, sub, big, divisor, text, text3, pattern and simon2 have been below their priors on both days; rps dropped to chance.
+3. Star Raider difficulty still jumps sharply at Warrior and Commander, and its browser tests again failed partway through.
+4. Resolved: MELTDOWN now pauses when hidden.
+
+### For tomorrow
+- Investigate Star Raider's recurring gamepad-hint test failures and rerun its full page test on a less loaded machine.
+- Recheck the MELTDOWN iPhone MSIV touch-hint case.
+- Neuro Arena: consider pruning units that hurt evenodd, and try a different training approach for contests below their priors.
