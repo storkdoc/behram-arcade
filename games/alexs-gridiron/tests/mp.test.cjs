@@ -77,6 +77,12 @@ async function until(page, fn, ms, label) {
   const guestLive = await J.evaluate(() => ({ phase: GRIDIRON.G.phase, status: GridironNet.st.status, tick: GRIDIRON.G.tick }));
   check(hostLive.status === 'connected' && guestLive.status === 'connected', 'link stays up through the snap', { hostLive, guestLive });
   check((hostLive.phase === 'live' || hostLive.phase === 'dead') && (guestLive.phase === 'live' || guestLive.phase === 'dead'), 'both clients see the snap', { hostLive, guestLive });
+  await H.waitForTimeout(1500);
+  const hostLater = await H.evaluate(() => ({ tick: GRIDIRON.G.tick, z: GRIDIRON.G.players[0] && GRIDIRON.G.players[0].z, status: GridironNet.st.status }));
+  const guestLater = await J.evaluate(() => ({ tick: GRIDIRON.G.tick, z: GRIDIRON.G.players[0] && GRIDIRON.G.players[0].z, status: GridironNet.st.status, n: GRIDIRON.G.players.length }));
+  check(hostLater.tick > hostLive.tick, 'host simulation advances after the snap', { before: hostLive.tick, after: hostLater.tick });
+  check(Math.abs(guestLater.tick - hostLater.tick) <= 8, 'guest tick follows the host', { hostLater, guestLater });
+  check(guestLater.n === 22 && Math.abs(guestLater.z - hostLater.z) < 1.5, 'guest sees the host player positions', { hostLater, guestLater });
   check(H.errs.filter(e => !/WebGL/.test(e)).length === 0 && J.errs.filter(e => !/WebGL/.test(e)).length === 0, 'no page errors');
   await b.close();
   if (fails) { console.log(fails + ' FAILED'); process.exit(1); }

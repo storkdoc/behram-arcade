@@ -708,12 +708,13 @@ export class World {
   }
 
   tick(dt, weather) {
-    this.t += dt;
+    const rainDt = Math.min(dt, 0.05);
+    this.t += rainDt;
     if (this.rain && this.rain.visible) {
       const a = this.rain.geometry.attributes.position.array;
       for (let i = 0; i < a.length; i += 3) {
-        a[i + 1] -= dt * (weather === 'snow' ? 4 : 16);
-        a[i] += dt * 1.2;
+        a[i + 1] -= rainDt * (weather === 'snow' ? 4 : 16);
+        a[i] += rainDt * 1.2;
         if (a[i + 1] < 0) a[i + 1] = 18 + Math.random() * 6;
       }
       this.rain.geometry.attributes.position.needsUpdate = true;

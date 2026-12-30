@@ -438,14 +438,16 @@ function readInput() {
 
 function loop(t) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (t - App.last) / 1000 || 0.016); App.last = t;
+  const raw = Math.max(0, (t - App.last) / 1000) || 0.016; App.last = t;
+  const dt = Math.min(0.25, raw);
   const G = App.G;
   if (G && App.screen === 'play' && !App.paused && App.ready !== false) {
     const inp = readInput();
     setInput(G, 0, inp);
     if (App.mode === 'online' && Net.st.role === 'guest') Net.sendFast({ t: 'i', n: G.tick, inp });
     if (!(App.mode === 'online' && Net.st.role === 'guest')) {
-      const steps = Math.max(1, Math.round(dt / (1 / 60)));
+      // A late frame still advances the snap. Cap the catch-up so a stall cannot simulate forever.
+      const steps = Math.min(120, Math.max(1, Math.round(Math.min(raw, 2) / (1 / 60))));
       for (let i = 0; i < steps; i++) step(G);
       if (App.mode === 'online' && Net.st.role === 'host') Net.sendFast({ t: 's', snap: snapshot(G, 1) });
     }
@@ -457,7 +459,7 @@ function loop(t) {
   } else {
     world.cam.position.set(26, 16, 28); world.cam.lookAt(26, 0, 60);
   }
-  world.tick(dt, G ? G.weather : 'rain');
+  world.tick(raw, G ? G.weather : 'rain');
   world.render();
   Sound.crowd(G && G.phase === 'live' ? 0.55 : 0.22, dt);
   App.act = false;
@@ -561,7 +563,7 @@ function onNet(m) {
     // guest renders host snapshot; keep local user
     const u = App.G.user;
     Object.assign(App.G, {
-      phase: m.snap.phase, score: m.snap.score, clock: m.snap.clock, quarter: m.snap.quarter,
+      tick: m.snap.tick, phase: m.snap.phase, score: m.snap.score, clock: m.snap.clock, quarter: m.snap.quarter,
       down: m.snap.down, toGo: m.snap.toGo, ballOn: m.snap.ballOn, commentary: m.snap.commentary,
       message: m.snap.message, los: m.snap.los, dir: m.snap.dir, firstDownZ: m.snap.firstDownZ,
       possession: m.snap.possession, playClock: m.snap.playClock, stPlay: m.snap.stPlay,
