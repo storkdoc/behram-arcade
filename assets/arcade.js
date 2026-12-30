@@ -69,7 +69,7 @@
   document.getElementById('count').textContent = `${games.length} GAME${games.length === 1 ? '' : 'S'}`;
   const hintEl = document.getElementById('hint');
   const setHint = pad => {
-    hintEl.textContent = pad ? 'D-PAD SELECT · Ⓐ PLAY' : touchy ? 'SWIPE TO BROWSE · TAP TO PLAY' : '◀ ▶ SELECT · ENTER PLAY';
+    hintEl.textContent = pad ? 'D-PAD SELECT · Ⓐ PLAY · Y ALL GAMES' : touchy ? 'SWIPE TO BROWSE · TAP TO PLAY' : '◀ ▶ SELECT · ENTER PLAY';
   };
   setHint(false);
 
@@ -467,10 +467,190 @@ ${slots}
   muteBtn.addEventListener('click', e => { e.stopPropagation(); sfx.setMuted(!sfx.muted); syncMute(); });
   muteBtn.addEventListener('pointerdown', e => e.stopPropagation());
 
+
+  // ---------- catalog: search and browse every game at once ----------
+  const catalogGroups = [
+    ['all', 'ALL'],
+    ['action', 'ACTION'],
+    ['sports', 'SPORTS & RACING'],
+    ['adventure', 'ADVENTURE & STRATEGY'],
+    ['learn', 'LEARNING & SIMS'],
+    ['other', 'SHOWS & RELAX']
+  ];
+  function catalogGroup(g) {
+    const k = String(g.genre || '').toUpperCase();
+    if (['SHOOTER', 'ACTION', 'SPACE COMBAT', 'ARCADE', 'TOWER DEFENSE', 'PINBALL'].includes(k)) return 'action';
+    if (['SPORTS', 'RACING'].includes(k)) return 'sports';
+    if (['ADVENTURE', 'STRATEGY', 'CHESS'].includes(k)) return 'adventure';
+    if (k.includes('SIM')) return 'learn';
+    return 'other';
+  }
+  const normalizeSearch = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const aliases = { 'tube-shooter': 'tempest', 'dr-behrams-office': 'congressional ob gyn obgyn medical', reactor: 'nuclear' };
+  const catalogBtn = document.createElement('button');
+  catalogBtn.type = 'button'; catalogBtn.id = 'catalog-open'; catalogBtn.className = 'catalog-open';
+  catalogBtn.textContent = 'ALL GAMES';
+  catalogBtn.setAttribute('aria-haspopup', 'dialog');
+  catalogBtn.setAttribute('aria-controls', 'catalog');
+  catalogBtn.title = 'Browse all games (/)';
+  document.querySelector('footer').insertBefore(catalogBtn, document.getElementById('count'));
+
+  const catalog = document.createElement('section');
+  catalog.id = 'catalog'; catalog.className = 'catalog'; catalog.hidden = true;
+  catalog.setAttribute('role', 'dialog'); catalog.setAttribute('aria-modal', 'true'); catalog.setAttribute('aria-labelledby', 'catalog-title');
+  catalog.innerHTML = '<div class="catalog-head"><h2 id="catalog-title">ALL GAMES</h2><span id="catalog-count" aria-live="polite"></span><button type="button" id="catalog-close" aria-label="Close all games">✕ CLOSE</button></div>'
+    + '<input id="catalog-search" type="search" placeholder="Search games, types or descriptions" aria-label="Search games" autocomplete="off" spellcheck="false">'
+    + '<div class="catalog-filters" role="group" aria-label="Filter by type">' + catalogGroups.map(c => '<button type="button" data-filter="' + c[0] + '" aria-pressed="' + (c[0] === 'all') + '">' + c[1] + '</button>').join('') + '</div>'
+    + '<div class="catalog-grid" id="catalog-grid"></div><p class="catalog-help" id="catalog-help"></p>';
+  document.body.appendChild(catalog);
+  const catalogSearch = catalog.querySelector('#catalog-search');
+  const catalogGrid = catalog.querySelector('#catalog-grid');
+  let catalogOpen = false, catalogFilter = 'all', catalogIndex = 0, catalogBuilt = false;
+
+  function buildCatalog() {
+    if (catalogBuilt) return;
+    catalogBuilt = true;
+    catalogGrid.innerHTML = games.map((g, i) => {
+      const it = items[i];
+      return '<a class="catalog-card" data-index="' + i + '" data-slug="' + esc(it.slug) + '" href="' + esc(it.url) + '" style="--ac:' + esc(it.c.ac) + '">'
+        + '<img src="' + esc(it.thumb) + '" alt="" loading="lazy" draggable="false">'
+        + '<span class="catalog-info"><span class="catalog-genre">' + esc(g.genre || 'ARCADE') + '</span><strong>' + esc(it.title) + '</strong><span class="catalog-desc">' + esc(g.tagline || '') + '</span></span></a>';
+    }).join('') + '<p class="catalog-empty" hidden>No games match. Try another word or choose ALL.</p>';
+    catalogGrid.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.style.visibility = 'hidden'; }));
+  }
+  const catalogCards = () => [...catalogGrid.querySelectorAll('.catalog-card')].filter(c => !c.hidden);
+  function filterCatalog() {
+    const terms = normalizeSearch(catalogSearch.value).split(/\s+/).filter(Boolean);
+    let count = 0;
+    catalogGrid.querySelectorAll('.catalog-card').forEach(card => {
+      const g = games[+card.dataset.index];
+      const hay = normalizeSearch([g.title, g.slug, g.genre, g.year, g.tagline, aliases[g.slug] || ''].join(' '));
+      const match = (catalogFilter === 'all' || catalogGroup(g) === catalogFilter) && terms.every(t => hay.includes(t));
+      card.hidden = !match;
+      if (match) count++;
+    });
+    catalogIndex = 0;
+    catalog.querySelector('.catalog-empty').hidden = count !== 0;
+    catalog.querySelector('#catalog-count').textContent = count + ' OF ' + games.length;
+    markCatalog(false);
+  }
+  function markCatalog(scroll) {
+    const cards = catalogCards();
+    catalogGrid.querySelectorAll('.catalog-card.selected').forEach(c => { c.classList.remove('selected'); c.tabIndex = -1; });
+    if (!cards.length) return;
+    catalogIndex = Math.max(0, Math.min(cards.length - 1, catalogIndex));
+    const c = cards[catalogIndex];
+    c.classList.add('selected'); c.tabIndex = 0;
+    if (scroll) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function filterCatalogTabstops() {
+    catalogGrid.querySelectorAll('.catalog-card').forEach((c, i) => { c.tabIndex = -1; });
+  }
+  function moveCatalog(delta) {
+    const cards = catalogCards(); if (!cards.length) return;
+    const next = catalogIndex + delta;
+    if (next < 0 || next >= cards.length) {
+      // Down into a shorter final row selects its last card.
+      if (delta > 1 && Math.floor(catalogIndex / delta) < Math.floor((cards.length - 1) / delta)) catalogIndex = cards.length - 1;
+      else return;
+    } else catalogIndex = next;
+    markCatalog(true);
+  }
+  function catalogColumns() {
+    return Math.max(1, getComputedStyle(catalogGrid).gridTemplateColumns.split(' ').filter(Boolean).length);
+  }
+  function setCatalogFilter(f) {
+    catalogFilter = f;
+    catalog.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+    filterCatalog(); catalogGrid.scrollTop = 0;
+  }
+  const moodOpen = () => !!(window.MoodSticker && window.MoodSticker.isOpen && window.MoodSticker.isOpen());
+  function openCatalog(viaPad) {
+    if (catalogOpen || launching) return;
+    buildCatalog();
+    catalogOpen = true; catalog.hidden = false;
+    catalogSearch.value = ''; setCatalogFilter('all');
+    filterCatalogTabstops(); markCatalog(false);
+    catalog.querySelector('#catalog-help').textContent = viaPad
+      ? 'D-PAD SELECT · LB/RB FILTER · A PLAY · B CLOSE'
+      : touchy ? 'SEARCH OR CHOOSE A TYPE · TAP A GAME TO PLAY' : 'TYPE TO SEARCH · ARROWS SELECT · ENTER PLAY · ESC CLOSE';
+    carousel.inert = true;
+    if (!touchy && !viaPad) catalogSearch.focus({ preventScroll: true });
+    else catalog.querySelector('#catalog-close').focus({ preventScroll: true });
+  }
+  function closeCatalog() {
+    if (!catalogOpen) return;
+    catalogOpen = false; catalog.hidden = true; carousel.inert = false;
+    catalogBtn.focus({ preventScroll: true });
+    gp.a = true; gp.dir = 0;
+  }
+  function cycleCatalogFilter(d) {
+    const i = catalogGroups.findIndex(c => c[0] === catalogFilter);
+    setCatalogFilter(catalogGroups[mod(i + d, catalogGroups.length)][0]);
+  }
+  function playCatalog(index) {
+    if (index == null) return;
+    // Center the chosen cabinet immediately so returning from the game shows it.
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; tween = null; target = pos = index; settle();
+    launch(index);
+  }
+  catalogBtn.addEventListener('click', e => { e.stopPropagation(); openCatalog(false); });
+  catalog.querySelector('#catalog-close').addEventListener('click', closeCatalog);
+  catalogSearch.addEventListener('input', filterCatalog);
+  catalog.addEventListener('click', e => {
+    const f = e.target.closest('[data-filter]');
+    if (f) { setCatalogFilter(f.dataset.filter); return; }
+    const card = e.target.closest('.catalog-card');
+    if (!card) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault(); playCatalog(+card.dataset.index);
+  });
+  catalogGrid.addEventListener('focusin', e => {
+    const card = e.target.closest('.catalog-card'); if (!card) return;
+    const i = catalogCards().indexOf(card); if (i >= 0 && i !== catalogIndex) { catalogIndex = i; markCatalog(false); }
+  });
+  window.addEventListener('pageshow', () => { if (catalogOpen) closeCatalog(); });
+
+  function catalogKey(e) {
+    const k = e.key;
+    if (k === 'Escape') { e.preventDefault(); closeCatalog(); return; }
+    if (k === 'Tab') {
+      const focusable = [...catalog.querySelectorAll('button, input, a')].filter(el => !el.hidden && el.tabIndex >= 0);
+      if (focusable.length) {
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !catalog.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || !catalog.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      if (e.target === catalogSearch) return;
+      e.preventDefault(); moveCatalog(k === 'ArrowRight' ? 1 : -1);
+    } else if (k === 'ArrowDown' || k === 'ArrowUp') {
+      e.preventDefault(); moveCatalog((k === 'ArrowDown' ? 1 : -1) * catalogColumns());
+    } else if (k === 'Enter') {
+      if (e.target.closest && e.target.closest('button')) return;
+      e.preventDefault();
+      if (!e.repeat) { const cards = catalogCards(); if (cards[catalogIndex]) playCatalog(+cards[catalogIndex].dataset.index); }
+    } else if (k === ' ' || k === 'Spacebar') {
+      if (e.target === catalogSearch) return;
+      e.preventDefault();
+      if (!e.repeat && e.target.closest && e.target.closest('button')) { e.target.closest('button').click(); return; }
+      if (!e.repeat) { const cards = catalogCards(); if (cards[catalogIndex]) playCatalog(+cards[catalogIndex].dataset.index); }
+    }
+  }
+
   // ---------- keyboard ----------
   window.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    if (moodOpen()) return;
+    if (catalogOpen) { catalogKey(e); return; }
+    if (k === '/') { e.preventDefault(); openCatalog(false); return; }
+    if (e.target === catalogBtn && (k === 'Enter' || k === ' ' || k === 'Spacebar')) {
+      e.preventDefault(); if (!e.repeat) openCatalog(false); return;
+    }
     if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'd' || k === 'a' || k === 'D' || k === 'A') {
       e.preventDefault(); step(k === 'ArrowRight' || k === 'd' || k === 'D' ? 1 : -1);
     } else if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
@@ -483,6 +663,7 @@ ${slots}
   // ---------- trackpad swipe / mouse wheel ----------
   let wAcc = 0, wLast = 0, wLocked = false, wLockT = 0;
   window.addEventListener('wheel', e => {
+    if (catalogOpen) return;
     if (e.ctrlKey) return;                                  // pinch-zoom gesture
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1;
@@ -556,21 +737,42 @@ ${slots}
   });
 
   // ---------- gamepad ----------
-  let gpRaf = 0; const gp = { dir: 0, next: 0, a: false, l: false, r: false };
+  let gpRaf = 0; const gp = { dir: 0, next: 0, a: false, l: false, r: false, y: false, b: false, lb: false, rb: false, v: 0 };
   function pollPad(t) {
-    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    const pads = navigator.getGamepads ? [...Array.from(navigator.getGamepads())].filter(Boolean) : [];
     if (!pads.length) { gpRaf = 0; setHint(false); return; }
-    let dir = 0, a = false;
+    let dir = 0, a = false, y = false, bck = false, lb = false, rb = false, v = 0;
     for (const p of pads) {
-      const b = p.buttons, ax = p.axes[0] || 0, pr = k => b[k] && b[k].pressed;
-      if (pr(14) || pr(4) || ax < -0.55) dir = -1;
-      if (pr(15) || pr(5) || ax > 0.55) dir = 1;
+      const b = p.buttons, ax = p.axes[0] || 0, ay = p.axes[1] || 0, pr = k => b[k] && b[k].pressed;
+      if (pr(14) || ax < -0.55 || (!catalogOpen && pr(4))) dir = -1;
+      if (pr(15) || pr(5) && !catalogOpen || ax > 0.55) dir = 1;
+      if (pr(12) || ay < -0.55) v = -1;
+      if (pr(13) || ay > 0.55) v = 1;
       if (pr(0) || pr(9)) a = true;
+      if (pr(3)) y = true;
+      if (pr(1)) bck = true;
+      if (pr(4)) lb = true;
+      if (pr(5)) rb = true;
     }
-    if (dir) { if (dir !== gp.dir) { step(dir); gp.next = t + 380; } else if (t >= gp.next) { step(dir); gp.next = t + 170; } }
-    gp.dir = dir;
-    if (a && !gp.a) launch(selected());
-    gp.a = a;
+    if (!moodOpen()) {
+      if (y && !gp.y) { if (catalogOpen) closeCatalog(); else openCatalog(true); }
+      else if (catalogOpen) {
+        if (bck && !gp.b) closeCatalog();
+        else {
+          if (lb && !gp.lb) cycleCatalogFilter(-1);
+          if (rb && !gp.rb) cycleCatalogFilter(1);
+          const nd = dir ? dir : v ? v * catalogColumns() : 0;
+          if (nd) { if (nd !== gp.dir) { moveCatalog(nd); gp.next = t + 380; } else if (t >= gp.next) { moveCatalog(nd); gp.next = t + 170; } }
+          gp.dir = nd;
+          if (a && !gp.a) { const cards = catalogCards(); if (cards[catalogIndex]) playCatalog(+cards[catalogIndex].dataset.index); }
+        }
+      } else {
+        if (dir) { if (dir !== gp.dir) { step(dir); gp.next = t + 380; } else if (t >= gp.next) { step(dir); gp.next = t + 170; } }
+        gp.dir = dir;
+        if (a && !gp.a) launch(selected());
+      }
+    } else gp.dir = 0;
+    gp.a = a; gp.y = y; gp.b = bck; gp.lb = lb; gp.rb = rb;
     gpRaf = requestAnimationFrame(pollPad);
   }
   window.addEventListener('gamepadconnected', () => { setHint(true); if (!gpRaf) gpRaf = requestAnimationFrame(pollPad); });
