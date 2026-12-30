@@ -256,6 +256,7 @@ function doSnap() {
   if (!G || (G.phase !== 'presnap' && G.phase !== 'select')) return;
   if (App.mode === 'online' && Net && Net.st.role === 'guest') { Net.send({ t: 'snap' }); return; }
   snap(G);
+  App.sawLive = true;
   Sound.play('hut');
   go('play');
 }
@@ -461,13 +462,16 @@ function loop(t) {
       if (guestOnline) Net.sendFast({ t: 'i', n: G.tick, inp });
     }
     if (!guestOnline && onField) {
+      if (G.phase === 'live' || G.phase === 'dead' || G.phase === 'film') App.sawLive = true;
+      // Send the live look before a long catch-up so the guest is not left on the pre-snap.
+      if (hostOnline) Net.sendFast({ t: 's', snap: snapshot(G, 1) });
       // A late frame still advances the snap. Cap the catch-up so a stall cannot simulate forever.
       const steps = Math.min(120, Math.max(1, Math.round(Math.min(raw, 2) / (1 / 60))));
       for (let i = 0; i < steps; i++) step(G);
     }
     if (hostOnline) Net.sendFast({ t: 's', snap: snapshot(G, 1) });
     if (onField) {
-      if (G.phase === 'live') App.sawLive = true;
+      if (G.phase === 'live' || G.phase === 'dead' || G.phase === 'film') App.sawLive = true;
       endCheck();
       paintHud();
       world.sync(snapshot(G, mySide()), G.user, dt);
@@ -589,7 +593,9 @@ function onNet(m) {
       defPlay: m.snap.defPlay ? { id: m.snap.defPlay } : null,
     });
     App.G.players = m.snap.players; App.G.ball = m.snap.ball; App.G.user = u;
-    if (m.snap.phase === 'live') App.sawLive = true;
+    if (m.snap.phase === 'live' || m.snap.phase === 'dead') App.sawLive = true;
+    if (App.guestPhase === 'presnap' && m.snap.phase === 'select') App.sawLive = true;
+    App.guestPhase = m.snap.phase;
     if (App.sawLive && m.snap.phase === 'select' && App.screen === 'play') openCall();
     if (m.snap.gameOver) endCheck();
   }
