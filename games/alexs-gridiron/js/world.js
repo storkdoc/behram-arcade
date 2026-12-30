@@ -587,17 +587,17 @@ export class World {
       const pts = [];
       for (let i = 0; i <= 12; i++) {
         const rp = routePoint(route, i * 0.22, p.x < FIELD_W / 2 ? -1 : 1);
-        pts.push(new THREE.Vector3(p.x + rp[0] * (dir > 0 ? 1 : -1), 0.09, p.z + rp[1] * dir));
+        pts.push(new THREE.Vector3(p.x + rp[0] * (dir > 0 ? 1 : -1), 0.22, p.z + rp[1] * dir));
       }
       const span = pts[0].distanceTo(pts[pts.length - 1]);
       if (span < 0.6) {
         pts.length = 0;
-        pts.push(new THREE.Vector3(p.x, 0.09, p.z));
-        pts.push(new THREE.Vector3(p.x, 0.09, p.z + 2.6 * dir));
+        pts.push(new THREE.Vector3(p.x, 0.22, p.z));
+        pts.push(new THREE.Vector3(p.x, 0.22, p.z + 2.6 * dir));
       }
       const curve = new THREE.CatmullRomCurve3(pts);
-      const paint = () => new THREE.MeshBasicMaterial({ color: 0xfff3a0, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.16, 6, false), paint());
+      const paint = () => new THREE.MeshBasicMaterial({ color: 0xfff200, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.15, 6, false), paint());
       tube.renderOrder = 6;
       tube.frustumCulled = false;
       this.artGroup.add(tube);
@@ -616,13 +616,13 @@ export class World {
       const hole = play.hole || 0;
       const z1 = carrier.z + 5.5 * dir;
       const pts = [
-        new THREE.Vector3(carrier.x, 0.09, carrier.z),
-        new THREE.Vector3(carrier.x + hole * 0.35 * (dir > 0 ? 1 : -1), 0.09, carrier.z + 2.2 * dir),
-        new THREE.Vector3(carrier.x + hole * (dir > 0 ? 1 : -1), 0.09, z1),
+        new THREE.Vector3(carrier.x, 0.22, carrier.z),
+        new THREE.Vector3(carrier.x + hole * 0.35 * (dir > 0 ? 1 : -1), 0.22, carrier.z + 2.2 * dir),
+        new THREE.Vector3(carrier.x + hole * (dir > 0 ? 1 : -1), 0.22, z1),
       ];
       const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.18, 6, false),
-        new THREE.MeshBasicMaterial({ color: 0xfff3a0, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.16, 6, false),
+        new THREE.MeshBasicMaterial({ color: 0xfff200, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
       );
       tube.renderOrder = 6;
       tube.frustumCulled = false;
