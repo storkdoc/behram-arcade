@@ -60,10 +60,16 @@ async function until(page, fn, ms, label) {
       await page.click('#btnLock');
     }
   };
+  await until(H, () => GRIDIRON.screen === 'call' && GRIDIRON.G && GRIDIRON.G.phase === 'select' && !GRIDIRON.G.stPlay, 20000, 'host call after kickoff');
+  await until(J, () => GRIDIRON.screen === 'call' && GRIDIRON.G && GRIDIRON.G.phase === 'select' && !GRIDIRON.G.stPlay, 20000, 'guest call after kickoff');
+  check(await H.evaluate(() => GRIDIRON.screen === 'call') && await J.evaluate(() => GRIDIRON.screen === 'call'), 'both clients open the call screen after kickoff', {
+    host: await H.evaluate(() => ({ screen: GRIDIRON.screen, phase: GRIDIRON.G.phase, stPlay: GRIDIRON.G.stPlay, tick: GRIDIRON.G.tick })),
+    guest: await J.evaluate(() => ({ screen: GRIDIRON.screen, phase: GRIDIRON.G.phase, stPlay: GRIDIRON.G.stPlay, tick: GRIDIRON.G.tick })),
+  });
   await lockBoth(H);
   await lockBoth(J);
-  await until(H, () => GRIDIRON.G && (GRIDIRON.G.phase === 'presnap' || GRIDIRON.G.phase === 'live' || GRIDIRON.screen === 'play'), 12000, 'host aligned');
-  await until(J, () => GRIDIRON.G && (GRIDIRON.G.phase === 'presnap' || GRIDIRON.G.phase === 'live' || GRIDIRON.screen === 'play'), 12000, 'guest aligned');
+  await until(H, () => GRIDIRON.G && GRIDIRON.G.phase === 'presnap' && GRIDIRON.screen === 'play', 12000, 'host aligned');
+  await until(J, () => GRIDIRON.G && GRIDIRON.G.phase === 'presnap' && GRIDIRON.screen === 'play', 12000, 'guest aligned');
   const hostPhase = await H.evaluate(() => ({ screen: GRIDIRON.screen, phase: GRIDIRON.G && GRIDIRON.G.phase, status: GridironNet.st.status }));
   const guestPhase = await J.evaluate(() => ({ screen: GRIDIRON.screen, phase: GRIDIRON.G && GRIDIRON.G.phase, status: GridironNet.st.status }));
   check(hostPhase.status === 'connected' && guestPhase.status === 'connected', 'link still up after both lock in', { hostPhase, guestPhase });

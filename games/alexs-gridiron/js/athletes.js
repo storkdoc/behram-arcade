@@ -189,6 +189,17 @@ function padMesh(team, bulk) {
   return g;
 }
 
+function gloveMesh(team) {
+  const g = new THREE.Group();
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.038, 0.10), mat(team.sec, 0.58, 0.04));
+  palm.castShadow = true;
+  g.add(palm);
+  const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 0.04), mat(team.pri, 0.5, 0.06));
+  cuff.position.set(0, 0.01, -0.055);
+  g.add(cuff);
+  return g;
+}
+
 function numberPlate(num, team) {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
@@ -266,6 +277,8 @@ export class Athlete3D {
     this.head = this.model.getObjectByName('Head');
     this.chest = this.model.getObjectByName('spine_03') || this.model.getObjectByName('spine_02');
     this.spine = this.model.getObjectByName('spine_02') || this.chest;
+    this.handL = this.model.getObjectByName('hand_l');
+    this.handR = this.model.getObjectByName('hand_r');
     const inv = 1 / (this.scale || 1);
     this._v = new THREE.Vector3();
     if (this.head) {
@@ -278,6 +291,8 @@ export class Athlete3D {
       this.pads = padMesh(team, line ? 1.22 : 1.05);
       this.root.add(this.pads);
     }
+    if (this.handL) { this.gloveL = gloveMesh(team); this.root.add(this.gloveL); }
+    if (this.handR) { this.gloveR = gloveMesh(team); this.root.add(this.gloveR); }
     if (this.spine) {
       this.numBack = numberPlate(look && look.num, team);
       this.numFront = numberPlate(look && look.num, team);
@@ -334,6 +349,17 @@ export class Athlete3D {
       this.pads.position.set(this._v.x, this._v.y + 0.08, this._v.z);
       this.pads.rotation.set(0, 0, 0);
     }
+    const placeGlove = (bone, glove) => {
+      if (!bone || !glove) return;
+      bone.getWorldPosition(this._v);
+      this.root.worldToLocal(this._v);
+      glove.position.copy(this._v);
+      glove.quaternion.copy(bone.getWorldQuaternion(new THREE.Quaternion()));
+      this.root.getWorldQuaternion(this._q || (this._q = new THREE.Quaternion()));
+      glove.quaternion.premultiply(this._q.invert());
+    };
+    placeGlove(this.handL, this.gloveL);
+    placeGlove(this.handR, this.gloveR);
     void face;
   }
 }

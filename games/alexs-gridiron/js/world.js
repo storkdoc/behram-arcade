@@ -28,24 +28,24 @@ const SEAT_ROWS = 13;
 const FAN_ROWS = 12;
 
 function fanBody() {
-  const torso = new THREE.BoxGeometry(0.30, 0.36, 0.18);
+  const torso = new THREE.BoxGeometry(0.26, 0.34, 0.16);
   torso.translate(0, 0.46, 0);
-  const shoulder = new THREE.BoxGeometry(0.42, 0.10, 0.18);
+  const shoulder = new THREE.BoxGeometry(0.34, 0.09, 0.16);
   shoulder.translate(0, 0.62, 0);
-  const lap = new THREE.BoxGeometry(0.28, 0.12, 0.26);
-  lap.translate(0, 0.24, 0.06);
-  const armL = new THREE.BoxGeometry(0.08, 0.26, 0.08);
-  armL.translate(-0.22, 0.44, 0.03);
-  const armR = new THREE.BoxGeometry(0.08, 0.26, 0.08);
-  armR.translate(0.22, 0.44, 0.03);
+  const lap = new THREE.BoxGeometry(0.24, 0.11, 0.22);
+  lap.translate(0, 0.24, 0.05);
+  const armL = new THREE.BoxGeometry(0.07, 0.24, 0.07);
+  armL.translate(-0.18, 0.44, 0.03);
+  const armR = new THREE.BoxGeometry(0.07, 0.24, 0.07);
+  armR.translate(0.18, 0.44, 0.03);
   return mergeGeometries([torso, shoulder, lap, armL, armR]);
 }
 function fanHead() {
-  const head = new THREE.SphereGeometry(0.125, 8, 6);
-  head.translate(0, 0.80, 0.02);
-  const hair = new THREE.SphereGeometry(0.09, 6, 5);
-  hair.scale(1.08, 0.52, 1.02);
-  hair.translate(0, 0.88, -0.01);
+  const head = new THREE.SphereGeometry(0.15, 10, 8);
+  head.translate(0, 0.82, 0.02);
+  const hair = new THREE.SphereGeometry(0.11, 8, 6);
+  hair.scale(1.08, 0.55, 1.02);
+  hair.translate(0, 0.91, -0.01);
   return mergeGeometries([head, hair]);
 }
 function fanLegs() {
@@ -116,7 +116,7 @@ export class World {
     this.cam.aspect = w / h;
     this.cam.fov = h > w ? 58 : 44;
     this.cam.updateProjectionMatrix();
-    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 18;
+    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 22.4;
     if (this.composer) this.composer.setSize(w, h);
   }
 
@@ -352,26 +352,26 @@ export class World {
     for (let row = 0; row < rows; row++) {
       const y = 1.08 + row * ROW_RISE;
       const d = 3.05 + row * ROW_DEPTH;
-      for (let i = 0; i < 228; i++) {
+      for (let i = 0; i < 300; i++) {
         if (i % 37 === 0) continue;
         const seed = row * 1000 + i;
         if (rnd(seed) < 0.035) continue;
-        const z = 0.6 + i * 0.52 + (rnd(seed + 3) - 0.5) * 0.12;
+        const z = 0.6 + i * 0.50 + (rnd(seed + 3) - 0.5) * 0.08;
         const lean = (rnd(seed + 5) - 0.5) * 0.16;
-        const scale = 1.18 + rnd(seed + 9) * 0.22;
-        const stand = rnd(seed + 11) > 0.94 ? 1.22 : 1;
+        const scale = 0.96 + rnd(seed + 9) * 0.12;
+        const stand = rnd(seed + 11) > 0.90 ? 1.22 : 1;
         // Sit on the field side of the tread so the seat box does not hide the fan.
         spots.push([-6 - d + 0.52 + (rnd(seed + 7) - 0.5) * 0.08, y, z, Math.PI / 2 + lean, scale, stand]);
         spots.push([FIELD_W + 6 + d - 0.52 + (rnd(seed + 8) - 0.5) * 0.08, y, z, -Math.PI / 2 + lean, scale, stand]);
       }
-      for (let i = 0; i < 108; i++) {
+      for (let i = 0; i < 148; i++) {
         if (i % 31 === 0) continue;
         const seed = 50000 + row * 1000 + i;
         if (rnd(seed) < 0.035) continue;
-        const x = 0.4 + i * 0.49 + (rnd(seed + 2) - 0.5) * 0.1;
+        const x = 0.4 + i * 0.50 + (rnd(seed + 2) - 0.5) * 0.08;
         const lean = (rnd(seed + 4) - 0.5) * 0.14;
-        const scale = 1.18 + rnd(seed + 6) * 0.22;
-        const stand = rnd(seed + 12) > 0.94 ? 1.22 : 1;
+        const scale = 0.96 + rnd(seed + 6) * 0.12;
+        const stand = rnd(seed + 12) > 0.90 ? 1.22 : 1;
         spots.push([x, y, -4 - d + 0.52, lean, scale, stand]);
         spots.push([x, y, 124 + d - 0.52, Math.PI + lean, scale, stand]);
       }
@@ -503,7 +503,7 @@ export class World {
     this.boards = [];
     for (const z of [-22, 142]) {
       const board = new THREE.Mesh(new THREE.PlaneGeometry(32, 8), new THREE.MeshBasicMaterial({ map: this.boardTex }));
-      board.position.set(FIELD_W / 2, 18, z);
+      board.position.set(FIELD_W / 2, 22.4, z);
       board.rotation.y = z < 0 ? 0 : Math.PI;
       this.scene.add(board);
       this.boards.push(board);

@@ -25,6 +25,7 @@ const App = {
   sliders: Object.assign({}, DEFAULT_SLIDERS),
   keys: {}, stick: { x: 0, y: 0, on: false }, sprint: false, act: false,
   paused: false, last: 0, replay: null, savedFourth: null, locked: false, remoteLock: false,
+  sawLive: false,
 };
 window.GRIDIRON = App;
 window.GRIDIRON.world = world;
@@ -176,6 +177,7 @@ function drawDiagram(c, play) {
 
 function openCall() {
   const G = App.G;
+  App.sawLive = false;
   if (G.user && !G.stPlay && (G.user.role === 'K' || G.user.role === 'KR' || G.user.role === 'P')) G.user.role = App.savedRole || 'QB';
   if (G.stPlay === 'kickoff' || G.phase === 'final' || G.gameOver) { beginSnap(); return; }
   if (G.needPAT || G.stPlay === 'xp') { G.stPlay = 'xp'; beginSnap(); return; }
@@ -361,7 +363,7 @@ function drawFilm(G) {
 
 function endCheck() {
   const G = App.G; if (!G) return;
-  if (G.gameOver || G.phase === 'final') {
+  if ((G.gameOver || G.phase === 'final') && App.screen !== 'final') {
     go('final');
     $('finalScore').textContent = G.home.team.city + ' ' + G.score[0] + '  —  ' + G.away.team.city + ' ' + G.score[1];
     const s = G.stats;
@@ -376,6 +378,13 @@ function endCheck() {
     else if (G.result && G.result.type === 'tackle') Sound.play('hit');
     if (G.fourth || G.drill || App.mode === 'fourth' || App.mode === 'punt') openFilm();
     else { G.deadTimer = 0; step(G); if (G.phase === 'select' || G.phase === 'presnap') openCall(); }
+    return;
+  }
+  // A late frame can finish the 0.05s dead timer inside the same catch-up, so the
+  // call screen has to open from the following select as well.
+  if (App.screen === 'play' && App.sawLive && G.phase === 'select') {
+    if (G.fourth || G.drill || App.mode === 'fourth' || App.mode === 'punt') openFilm();
+    else openCall();
   }
 }
 
@@ -441,19 +450,28 @@ function loop(t) {
   const raw = App.last ? Math.min(2, Math.max(0.001, (t - App.last) / 1000)) : 0.016; App.last = t;
   const dt = Math.min(0.25, raw);
   const G = App.G;
-  if (G && App.screen === 'play' && !App.paused && App.ready !== false) {
-    const inp = readInput();
-    setInput(G, 0, inp);
-    if (App.mode === 'online' && Net.st.role === 'guest') Net.sendFast({ t: 'i', n: G.tick, inp });
-    if (!(App.mode === 'online' && Net.st.role === 'guest')) {
+  const hostOnline = App.mode === 'online' && Net && Net.st.role === 'host' && Net.st.status === 'connected';
+  const guestOnline = App.mode === 'online' && Net && Net.st.role === 'guest';
+  const onField = App.screen === 'play';
+  const hostHolding = hostOnline && App.screen === 'call';
+  if (G && (onField || hostHolding) && !App.paused && App.ready !== false) {
+    if (onField) {
+      const inp = readInput();
+      setInput(G, 0, inp);
+      if (guestOnline) Net.sendFast({ t: 'i', n: G.tick, inp });
+    }
+    if (!guestOnline && onField) {
       // A late frame still advances the snap. Cap the catch-up so a stall cannot simulate forever.
       const steps = Math.min(120, Math.max(1, Math.round(Math.min(raw, 2) / (1 / 60))));
       for (let i = 0; i < steps; i++) step(G);
-      if (App.mode === 'online' && Net.st.role === 'host') Net.sendFast({ t: 's', snap: snapshot(G, 1) });
     }
-    if (G.phase === 'dead' || G.phase === 'film' || G.gameOver) endCheck();
-    paintHud();
-    world.sync(snapshot(G, mySide()), G.user, dt);
+    if (hostOnline) Net.sendFast({ t: 's', snap: snapshot(G, 1) });
+    if (onField) {
+      if (G.phase === 'live') App.sawLive = true;
+      endCheck();
+      paintHud();
+      world.sync(snapshot(G, mySide()), G.user, dt);
+    }
   } else if (G && App.screen === 'film') {
     world.sync(snapshot(G, mySide()), G.user, dt);
   } else {
@@ -571,7 +589,8 @@ function onNet(m) {
       defPlay: m.snap.defPlay ? { id: m.snap.defPlay } : null,
     });
     App.G.players = m.snap.players; App.G.ball = m.snap.ball; App.G.user = u;
-    if (m.snap.phase === 'select') openCall();
+    if (m.snap.phase === 'live') App.sawLive = true;
+    if (App.sawLive && m.snap.phase === 'select' && App.screen === 'play') openCall();
     if (m.snap.gameOver) endCheck();
   }
 }
