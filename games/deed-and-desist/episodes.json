@@ -5,6 +5,98 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2026-12-30-evening",
+      "date": "2026-12-30",
+      "edition": "evening",
+      "episodeNumber": 8,
+      "title": "The Price She Named",
+      "tagline": "His sister offered a fraction of the carousel's value for his shares. He bought her out at exactly the price she named.",
+      "setting": "A hand-carved carousel beside the harbor in the fictional town of Brinwick",
+      "format": "straight-through",
+      "narrator": "Malik Dorsey",
+      "narratorVoice": {
+        "voice": "en-US-GuyNeural",
+        "rate": "-3%",
+        "pitch": "+0Hz",
+        "label": "Guy, warm and steady (male narrator Malik Dorsey)"
+      },
+      "cast": [
+        {
+          "name": "Malik Dorsey",
+          "role": "Narrator. A man in his fifties who runs Brinwick's harbor carousel and owns most of the family company."
+        },
+        {
+          "name": "Nolan Dorsey",
+          "role": "Malik's adult stepson, who repairs and carves the carousel's horses."
+        },
+        {
+          "name": "Celeste Dorsey",
+          "role": "Malik's younger sister, a minority shareholder who wants to sell the carousel to a hotel chain."
+        },
+        {
+          "name": "Owen Sutter",
+          "role": "A hotel representative who reads the agreement before committing to a deal."
+        }
+      ],
+      "poster": "media/2026-12-30-evening-poster.jpg",
+      "scenes": [
+        {
+          "chapter": "Act One: The Carousel by the Harbor",
+          "video": "media/2026-12-30-evening-act1-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-evening-act1-shot1.mp4",
+            "media/2026-12-30-evening-act1-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-30-e-act1.mp3",
+          "narration": "My name is Malik Dorsey. In Brinwick, my stepson, Nolan, and I run a hand-carved carousel beside the harbor. My younger sister, Celeste, owns forty-five percent of our company. I own the rest. Celeste never rode the carousel and never repaired it. She only waited for the land to become valuable. This October, a hotel chain offered her a fortune if she could deliver the whole property."
+        },
+        {
+          "chapter": "Act Two: Her Own Price",
+          "video": "media/2026-12-30-evening-act2-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-evening-act2-shot1.mp4",
+            "media/2026-12-30-evening-act2-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-30-e-act2.mp3",
+          "narration": "Celeste came at closing time and announced that Nolan and I were poor caretakers. Then she used our buy-sell agreement. She offered to buy my shares for a tenth of their real value. She gave me until Friday to accept. Nolan was furious, but I read her letter twice. She had written that low price herself, and she had signed it. I folded the letter and smiled."
+        },
+        {
+          "chapter": "Act Three: The Other Half of the Agreement",
+          "video": "media/2026-12-30-evening-act3-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-evening-act3-shot1.mp4",
+            "media/2026-12-30-evening-act3-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-30-e-act3.mp3",
+          "narration": "But Celeste forgot the rest of our agreement. When one owner named a price, the other could sell at that price. The other could also buy the first owner's shares for exactly the same amount. On Thursday, I sent Celeste written notice that I would buy her shares. Then Nolan and I went to our bank, where we had kept years of savings. When we left, every dollar we needed was ready."
+        },
+        {
+          "chapter": "Act Four: Friday at the Harbor",
+          "video": "media/2026-12-30-evening-act4-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-evening-act4-shot1.mp4",
+            "media/2026-12-30-evening-act4-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-30-e-act4.mp3",
+          "narration": "On Friday, Celeste arrived with the hotel representative, ready to celebrate. She brought a measuring tape and talked about where the new swimming pool would go. I handed her my acceptance letter instead. The representative compared it with our agreement. I was buying Celeste's shares at her own price. Celeste insisted I had misunderstood. The representative shook his head and walked away."
+        },
+        {
+          "chapter": "Act Five: A New Horse for Nolan",
+          "video": "media/2026-12-30-evening-act5-shot1.mp4",
+          "clips": [
+            "media/2026-12-30-evening-act5-shot1.mp4",
+            "media/2026-12-30-evening-act5-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-30-e-act5.mp3",
+          "narration": "The following week, I paid Celeste every penny of her chosen price, and she transferred all of her shares to me. Nolan became my equal partner. The hotel chain withdrew its offer. That Saturday, we unveiled a new horse that Nolan had carved himself. Celeste called and asked to buy it. Nolan smiled and said it was not for sale. This is Malik Dorsey, from Brinwick."
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: DORSEY v. THE LOW OFFER",
+        "summary": "Under the buy-sell agreement, Malik could buy Celeste's shares at the low price she had named for his. He bought her entire stake, the hotel deal collapsed, and Nolan became Malik's partner in the carousel."
+      }
+    },
+    {
       "id": "2026-12-30-morning",
       "date": "2026-12-30",
       "edition": "morning",
