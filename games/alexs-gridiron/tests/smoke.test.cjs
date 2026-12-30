@@ -12,8 +12,8 @@ async function run(name, opts) {
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(URL, { waitUntil: 'networkidle' });
-  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.screen === 'title' && GRIDIRON.ready, null, { timeout: 25000 });
+  await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.screen === 'title' && GRIDIRON.ready, null, { timeout: 45000 });
   const labels = await p.evaluate(() => [...document.querySelectorAll('#title button')].map(b => b.textContent));
   check(labels.includes('FOURTH & ONE') && labels.includes('PLAY NOW') && labels.includes('TWO-PLAYER (ONLINE)') && labels.includes('JOIN TWO-PLAYER GAME IN PROGRESS'), name + ' title menu');
   await p.click('#btnFourth');

@@ -6,7 +6,7 @@ const broker = makeBroker({ lat: 30, jit: 8 });
 const FAKE = fs.readFileSync(__dirname + '/mp/fakepeer.js', 'utf8');
 const URL = process.env.URL || 'http://localhost:8080/games/alexs-gridiron/';
 let fails = 0;
-const check = (ok, msg) => { if (!ok) fails++; console.log(ok ? '  PASS' : '  FAIL', msg); };
+const check = (ok, msg, extra) => { if (!ok) fails++; console.log(ok ? '  PASS' : '  FAIL', msg, extra === undefined ? '' : JSON.stringify(extra)); };
 
 async function until(page, fn, ms, label) {
   const t0 = Date.now();
@@ -49,9 +49,34 @@ async function until(page, fn, ms, label) {
   check(hs.team !== js.team, 'each client controls a different sideline', { hs, js });
   const ids = await H.evaluate(() => GridironNet.SLOT(1));
   check(String(ids).startsWith('behram-agrid-v1-'), 'uses its own PeerJS namespace');
-  // hold the link past the heartbeat window
-  await H.waitForTimeout(2500);
-  check(await H.evaluate(() => GridironNet.st.status === 'connected') && await J.evaluate(() => GridironNet.st.status === 'connected'), 'link stays up');
+  // Hold past the 8s heartbeat window. A short pause is not a link test.
+  await H.waitForTimeout(10000);
+  check(await H.evaluate(() => GridironNet.st.status === 'connected') && await J.evaluate(() => GridironNet.st.status === 'connected'), 'link stays up past the heartbeat window', {
+    host: await H.evaluate(() => ({ status: GridironNet.st.status, error: GridironNet.st.error, ping: GridironNet.st.ping })),
+    guest: await J.evaluate(() => ({ status: GridironNet.st.status, error: GridironNet.st.error, ping: GridironNet.st.ping })),
+  });
+  const lockBoth = async (page) => {
+    if (await page.evaluate(() => GRIDIRON.screen === 'call')) {
+      await page.click('#btnLock');
+    }
+  };
+  await lockBoth(H);
+  await lockBoth(J);
+  await until(H, () => GRIDIRON.G && (GRIDIRON.G.phase === 'presnap' || GRIDIRON.G.phase === 'live' || GRIDIRON.screen === 'play'), 12000, 'host aligned');
+  await until(J, () => GRIDIRON.G && (GRIDIRON.G.phase === 'presnap' || GRIDIRON.G.phase === 'live' || GRIDIRON.screen === 'play'), 12000, 'guest aligned');
+  const hostPhase = await H.evaluate(() => ({ screen: GRIDIRON.screen, phase: GRIDIRON.G && GRIDIRON.G.phase, status: GridironNet.st.status }));
+  const guestPhase = await J.evaluate(() => ({ screen: GRIDIRON.screen, phase: GRIDIRON.G && GRIDIRON.G.phase, status: GridironNet.st.status }));
+  check(hostPhase.status === 'connected' && guestPhase.status === 'connected', 'link still up after both lock in', { hostPhase, guestPhase });
+  check(hostPhase.screen === 'play' && guestPhase.screen === 'play', 'both clients reach the field after lock-in', { hostPhase, guestPhase });
+  const hostOff = await H.evaluate(() => GRIDIRON.G && GRIDIRON.G.user && GRIDIRON.G.possession === GRIDIRON.G.user.team);
+  const snapper = hostOff ? H : J;
+  if (await snapper.evaluate(() => GRIDIRON.G && GRIDIRON.G.phase === 'presnap')) await snapper.keyboard.press('Space');
+  await until(H, () => GRIDIRON.G && (GRIDIRON.G.phase === 'live' || GRIDIRON.G.phase === 'dead'), 8000, 'host snap');
+  await until(J, () => GRIDIRON.G && (GRIDIRON.G.phase === 'live' || GRIDIRON.G.phase === 'dead'), 8000, 'guest snap');
+  const hostLive = await H.evaluate(() => ({ phase: GRIDIRON.G.phase, status: GridironNet.st.status, tick: GRIDIRON.G.tick }));
+  const guestLive = await J.evaluate(() => ({ phase: GRIDIRON.G.phase, status: GridironNet.st.status, tick: GRIDIRON.G.tick }));
+  check(hostLive.status === 'connected' && guestLive.status === 'connected', 'link stays up through the snap', { hostLive, guestLive });
+  check((hostLive.phase === 'live' || hostLive.phase === 'dead') && (guestLive.phase === 'live' || guestLive.phase === 'dead'), 'both clients see the snap', { hostLive, guestLive });
   check(H.errs.filter(e => !/WebGL/.test(e)).length === 0 && J.errs.filter(e => !/WebGL/.test(e)).length === 0, 'no page errors');
   await b.close();
   if (fails) { console.log(fails + ' FAILED'); process.exit(1); }

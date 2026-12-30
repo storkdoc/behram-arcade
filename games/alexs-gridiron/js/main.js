@@ -6,7 +6,7 @@ import {
   cpuCall, autoCoach, DEFAULT_SLIDERS, simUntilWhistle, callTimeout,
 } from './sim.js';
 import { TEAMS, OFF_ROLES, DEF_ROLES, rosterFor } from './teams.js';
-import { OFF_PLAYS, DEF_PLAYS, FOURTH_OFF, FOURTH_DEF, playById, routePoint } from './plays.js';
+import { OFF_PLAYS, DEF_PLAYS, FOURTH_OFF, FOURTH_DEF, playById, artPoint } from './plays.js';
 
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle('on', on);
@@ -143,10 +143,14 @@ function drawDiagram(c, play) {
       g.beginPath(); g.moveTo(x, y);
       const side = spots[role][0] < 0.5 ? -1 : 1;
       for (let i = 1; i <= 12; i++) {
-        const rp = routePoint(route, i * 0.24, side);
+        const rp = artPoint(route, i * 0.24, side);
         g.lineTo(x + rp[0] * (w / 36), y - rp[1] * (h / 22));
       }
       g.stroke();
+      const end = artPoint(route, 12 * 0.24, side);
+      const ex = x + end[0] * (w / 36), ey = y - end[1] * (h / 22);
+      g.fillStyle = '#b9e7ff';
+      g.beginPath(); g.moveTo(ex, ey - (big ? 7 : 5)); g.lineTo(ex - 4, ey + 3); g.lineTo(ex + 4, ey + 3); g.closePath(); g.fill();
     }
     g.fillStyle = ['QB', 'HB', 'FB'].includes(role) ? '#e8c15a' : '#f4f7fb';
     g.beginPath(); g.arc(x, y, big ? 7 : 4, 0, Math.PI * 2); g.fill();
@@ -155,10 +159,14 @@ function drawDiagram(c, play) {
       g.fillText(role, x, y + 18);
     }
   }
-  if (play.type === 'run' && play.carrier) {
-    const x = 16 + 0.5 * (w - 32);
+  if (play.type === 'run' && play.carrier && spots[play.carrier]) {
+    const x = 16 + spots[play.carrier][0] * (w - 32);
+    const y = los + spots[play.carrier][1] * (h - los - 8);
+    const hx = x + (play.hole || 0) * 10;
     g.strokeStyle = '#ffe08a'; g.lineWidth = big ? 5 : 3;
-    g.beginPath(); g.moveTo(x, los + (h - los) * 0.4); g.lineTo(x + (play.hole || 0) * 8, los - h * 0.28); g.stroke();
+    g.beginPath(); g.moveTo(x, y); g.lineTo(hx, los - h * 0.30); g.stroke();
+    g.fillStyle = '#ffe08a';
+    g.beginPath(); g.moveTo(hx, los - h * 0.30 - 8); g.lineTo(hx - 5, los - h * 0.30 + 2); g.lineTo(hx + 5, los - h * 0.30 + 2); g.closePath(); g.fill();
   }
   if (!play.routes) {
     g.fillStyle = '#d7e6f5'; g.font = '700 18px sans-serif'; g.textAlign = 'center';

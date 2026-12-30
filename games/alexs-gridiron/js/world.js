@@ -9,7 +9,7 @@ import { mergeGeometries } from '../vendor/three/utils/BufferGeometryUtils.js';
 import { Athlete3D, loadPlayerAssets } from './athletes.js';
 import { FIELD_W } from './sim.js';
 import { teamById } from './teams.js';
-import { playById, routePoint } from './plays.js';
+import { playById, artPoint } from './plays.js';
 
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas');
@@ -22,30 +22,35 @@ function canvasTex(w, h, draw) {
   return t;
 }
 
+const ROW_RISE = 1.22;
+const ROW_DEPTH = 1.18;
+const SEAT_ROWS = 13;
+const FAN_ROWS = 12;
+
 function fanBody() {
-  const torso = new THREE.BoxGeometry(0.28, 0.34, 0.16);
-  torso.translate(0, 0.42, 0);
-  const shoulder = new THREE.BoxGeometry(0.38, 0.09, 0.17);
-  shoulder.translate(0, 0.56, 0);
-  const lap = new THREE.BoxGeometry(0.26, 0.11, 0.24);
-  lap.translate(0, 0.22, 0.05);
-  const armL = new THREE.BoxGeometry(0.07, 0.22, 0.07);
-  armL.translate(-0.20, 0.42, 0.02);
-  const armR = new THREE.BoxGeometry(0.07, 0.22, 0.07);
-  armR.translate(0.20, 0.42, 0.02);
+  const torso = new THREE.BoxGeometry(0.30, 0.36, 0.18);
+  torso.translate(0, 0.46, 0);
+  const shoulder = new THREE.BoxGeometry(0.42, 0.10, 0.18);
+  shoulder.translate(0, 0.62, 0);
+  const lap = new THREE.BoxGeometry(0.28, 0.12, 0.26);
+  lap.translate(0, 0.24, 0.06);
+  const armL = new THREE.BoxGeometry(0.08, 0.26, 0.08);
+  armL.translate(-0.22, 0.44, 0.03);
+  const armR = new THREE.BoxGeometry(0.08, 0.26, 0.08);
+  armR.translate(0.22, 0.44, 0.03);
   return mergeGeometries([torso, shoulder, lap, armL, armR]);
 }
 function fanHead() {
-  const head = new THREE.SphereGeometry(0.095, 8, 6);
-  head.translate(0, 0.70, 0.01);
-  const hair = new THREE.SphereGeometry(0.07, 6, 5);
-  hair.scale(1.05, 0.55, 1.0);
-  hair.translate(0, 0.76, -0.01);
+  const head = new THREE.SphereGeometry(0.125, 8, 6);
+  head.translate(0, 0.80, 0.02);
+  const hair = new THREE.SphereGeometry(0.09, 6, 5);
+  hair.scale(1.08, 0.52, 1.02);
+  hair.translate(0, 0.88, -0.01);
   return mergeGeometries([head, hair]);
 }
 function fanLegs() {
-  const legs = new THREE.BoxGeometry(0.24, 0.18, 0.20);
-  legs.translate(0, 0.10, 0.03);
+  const legs = new THREE.BoxGeometry(0.26, 0.20, 0.22);
+  legs.translate(0, 0.11, 0.04);
   return legs;
 }
 
@@ -296,27 +301,27 @@ export class World {
     const seat = new THREE.MeshStandardMaterial({ color: '#243656', roughness: 0.86 });
     const concrete = new THREE.MeshStandardMaterial({ color: '#2c3a52', roughness: 0.9 });
     const addBank = (place) => {
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < SEAT_ROWS; i++) {
         const row = new THREE.Mesh(
-          place.axis === 'x' ? new THREE.BoxGeometry(1.02, 0.48, place.len) : new THREE.BoxGeometry(place.len, 0.48, 1.02),
+          place.axis === 'x' ? new THREE.BoxGeometry(1.08, 0.42, place.len) : new THREE.BoxGeometry(place.len, 0.42, 1.08),
           i % 2 ? seat : concrete
         );
-        const y = 0.9 + i * 0.62;
-        const d = place.d0 + i * 1.05;
+        const y = 0.78 + i * ROW_RISE;
+        const d = place.d0 + i * ROW_DEPTH;
         row.position.set(place.x, y, place.z);
         if (place.axis === 'x') row.position.x = place.x + Math.sign(place.x - FIELD_W / 2) * d;
         else row.position.z = place.z + Math.sign(place.z - 60) * d;
         row.receiveShadow = true;
         this.scene.add(row);
       }
-      const back = place.d0 + 18 * 1.05 + 1.2;
+      const back = place.d0 + SEAT_ROWS * ROW_DEPTH + 1.2;
       const wall = new THREE.Mesh(
-        new THREE.BoxGeometry(place.axis === 'x' ? 1.4 : place.len + 4, 16, place.axis === 'x' ? place.len + 4 : 1.4),
+        new THREE.BoxGeometry(place.axis === 'x' ? 1.4 : place.len + 4, 18, place.axis === 'x' ? place.len + 4 : 1.4),
         concrete
       );
       wall.position.set(
         place.axis === 'x' ? place.x + Math.sign(place.x - FIELD_W / 2) * back : place.x,
-        9,
+        10,
         place.axis === 'z' ? place.z + Math.sign(place.z - 60) * back : place.z
       );
       this.scene.add(wall);
@@ -325,7 +330,7 @@ export class World {
         new THREE.MeshStandardMaterial({ color: '#0c1018', roughness: 0.7, metalness: 0.2 })
       );
       roof.position.copy(wall.position);
-      roof.position.y = 17.2;
+      roof.position.y = 19.2;
       if (place.axis === 'x') roof.position.x -= Math.sign(place.x - FIELD_W / 2) * 3;
       else roof.position.z -= Math.sign(place.z - 60) * 3;
       this.scene.add(roof);
@@ -338,24 +343,25 @@ export class World {
 
   buildCrowd() {
     const spots = [];
-    const rows = 16;
+    const rows = FAN_ROWS;
     const rnd = (n) => {
       const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
       return x - Math.floor(x);
     };
     for (let row = 0; row < rows; row++) {
-      const y = 1.22 + row * 0.62;
-      const d = 3.05 + row * 1.05;
+      const y = 1.08 + row * ROW_RISE;
+      const d = 3.05 + row * ROW_DEPTH;
       for (let i = 0; i < 228; i++) {
         if (i % 37 === 0) continue;
         const seed = row * 1000 + i;
         if (rnd(seed) < 0.035) continue;
         const z = 0.6 + i * 0.52 + (rnd(seed + 3) - 0.5) * 0.12;
         const lean = (rnd(seed + 5) - 0.5) * 0.16;
-        const scale = 1.12 + rnd(seed + 9) * 0.18;
+        const scale = 1.18 + rnd(seed + 9) * 0.22;
+        const stand = rnd(seed + 11) > 0.94 ? 1.22 : 1;
         // Sit on the field side of the tread so the seat box does not hide the fan.
-        spots.push([-6 - d + 0.46 + (rnd(seed + 7) - 0.5) * 0.08, y, z, Math.PI / 2 + lean, scale]);
-        spots.push([FIELD_W + 6 + d - 0.46 + (rnd(seed + 8) - 0.5) * 0.08, y, z, -Math.PI / 2 + lean, scale]);
+        spots.push([-6 - d + 0.52 + (rnd(seed + 7) - 0.5) * 0.08, y, z, Math.PI / 2 + lean, scale, stand]);
+        spots.push([FIELD_W + 6 + d - 0.52 + (rnd(seed + 8) - 0.5) * 0.08, y, z, -Math.PI / 2 + lean, scale, stand]);
       }
       for (let i = 0; i < 108; i++) {
         if (i % 31 === 0) continue;
@@ -363,9 +369,10 @@ export class World {
         if (rnd(seed) < 0.035) continue;
         const x = 0.4 + i * 0.49 + (rnd(seed + 2) - 0.5) * 0.1;
         const lean = (rnd(seed + 4) - 0.5) * 0.14;
-        const scale = 1.12 + rnd(seed + 6) * 0.18;
-        spots.push([x, y, -4 - d + 0.46, lean, scale]);
-        spots.push([x, y, 124 + d - 0.46, Math.PI + lean, scale]);
+        const scale = 1.18 + rnd(seed + 6) * 0.22;
+        const stand = rnd(seed + 12) > 0.94 ? 1.22 : 1;
+        spots.push([x, y, -4 - d + 0.52, lean, scale, stand]);
+        spots.push([x, y, 124 + d - 0.52, Math.PI + lean, scale, stand]);
       }
     }
     // Spread seats through the list so a lower quality count still fills every row.
@@ -378,17 +385,17 @@ export class World {
     this.crowdSpots = spots;
     const crowd = this.crowd = new THREE.InstancedMesh(
       fanBody(),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x1a1e28 }),
       spots.length
     );
     const heads = this.crowdHeads = new THREE.InstancedMesh(
       fanHead(),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x2a221c }),
       spots.length
     );
     const legs = this.crowdLegs = new THREE.InstancedMesh(
       fanLegs(),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x12141a }),
       spots.length
     );
     const dummy = new THREE.Object3D();
@@ -396,7 +403,7 @@ export class World {
       const s = spots[i];
       dummy.position.set(s[0], s[1], s[2]);
       dummy.rotation.set(0, s[3], 0);
-      dummy.scale.setScalar(s[4] || 1);
+      dummy.scale.set(s[4] || 1, (s[4] || 1) * (s[5] || 1), s[4] || 1);
       dummy.updateMatrix();
       crowd.setMatrixAt(i, dummy.matrix);
       heads.setMatrixAt(i, dummy.matrix);
@@ -426,10 +433,11 @@ export class World {
     const skins = ['#f0c7a0', '#c68642', '#8d5524', '#5c3317', '#e0ac7e', '#a86b3c'];
     for (let i = 0; i < this.crowdMax; i++) {
       const r = (i * 47 + 13) % 100;
-      if (r < 70) col.copy(homeC).offsetHSL(((i % 9) - 4) * 0.008, -0.08, ((i % 7) - 3) * 0.03);
-      else if (r < 82) col.copy(homeS).offsetHSL(0, -0.18, -0.08 + ((i % 5) - 2) * 0.02);
-      else if (r < 93) col.setHSL(0.07, 0.12, 0.16 + (i % 5) * 0.035);
-      else col.copy(awayC).offsetHSL(0, -0.05, -0.04);
+      if (r < 52) col.copy(homeC).offsetHSL(((i % 9) - 4) * 0.012, -0.04, ((i % 7) - 3) * 0.035);
+      else if (r < 68) col.copy(homeS).offsetHSL(0, -0.12, -0.04 + ((i % 5) - 2) * 0.025);
+      else if (r < 86) col.setHSL(0.08, 0.10, 0.22 + (i % 6) * 0.04);
+      else if (r < 94) col.setHSL(0.58, 0.08, 0.18 + (i % 4) * 0.04);
+      else col.copy(awayC).offsetHSL(0, -0.05, -0.02);
       this.crowd.setColorAt(i, col);
       col.setHSL(0.08, 0.08, 0.08 + (i % 4) * 0.03);
       if (this.crowdLegs) this.crowdLegs.setColorAt(i, col);
@@ -572,6 +580,12 @@ export class World {
   }
 
   setPlayArt(snap, show) {
+    const key = !show || !snap || !snap.players ? '' : [
+      snap.offPlay || '', snap.dir || 1, snap.phase || '',
+      snap.players.filter(p => p.side === 'off').map(p => p.role + ':' + p.x.toFixed(2) + ':' + p.z.toFixed(2)).join(','),
+    ].join('|');
+    if (key === this._artKey) return;
+    this._artKey = key;
     while (this.artGroup.children.length) {
       const ch = this.artGroup.children[0];
       this.artGroup.remove(ch);
@@ -586,7 +600,7 @@ export class World {
       if (!route || p.side !== 'off') continue;
       const pts = [];
       for (let i = 0; i <= 12; i++) {
-        const rp = routePoint(route, i * 0.22, p.x < FIELD_W / 2 ? -1 : 1);
+        const rp = artPoint(route, i * 0.22, p.x < FIELD_W / 2 ? -1 : 1);
         pts.push(new THREE.Vector3(p.x + rp[0] * (dir > 0 ? 1 : -1), 0.22, p.z + rp[1] * dir));
       }
       const span = pts[0].distanceTo(pts[pts.length - 1]);

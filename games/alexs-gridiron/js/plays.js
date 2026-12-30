@@ -295,3 +295,17 @@ export function routePoint(route, t, side) {
     default: return [0, Math.min(6, T * 5)];
   }
 }
+
+// Diagram and field art only. The sim keeps the short run-route points above.
+export function artPoint(route, t, side) {
+  const s = side || 1;
+  const T = Math.max(0, t);
+  switch (route) {
+    case 'dive': case 'iso': case 'power': return [0, Math.min(5.4, 0.35 + T * 2.3)];
+    case 'lead': return [s * 0.3, Math.min(4.6, 0.3 + T * 2.0)];
+    case 'kick': return [s * Math.min(2.4, T * 1.4), Math.min(3.8, 0.25 + T * 1.7)];
+    case 'stretch': case 'toss': return [s * Math.min(5.2, T * 2.4), Math.min(4.2, 0.25 + T * 1.8)];
+    case 'fake': return [0, Math.min(2.4, T * 1.15)];
+    default: return routePoint(route, t, side);
+  }
+}
