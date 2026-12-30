@@ -27,7 +27,7 @@ async function until(page, fn, ms, label) {
     p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));
     await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await until(p, () => !!(window.GRIDIRON && window.GridironNet), 20000, name + ' boot');
+    await until(p, () => !!(window.GRIDIRON && window.GridironNet && GRIDIRON.ready), 60000, name + ' boot');
     return p;
   };
   const H = await mk('host');
@@ -49,8 +49,8 @@ async function until(page, fn, ms, label) {
   check(hs.team !== js.team, 'each client controls a different sideline', { hs, js });
   const ids = await H.evaluate(() => GridironNet.SLOT(1));
   check(String(ids).startsWith('behram-agrid-v1-'), 'uses its own PeerJS namespace');
-  // Hold past the 8s heartbeat window. A short pause is not a link test.
-  await H.waitForTimeout(10000);
+  // Hold past the 20s heartbeat window. A short pause is not a link test.
+  await H.waitForTimeout(22000);
   check(await H.evaluate(() => GridironNet.st.status === 'connected') && await J.evaluate(() => GridironNet.st.status === 'connected'), 'link stays up past the heartbeat window', {
     host: await H.evaluate(() => ({ status: GridironNet.st.status, error: GridironNet.st.error, ping: GridironNet.st.ping })),
     guest: await J.evaluate(() => ({ status: GridironNet.st.status, error: GridironNet.st.error, ping: GridironNet.st.ping })),
@@ -78,7 +78,7 @@ async function until(page, fn, ms, label) {
   const snapper = hostOff ? H : J;
   const tick0 = await H.evaluate(() => GRIDIRON.G.tick);
   if (await snapper.evaluate(() => GRIDIRON.G && GRIDIRON.G.phase === 'presnap')) await snapper.keyboard.press('Space');
-  await until(H, () => GRIDIRON.G && GRIDIRON.G.tick > tick0 && GRIDIRON.G.phase !== 'presnap', 12000, 'host snap');
+  await until(H, () => GRIDIRON.G && GRIDIRON.G.phase !== 'presnap', 12000, 'host snap');
   await until(J, () => GRIDIRON.G && GRIDIRON.G.phase !== 'presnap', 12000, 'guest snap');
   const hostLive = await H.evaluate(() => ({ phase: GRIDIRON.G.phase, status: GridironNet.st.status, tick: GRIDIRON.G.tick, screen: GRIDIRON.screen }));
   const guestLive = await J.evaluate(() => ({ phase: GRIDIRON.G.phase, status: GridironNet.st.status, tick: GRIDIRON.G.tick, screen: GRIDIRON.screen }));

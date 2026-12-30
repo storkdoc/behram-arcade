@@ -107,7 +107,7 @@ const Net = (() => {
       // A long main-thread hitch (texture build, tab stall) is not a dead peer.
       if (gap > 2500) st.lastRx = t;
       safe(() => conn.send({ t: 'ping', ts: t }));
-      if (t - st.lastRx > 8000) { st.status = 'error'; st.error = 'CONNECTION LOST.'; cleanup(true); }
+      if (t - st.lastRx > 20000) { st.status = 'error'; st.error = 'CONNECTION LOST.'; cleanup(true); }
     }, 1000);
   }
 

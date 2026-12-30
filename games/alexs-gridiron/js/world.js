@@ -82,7 +82,26 @@ export class World {
     addEventListener('resize', () => this.resize());
   }
 
-  async loadPlayers() { this.assets = await loadPlayerAssets(); }
+  async loadPlayers() {
+    this.assets = await loadPlayerAssets();
+    this.warmAthletes();
+  }
+
+  warmAthletes() {
+    if (!this.assets || this.athletes.length) return;
+    const home = this.home || teamById('hk');
+    for (let i = 0; i < 22; i++) {
+      const a = new Athlete3D(this.assets, home, { num: i + 1, name: '', skin: '#c68642', role: 'WRX' });
+      a.root.visible = false;
+      a.root.position.set(FIELD_W / 2, 0, 60);
+      this.scene.add(a.root);
+      this.athletes.push(a);
+    }
+    // Compile the kit shaders before the snap so the first live frame is not a multi-second stall.
+    this.renderer.compile(this.scene, this.cam);
+    this.render();
+    for (const a of this.athletes) a.root.visible = false;
+  }
 
   setQuality(q) {
     this.quality = q;
@@ -578,8 +597,6 @@ export class World {
     this.home = home;
     this.away = away;
     this.paintCrowd(home, away);
-    for (const a of this.athletes) this.scene.remove(a.root);
-    this.athletes = [];
   }
 
   setPlayArt(snap, show) {
