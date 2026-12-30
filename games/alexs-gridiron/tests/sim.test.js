@@ -1,5 +1,5 @@
 /* Headless simulation tests: 22 roles, deterministic retry, downs/scoring, full CPU games. */
-import { createMatch, fourthScenario, runPlay, setUserSkill, simGame, snapshot } from '../js/sim.js';
+import { createMatch, fourthScenario, lockAndSnap, runPlay, setInput, setUserSkill, simGame, snap, snapshot, step } from '../js/sim.js';
 import { OFF_ROLES, DEF_ROLES } from '../js/teams.js';
 
 let fails = 0;
@@ -27,37 +27,159 @@ console.log('== DETERMINISM');
   check(true, 'second seed ran', { type: c.type, yards: c.yards });
 }
 
-console.log('== 22 ROLES AFFECT PLAY');
+console.log('== 22 ROLES CHANGE EXPECTED RESULT');
 {
   const roles = OFF_ROLES.concat(DEF_ROLES);
   check(roles.length === 22, '22 roles listed', roles.length);
-  const impacts = [];
+  const n = 48;
   for (const role of roles) {
-    const hi = playOnce({ seed: 7, role, skill: 0.98, off: roleOff(role), def: roleDef(role) });
-    const lo = playOnce({ seed: 7, role, skill: 0.05, off: roleOff(role), def: roleDef(role) });
-    const metric = fingerprint(hi) !== fingerprint(lo) || (hi.grade && lo.grade && hi.grade.score !== lo.grade.score);
-    impacts.push({ role, metric, hi: fingerprint(hi), lo: fingerprint(lo), gh: hi.grade && hi.grade.score, gl: lo.grade && lo.grade.score });
-    check(metric, role + ' changes the snap when skill swings', { hi: fingerprint(hi), lo: fingerprint(lo), gh: hi.grade && hi.grade.score, gl: lo.grade && lo.grade.score });
-    check(hi.grade && hi.grade.text && hi.grade.text.length > 8, role + ' grade is evidence-based', hi.grade && hi.grade.text);
+    const defense = DEF_ROLES.includes(role);
+    const hi = roleSample(role, 0.98, n);
+    const lo = roleSample(role, 0.05, n);
+    const hiValue = hi.td + hi.avg;
+    const loValue = lo.td + lo.avg;
+    const better = defense ? hiValue < loValue - 0.8 : hiValue > loValue + 0.8;
+    check(better, role + ' good play improves the expected result', { hi, lo, off: roleOff(role), def: roleDef(role) });
+    check(hi.deftd === 0 && lo.deftd === 0, role + ' sample has no defensive touchdown without a counted turnover path', { hi: hi.deftd, lo: lo.deftd });
+    const graded = playOnce({ seed: 7, role, skill: 0.9, off: roleOff(role), def: roleDef(role) });
+    check(graded.grade && graded.grade.text && graded.grade.text.length > 8, role + ' grade is evidence-based', graded.grade && graded.grade.text);
   }
 }
 
+console.log('== FOURTH AND ONE ODDS');
+{
+  const calls = ['dive', 'boot', 'slant', 'sneak'];
+  const defs = ['goal', 'cover0', 'cover2', 'contain'];
+  const n = 40;
+  const odds = {};
+  for (const off of calls) {
+    odds[off] = {};
+    for (const def of defs) {
+      let td = 0;
+      for (let i = 0; i < n; i++) {
+        const G = fourthScenario({ seed: 3000 + i });
+        const r = runPlay(G, off, def);
+        if (r && r.type === 'td') td++;
+        if (r && r.type === 'deftd') check(false, off + ' vs ' + def + ' produced a defensive touchdown', r);
+      }
+      odds[off][def] = td;
+      check(td >= 6 && td <= 38, off + ' vs ' + def + ' is a contested Fourth and One call', td + '/' + n);
+    }
+  }
+  check(odds.sneak.goal >= 20, 'QB sneak at the one converts more often than it fails', odds.sneak);
+  check(odds.dive.goal < odds.dive.cover2, 'dive is harder into a goal-line front than into Cover 2', odds.dive);
+  check(odds.slant.cover0 > odds.slant.cover2, 'slant beats Cover 0 more often than Cover 2', odds.slant);
+  check(odds.boot.cover0 < 40, 'boot against Cover 0 is not automatic', odds.boot);
+  console.log('  odds', JSON.stringify(odds));
+}
+
+function roleSample(role, skill, n) {
+  const defense = DEF_ROLES.includes(role);
+  let td = 0, yards = 0, deftd = 0;
+  for (let i = 0; i < n; i++) {
+    const G = fourthScenario({ seed: 7000 + i });
+    G.user = { team: defense ? 1 : 0, role, mode: 'player' };
+    setUserSkill(G, role, skill);
+    const r = runPlay(G, roleOff(role), roleDef(role));
+    if (r && r.type === 'td') td++;
+    if (r && r.type === 'deftd') deftd++;
+    yards += (r && r.yards) || 0;
+  }
+  return { td, deftd, avg: +(yards / n).toFixed(2) };
+}
+
 function roleOff(role) {
-  if (DEF_ROLES.includes(role)) return 'dive';
-  if (['WRX', 'WRZ', 'TE'].includes(role)) return 'slant';
-  if (role === 'QB') return 'slant';
+  if (['TE', 'SS'].includes(role)) return 'boot';
+  if (['QB', 'WRX', 'WRZ', 'LCB', 'RCB', 'FS'].includes(role)) return 'slant';
+  if (role === 'HB') return 'inside';
   return 'dive';
 }
 function roleDef(role) {
-  if (['LCB', 'RCB', 'FS', 'SS'].includes(role)) return 'cover2';
+  if (['QB', 'WRX', 'WRZ', 'TE', 'LCB', 'RCB', 'FS', 'SS'].includes(role)) return 'cover2';
   return 'goal';
 }
-function fingerprint(p) {
-  const e = p.events || [];
-  const tack = e.find(x => x.type === 'tackle');
-  const blk = e.filter(x => x.type === 'block').map(x => x.win).join(',');
-  const th = e.find(x => x.type === 'throw');
-  return [p.type, p.yards, tack && tack.by, blk, th && th.err, e.length].join('|');
+
+function actionSample(role, mode, n) {
+  const defense = DEF_ROLES.includes(role);
+  let td = 0, yards = 0;
+  for (let i = 0; i < n; i++) {
+    const G = fourthScenario({ seed: 9600 + i });
+    G.user = { team: defense ? 1 : 0, role, mode: 'player' };
+    setUserSkill(G, role, 0.72);
+    G.pendingOff = roleOff(role); G.pendingDef = roleDef(role);
+    lockAndSnap(G); snap(G);
+    while (G.phase === 'live' && G.playTime < 6) {
+      setInput(G, 0, actionInput(G, role, mode));
+      step(G);
+    }
+    if (G.result && G.result.type === 'td') td++;
+    yards += (G.result && G.result.yards) || 0;
+  }
+  return { td, avg: +(yards / n).toFixed(2) };
+}
+
+function actionInput(G, role, mode) {
+  const defense = DEF_ROLES.includes(role);
+  const p = G.players.find(q => q.role === role && q.team === (defense ? 1 : 0));
+  if (!p || mode === 'bad') return { mx: 0, mz: defense ? G.dir : -G.dir, sprint: false, act: false, aim: 0 };
+  if (role === 'QB') return { mx: 0, mz: 0, sprint: false, act: G.playTime > 1.26 && G.playTime < 1.36, aim: 0 };
+  if (['LT', 'LG', 'C', 'RG', 'RT'].includes(role)) return { mx: 0, mz: 0, sprint: false, act: true, aim: 0 };
+  if (p.hasBall) return { mx: 0, mz: G.dir, sprint: true, act: G.playTime > 0.55, aim: 0 };
+  if (!defense) return { mx: 0, mz: 0, sprint: false, act: true, aim: 0 };
+  const manRole = { LCB: 'WRX', RCB: 'WRZ', SS: 'TE', FS: 'WRX', MLB: 'HB', LOLB: 'FB', ROLB: 'TE' }[role];
+  const man = manRole ? G.players.find(q => q.role === manRole && q.side === 'off') : null;
+  const car = G.ball.carrier >= 0 ? G.players[G.ball.carrier] : null;
+  const runner = car && car.side === 'off' && (car.role !== 'QB' || (G.offPlay && G.offPlay.sneak)) ? car : null;
+  let tgt = man || runner;
+  if (G.offPlay && G.offPlay.type === 'run') tgt = runner || G.players.find(q => q.role === (G.offPlay.carrier || 'FB') && q.side === 'off') || man;
+  else if (G.ball.thrown) tgt = G.players[G.ball.target] || runner || man;
+  if (!tgt) return { mx: 0, mz: -G.dir, sprint: true, act: true, aim: 0 };
+  return {
+    mx: Math.max(-1, Math.min(1, (tgt.x - p.x) * 0.8)),
+    mz: Math.max(-1, Math.min(1, (tgt.z - p.z) * 0.8)),
+    sprint: true,
+    act: true,
+    aim: 0,
+  };
+}
+console.log('== PLAYER ACTION CHANGES THE SNAP');
+{
+  const roles = OFF_ROLES.concat(DEF_ROLES);
+  const n = 28;
+  for (const role of roles) {
+    const good = actionSample(role, 'good', n);
+    const bad = actionSample(role, 'bad', n);
+    const defense = DEF_ROLES.includes(role);
+    const goodValue = good.td + good.avg;
+    const badValue = bad.td + bad.avg;
+    const better = defense ? goodValue < badValue - 0.8 : goodValue > badValue + 0.8;
+    check(better, role + ' good action improves the expected result', { good, bad, off: roleOff(role), def: roleDef(role) });
+  }
+}
+
+console.log('== OPEN FIELD FOOTBALL');
+{
+  function openSample(off, def, n) {
+    let yards = 0, comps = 0, max = -99;
+    const types = {};
+    for (let i = 0; i < n; i++) {
+      const G = createMatch({ seed: 4100 + i, weather: 'clear', humanTeams: [false, false] });
+      G.stPlay = null; G.phase = 'select'; G.possession = 0; G.dir = 1;
+      G.los = 40; G.ballOn = 30; G.down = 1; G.toGo = 10; G.user = null;
+      const r = runPlay(G, off, def);
+      const y = (r && r.yards) || 0;
+      yards += y; if (y > max) max = y;
+      types[r.type] = (types[r.type] || 0) + 1;
+      if (r && (r.type === 'tackle' || r.type === 'td')) comps++;
+    }
+    return { avg: +(yards / n).toFixed(2), max, comps, types };
+  }
+  const inside = openSample('inside', 'cover3', 24);
+  const curl = openSample('curl', 'cover3', 24);
+  const post = openSample('post', 'cover3', 24);
+  check(inside.avg >= 2.5 && inside.avg <= 7.5 && inside.max >= 5, 'inside zone gains ordinary open-field yards', inside);
+  check(curl.comps >= 8 && curl.avg >= 3, 'curl can be completed in the open field', curl);
+  check(post.comps >= 8 && post.avg >= 8, 'post can be completed in the open field', post);
 }
 
 console.log('== DOWNS AND SCORING');

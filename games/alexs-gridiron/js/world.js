@@ -135,7 +135,7 @@ export class World {
     this.cam.aspect = w / h;
     this.cam.fov = h > w ? 58 : 44;
     this.cam.updateProjectionMatrix();
-    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 15.2 : 13.4;
+    if (this.boards) for (const board of this.boards) board.position.y = h > w ? 11.4 : 7.3;
     if (this.composer) this.composer.setSize(w, h);
   }
 
@@ -522,7 +522,7 @@ export class World {
     this.boards = [];
     for (const z of [-22, 142]) {
       const board = new THREE.Mesh(new THREE.PlaneGeometry(32, 8), new THREE.MeshBasicMaterial({ map: this.boardTex }));
-      board.position.set(FIELD_W / 2, 13.4, z);
+      board.position.set(FIELD_W / 2, 7.3, z);
       board.rotation.y = z < 0 ? 0 : Math.PI;
       this.scene.add(board);
       this.boards.push(board);
@@ -621,7 +621,7 @@ export class World {
       const pts = [];
       for (let i = 0; i <= 12; i++) {
         const rp = artPoint(route, i * 0.22, p.x < FIELD_W / 2 ? -1 : 1);
-        pts.push(new THREE.Vector3(p.x + rp[0] * (dir > 0 ? 1 : -1), 0.34, p.z + rp[1] * dir));
+        pts.push(new THREE.Vector3(p.x + rp[0] * (dir > 0 ? 1 : -1), play.id === 'dive' ? 1.05 : 0.34, p.z + rp[1] * dir));
       }
       const span = pts[0].distanceTo(pts[pts.length - 1]);
       if (span < 0.6) {
@@ -630,8 +630,8 @@ export class World {
         pts.push(new THREE.Vector3(p.x, 0.22, p.z + 2.6 * dir));
       }
       const curve = new THREE.CatmullRomCurve3(pts);
-      const paint = () => new THREE.MeshBasicMaterial({ color: 0xfff200, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.22, 6, false), paint());
+      const paint = () => new THREE.MeshBasicMaterial({ color: 0xfff200, depthTest: play.id !== 'dive', depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, play.id === 'dive' ? 0.34 : 0.22, 6, false), paint());
       tube.renderOrder = 6;
       tube.frustumCulled = false;
       this.artGroup.add(tube);
@@ -648,15 +648,16 @@ export class World {
     const carrier = carrierRole && snap.players.find(p => p.side === 'off' && p.role === carrierRole);
     if (carrier && play.type === 'run') {
       const hole = play.hole || 0;
-      const z1 = carrier.z + 5.5 * dir;
+      const reach = play.id === 'dive' ? 9.2 : 5.5;
+      const z1 = carrier.z + reach * dir;
       const pts = [
-        new THREE.Vector3(carrier.x, 0.34, carrier.z),
-        new THREE.Vector3(carrier.x + hole * 0.35 * (dir > 0 ? 1 : -1), 0.34, carrier.z + 2.2 * dir),
-        new THREE.Vector3(carrier.x + hole * (dir > 0 ? 1 : -1), 0.34, z1),
+        new THREE.Vector3(carrier.x, play.id === 'dive' ? 1.05 : 0.42, carrier.z),
+        new THREE.Vector3(carrier.x + hole * 0.35 * (dir > 0 ? 1 : -1), play.id === 'dive' ? 1.05 : 0.42, carrier.z + 2.6 * dir),
+        new THREE.Vector3(carrier.x + hole * (dir > 0 ? 1 : -1), play.id === 'dive' ? 1.05 : 0.42, z1),
       ];
       const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.22, 6, false),
-        new THREE.MeshBasicMaterial({ color: 0xfff200, depthTest: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, play.id === 'dive' ? 0.38 : 0.22, 6, false),
+        new THREE.MeshBasicMaterial({ color: 0xfff200, depthTest: play.id !== 'dive', depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
       );
       tube.renderOrder = 6;
       tube.frustumCulled = false;

@@ -19,7 +19,7 @@ export const OFF_PLAYS = [
     blocks: { LT: 'drive', LG: 'drive', C: 'drive', RG: 'drive', RT: 'drive', TE: 'down' },
     read: 'Fourth and one. FB hits the pile. LG has to win the first half-step.' },
   { id: 'boot', name: 'Play-Action Boot', form: 'iform', type: 'pass', playAction: true, drop: 5, carrier: 'HB',
-    routes: { WRX: 'comeback', WRZ: 'flat', TE: 'drag', FB: 'flatL', HB: 'fake', QB: 'bootR' },
+    routes: { WRX: 'hitch', WRZ: 'flat', TE: 'drag', FB: 'flatL', HB: 'fake', QB: 'bootR' },
     blocks: { LT: 'pass', LG: 'pass', C: 'pass', RG: 'pass', RT: 'slideR', TE: 'chip' },
     read: 'Sell the dive, boot right. TE drag is the hot throw if the edge crashes.' },
   { id: 'slant', name: 'Quick Slant', form: 'gun', type: 'pass', drop: 3,
@@ -301,7 +301,7 @@ export function artPoint(route, t, side) {
   const s = side || 1;
   const T = Math.max(0, t);
   switch (route) {
-    case 'dive': case 'iso': case 'power': return [0, Math.min(5.4, 0.35 + T * 2.3)];
+    case 'dive': case 'iso': case 'power': return [0, Math.min(8.2, 0.4 + T * 3.1)];
     case 'lead': return [s * 0.3, Math.min(4.6, 0.3 + T * 2.0)];
     case 'kick': return [s * Math.min(2.4, T * 1.4), Math.min(3.8, 0.25 + T * 1.7)];
     case 'stretch': case 'toss': return [s * Math.min(5.2, T * 2.4), Math.min(4.2, 0.25 + T * 1.8)];

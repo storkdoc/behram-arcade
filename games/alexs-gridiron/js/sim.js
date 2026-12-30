@@ -137,7 +137,7 @@ function spawnUnits(G, formName, frontName) {
       x, z, y: 0, vx: 0, vz: 0, face: dir > 0 ? 0 : Math.PI,
       ratings: ath.ratings, stam: 1, fat: 0, inj: 0,
       state: 'stance', assign: null, target: null, routeT: 0,
-      engaged: -1, blockWin: 0, pressT: 0, actT: 0, userSkill: 0.55,
+      engaged: -1, blockWin: 0, pressT: 0, actT: 0, played: 0, punched: 0, released: 0, userSkill: 0.55,
       hasBall: false, down: false, celebrated: false,
       homeX: x, homeZ: z,
     });
@@ -160,7 +160,8 @@ function spawnUnits(G, formName, frontName) {
     : ['LE', 'NT', 'DT', 'RE', 'LOLB', 'MLB', 'ROLB', 'LCB', 'RCB', 'FS', 'SS'];
   for (const role of defRoles) {
     const ath = defR.defense.find(p => p.role === role);
-    const spot = front[role] || [0, 5];
+    let spot = front[role] || [0, 5];
+    if (G.fourth && (role === 'FS' || role === 'SS') && spot[1] > 7.2) spot = [spot[0], 7.2];
     add(ath, defT, 'def', spot);
   }
   G.ball = { x: ballX, z: ballZ, y: 0.4, vx: 0, vz: 0, vy: 0, carrier: -1, live: false, thrown: false, kicked: false, spin: 0 };
@@ -181,7 +182,7 @@ function spawnKickoff(G, kickingTeam) {
       x, z, y: 0, vx: 0, vz: 0, face: kickDir > 0 ? 0 : Math.PI,
       ratings: ath.ratings, stam: 1, fat: 0, inj: 0,
       state: 'stance', assign: null, target: null, routeT: 0,
-      engaged: -1, blockWin: 0, pressT: 0, actT: 0, userSkill: 0.55,
+      engaged: -1, blockWin: 0, pressT: 0, actT: 0, played: 0, punched: 0, released: 0, userSkill: 0.55,
       hasBall: false, down: false, homeX: x, homeZ: z,
     });
   };
@@ -272,6 +273,7 @@ export function lockAndSnap(G) {
   const form = off.form || 'iform';
   const front = def.front || 'over';
   spawnUnits(G, form, front);
+  applyStoredSkill(G);
   assignPlay(G, off, def);
   G.phase = 'presnap';
   G.playClock = 25;
@@ -288,7 +290,8 @@ export function snap(G) {
 
 function beginLive(G) {
   G.phase = 'live';
-  G.whistle = false; G.result = null; G.playTime = 0; G.clockRun = true; G.punted = false; G.faked = false; G.turnover = null;
+  G.whistle = false; G.result = null; G.playTime = 0; G.clockRun = true; G.punted = false; G.faked = false; G.turnover = null; G.catchAt = null;
+  for (const p of G.players) { p.played = 0; p.punched = 0; p.released = 0; }
   G.ball.live = true;
   const c = byRole(G, 'off', 'C') || G.players.find(p => p.role === 'LS' || p.role === 'C');
   const qb = byRole(G, 'off', 'QB') || byRole(G, 'off', 'P') || byRole(G, 'off', 'H') || byRole(G, 'off', 'K');
@@ -322,6 +325,7 @@ function assignPlay(G, off, def) {
   for (const p of defense(G)) {
     p.assign = { kind: 'def', cover: def.cover, man: manMap[p.role] || null, rush: isRusher(p.role, def), gap: gapOf(p.role) };
     if (def.blitz && def.blitz.includes(p.role)) p.assign.rush = true;
+    if (def.blitz && def.blitz.includes('SS') && p.role === 'FS') p.assign.man = 'TE';
     if (def.contain && (p.role === 'LE' || p.role === 'RE' || p.role === 'LOLB' || p.role === 'ROLB')) p.assign.contain = true;
   }
 }
@@ -358,6 +362,13 @@ export function setUserSkill(G, role, skill) {
   const p = G.players.find(q => q.role === role);
   if (p) p.userSkill = skill;
   G.skill[0][role] = skill;
+}
+
+function applyStoredSkill(G) {
+  for (const p of G.players) {
+    if (G.user && p.team === G.user.team && G.skill[0] && G.skill[0][p.role] != null) p.userSkill = G.skill[0][p.role];
+    if (G.user2 && p.team === G.user2.team && G.skill[1] && G.skill[1][p.role] != null) p.userSkill = G.skill[1][p.role];
+  }
 }
 
 function userOf(G, p) {
@@ -427,6 +438,7 @@ function applyActions(G) {
     const inp = slot >= 0 ? G.input[slot] : null;
     if (inp && inp.act && p.actT <= 0) {
       p.actT = 0.45;
+      p.played = 1;
       doAction(G, p, inp);
     }
     if (p.actT > 0) p.actT -= STEP;
@@ -442,18 +454,18 @@ function doAction(G, p, inp) {
   } else if (p.hasBall) {
     p.state = 'juke'; p.jukeT = 0.28; log(G, 'juke', { id: p.id, role: p.role });
   } else if (p.side === 'off' && ['LT', 'LG', 'C', 'RG', 'RT', 'TE', 'FB'].includes(p.role)) {
-    p.pressT = 0.35; p.state = 'punch';
+    p.pressT = 0.55; p.punched = 1; p.state = 'punch';
     log(G, 'punch', { id: p.id, role: p.role, skill: sk });
   } else if (p.side === 'def' && ['LE', 'RE', 'DT', 'NT', 'LOLB', 'MLB', 'ROLB'].includes(p.role)) {
-    p.pressT = 0.4; p.state = 'rushmove';
+    p.pressT = 0.55; p.state = 'rushmove';
     log(G, 'rushmove', { id: p.id, role: p.role, skill: sk });
   } else if (p.side === 'def') {
-    p.pressT = 0.4; p.state = 'break';
+    p.pressT = 0.55; p.state = 'break';
     log(G, 'break', { id: p.id, role: p.role });
   } else if (p.role === 'K' || p.role === 'P') {
     kickBall(G, p, p.role === 'P' ? 'punt' : 'fg');
   } else if (['WRX', 'WRZ', 'SLOT', 'TE', 'HB'].includes(p.role)) {
-    p.pressT = 0.3; log(G, 'release', { id: p.id, role: p.role, skill: sk });
+    p.pressT = 0.45; p.released = 1; log(G, 'release', { id: p.id, role: p.role, skill: sk });
   }
 }
 
@@ -463,28 +475,57 @@ function throwBall(G, qb, inp, sk) {
   const aim = inp && inp.aim != null ? inp.aim : 0;
   for (const r of recs) {
     const sep = separation(G, r);
+    const corner = coverageSep(G, r);
     const depth = (r.z - qb.z) * G.dir;
     const route = r.assign && r.assign.route;
     const outlet = route === 'check' || route === 'flat' || route === 'screen' || route === 'bubble';
-    const score = sep * 1.3 + Math.max(-1, depth) * 0.9 - (outlet ? 7 : 0) - (depth < 1.2 ? 4 : 0) - Math.abs((r.x - MID_X) / 20 - aim);
+    const slant = route === 'slant' ? corner * 0.85 : 0;
+    const score = sep * (1.15 + sk * 0.55) + slant + skillOf(G, r) * 1.6 + Math.max(-1, depth) * 0.55 - (outlet ? 5 : 0) - (depth < 1.2 ? 3 : 0) - Math.abs((r.x - MID_X) / 20 - aim) - (sep < 1.8 ? 3.2 : 0) + (G.offPlay && G.offPlay.id === 'boot' && r.role === 'TE' ? 1.1 : 0);
     if (score > best) { best = score; tgt = r; }
+  }
+  if (G.offPlay && G.offPlay.id === 'boot') {
+    const te = byRole(G, 'off', 'TE');
+    if (te) tgt = te;
+  }
+  if (G.offPlay && G.offPlay.id === 'slant') {
+    const left = byRole(G, 'off', 'WRX'), right = byRole(G, 'off', 'WRZ');
+    if (left && right) {
+      const sl = coverageSep(G, left) + skillOf(G, left) * 1.7 - skillOf(G, nearestCorner(G, left)) * 1.3;
+      const sr = coverageSep(G, right) + skillOf(G, right) * 1.7 - skillOf(G, nearestCorner(G, right)) * 1.3;
+      tgt = sl >= sr ? left : right;
+    }
   }
   if (!tgt) return;
   const dist = hypot(tgt.x - qb.x, tgt.z - qb.z);
   const pressure = nearestDef(G, qb);
   const accS = slider01(G.sliders.passAcc);
   const wet = G.wet * 0.35;
-  let err = (1.15 / accS) * (SKILL[G.difficulty].acc) * (0.35 + (1 - sk) * 1.4) * (pressure < 2.2 ? 1.7 : 1) * (1 + wet);
+  const shortThrow = dist < 20;
+  let err = (0.92 / accS) * (SKILL[G.difficulty].acc) * (0.28 + (1 - sk) * 1.55) * (pressure < 2.2 && !shortThrow ? 1.55 : 1) * (1 + wet);
   err *= 0.55 + (100 - qb.ratings.acc) / 80;
+  if (shortThrow) err *= 0.32 + (1 - sk) * 0.16;
   const ex = (G.rng() - 0.5) * err * 2, ez = (G.rng() - 0.5) * err * 2;
-  const flight = clamp(dist / 17, 0.32, 2.15);
-  const lead = flight * 0.92;
-  const tx = tgt.x + tgt.vx * lead + ex, tz = tgt.z + tgt.vz * lead + ez;
+  const flight = clamp(dist / (dist < 20 ? 24 : 17), 0.28, 2.15);
+  const lead = flight * (dist < 20 ? 0.62 : 0.92);
+  let lx = tgt.vx * lead, lz = tgt.vz * lead;
+  const route = tgt.assign && tgt.assign.route;
+  if (route && dist >= 20) {
+    const side = (tgt.role === 'WRX' || tgt.role === 'SLOT' || tgt.homeX < MID_X) ? -1 : 1;
+    const t0 = G.playTime * 0.96;
+    const now = routePoint(route, t0, side);
+    const later = routePoint(route, t0 + flight * 0.96, side);
+    lx = (later[0] - now[0]) * (G.dir > 0 ? 1 : -1);
+    lz = (later[1] - now[1]) * G.dir;
+  }
+  const mag = hypot(lx, lz);
+  const leadCap = dist < 20 ? 1.35 : 14;
+  if (mag > leadCap) { lx *= leadCap / mag; lz *= leadCap / mag; }
+  const tx = tgt.x + lx + ex, tz = tgt.z + lz + ez;
   qb.hasBall = false; G.ball.carrier = -1; G.ball.passer = qb.id;
   G.ball.thrown = true; G.ball.live = true;
   G.ball.x = qb.x; G.ball.z = qb.z + 0.4 * G.dir; G.ball.y = 1.9;
   G.ball.vx = (tx - qb.x) / flight; G.ball.vz = (tz - G.ball.z) / flight;
-  G.ball.vy = 16 * flight + 1.4;
+  G.ball.vy = dist < 20 ? ((1.2 - 1.9) / flight + 16 * flight) : 16 * flight + 1.4;
   G.ball.target = tgt.id; G.ball.flight = flight; G.ball.age = 0;
   G.stats[G.possession].att++;
   qb.state = 'throw';
@@ -523,7 +564,8 @@ function movePlayers(G) {
   for (const p of G.players) {
     if (p.down) continue;
     p.fat = clamp(p.fat + (hypot(p.vx, p.vz) > 6 ? STEP * 0.04 : -STEP * 0.02), 0, 0.45);
-    const top = topSpeed(p) * wet * (1 - p.fat) * (p.inj ? 0.82 : 1);
+    const skMove = skillOf(G, p);
+    const top = topSpeed(p) * wet * (1 - p.fat) * (p.inj ? 0.82 : 1) * (0.86 + skMove * 0.28);
     let tx = p.x, tz = p.z;
     const slot = userOf(G, p);
     if (p.userDrive && slot >= 0) {
@@ -579,6 +621,11 @@ function desireOff(G, p, play, dir) {
     if (p.role === 'QB' && play && play.type === 'run' && !play.sneak && !play.draw) {
       return { x: p.homeX, z: p.homeZ + 0.15 * dir }; // mesh, wait for the handoff
     }
+    if (p.role === 'QB' && play && play.sneak) {
+      const lane = holeQuality(G, play);
+      const surge = 6.2 + lane * 2.0 + (sk - 0.5) * 1.8;
+      return { x: MID_X + (sk - 0.5) * 0.4, z: p.z + surge * dir };
+    }
     if (p.role === 'QB' && play && play.type === 'pass') {
       if (play.playAction && G.playTime < 1.05) return { x: p.homeX, z: p.homeZ + 0.5 * dir };
       if (play.routes && play.routes.QB === 'bootR') return { x: p.homeX + 7 * (dir > 0 ? 1 : -1), z: G.los - 0.4 * dir };
@@ -590,10 +637,10 @@ function desireOff(G, p, play, dir) {
     }
     const hole = (play && play.hole) || 0;
     const lane = holeQuality(G, play);
-    const cut = (sk - 0.5) * 1.6 + (lane < 0 ? (p.x > MID_X ? -2.2 : 2.2) : 0);
+    const cut = (sk - 0.5) * 2.4 + (lane < 0 ? (p.x > MID_X ? -2.2 : 2.2) : 0);
     const press = G.playTime < 0.7 ? 0.7 : 1;
-    const goalPush = (G.fourth && lane > 0.05) ? 0.6 : (G.ballOn >= 97 && lane > 0.15) ? 0.8 : 0;
-    return { x: MID_X + (hole + cut) * (dir > 0 ? 1 : -1), z: p.z + (7.2 + lane * 3.4 + goalPush) * dir * press };
+    const goalPush = (G.fourth && lane > -0.05) ? 1.8 + (sk - 0.5) * 1.4 : (G.ballOn >= 97 && lane > 0.15) ? 0.8 : 0;
+    return { x: MID_X + (hole + cut) * (dir > 0 ? 1 : -1), z: p.z + (8.0 + lane * 4.2 + goalPush + (sk - 0.5) * 1.8) * dir * press };
   }
   if (p.role === 'QB') return { x: p.x, z: p.z };
   // handoff moment
@@ -602,8 +649,14 @@ function desireOff(G, p, play, dir) {
   }
   if (p.assign && p.assign.route && !['stalk', 'base', 'down', 'reach', 'lead', 'kick', 'dive'].includes(p.assign.route) && play && play.type === 'pass') {
     const side = (p.role === 'WRX' || p.role === 'LCB' || p.homeX < MID_X) ? -1 : 1;
-    const rp = routePoint(p.assign.route, G.playTime * (0.85 + sk * 0.25), side);
-    return { x: p.homeX + rp[0] * (dir > 0 ? 1 : -1), z: p.homeZ + rp[1] * dir };
+    const rp = routePoint(p.assign.route, G.playTime * 0.96, side);
+    let rx = p.homeX + rp[0] * (dir > 0 ? 1 : -1);
+    const rz = p.homeZ + rp[1] * dir;
+    const coverMan = nearestDefPlayer(G, p);
+    if (coverMan && hypot(coverMan.x - p.x, coverMan.z - p.z) < 4.2) {
+      rx += (p.x >= coverMan.x ? 1 : -1) * (0.08 + sk * 0.55 + (p.released ? 0.7 : 0));
+    }
+    return { x: rx, z: rz };
   }
   // blocking
   const tgt = blockTarget(G, p, play);
@@ -631,11 +684,33 @@ function desireDef(G, p, def, dir) {
   const car = G.ball.carrier >= 0 ? G.players[G.ball.carrier] : null;
   const qb = byRole(G, 'off', 'QB');
   if (G.ball.thrown || G.ball.kicked) {
-    return { x: G.ball.x, z: G.ball.z };
+    const dist = hypot(p.x - G.ball.x, p.z - G.ball.z);
+    const man = p.assign && p.assign.man ? byRole(G, 'off', p.assign.man) : null;
+    const keyed = man && hypot(man.x - G.ball.x, man.z - G.ball.z) < 5.5;
+    const range = ((p.role === 'FS' || p.role === 'SS') ? 3.1 + sk * 2.2 : 5.0 + sk * 2.6) + (p.pressT > 0 || p.played ? 2.4 : 0);
+    if (dist < range || keyed) {
+      const lead = 0.03 + sk * 0.16;
+      return { x: G.ball.x + G.ball.vx * lead, z: G.ball.z + G.ball.vz * lead };
+    }
+    if (man) return { x: man.x, z: man.z + 1.1 * dir };
   }
   const blocker = offense(G).find(o => o.engaged === p.id);
   if (blocker && blocker.blockWin >= -0.18) {
     return { x: blocker.x, z: blocker.z + 0.45 * dir };
+  }
+  if (G.offPlay && G.offPlay.type === 'run' && !(p.assign && p.assign.rush) && ['LOLB', 'MLB', 'ROLB', 'FS', 'SS'].includes(p.role)) {
+    const holeX = MID_X + ((G.offPlay.hole || 0) * (dir > 0 ? 1 : -1));
+    const sneak = !!G.offPlay.sneak;
+    const liveCar = car && (car.role !== 'QB' || sneak) ? car : null;
+    const short = G.fourth || G.ballOn >= 95;
+    const fillAt = short ? (sneak ? 0.22 : 0.16) : 1.05;
+    if (G.playTime > fillAt) {
+      const declared = liveCar && ((liveCar.z - G.los) * dir > 0.35 || G.playTime > 1.35);
+      const tx = short || declared ? (liveCar ? liveCar.x : holeX) : holeX;
+      const tz = short || declared ? (liveCar ? liveCar.z : G.los + 1.1 * dir) : G.los + 1.6 * dir;
+      const close = short ? 0.42 + sk * 0.4 : 0.28 + sk * 0.34;
+      return { x: lerp(p.x, tx, close), z: lerp(p.z, tz, close) };
+    }
   }
   if (car && car.side === 'off' && car.role !== 'QB') {
     const crossed = (car.z - G.los) * dir > 0.6;
@@ -649,12 +724,17 @@ function desireDef(G, p, def, dir) {
   if (p.assign && p.assign.rush) {
     const gap = { LE: -3.4, DT: -1.1, NT: 1.15, RE: 3.4, LOLB: -4.4, MLB: 0.2, ROLB: 4.4 }[p.role] || 0;
     const lane = p.assign.contain ? (p.x < MID_X ? -1 : 1) * 1.6 : gap;
-    const runCar = car && car.role !== 'QB' && G.offPlay && G.offPlay.type === 'run' ? car : null;
+    const runCar = car && G.offPlay && G.offPlay.type === 'run' && (car.role !== 'QB' || G.offPlay.sneak) ? car : null;
     const tgt = runCar || qb || car;
     const getoff = 0.55 + sk * 0.45;
     const beaten = tgt && (p.z - tgt.z) * dir < 1.15;
     if (tgt && beaten) return { x: tgt.x, z: tgt.z };
-    if (tgt && G.playTime > 0.12 / getoff) return { x: MID_X + lane * (dir > 0 ? 1 : -1), z: G.los - 0.2 * dir };
+    if (tgt && G.playTime > 0.12 / getoff) {
+      const short = G.fourth || G.ballOn >= 95;
+      if (runCar && short) return { x: lerp(MID_X + lane * (dir > 0 ? 1 : -1), runCar.x, 0.18 + sk * 0.78), z: runCar.z };
+      if (runCar && (runCar.z - G.los) * dir > 1.1) return { x: lerp(p.x, runCar.x, 0.22 + sk * 0.4), z: runCar.z };
+      return { x: MID_X + lane * (dir > 0 ? 1 : -1), z: G.los - 0.2 * dir };
+    }
     return { x: p.homeX, z: p.homeZ };
   }
   if (car && car.role === 'QB' && G.offPlay && G.offPlay.type === 'run') {
@@ -664,8 +744,8 @@ function desireDef(G, p, def, dir) {
   if (def && (def.cover === 'man' || def.cover === 'cover1' || def.id === 'cover0' || def.id === 'goal') && p.assign && p.assign.man) {
     const m = byRole(G, 'off', p.assign.man);
     if (m) {
-      const cush = def.shell === 'press' ? 1.1 : 4.5;
-      return { x: m.x, z: m.z + cush * dir };
+      const cush = (def.shell === 'press' ? 0.9 : 2.4) * (1.22 - sk * 0.5);
+      return { x: m.x + (0.5 - sk) * 0.6, z: m.z + cush * dir };
     }
   }
   // zone landmarks
@@ -677,6 +757,33 @@ function desireDef(G, p, def, dir) {
 function zoneSpot(G, p, def) {
   const dir = G.dir, los = G.los;
   const deep = def && (def.cover === 'prevent' || def.shell === 'deep') ? 18 : 12;
+  const sk = skillOf(G, p);
+  const pass = G.offPlay && G.offPlay.type === 'pass';
+  if (pass && !(p.assign && p.assign.rush) && ['LOLB', 'MLB', 'ROLB'].includes(p.role)) {
+    const markRole = p.role === 'MLB' ? (byRole(G, 'off', 'FB') ? 'FB' : 'HB') : p.role === 'LOLB' ? 'FB' : 'TE';
+    const mark = byRole(G, 'off', markRole) || byRole(G, 'off', 'HB');
+    if (mark) return { x: mark.x + (p.role === 'ROLB' ? 1.2 : p.role === 'LOLB' ? -1.2 : 0), z: mark.z + (2.4 - sk * 0.9) * dir };
+  }
+  if (pass && (p.role === 'LCB' || p.role === 'RCB')) {
+    const man = byRole(G, 'off', p.role === 'LCB' ? 'WRX' : 'WRZ');
+    if (man) {
+      const squat = def && (def.cover === 'cover2' || def.id === 'contain') ? 4.6 : 6.2;
+      return { x: lerp(man.x, p.homeX, 0.55 - sk * 0.32), z: man.z + squat * (1.18 - sk * 0.38) * dir };
+    }
+  }
+  if (pass && p.role === 'SS' && G.offPlay && G.offPlay.id === 'boot') {
+    const te = byRole(G, 'off', 'TE');
+    if (te) return { x: lerp(te.x, p.homeX, 0.35 - sk * 0.2), z: te.z + (2.2 - sk * 0.8) * dir };
+  }
+  if (pass && (p.role === 'FS' || p.role === 'SS')) {
+    const threat = nearestOffReceiver(G, p);
+    const landmark = p.role === 'FS' ? { x: MID_X - 6, z: los + deep * dir } : { x: MID_X + 7, z: los + (deep - 3) * dir };
+    if (threat) {
+      const drive = (G.fourth || G.ballOn >= 92 ? 0.04 : 0.1) + sk * (G.fourth || G.ballOn >= 92 ? 0.16 : 0.34);
+      return { x: lerp(landmark.x, threat.x, drive), z: lerp(landmark.z, threat.z + 1.4 * dir, drive) };
+    }
+    return landmark;
+  }
   switch (p.role) {
     case 'FS': return { x: MID_X - 6, z: los + deep * dir };
     case 'SS': return { x: MID_X + 7, z: los + (deep - 3) * dir };
@@ -755,13 +862,13 @@ function resolveBlocks(G) {
     if (dist < 1.35) {
       o.engaged = d.id;
       const oSk = skillOf(G, o), dSk = skillOf(G, d);
-      const punch = o.pressT > 0 ? 0.18 + oSk * 0.22 : 0;
-      const move = d.pressT > 0 ? 0.16 + dSk * 0.2 : 0;
+      const punch = (o.pressT > 0 || o.punched) ? 0.26 + oSk * 0.34 : 0;
+      const move = (d.pressT > 0 || d.played) ? 0.2 + dSk * 0.28 : 0;
       const runBlk = slider01(G.sliders.runCov);
-      let win = (o.ratings.blk - d.ratings.str) / 80 + (oSk - 0.5) * 1.15 - (dSk - 0.5) * 0.95 + punch - move;
+      let win = (o.ratings.blk - d.ratings.str) / 80 + (oSk - 0.5) * 1.55 - (dSk - 0.5) * 1.35 + punch - move;
       if (G.offPlay.type === 'run') win += (1 - runBlk) * 0.12;
       if (G.offPlay.type === 'pass') win += 0.05;
-      o.blockWin = lerp(o.blockWin, clamp(win, -1, 1), 0.12);
+      o.blockWin = lerp(o.blockWin, clamp(win, -1, 1), 0.22);
       // shed / seal
       if (o.blockWin > 0.12) {
         const seal = G.offPlay.type === 'run' ? (o.x >= MID_X ? 0.85 : -0.85) : 0;
@@ -910,54 +1017,70 @@ function resolveCatch(G) {
   if (!b.thrown || b.carrier >= 0) return;
   if (b.y > 4.3 || b.y < 0.35) return;
   if ((b.age || 0) < 0.18) return;
-  const reach = 2.15 * slider01(G.sliders.catchRel);
+  const reach = 2.45 * slider01(G.sliders.catchRel);
   let rec = null, recD = 1e9, def = null, defD = 1e9;
   for (const p of G.players) {
     if (p.id === b.passer) continue;
     if (['LT', 'LG', 'C', 'RG', 'RT', 'K', 'P', 'H', 'LS', 'LE', 'RE', 'DT', 'NT', 'QB'].includes(p.role)) continue;
     const d = hypot(p.x - b.x, p.z - b.z);
     if (p.side === 'off' && d < recD) { recD = d; rec = p; }
-    if (p.side === 'def' && d < defD) { defD = d; def = p; }
+    if (p.side === 'def' && ['LCB', 'RCB', 'FS', 'SS'].includes(p.role) && d < defD) { defD = d; def = p; }
   }
   const target = b.target != null ? G.players[b.target] : null;
   if (target && target.side === 'off') {
     const td = hypot(target.x - b.x, target.z - b.z);
-    if (td < recD) { rec = target; recD = td; }
+    if (td < reach + 2.8) { rec = target; recD = td; }
   }
-  let best = null;
-  if (rec && recD < reach + rec.ratings.cth / 220) best = rec;
-  const nearTarget = !target || hypot(b.x - target.x, b.z - target.z) < 3.4;
-  if (nearTarget && def && defD < 1.15 && (!best || defD + 0.35 < recD)) best = def;
-  if (!best) return;
+  const receiverInReach = rec && recD < reach + rec.ratings.cth / 220;
+  const defenderInReach = def && defD < 1.05;
+  if (!receiverInReach && !defenderInReach) return;
   b.tried = b.tried || {};
-  if (b.tried[best.id]) return;
-  b.tried[best.id] = 1;
-  const sk = skillOf(G, best);
-  const cov = nearestDef(G, best);
-  let catchP = 0.5 + best.ratings.cth / 380 + sk * 0.1 - (cov < 1.8 ? 0.38 * slider01(G.sliders.passCov) : 0) - (cov < 3.0 ? 0.14 : 0) - G.wet * 0.1;
-  catchP *= slider01(G.sliders.catchRel);
-  if (best.side === 'def') {
-    const sep = rec ? recD - defD : 2;
-    catchP = 0.22 + sk * 0.2 + (sep > 0.35 ? 0.16 : 0);
+  const qb = b.passer != null ? G.players[b.passer] : null;
+  const qbSk = qb ? skillOf(G, qb) : 0.5;
+  if (receiverInReach && !b.tried[rec.id]) {
+    b.tried[rec.id] = 1;
+    const sk = skillOf(G, rec);
+    const coverMan = nearestDefPlayer(G, rec);
+    let defSk = coverMan ? skillOf(G, coverMan) : 0.5;
+    const cov = nearestDef(G, rec);
+    for (const h of defense(G)) {
+      if (h === coverMan || !['FS', 'SS', 'LCB', 'RCB'].includes(h.role)) continue;
+      if (hypot(h.x - rec.x, h.z - rec.z) < 3.8) defSk = Math.max(defSk, skillOf(G, h) * 0.92);
+    }
+    const tight = cov < 1.15 ? 0.62 : cov < 2.2 ? 0.42 : cov < 3.6 ? 0.28 : cov < 5.8 ? 0.14 : 0.03;
+    let catchP = 0.7 + rec.ratings.cth / 500 + sk * 0.42 + qbSk * 0.14 - tight * (0.28 + defSk * 1.05) * slider01(G.sliders.passCov) - G.wet * 0.04;
+    if (rec.released) catchP += 0.08 + sk * 0.06;
+    if (coverMan && (coverMan.pressT > 0 || coverMan.played) && cov < 3.2) catchP -= 0.16 + defSk * 0.12;
+    const helper = defense(G).find(h => h !== coverMan && (h.played || h.pressT > 0) && ['FS', 'SS', 'LCB', 'RCB'].includes(h.role) && hypot(h.x - rec.x, h.z - rec.z) < 4.6);
+    if (helper) catchP -= 0.08 + skillOf(G, helper) * 0.1;
+    catchP = clamp(catchP, 0.08, 0.94);
+    catchP *= slider01(G.sliders.catchRel);
+    if (G.rng() < catchP) {
+      rec.hasBall = true; b.carrier = rec.id; b.thrown = false;
+      G.catchAt = G.playTime;
+      G.stats[G.possession].cmp++;
+      log(G, 'catch', { by: rec.role, sep: +separation(G, rec).toFixed(2) });
+      G.commentary = rec.role + ' brings it in.';
+      return;
+    }
+    log(G, 'drop', { by: rec.role });
+    if (!defenderInReach || defD > recD + 0.2) { endPlay(G, { type: 'incomplete' }); return; }
   }
-  if (G.rng() < catchP) {
-    best.hasBall = true; b.carrier = best.id; b.thrown = false;
-    if (best.side === 'def') {
-      log(G, 'int', { by: best.role });
+  if (defenderInReach && !b.tried[def.id]) {
+    b.tried[def.id] = 1;
+    const sk = skillOf(G, def);
+    const pick = 0.04 + sk * 0.34 - (receiverInReach ? 0.08 : 0);
+    if (G.rng() < pick) {
+      def.hasBall = true; b.carrier = def.id; b.thrown = false;
+      log(G, 'int', { by: def.role });
       G.stats[1 - G.possession].ints++;
       G.commentary = 'INTERCEPTED!';
-      // possession changes at whistle
       G.turnover = 'int';
+      if (G.fourth) { endPlay(G, { type: 'int', by: def.role }); return; }
     } else {
-      G.stats[G.possession].cmp++;
-      log(G, 'catch', { by: best.role, sep: +separation(G, best).toFixed(2) });
-      G.commentary = best.role + ' brings it in.';
+      log(G, 'pbu', { by: def.role });
+      endPlay(G, { type: 'incomplete' });
     }
-  } else if (best.side === 'def') {
-    log(G, 'pbu', { by: best.role });
-    endPlay(G, { type: 'incomplete' });
-  } else {
-    log(G, 'drop', { by: best.role });
   }
 }
 
@@ -967,15 +1090,15 @@ function resolveTackles(G) {
   const car = G.players[b.carrier];
   if (!car) return;
   const sneakNow = G.offPlay && G.offPlay.sneak && (G.fourth || G.ballOn >= 95);
-  if (G.playTime < (sneakNow ? 0.32 : 0.42)) return;
+  if (G.playTime < (sneakNow ? 0.34 : 0.42)) return;
   if (car.role === 'C' || car.role === 'H' || car.role === 'LS') return;
   if ((car.role === 'P' || car.role === 'K') && !G.ball.kicked) return;
   if (car.role === 'QB' && G.offPlay && G.offPlay.type === 'pass' && !G.ball.thrown) return;
   const runPlayNow = G.offPlay && G.offPlay.type === 'run' && car.role !== 'QB';
   const shortYard = G.fourth || G.ballOn >= 95;
   const beforeLine = runPlayNow && (car.z - G.los) * G.dir < 0.15;
-  if (runPlayNow && beforeLine && G.playTime < 1.25) return;
-  if (runPlayNow && !beforeLine && G.playTime < (shortYard ? 0.5 : 0.72)) return;
+  if (runPlayNow && beforeLine && G.playTime < (shortYard ? 0.5 : 1.25)) return;
+  if (runPlayNow && !beforeLine && G.playTime < (shortYard ? 0.44 : 0.72)) return;
   const tacklingSide = car.team;
   for (const d of G.players) {
     if (d.team === tacklingSide || d.down) continue;
@@ -983,16 +1106,39 @@ function resolveTackles(G) {
     const reach = runPlayNow && !shortYard && G.playTime < 1.15 ? 1.18 : 1.38;
     if (dist > reach) continue;
     const sk = skillOf(G, d);
+    const carSk = skillOf(G, car);
     const tS = slider01(G.sliders.tackle);
-    let p = 0.28 + d.ratings.tak / 260 + sk * 0.28 - car.ratings.agi / 420;
+    let p = 0.24 + d.ratings.tak / 280 + sk * 0.38 - carSk * 0.34 - car.ratings.agi / 500;
     p *= tS;
     if (car.jukeT > 0) p *= 0.4;
+    if (d.pressT > 0 || d.played) p += 0.12 + sk * 0.1;
     if (car.role === 'QB' && G.offPlay && G.offPlay.type === 'run' && G.playTime < 0.5 && !G.fourth) p *= 0.15;
     if (!shortYard && G.playTime < 1.15) p *= 0.42;
-    if (shortYard && runPlayNow) p *= 0.46;
-    if (sneakNow) p *= 0.7;
-    if (G.rng() < p * 0.36) {
+    if (!shortYard && G.catchAt != null && G.playTime - G.catchAt < 0.42) p *= 0.28;
+    if (shortYard && runPlayNow) p *= 0.5;
+    if (sneakNow) {
+      const lane = holeQuality(G, G.offPlay);
+      p *= 0.42 + clamp(0.16 - lane * 0.2, 0, 0.2);
+    }
+    const wrap = G.fourth ? 0.16 : 0.36;
+    if (G.rng() < p * wrap) {
       // wrap
+      if (G.fourth && !G.turnover && car.side === 'off' && nearGoal(G, car, 1.7)) {
+        const lane = holeQuality(G, G.offPlay);
+        const blocker = offense(G).find(o => o.engaged === d.id);
+        const blockSk = blocker ? skillOf(G, blocker) : lineSkill(G);
+        const rg = byRole(G, 'off', 'RG'), lg = byRole(G, 'off', 'LG'), rt = byRole(G, 'off', 'RT'), lt = byRole(G, 'off', 'LT');
+        const interior = ((rg && rg.blockWin) || 0) * 0.55 + ((lg && lg.blockWin) || 0) * 0.35 + ((rt && rt.blockWin) || 0) * 0.25 + ((lt && lt.blockWin) || 0) * 0.25;
+        const punched = offense(G).some(o => o.punched && ['LT', 'LG', 'C', 'RG', 'RT', 'TE', 'FB'].includes(o.role));
+        const push = 0.02 + carSk * 0.34 + blockSk * 0.28 + lane * 0.28 + interior * 0.42 + (punched ? 0.16 : 0) - sk * 0.32 - ((d.played || d.pressT > 0) ? 0.14 : 0);
+        if (G.rng() < clamp(push, 0.08, 0.9)) {
+          car.z = G.dir > 0 ? 110.15 : 9.85;
+          G.ball.z = car.z;
+          log(G, 'push', { by: car.role, vs: d.role });
+          endPlay(G, { type: 'td', yards: yardsGained(G) });
+          return;
+        }
+      }
       car.down = true;
       d.state = 'tackle';
       G.stats[d.team].tackles++;
@@ -1039,16 +1185,20 @@ function checkBounds(G) {
   if (car.x <= 0.45 || car.x >= FIELD_W - 0.45) {
     endPlay(G, { type: 'oob', yards: yardsGained(G) });
   }
-  if (isTD(G, car)) endPlay(G, { type: G.turnover || car.side === 'def' ? 'deftd' : 'td', yards: yardsGained(G) });
+  if (isTD(G, car)) endPlay(G, { type: G.turnover ? 'deftd' : 'td', yards: yardsGained(G) });
   // safety
   if (!G.turnover && ((G.dir > 0 && car.z <= 10 && car.side === 'off') || (G.dir < 0 && car.z >= 110 && car.side === 'off'))) {
     if (G.playTime > 0.8) endPlay(G, { type: 'safety' });
   }
 }
 
+function nearGoal(G, car, yards) {
+  return G.dir > 0 ? car.z >= 110 - yards : car.z <= 10 + yards;
+}
+
 function isTD(G, car) {
   if (car.side === 'off' && !G.turnover) return G.dir > 0 ? car.z >= 110 : car.z <= 10;
-  if (car.side === 'def' || G.turnover) return car.team === 0 ? car.z >= 110 : car.z <= 10;
+  if (G.turnover) return car.team === 0 ? car.z >= 110 : car.z <= 10;
   return false;
 }
 
@@ -1058,18 +1208,58 @@ function yardsGained(G) {
   return Math.round((z - G.los) * G.dir);
 }
 
+function nearestCorner(G, r) {
+  let best = null, m = 99;
+  for (const d of defense(G)) {
+    if (d.role !== 'LCB' && d.role !== 'RCB') continue;
+    const dist = hypot(d.x - r.x, d.z - r.z);
+    if (dist < m) { m = dist; best = d; }
+  }
+  return best;
+}
+function coverageSep(G, r) {
+  let m = 99;
+  for (const d of defense(G)) {
+    if (!['LCB', 'RCB', 'FS', 'SS'].includes(d.role)) continue;
+    m = Math.min(m, hypot(d.x - r.x, d.z - r.z));
+  }
+  return m;
+}
 function separation(G, r) {
   let m = 99;
   for (const d of defense(G)) m = Math.min(m, hypot(d.x - r.x, d.z - r.z));
   return m;
 }
-function holeQuality(G, play) {
-  const keys = play && play.pull ? ['LG', 'FB', 'RT'] : ['LG', 'C', 'RG'];
+function lineSkill(G) {
   let s = 0, n = 0;
-  for (const r of keys) { const o = byRole(G, 'off', r); if (o) { s += o.blockWin; n++; } }
-  return n ? s / n : 0;
+  for (const o of offense(G)) {
+    if (!['LT', 'LG', 'C', 'RG', 'RT'].includes(o.role)) continue;
+    s += skillOf(G, o); n++;
+  }
+  return n ? s / n : 0.5;
+}
+function holeQuality(G, play) {
+  const keys = play && play.pull ? ['LT', 'LG', 'C', 'RG', 'RT', 'FB'] : ['LT', 'LG', 'C', 'RG', 'RT'];
+  let s = 0, n = 0, worst = 1;
+  for (const r of keys) {
+    const o = byRole(G, 'off', r);
+    if (!o) continue;
+    s += o.blockWin; n++;
+    if (o.blockWin < worst) worst = o.blockWin;
+  }
+  if (!n) return 0;
+  return s / n * 0.55 + worst * 0.45;
 }
 
+function nearestOffReceiver(G, p) {
+  let best = null, m = 99;
+  for (const o of offense(G)) {
+    if (!['WRX', 'WRZ', 'SLOT', 'TE', 'HB', 'FB'].includes(o.role)) continue;
+    const dist = hypot(o.x - p.x, o.z - p.z);
+    if (dist < m) { m = dist; best = o; }
+  }
+  return best;
+}
 function nearestDef(G, p) {
   let m = 99;
   for (const d of defense(G)) m = Math.min(m, hypot(d.x - p.x, d.z - p.z));
