@@ -80,7 +80,7 @@
   function updateLaunchCard() {
     const s = currentSet();
     if (!s) return;
-    els.featureBadge.textContent = 'WALK ' + s.number;
+    els.featureBadge.textContent = s.dateLabel || s.date || ('EPISODE ' + s.number);
     els.featureMeta.textContent = s.jokes.length + ' ONE-LINERS · ' + fmtTime(s.duration);
     els.featureTitle.textContent = s.title;
     els.featureSub.textContent = s.subtitle;
@@ -257,7 +257,7 @@
     els.endOverlay.classList.add('hidden');
     els.pauseIndicator.classList.add('hidden');
 
-    els.setBadge.textContent = 'WALK ' + s.number;
+    els.setBadge.textContent = s.dateLabel || s.date || ('EPISODE ' + s.number);
     els.setTitle.textContent = s.title;
     renderProgressTicks(s);
     updateLaunchCard();
@@ -380,10 +380,16 @@
     if (!s) return;
     const nextIdx = (state.setIndex + 1) % state.sets.length;
     const nextSet = state.sets[nextIdx];
-    els.endKicker.textContent = 'END OF WALK ' + s.number;
+    els.endKicker.textContent = 'END OF ' + (s.dateLabel || s.date || ('EPISODE ' + s.number));
     els.endTitle.textContent = s.title;
-    els.endNextHint.textContent = 'Up next: Walk ' + nextSet.number + ' — ' + nextSet.title;
-    els.btnNextSet.textContent = '▶ WALK ' + nextSet.number + ': ' + nextSet.title.toUpperCase();
+    if (state.sets.length > 1) {
+      els.endNextHint.textContent = 'Up next: ' + (nextSet.dateLabel || nextSet.date) + ' — ' + nextSet.title;
+      els.btnNextSet.textContent = '▶ ' + (nextSet.dateLabel || nextSet.date).toUpperCase() + ': ' + nextSet.title.toUpperCase();
+      els.btnNextSet.classList.remove('hidden');
+    } else {
+      els.endNextHint.textContent = 'New episode every day.';
+      els.btnNextSet.classList.add('hidden');
+    }
     els.endOverlay.classList.remove('hidden');
     els.stage.classList.remove('ui-quiet');
     updatePlayBtn();

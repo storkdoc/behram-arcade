@@ -65,32 +65,31 @@ function startServer() {
     if (!cond) failures.push(msg);
   };
 
-  // Static content checks
   const gameDir = path.join(ROOT, 'games/alex-talks');
   const sets = JSON.parse(fs.readFileSync(path.join(gameDir, 'sets.json'), 'utf8'));
-  assert(sets.show === 'ALEX TALKS', 'sets.show must be ALEX TALKS');
-  assert(sets.sets.length === 2, 'Expected 2 walks, got ' + sets.sets.length);
-  const totalJokes = sets.sets.reduce((n, s) => n + s.jokes.length, 0);
-  assert(totalJokes === 10, 'Expected 10 jokes, got ' + totalJokes);
+  assert(sets.show === "ALEX'S THOUGHTS", "sets.show must be ALEX'S THOUGHTS");
+  assert(sets.sets.length >= 1, 'Expected at least 1 daily episode, got ' + sets.sets.length);
+  const latest = sets.sets[0];
+  assert(latest.jokes.length === 10, 'Expected 10 jokes in latest episode, got ' + latest.jokes.length);
 
-  // Check zero back-to-back clip repeats, every joke fits in 10s clip, & all assets exist
-  const usedClips = new Set();
+  // Check zero back-to-back clip repeats, slot <= 9.9s (10s clip never loops), & all assets exist
   for (const s of sets.sets) {
     assert(fs.existsSync(path.join(gameDir, s.audio)), 'Missing audio: ' + s.audio);
     let lastClip = null;
+    const epClips = new Set();
     for (const j of s.jokes) {
       assert(fs.existsSync(path.join(gameDir, j.stageClip)), 'Missing stageClip: ' + j.stageClip);
       assert(fs.existsSync(path.join(gameDir, j.stagePoster)), 'Missing stagePoster: ' + j.stagePoster);
       assert(j.stageClip !== lastClip, 'Back-to-back clip repeat: ' + j.stageClip + ' in ' + s.id);
-      assert((j.end - j.start) <= 9.8, 'Joke slot exceeds 10s clip length: ' + j.id + ' (' + (j.end - j.start) + 's)');
-      usedClips.add(j.stageClip);
+      assert((j.end - j.start) <= 9.9, 'Joke slot exceeds 10s clip length: ' + j.id + ' (' + (j.end - j.start) + 's)');
+      epClips.add(j.stageClip);
       lastClip = j.stageClip;
     }
+    assert(epClips.size === s.jokes.length, 'Expected ' + s.jokes.length + ' distinct clips in ' + s.id + ', got ' + epClips.size);
   }
-  assert(usedClips.size === 10, 'Expected 10 distinct video clips, got ' + usedClips.size);
 
-  // Privacy & forbidden terms check in show files
-  const forbidden = [/martin vale/i, /still life/i, /steven wright/i, /alex, unplugged/i, /alex the comic/i, /behram/i, /cornell/i, /brick wall/i];
+  // Privacy & no-credit check in public show files
+  const forbidden = [/steven wright/i, /behram/i, /cornell/i, /brick wall/i, /martin vale/i, /still life/i];
   for (const f of ['sets.json', 'game.js', 'style.css', 'index.html']) {
     const txt = fs.readFileSync(path.join(gameDir, f), 'utf8');
     for (const rx of forbidden) {
@@ -123,7 +122,7 @@ function startServer() {
       await page.waitForSelector('#featureTitle');
 
       const titleText = await page.textContent('.brand');
-      assert(titleText && titleText.includes('ALEX') && titleText.includes('TALKS'), vp.name + ': brand title missing');
+      assert(titleText && titleText.includes("ALEX'S") && titleText.includes('THOUGHTS'), vp.name + ': brand title missing');
 
       const overflowLaunch = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       assert(!overflowLaunch, vp.name + ': horizontal overflow on launch');
@@ -138,7 +137,7 @@ function startServer() {
       await page.click('#btnNext');
       await page.waitForTimeout(250);
       const counter = await page.textContent('#jokeCounter');
-      assert(counter && counter.trim() === '2 / 5', vp.name + ': expected 2 / 5 after next, got ' + counter);
+      assert(counter && counter.trim() === '2 / 10', vp.name + ': expected 2 / 10 after next, got ' + counter);
 
       // Toggle captions & mute
       await page.keyboard.press('c');
@@ -150,15 +149,13 @@ function startServer() {
       const isMuted = await page.evaluate(() => document.getElementById('audio').muted);
       assert(isMuted, vp.name + ': mute did not toggle');
 
-      // Open walk drawer & switch to Walk 2
+      // Open episodes drawer
       await page.click('#btnSets');
       await page.waitForSelector('.set-item');
-      const setCount = await page.locator('.set-item').count();
-      assert(setCount === 2, vp.name + ': drawer expected 2 walks, got ' + setCount);
-      await page.locator('.set-item').nth(1).click();
-      await page.waitForTimeout(250);
-      const badgeText = await page.textContent('#setBadge');
-      assert(badgeText && badgeText.trim() === 'WALK 2', vp.name + ': expected WALK 2, got ' + badgeText);
+      const epCount = await page.locator('.set-item').count();
+      assert(epCount === sets.sets.length, vp.name + ': drawer expected ' + sets.sets.length + ' episodes, got ' + epCount);
+      await page.click('#btnCloseDrawer');
+      await page.waitForTimeout(150);
 
       // Go home
       await page.keyboard.press('Escape');

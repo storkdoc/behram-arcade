@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#09080a">
-<title>ALEX TALKS — Inner Monologue</title>
+<title>ALEX'S THOUGHTS — Daily Comedy</title>
 <link rel="icon" href="thumb.webp">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,22 +15,22 @@
     <div class="launch-bg" id="launchBg"></div>
     <div class="launch-inner">
       <a class="back-arcade" href="../../index.html">‹ ARCADE</a>
-      <div class="brand-kicker">OUT FOR A WALK · INNER MONOLOGUE</div>
-      <h1 class="brand">ALEX <span>TALKS</span></h1>
-      <p class="brand-sub">Dry, deadpan thoughts while walking around. Mouth closed. Zero small talk.</p>
+      <div class="brand-kicker">DAILY INNER MONOLOGUE · COMEDY</div>
+      <h1 class="brand">ALEX'S <span>THOUGHTS</span></h1>
+      <p class="brand-sub">Dry, deadpan thoughts from Alex's day. Mouth closed. Zero small talk.</p>
 
       <div class="feature" id="featureCard">
         <div class="feature-top">
-          <span class="feature-badge" id="featureBadge">WALK 1</span>
+          <span class="feature-badge" id="featureBadge">DEC 30, 2026</span>
           <span class="feature-meta" id="featureMeta">Loading…</span>
         </div>
-        <h2 id="featureTitle">Across Campus</h2>
+        <h2 id="featureTitle">The Hydrant Shift</h2>
         <p id="featureSub"></p>
       </div>
 
       <div class="launch-actions">
-        <button class="btn primary" id="btnPlay" type="button">▶ PLAY WALK</button>
-        <button class="btn ghost" id="btnSetsLaunch" type="button">☰ ALL WALKS</button>
+        <button class="btn primary" id="btnPlay" type="button">▶ PLAY EPISODE</button>
+        <button class="btn ghost" id="btnSetsLaunch" type="button">☰ EPISODES</button>
       </div>
 
       <p class="launch-help">Tap Play to watch straight through · Space/Tap pause · ← → skip joke · C captions · M mute</p>
@@ -46,11 +46,11 @@
 
       <header class="topbar" id="topbar">
         <button class="icon-btn" id="btnHome" type="button" aria-label="Back to title">‹</button>
-        <div class="badge" id="setBadge">WALK 1</div>
+        <div class="badge" id="setBadge">DEC 30, 2026</div>
         <div class="set-title" id="setTitle"></div>
         <div class="top-spacer"></div>
         <div class="joke-counter" id="jokeCounter">1 / 7</div>
-        <button class="icon-btn" id="btnSets" type="button" aria-label="Choose a walk">☰</button>
+        <button class="icon-btn" id="btnSets" type="button" aria-label="Choose an episode">☰</button>
       </header>
 
       <div class="pause-indicator hidden" id="pauseIndicator" aria-hidden="true">❚❚ PAUSED</div>
@@ -58,7 +58,7 @@
       <div class="captions" id="captions"><span id="captionText"></span></div>
 
       <div class="controls" id="controls">
-        <div class="progress-wrap" id="progressWrap" role="slider" aria-label="Walk progress" tabindex="0">
+        <div class="progress-wrap" id="progressWrap" role="slider" aria-label="Episode progress" tabindex="0">
           <div class="progress-track">
             <div class="progress-fill" id="progressFill"></div>
             <div class="progress-ticks" id="progressTicks"></div>
@@ -81,13 +81,13 @@
       <!-- END OF SET OVERLAY -->
       <div class="end-overlay hidden" id="endOverlay">
         <div class="end-card">
-          <div class="end-kicker" id="endKicker">END OF WALK 1</div>
-          <h2 id="endTitle">Across Campus</h2>
+          <div class="end-kicker" id="endKicker">END OF EPISODE</div>
+          <h2 id="endTitle">The Hydrant Shift</h2>
           <p id="endNextHint"></p>
           <div class="end-actions">
-            <button class="btn primary" id="btnNextSet" type="button">▶ NEXT WALK</button>
+            <button class="btn primary" id="btnNextSet" type="button">▶ NEXT EPISODE</button>
             <button class="btn ghost" id="btnReplay" type="button">↻ REPLAY</button>
-            <button class="btn ghost" id="btnEndSets" type="button">☰ ALL WALKS</button>
+            <button class="btn ghost" id="btnEndSets" type="button">☰ EPISODES</button>
           </div>
         </div>
       </div>
@@ -95,15 +95,15 @@
   </section>
 
   <!-- SET PICKER DRAWER -->
-  <div class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-label="Choose a walk">
+  <div class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-label="Choose an episode">
     <div class="drawer-backdrop" id="drawerBackdrop"></div>
     <div class="drawer-panel">
       <div class="drawer-head">
         <div>
-          <div class="drawer-kicker">ALEX TALKS</div>
-          <h2>Choose a Walk</h2>
+          <div class="drawer-kicker">ALEX'S THOUGHTS</div>
+          <h2>Episodes</h2>
         </div>
-        <button class="icon-btn" id="btnCloseDrawer" type="button" aria-label="Close walk list">✕</button>
+        <button class="icon-btn" id="btnCloseDrawer" type="button" aria-label="Close episode list">✕</button>
       </div>
       <div class="set-list" id="setList"></div>
     </div>
