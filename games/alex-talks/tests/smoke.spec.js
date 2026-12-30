@@ -69,11 +69,12 @@ function startServer() {
   const gameDir = path.join(ROOT, 'games/alex-talks');
   const sets = JSON.parse(fs.readFileSync(path.join(gameDir, 'sets.json'), 'utf8'));
   assert(sets.show === 'ALEX TALKS', 'sets.show must be ALEX TALKS');
-  assert(sets.sets.length === 5, 'Expected 5 sets, got ' + sets.sets.length);
+  assert(sets.sets.length === 2, 'Expected 2 walks, got ' + sets.sets.length);
   const totalJokes = sets.sets.reduce((n, s) => n + s.jokes.length, 0);
-  assert(totalJokes === 35, 'Expected 35 jokes, got ' + totalJokes);
+  assert(totalJokes === 10, 'Expected 10 jokes, got ' + totalJokes);
 
-  // Check zero back-to-back clip repeats & all assets exist
+  // Check zero back-to-back clip repeats, every joke fits in 10s clip, & all assets exist
+  const usedClips = new Set();
   for (const s of sets.sets) {
     assert(fs.existsSync(path.join(gameDir, s.audio)), 'Missing audio: ' + s.audio);
     let lastClip = null;
@@ -81,18 +82,15 @@ function startServer() {
       assert(fs.existsSync(path.join(gameDir, j.stageClip)), 'Missing stageClip: ' + j.stageClip);
       assert(fs.existsSync(path.join(gameDir, j.stagePoster)), 'Missing stagePoster: ' + j.stagePoster);
       assert(j.stageClip !== lastClip, 'Back-to-back clip repeat: ' + j.stageClip + ' in ' + s.id);
+      assert((j.end - j.start) <= 9.8, 'Joke slot exceeds 10s clip length: ' + j.id + ' (' + (j.end - j.start) + 's)');
+      usedClips.add(j.stageClip);
       lastClip = j.stageClip;
-      if (j.audClip) {
-        assert(fs.existsSync(path.join(gameDir, j.audClip)), 'Missing audClip: ' + j.audClip);
-        assert(fs.existsSync(path.join(gameDir, j.audPoster)), 'Missing audPoster: ' + j.audPoster);
-        assert(j.audClip !== lastClip, 'Back-to-back clip repeat: ' + j.audClip);
-        lastClip = j.audClip;
-      }
     }
   }
+  assert(usedClips.size === 10, 'Expected 10 distinct video clips, got ' + usedClips.size);
 
-  // Forbidden terms check in show files (allow Behram Arcade in <title> only if needed? Wait: check NO Behram anywhere!)
-  const forbidden = [/martin vale/i, /still life/i, /steven wright/i, /alex, unplugged/i, /alex the comic/i, /behram/i];
+  // Privacy & forbidden terms check in show files
+  const forbidden = [/martin vale/i, /still life/i, /steven wright/i, /alex, unplugged/i, /alex the comic/i, /behram/i, /cornell/i, /brick wall/i];
   for (const f of ['sets.json', 'game.js', 'style.css', 'index.html']) {
     const txt = fs.readFileSync(path.join(gameDir, f), 'utf8');
     for (const rx of forbidden) {
@@ -140,7 +138,7 @@ function startServer() {
       await page.click('#btnNext');
       await page.waitForTimeout(250);
       const counter = await page.textContent('#jokeCounter');
-      assert(counter && counter.trim() === '2 / 7', vp.name + ': expected 2 / 7 after next, got ' + counter);
+      assert(counter && counter.trim() === '2 / 5', vp.name + ': expected 2 / 5 after next, got ' + counter);
 
       // Toggle captions & mute
       await page.keyboard.press('c');
@@ -152,15 +150,15 @@ function startServer() {
       const isMuted = await page.evaluate(() => document.getElementById('audio').muted);
       assert(isMuted, vp.name + ': mute did not toggle');
 
-      // Open set drawer & switch to Set 3
+      // Open walk drawer & switch to Walk 2
       await page.click('#btnSets');
       await page.waitForSelector('.set-item');
       const setCount = await page.locator('.set-item').count();
-      assert(setCount === 5, vp.name + ': drawer expected 5 sets, got ' + setCount);
-      await page.locator('.set-item').nth(2).click();
+      assert(setCount === 2, vp.name + ': drawer expected 2 walks, got ' + setCount);
+      await page.locator('.set-item').nth(1).click();
       await page.waitForTimeout(250);
       const badgeText = await page.textContent('#setBadge');
-      assert(badgeText && badgeText.trim() === 'SET 3', vp.name + ': expected SET 3, got ' + badgeText);
+      assert(badgeText && badgeText.trim() === 'WALK 2', vp.name + ': expected WALK 2, got ' + badgeText);
 
       // Go home
       await page.keyboard.press('Escape');

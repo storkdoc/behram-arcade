@@ -52,7 +52,7 @@ html, body {
 .launch-bg {
   position: absolute;
   inset: -4%;
-  background: #0d0a09 url("media/stage-medium-front-b.jpg") center 28%/cover no-repeat;
+  background: #0d0a09 url("media/walk-05-clocktower.jpg") center 28%/cover no-repeat;
   filter: brightness(0.45) saturate(0.95);
   transform: scale(1.04);
   animation: drift 36s ease-in-out infinite alternate;
