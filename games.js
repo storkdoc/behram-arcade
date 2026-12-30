@@ -5,6 +5,20 @@
    ========================================================================== */
 window.ARCADE_GAMES = [
   {
+    slug: 'alexs-gridiron',
+    title: "ALEX'S GRIDIRON",
+    marquee: 'neon',
+    tagline: 'Every position. Every snap. Night football under the lights.',
+    description: "An original 3D football game. Open on Fourth & One: trailing 24–20 with eight seconds left, fourth and goal at the one, rain on the grass. Choose either sideline and any of the 22 players — win as the left guard, then retry the same snap as the linebacker who can stop him. Alex's Film Room grades the snap from recorded events and lets you replay identical conditions in another role. Play a full exhibition from kickoff to the final whistle: four quarters, kickoffs, punts, field goals, extra points, two-point tries, timeouts, overtime and a box score, with Player Lock, Position Lock or Team Control. Eight original clubs, a deep playbook, weather, and broadcast presentation. Two-player is online head-to-head: Player 1 hosts and waits, Player 2 joins from another device, and neither sees the other's play call.",
+    controls: 'WASD / arrows move · SPACE action (punch, throw, juke, break, kick) · SHIFT sprint · Q audible · C camera · P pause · M mute · gamepad: stick move, A action, RT sprint, Start pause',
+    touch: 'left stick to move · ACTION, SPRINT and SNAP buttons · tap plays and roles · landscape and portrait on iPhone, iPad and the car screen',
+    thumb: 'games/alexs-gridiron/thumb.png',
+    added: '2026-12-29',
+    genre: 'SPORTS',
+    year: 'FOOTBALL',
+    accent: '#e8c15a'
+  },
+  {
     slug: 'alex-talks',
     title: 'ALEX TALKS',
     marquee: 'neon',
