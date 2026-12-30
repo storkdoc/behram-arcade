@@ -129,6 +129,7 @@ function baseG(m) {
 /* ---------- screens ---------- */
 function show(id) {
   screen = id;
+  const note = $('pausenote'); if (note) note.hidden = true;
   for (const el of qsa('.screen')) el.classList.toggle('show', el.id === id);
   document.body.classList.toggle('playing', !id);
 }
@@ -164,7 +165,8 @@ function openCard(o) {
   card = o; $('ctag').textContent = o.tag || ''; $('ch').textContent = o.title; $('cbody').innerHTML = o.body;
   $('cmore').style.display = o.history ? '' : 'none'; show('card'); AU.sfx('card');
 }
-function closeCard() { if (!card) return; const cb = card.after; card = null; show(null); if (cb) cb(); }
+function closeCard() { if (!card) return; const cb = card.after; card = null; show(g && g.paused && mode !== 'title' ? 'pause' : null); if (cb) cb(); }
+function showTripCard(c) { if (g && g.paused) g.pendingCard = c; else openCard(c); }
 function conceptHTML(k) { const c = C.CONCEPTS[k]; return c ? c.b.map(p => `<p>${p}</p>`).join('') : ''; }
 function historyHTML(k) { const h = C.HISTORY[k]; return h ? `<h4>${h.t}</h4>` + h.b.map(p => `<p>${p}</p>`).join('') : ''; }
 
@@ -355,7 +357,7 @@ function events() {
     switch (e.k) {
       case 'scram':
         AU.sfx('scram'); R.fx('scram'); cine('REACTOR TRIP', e.cause, 'red'); if (g) { g.trips++; if (mode === 'shift') g.score = Math.max(0, g.score - 150 * g.D.mult); }
-        if (mode !== 'title' && mode !== 'lab' && !prefs.seen.scram) { prefs.seen.scram = 1; savePrefs(); setTimeout(() => { if (mode !== 'title' && !card && !g.over) openCard({ tag: 'CONCEPT', title: C.CONCEPTS.decay.t, body: `<p class="hintp">▶ The reactor tripped (${esc(e.cause)}). The chain reaction is over but the core is still hot. Keep feedwater going. When power is below 2 %, R resets the trip and you can restart.</p>` + conceptHTML('decay') }); }, 2200); }
+        if (mode !== 'title' && mode !== 'lab' && !prefs.seen.scram) { prefs.seen.scram = 1; savePrefs(); { const owner = g; setTimeout(() => { if (g === owner && mode !== 'title' && !card && !g.over) showTripCard({ tag: 'CONCEPT', title: C.CONCEPTS.decay.t, body: `<p class="hintp">▶ The reactor tripped (${esc(e.cause)}). The chain reaction is over but the core is still hot. Keep feedwater going. When power is below 2 %, R resets the trip and you can restart.</p>` + conceptHTML('decay')});}, 2200); } }
         break;
       case 'si': cine('SAFETY INJECTION', 'emergency pumps injecting borated water', 'amber'); AU.sfx('warn'); if (g) g.sis++; break;
       case 'turbine-trip': AU.sfx('relay'); if (mode !== 'title') toast('TURBINE TRIPPED', 'red', 4000); break;
@@ -440,9 +442,31 @@ function act(a, el) {
   }
 }
 function soundLabel() { for (const id of ['bsound', 'bsound2']) $(id).textContent = 'SOUND: ' + (prefs.muted ? 'OFF' : 'ON'); }
+function releaseControls() {
+  held.clear(); scramHold = 0; scramArm = 0; enterDown = false; turbArm = 0;
+  for (const b of qsa('[data-hold].down')) b.classList.remove('down');
+}
 function togglePause(v) {
   if (!g || mode === 'title') return;
-  g.paused = v == null ? !g.paused : v; show(g.paused ? 'pause' : null); AU.sfx('relay');
+  g.paused = v == null ? !g.paused : v;
+  if (g.paused) show('pause');
+  else {
+    const back = g.pauseReturn; g.pauseReturn = null;
+    if (back === 'card' && card) show('card');
+    else if (['help', 'handbook', 'drills', 'brief'].includes(back) && !g.pendingCard) show(back);
+    else if (g.pendingCard) { const c = g.pendingCard; g.pendingCard = null; openCard(c); }
+    else show(null);
+  }
+  AU.sfx('relay');
+}
+// Switching apps or locking a phone must not let a running reactor continue unattended.
+function pauseInBackground() {
+  releaseControls();
+  if (!g || mode === 'title' || g.over || g.paused || ['end', 'loading', 'title'].includes(screen)) return;
+  g.pauseReturn = ['card', 'help', 'handbook', 'drills', 'brief'].includes(screen) ? screen : null;
+  g.paused = true;
+  show('pause');
+  $('pausenote').hidden = false;
 }
 function quit() { card = null; startAttract(); show('title'); titleRank(); }
 
@@ -545,7 +569,9 @@ addEventListener('keydown', e => {
   if (KACT[c] && !e.repeat) act(KACT[c]);
 });
 addEventListener('keyup', e => { const c = e.code; if (KHOLD[c]) held.delete(KHOLD[c]); if (c === 'Enter') { enterDown = false; scramRelease(); } });
-addEventListener('blur', () => { held.clear(); scramHold = 0; });
+addEventListener('blur', releaseControls);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseInBackground(); });
+addEventListener('pagehide', pauseInBackground);
 
 /* ---------- gamepad ---------- */
 let padPrev = [];
@@ -558,7 +584,10 @@ function pollPad() {
   const setH = (k, on) => { if (on) held.add(k); else if (padHeld.has(k)) held.delete(k); if (on) padHeld.add(k); else padHeld.delete(k); };
   setH('out', b(12) || ax < -0.5); setH('in', b(13) || ax > 0.5); setH('loadDn', b(14) || lx < -0.5); setH('loadUp', b(15) || lx > 0.5); setH('borate', b(4)); setH('dilute', b(5));
   if (edge(0)) { AU.unlock(); if (screen === 'card') closeCard(); else if (screen === 'title') act('shift'); else if (screen === 'end') act('next'); else if (screen === 'brief') act('godrill'); else if (mode === 'tutorial' && C.TUTORIAL[g.step] && C.TUTORIAL[g.step].wait === 'space') act('tutnext'); else act('ack'); }
-  if (edge(9)) togglePause(); if (edge(2)) act('warp'); if (edge(3)) act('auto'); if (edge(8)) show(screen === 'help' ? null : 'help');
+  if (edge(9)) togglePause(); if (edge(2)) act('warp'); if (edge(3)) act('auto'); if (edge(8)) {
+    if (screen === 'help') act('back');
+    else if (!screen || screen === 'pause' || screen === 'title') show('help');
+  }
   if (b(1) && !screen) { if (!padPrev[1]) { scramHold = performance.now(); AU.sfx('arm'); } } else if (padPrev[1]) scramRelease();
   padPrev = p.buttons.map(x => x.pressed);
 }
@@ -645,7 +674,9 @@ function frame(now) {
   let dt = Math.min(0.1, (now - last) / 1000); last = now; frames++;
   try {
     pollPad();
+    if (document.hidden && g && mode !== 'title' && !g.over && !g.paused) pauseInBackground();
     // SCRAM hold
+    if (g && g.paused) scramHold = 0;
     const sh = scramHold > 0 ? (performance.now() - scramHold) / 1000 : 0; if (sh >= 0.6) { scram('MANUAL'); scramHold = 0; }
     $('scramfill').style.width = clamp(sh / 0.6 * 100, 0, 100) + '%';
     const running = !screen || screen === 'title' || screen === 'loading';

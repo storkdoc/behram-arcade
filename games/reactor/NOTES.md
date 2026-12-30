@@ -72,3 +72,8 @@ xenon x120, decay heat x4, rods ~7x real speed, optional player warp x1/x4/x16.
   the white demand mark. Shift-start and dispatch hints name the controls of the device in use: keys, the touch buttons
   (Tap ACK, LOAD − / LOAD +) or the gamepad (A, D-pad). Later shifts, physics and scoring are unchanged.
 - Test: tests/firstcall.test.mjs (desktop keyboard, iPhone 360x644 touch tap on START SHIFT, emulated gamepad A).
+
+## Background pause and consistent return screens (2026-12-30)
+- Hiding the page or leaving it pauses an active game until the player resumes; a teaching card is restored on resume.
+- Closing gamepad CONTROLS returns to the title or pause menu. The delayed first-trip teaching card waits until resume.
+- Test: tests/background-pause.test.mjs.
