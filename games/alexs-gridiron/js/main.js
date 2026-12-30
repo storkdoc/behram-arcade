@@ -478,6 +478,8 @@ function loop(t) {
     }
   } else if (G && App.screen === 'film') {
     world.sync(snapshot(G, mySide()), G.user, dt);
+  } else if (G && App.screen === 'play' && App.paused) {
+    world.sync(snapshot(G, mySide()), G.user, dt);
   } else {
     world.cam.position.set(26, 16, 28); world.cam.lookAt(26, 0, 60);
   }
