@@ -94,7 +94,9 @@ function startExhibition() {
     quarterLen: +$('qlen').value, weather: $('wx').value, sliders: App.sliders, difficulty: 1,
   });
   App.pick.ctrl = $('mode').value; App.pick.team = +$('side').value;
-  G.user = { team: App.pick.team, role: App.pick.role || 'QB', mode: App.pick.ctrl };
+  const kickRole = App.pick.team === 0 ? 'K' : 'KR';
+  G.user = { team: App.pick.team, role: kickRole, mode: App.pick.ctrl };
+  App.pick.role = kickRole;
   G.humanTeams = [App.pick.team === 0, App.pick.team === 1];
   App.G = G; App.mode = 'exh';
   world.setTeams(G.homeId, G.awayId, G.weather);
@@ -113,8 +115,26 @@ function startPunt() {
 function mySide() { return App.G ? (App.G.user ? App.G.user.team : 0) : 0; }
 function onOffense() { return App.G && App.G.possession === mySide(); }
 
+function drawDiagram(c, play) {
+  const g = c.getContext('2d');
+  g.fillStyle = '#0d1a12'; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.strokeRect(8, 40, 144, 1);
+  const spots = [['WRX', 18], ['SLOT', 42], ['TE', 108], ['WRZ', 142], ['QB', 80], ['HB', 80]];
+  g.fillStyle = '#e8c15a';
+  for (const [role, x] of spots) {
+    const y = role === 'QB' ? 68 : role === 'HB' ? 78 : 46;
+    g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+    const route = play.routes && play.routes[role];
+    if (!route) continue;
+    g.strokeStyle = '#9ad7ff'; g.beginPath(); g.moveTo(x, y);
+    const end = route === 'slant' || route === 'drag' ? [x + (x < 80 ? 28 : -28), y - 16] : route === 'go' || route === 'fade' || route === 'seam' ? [x, 12] : route === 'flat' ? [x + (x < 80 ? -10 : 10), y - 8] : [x, y - 22];
+    g.lineTo(end[0], end[1]); g.stroke();
+  }
+}
+
 function openCall() {
   const G = App.G;
+  if (G.user && !G.stPlay && (G.user.role === 'K' || G.user.role === 'KR' || G.user.role === 'P')) G.user.role = App.savedRole || 'QB';
   if (G.stPlay === 'kickoff' || G.phase === 'final' || G.gameOver) { beginSnap(); return; }
   if (G.needPAT || G.stPlay === 'xp') { G.stPlay = 'xp'; beginSnap(); return; }
   go('call');
@@ -124,13 +144,14 @@ function openCall() {
   let list;
   if (G.fourth) list = off ? OFF_PLAYS.filter(p => FOURTH_OFF.includes(p.id)) : DEF_PLAYS.filter(p => FOURTH_DEF.includes(p.id));
   else if (G.down === 4 && off) list = [{ id: 'punt', name: 'Punt', read: 'Flip the field.' }, { id: 'fg', name: 'Field Goal', read: 'Take the points.' }].concat(OFF_PLAYS.filter(p => ['dive', 'sneak', 'slant'].includes(p.id)));
-  else list = off ? OFF_PLAYS.filter(p => !['kneel', 'spike', 'hail'].includes(p.id)).slice(0, 12) : DEF_PLAYS;
+  else list = off ? OFF_PLAYS.filter(p => !['kneel', 'spike'].includes(p.id)) : DEF_PLAYS;
   const cards = $('playCards'); cards.innerHTML = '';
   App.choice = list[0].id;
   for (const p of list) {
     const b = document.createElement('button');
     b.className = 'card' + (p.id === App.choice ? ' on' : '');
-    b.innerHTML = `<b>${p.name}</b><small>${p.read || ''}</small>`;
+    b.innerHTML = `<canvas class="diagram" width="160" height="90"></canvas><b>${p.name}</b><small>${p.form || p.front || ''} · ${p.read || ''}</small>`;
+    drawDiagram(b.querySelector('canvas'), p);
     b.onclick = () => { App.choice = p.id; [...cards.children].forEach(c => c.classList.remove('on')); b.classList.add('on'); $('callRead').textContent = p.read || ''; Sound.play('ui'); };
     cards.appendChild(b);
   }
@@ -173,7 +194,21 @@ function paintHud() {
   $('call').textContent = G.commentary || G.message || '';
   const u = G.user;
   const play = onOffense() ? (G.offPlay || playById(G.pendingOff || 'inside')) : (G.defPlay || playById(G.pendingDef || 'cover3'));
-  $('assign').textContent = u ? (u.role + ' · ' + (play && play.read ? play.read : 'Play your assignment through the whistle.')) : '';
+  const role = u ? u.role : '';
+  $('assign').textContent = u ? (role + ' · ' + (play && play.read ? play.read : 'Play your assignment through the whistle.')) : '';
+  const act = $('tAct');
+  if (act) act.textContent = contextAction(G, role);
+}
+function contextAction(G, role) {
+  if (!G) return 'ACTION';
+  if (G.phase === 'presnap' || G.stPlay === 'kickoff') return G.stPlay === 'kickoff' ? 'KICK' : 'SNAP';
+  if (role === 'QB') return 'THROW';
+  if (role === 'K' || role === 'P') return 'KICK';
+  if (['WRX', 'WRZ', 'SLOT', 'TE', 'HB'].includes(role)) return 'CATCH';
+  if (['LT', 'LG', 'C', 'RG', 'RT', 'FB'].includes(role)) return 'BLOCK';
+  if (['LE', 'RE', 'DT', 'NT'].includes(role)) return 'RUSH';
+  if (['LCB', 'RCB', 'FS', 'SS'].includes(role)) return 'BREAK';
+  return 'TACKLE';
 }
 
 function openFilm() {
@@ -225,6 +260,7 @@ function endCheck() {
   }
   if (G.phase === 'dead' || G.phase === 'film') {
     Sound.play('whistle');
+    if (G.commentary) Sound.speak(G.commentary);
     if (G.result && (G.result.type === 'td' || G.result.type === 'deftd')) Sound.play('td');
     else if (G.result && G.result.type === 'tackle') Sound.play('hit');
     if (G.fourth || G.drill || App.mode === 'fourth' || App.mode === 'punt') openFilm();
@@ -284,7 +320,7 @@ function loop(t) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (t - App.last) / 1000 || 0.016); App.last = t;
   const G = App.G;
-  if (G && App.screen === 'play' && !App.paused) {
+  if (G && App.screen === 'play' && !App.paused && App.ready !== false) {
     const inp = readInput();
     setInput(G, 0, inp);
     if (App.mode === 'online' && Net.st.role === 'guest') Net.sendFast({ t: 'i', n: G.tick, inp });
@@ -295,9 +331,9 @@ function loop(t) {
     }
     if (G.phase === 'dead' || G.phase === 'film' || G.gameOver) endCheck();
     paintHud();
-    world.sync(snapshot(G, mySide()), G.user);
+    world.sync(snapshot(G, mySide()), G.user, dt);
   } else if (G && App.screen === 'film') {
-    world.sync(snapshot(G, mySide()), G.user);
+    world.sync(snapshot(G, mySide()), G.user, dt);
   } else {
     world.cam.position.set(26, 16, 28); world.cam.lookAt(26, 0, 60);
   }
@@ -330,7 +366,7 @@ $('btnSet').onclick = () => {
 };
 $('btnSetBack').onclick = () => go('title');
 $('btnSetupBack').onclick = () => go('title');
-$('btnSetupGo').onclick = () => startFourth();
+  $('btnSetupGo').onclick = () => { App.savedRole = App.pick.role; startFourth(); };
 $('btnExBack').onclick = () => go('title');
 $('btnExGo').onclick = () => startExhibition();
 $('btnLock').onclick = () => beginSnap();
@@ -338,7 +374,8 @@ $('btnAudible').onclick = () => openCall();
 $('btnRetry').onclick = () => {
   const s = App.savedFourth;
   if (!s) return;
-  App.pick.role = App.pick.role; 
+  App.savedRole = App.savedRole || 'LG';
+  App.pick.role = App.pick.role;
   const G = fourthScenario({ seed: s.seed, home: s.home, away: s.away, weather: 'rain', sliders: App.sliders });
   const def = DEF_ROLES.includes(App.pick.role);
   G.user = { team: def ? 1 : 0, role: App.pick.role, mode: 'player' };
@@ -407,4 +444,5 @@ function onNet(m) {
 
 world.setTeams('hk', 'ir', 'rain');
 go('title');
+world.loadPlayers().then(() => { App.ready = true; }).catch(err => { console.warn('player assets', err); App.ready = true; });
 requestAnimationFrame(loop);

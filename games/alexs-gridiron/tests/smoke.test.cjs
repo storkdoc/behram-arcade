@@ -13,7 +13,7 @@ async function run(name, opts) {
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(URL, { waitUntil: 'networkidle' });
-  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.screen === 'title', null, { timeout: 15000 });
+  await p.waitForFunction(() => window.GRIDIRON && GRIDIRON.screen === 'title' && GRIDIRON.ready, null, { timeout: 25000 });
   const labels = await p.evaluate(() => [...document.querySelectorAll('#title button')].map(b => b.textContent));
   check(labels.includes('FOURTH & ONE') && labels.includes('PLAY NOW') && labels.includes('TWO-PLAYER (ONLINE)') && labels.includes('JOIN TWO-PLAYER GAME IN PROGRESS'), name + ' title menu');
   await p.click('#btnFourth');
@@ -33,7 +33,7 @@ async function run(name, opts) {
     const touch = await p.evaluate(() => document.getElementById('touch').classList.contains('on') || getComputedStyle(document.getElementById('touch')).display !== 'none');
     check(await p.evaluate(() => document.getElementById('touch').classList.contains('on')), name + ' touch controls visible');
   }
-  await p.waitForFunction(() => window.GRIDIRON && (GRIDIRON.screen === 'film' || (GRIDIRON.G && GRIDIRON.G.phase === 'dead')), null, { timeout: 20000 });
+  await p.waitForFunction(() => window.GRIDIRON && (GRIDIRON.screen === 'film' || (GRIDIRON.G && GRIDIRON.G.phase === 'dead')), null, { timeout: 35000 });
   const film = await p.evaluate(() => ({ screen: GRIDIRON.screen, grade: GRIDIRON.G.grade && GRIDIRON.G.grade.text }));
   check(film.screen === 'film' && film.grade, name + ' Film Room after the whistle', film);
   check(errs.length === 0, name + ' no page errors', errs.slice(0, 3));

@@ -181,16 +181,17 @@ function spawnKickoff(G, kickingTeam) {
     });
   };
   const kz = kickingTeam === 0 ? 45 : 75;
-  add(kR.specialists[0], kickingTeam, 'off', MID_X, kz - 1.2 * kickDir, 'K');
+  add(kR.specialists[0], kickingTeam, 'off', MID_X, kz - 8.5 * kickDir, 'K');
   const cover = kR.offense.concat(kR.defense).slice(0, 10);
   for (let i = 0; i < 10; i++) {
-    const lane = (i - 4.5) * 4.4;
-    add(cover[i], kickingTeam, 'off', MID_X + lane, kz - 0.4 * kickDir, i < 2 ? 'GUN' : 'COV');
+    const lane = (i - 4.5) * 4.6;
+    add(cover[i], kickingTeam, 'off', MID_X + lane, kz - 1.1 * kickDir, i < 2 ? 'GUN' : 'COV');
   }
-  add(rR.offense.find(p => p.role === 'HB'), recT, 'def', MID_X, kickDir > 0 ? 100 : 20, 'KR');
-  const blk = rR.offense.concat(rR.defense).slice(0, 10);
-  for (let i = 0; i < 10; i++) {
-    add(blk[i], recT, 'def', MID_X + (i - 4.5) * 4.2, kickDir > 0 ? 88 : 32, 'RET');
+  add(rR.offense.find(p => p.role === 'HB'), recT, 'def', MID_X + 2, kickDir > 0 ? 102 : 18, 'KR');
+  add(rR.offense.find(p => p.role === 'WRZ') || rR.defense[0], recT, 'def', MID_X - 6, kickDir > 0 ? 96 : 24, 'KR');
+  const blk = rR.offense.concat(rR.defense).slice(0, 9);
+  for (let i = 0; i < 9; i++) {
+    add(blk[i], recT, 'def', MID_X + (i - 4) * 4.4, kickDir > 0 ? 78 : 42, 'RET');
   }
   G.ball = { x: MID_X, z: kz, y: 0.3, vx: 0, vz: 0, vy: 0, carrier: -1, live: false, thrown: false, kicked: false, spin: 0 };
   G.dir = recT === 0 ? 1 : -1;
@@ -274,8 +275,7 @@ function beginLive(G) {
   const c = byRole(G, 'off', 'C') || G.players.find(p => p.role === 'LS' || p.role === 'C');
   const qb = byRole(G, 'off', 'QB') || byRole(G, 'off', 'P') || byRole(G, 'off', 'H') || byRole(G, 'off', 'K');
   if (G.offPlay && (G.offPlay.type === 'kickoff' || G.offPlay.type === 'onside' || G.stPlay === 'kickoff')) {
-    const k = byRole(G, 'off', 'K');
-    if (k) kickBall(G, k, G.stPlay === 'onside' ? 'onside' : 'kickoff');
+    G.kickPending = true;
   } else if (G.offPlay && G.offPlay.type === 'punt') {
     if (c) { G.ball.carrier = -1; }
     // long snap to punter after a beat — handled in tick
@@ -571,7 +571,7 @@ function desireOff(G, p, play, dir) {
     const cut = (sk - 0.5) * 1.6 + (lane < 0 ? (p.x > MID_X ? -2.2 : 2.2) : 0);
     const press = G.playTime < 0.9 ? 0.35 : 1;
     const goalPush = (G.fourth && lane > -0.05) ? 2.4 : (G.ballOn >= 97 && lane > 0.05) ? 1.8 : 0;
-    return { x: MID_X + (hole + cut) * (dir > 0 ? 1 : -1), z: p.z + (5.5 + lane * 2.4 + goalPush) * dir * press };
+    return { x: MID_X + (hole + cut) * (dir > 0 ? 1 : -1), z: p.z + (6.4 + lane * 3.1 + goalPush) * dir * press };
   }
   if (p.role === 'QB') return { x: p.x, z: p.z };
   // handoff moment
@@ -763,6 +763,10 @@ function resolveBall(G) {
       log(G, 'longsnap', { to: to.role });
     }
   }
+  if (G.kickPending && G.playTime > 1.55 && !b.kicked) {
+    const k = byRole(G, 'off', 'K');
+    if (k) { G.kickPending = false; kickBall(G, k, G.stPlay === 'onside' ? 'onside' : 'kickoff'); }
+  }
   if (G.offPlay && G.offPlay.type === 'punt' && G.playTime > 1.45 && !b.kicked && !G.punted) {
     G.punted = true;
     const punter = byRole(G, 'off', 'P') || G.players.find(p => p.role === 'P');
@@ -853,7 +857,7 @@ function resolveCatch(G) {
   if (!best) return;
   const sk = skillOf(G, best);
   const cov = nearestDef(G, best);
-  let catchP = 0.72 + best.ratings.cth / 280 + sk * 0.22 - (cov < 1.3 ? 0.32 * slider01(G.sliders.passCov) : 0) - G.wet * 0.1;
+  let catchP = 0.8 + best.ratings.cth / 300 + sk * 0.16 - (cov < 1.3 ? 0.28 * slider01(G.sliders.passCov) : 0) - G.wet * 0.08;
   catchP *= slider01(G.sliders.catchRel);
   if (best.side === 'def') catchP = 0.25 + sk * 0.35 + (cov < 9 ? 0.2 : 0); // interception attempt — cov unused
   if (G.rng() < catchP) {
@@ -1254,7 +1258,7 @@ export function snapshot(G, forTeam) {
     offPlay: hide && forTeam !== G.possession ? null : (G.offPlay && G.offPlay.id) || G.pendingOff,
     defPlay: hide && forTeam === G.possession ? null : (G.defPlay && G.defPlay.id) || G.pendingDef,
     ball: G.ball && { x: G.ball.x, z: G.ball.z, y: G.ball.y, c: G.ball.carrier, thrown: G.ball.thrown },
-    players: G.players.map(p => ({ id: p.id, team: p.team, role: p.role, name: p.name, num: p.num, x: p.x, z: p.z, vx: p.vx, vz: p.vz, face: p.face, state: p.state, hasBall: p.hasBall, skin: p.skin, engaged: p.engaged })),
+    players: G.players.map(p => ({ id: p.id, team: p.team, side: p.side, role: p.role, name: p.name, num: p.num, x: p.x, z: p.z, vx: p.vx, vz: p.vz, face: p.face, state: p.state, hasBall: p.hasBall, skin: p.skin, engaged: p.engaged, down: p.down })),
     result: G.result, grade: G.grade, stats: G.stats, gameOver: G.gameOver, fourth: G.fourth,
     user: G.user, events: G.phase === 'film' || G.phase === 'dead' ? G.events.slice(-40) : [],
   };

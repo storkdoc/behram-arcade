@@ -40,6 +40,11 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:.45em; }
   .card { text-align:left; background:rgba(255,255,255,.06); color:#fff; }
   .card small { display:block; color:#b9c7da; font-weight:600; margin-top:.2em; }
+  #mood-sticker { top: auto !important; bottom: calc(var(--sab) + 168px) !important; left: auto !important; right: calc(var(--sar) + 8px) !important; }
+  .diagram { width:100%; height:110px; display:block; border-radius:8px; margin-bottom:.35em; background:#0d1a12; }
+  #callscr .card { min-height: 168px; }
+  #callscr .panel { width:min(1100px,100%); }
+  #callscr .grid { max-height:58vh; overflow:auto; }
   #hud { position:fixed; inset:0; z-index:12; pointer-events:none; display:none; }
   #hud.on { display:block; }
   #bug { position:absolute; top:calc(var(--sat) + 8px); left:50%; transform:translateX(-50%); display:flex; gap:0; align-items:stretch;
@@ -174,7 +179,7 @@
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
   <div id="acts">
-    <button id="tAct">ACTION</button>
+    <button id="tAct">SNAP</button>
     <button id="tSprint" class="alt">SPRINT</button>
     <button id="tSnap" class="ghost">SNAP</button>
   </div>
