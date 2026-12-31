@@ -766,3 +766,12 @@ rim burn and a soft `grabwarn`, but the soft cue was easy to miss and high-level
   pulsars, tankers, wardens and phasers back 0.12 and cancels their charging shots. Rim enemies stay on the rim.
   Superzapper, droid and chain kills do not count. Pairs containing a fuseball are not linked.
   ?pincerbreak=0 disables it. Test: tests/vortex-pincerbreak.test.js.
+
+## Day 60 (2026-12-31): SPIRAL UNWIND
+- Why: SWARM and PINCER rewarded coordinated kills; SPIRAL only told the player to pre-aim.
+- What: SPIRAL enemies are linked into numbered triples (fuseballs and incoming duel surges are skipped). Before any
+  member reaches the rim, shooting 1 -> 2 -> 3 clears enemy shots and their charges and cools the barrel.
+  Shooting 3 -> 2 -> 1 removes mines and halves every spike. Starting at 2, breaking the order, or using the Superzapper,
+  droid or a chain loses that triple's bonus. Bonus +500, +700, then +900 for consecutive triples.
+  Uses normal aiming and firing, so keyboard, mouse, touch and gamepad all work. ?spiralchain=0 disables it.
+- Test: tests/vortex-spiralchain.test.js (desktop keyboard/mouse/gamepad, iPhone 14 portrait and landscape touch/gamepad, disabled mode).

@@ -473,6 +473,9 @@ const Sound = {
       case 'vsgo': this.tone('sine', 330, 660, 0.35, 0.08); this.tone('triangle', 495, 990, 0.35, 0.05, 0.05); break;
       case 'vswin': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone('triangle', f, f, 0.2, 0.08, i * 0.09)); break;
       case 'vslose': [392, 330, 262, 196].forEach((f, i) => this.tone('triangle', f, f * 0.98, 0.24, 0.08, i * 0.12)); break;
+      case 'spiralstep': [784, 1175].forEach((f, i) => this.tone('sine', f, f, 0.12, 0.055, i * 0.035)); break;
+      case 'spiralwind': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone('triangle', f, f * 1.01, 0.22, 0.065, i * 0.045)); this.tone('sine', 160, 640, 0.4, 0.09); this.noise(0.38, 0.07, 1200, 8500, 2); break;
+      case 'spiralreverse': [1568, 1319, 1047, 784, 659, 523].forEach((f, i) => this.tone('triangle', f, f * 0.99, 0.22, 0.065, i * 0.045)); this.tone('sine', 520, 110, 0.4, 0.1); this.noise(0.38, 0.07, 8500, 1200, 2); break;
       case 'pincerbreak': this.tone('sawtooth', 320, 1280, 0.16, 0.045); this.tone('sine', 180, 70, 0.32, 0.14, 0.08); [659, 988, 1319, 1976].forEach((f, i) => this.tone('triangle', f, f, 0.14, 0.07, 0.06 + i * 0.04)); this.noise(0.28, 0.09, 3000, 9000, 2); break;
       case 'pack': [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone('square', f, f, 0.07, 0.065, i * 0.045)); this.noise(0.3, 0.1, 8000, 2500, 3); break;
       case 'jump': this.tone('sine', 180, 980, 0.22, 0.13); this.tone('triangle', 360, 1960, 0.18, 0.05, 0.02); this.noise(0.25, 0.06, 6000, 1200, 2); break;
@@ -1207,7 +1210,7 @@ function runReport() {
   const ks = Object.keys(run.deaths), total = ks.reduce((a, k) => a + run.deaths[k], 0);
   let top = null; for (const k of run.order) if (!top || run.deaths[k] >= run.deaths[top]) top = k;   // ties: the most recent
   const lost = ks.sort((a, b) => run.deaths[b] - run.deaths[a]).map(k => (DEATH_SHORT[k] || k.toUpperCase()) + ' ' + run.deaths[k]).join('   ');
-  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.chains) extra.push('FUSE CHAINS ' + run.chains); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (run.zrc) extra.push('ZAPS RECHARGED ' + run.zrc); if (run.overloads) extra.push('WARDEN OVERLOADS ' + run.overloads); if (run.pincers) extra.push('PINCERS BROKEN ' + run.pincers); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
+  const extra = ['KILLS ' + run.kills]; if (run.stops) extra.push('SHOTS STOPPED ' + run.stops); if (run.shorts) extra.push('PULSARS SHORTED ' + run.shorts); if (run.rims) extra.push('RIM SHOTS ' + run.rims); if (run.chains) extra.push('FUSE CHAINS ' + run.chains); if (run.tubes) extra.push('CLEAN TUBES ' + run.tubes); if (run.zrc) extra.push('ZAPS RECHARGED ' + run.zrc); if (run.overloads) extra.push('WARDEN OVERLOADS ' + run.overloads); if (run.pincers) extra.push('PINCERS BROKEN ' + run.pincers); if (run.spirals) extra.push('SPIRALS UNWOUND ' + run.spirals); if (jump.dodged) extra.push('JUMP DODGES ' + jump.dodged);
   const bf = breakFreeStats.used - run.bf0; if (bf > 0) extra.push('BREAK-FREES ' + bf);
   return { total, last: run.last, top, from: run.from, stops: run.stops || 0, to: level, score, kills: run.kills, newBest: level > run.best0 && run.from < level,
     lines: { final: run.last && DEATH_TIPS[run.last] ? 'FINAL LIFE: ' + DEATH_TIPS[run.last][0] : '', levels: 'LEVEL ' + run.from + (level > run.from ? ' → ' + level : '') + '   SCORE ' + score,
@@ -1926,6 +1929,7 @@ function killEnemy(e, byShot) {
   if (blast) fuseChain(e, c);
   if (e.pack) packKill(e, zapped);
   if (e.pincer) pincerKill(e, byShot, c);
+  if (e.spiral) spiralKill(e, byShot, c);
   if (e.type === 'tanker' && byShot) { splitTanker(e); Sound.play('tanker'); } else Sound.play(zapped ? 'zkill' : 'hit');
 }
 /* 2026-12-29: WARDEN OVERLOAD. Breaking a warden's shield by force and waiting for its vent used to give the same kill.
@@ -2505,6 +2509,7 @@ function updEnemies(dt) {
   }
   enemies = enemies.filter(e => !e.dead);
   pincerUpdate();
+  spiralUpdate();
 }
 /* ---------- power-ups (day 4) ---------- */
 function maybeDropPup(e, c) {
@@ -2580,8 +2585,9 @@ const WAVES = {
   stream: { name: 'STREAM', tip: '' },
   swarm: { name: 'SWARM', tip: 'PACKS OF 3. SHOOT A WHOLE PACK FOR A BONUS', col: '#ff9a3c' },
   pincer: { name: 'PINCER', tip: params.get('pincerbreak') !== '0' ? 'SHOOT BOTH LINKED ENEMIES BEFORE EITHER REACHES THE RIM' : 'THEY ENTER ON BOTH SIDES OF YOU', col: '#ff5ad1' },
-  spiral: { name: 'SPIRAL', tip: 'ENTRIES SWEEP AROUND THE WEB. PRE-AIM THE NEXT LANE', col: '#5affc8' },
+  spiral: { name: 'SPIRAL', tip: params.get('spiralchain') !== '0' ? '1-2-3: CLEAR SHOTS · 3-2-1: CLEAR MINES & CUT SPIKES' : 'ENTRIES SWEEP AROUND THE WEB. PRE-AIM THE NEXT LANE', col: '#5affc8' },
 };
+const SPIRAL_CHAIN_ON = params.get('spiralchain') !== '0';
 const PINCER_BREAK_ON = params.get('pincerbreak') !== '0';
 const WAVE_CYCLE = ['swarm', 'stream', 'pincer', 'spiral', 'stream', 'swarm', 'spiral', 'pincer'];
 const waveKind = L => L < 3 ? 'stream' : WAVE_CYCLE[(L - 3) % WAVE_CYCLE.length];
@@ -2623,6 +2629,17 @@ function spawnEnemies(dt) {
   const e = makeEnemy(p.type, p.type === 'fuseball' ? randi(0, web.closed ? web.n - 1 : web.n) : s.lane, 1, p.cargo);
   if (s.pack && wave.packs[s.pack]) e.pack = s.pack;
   if (s.pincer) { e.pincer = s.pincer; s.pincer.members.push(e); }
+  if (SPIRAL_CHAIN_ON && wave.kind === 'spiral' && e.type !== 'fuseball' && !p.surge) {
+    let P = wave.spiralOpen;
+    if (!P) {
+      const rest = pool.filter(x => x.type !== 'fuseball' && !x.surge).length;
+      if (rest >= 2) { P = { active: true, members: [], path: [], dir: 0, last: null, owner: wave }; wave.spiralOpen = P; (wave.spirals || (wave.spirals = [])).push(P); }
+    }
+    if (P) {
+      e.spiralIdx = P.members.length; P.members.push(e); e.spiral = P;
+      if (P.members.length === 3) wave.spiralOpen = null;
+    }
+  }
   if (p.surge) e.surge = true;
   enemies.push(e); wave.log.push({ t: T, lane: s.lane, type: p.type, pack: s.pack || 0 }); if (wave.log.length > 80) wave.log.shift();
   if (s.pack && wave.packs[s.pack] && !wave.packs[s.pack].started) { wave.packs[s.pack].started = true; Sound.play('swarm'); }
@@ -2728,6 +2745,114 @@ function drawPincers() {
       ctx.quadraticCurveTo(mx + (view.cx - mx) * 0.55, my + (view.cy - my) * 0.55, b[0], b[1]);
       ctx.stroke(); ctx.setLineDash([]);
     }
+  }
+  ctx.restore();
+}
+
+/* 2026-12-31: SPIRAL UNWIND. Three numbered SPIRAL enemies offer a choice before any reaches the rim:
+   1 -> 2 -> 3 clears enemy shots and cools the barrel; 3 -> 2 -> 1 removes mines and halves every spike.
+   Only the player's own shots count. ?spiralchain=0 disables it. */
+function spiralFail(P) {
+  if (!P || !P.active) return;
+  P.active = false;
+  if (P.owner === wave) wave.spiralStreak = 0;
+}
+function spiralUpdate() {
+  if (!wave.spirals) return;
+  for (const P of wave.spirals) if (P.active && P.members.some(e => !e.dead && (e.z <= 0 || e.atRim))) spiralFail(P);
+}
+function spiralNext(P, idx) {
+  if (!P.path.length) return idx === 0 || idx === 2;
+  return idx === P.path[P.path.length - 1] + P.dir;
+}
+function spiralKill(e, byShot, c) {
+  const P = e.spiral;
+  if (!P || !P.active) return;
+  if (P.owner !== wave) { P.active = false; return; }
+  if (byShot !== true || zap.active || zap.kill || state !== 'play' || !player.alive || P.members.some(o => !o.dead && (o.z <= 0 || o.atRim)) || e.z <= 0 || e.atRim || !spiralNext(P, e.spiralIdx)) { spiralFail(P); return; }
+  if (!P.path.length) P.dir = e.spiralIdx === 0 ? 1 : -1;
+  P.path.push(e.spiralIdx);
+  if (P.last && bolts.length < 24) bolts.push({ a: P.last, b: [c[0], c[1], c[2]], t: 0, dur: 0.55 });
+  P.last = [c[0], c[1], c[2]];
+  const reverse = P.dir < 0, col = reverse ? '#ffc65a' : WAVES.spiral.col;
+  if (P.path.length < 3) {
+    Sound.playAt('spiralstep', threatPan(e.lane + 0.5));
+    return;
+  }
+  P.active = false;
+  wave.spiralStreak = (wave.spiralStreak || 0) + 1;
+  const b = 500 + 200 * Math.min(2, wave.spiralStreak - 1);
+  addScore(b); run.spirals = (run.spirals || 0) + 1;
+  if (reverse) {
+    for (const m of mines) {
+      if (m.dead) continue;
+      m.dead = true; const q = laneMid(wrapLane(m.lane));
+      if (bolts.length < 24) bolts.push({ a: [c[0], c[1], c[2]], b: [q[0], q[1], m.z * LL], t: 0, dur: 0.35 });
+    }
+    mines = mines.filter(m => !m.dead);
+    for (let l = 0; l < spikes.length; l++) {
+      if (spikes[l] <= 0) continue;
+      spikes[l] *= 0.5;
+      if (spikes[l] < 0.03) { spikes[l] = 0; spikeCut(l); }
+      else { const q = laneMid(l); fx.push({ x: q[0], y: q[1], zw: (1 - spikes[l]) * LL, t: 0, dur: 0.55, size: 0.45, rays: 10, colors: [col, '#ffffff'], seed: l }); }
+    }
+  } else {
+    for (const es of eshots) {
+      if (es.dead) continue;
+      es.dead = true; const q = laneMid(wrapLane(es.lane));
+      if (bolts.length < 24) bolts.push({ a: [c[0], c[1], c[2]], b: [q[0], q[1], es.z * LL], t: 0, dur: 0.35 });
+      shardBurst([q[0], q[1], es.z * LL], es.z * LL, [col, '#ffffff'], 6, 0.7);
+    }
+    eshots = eshots.filter(es => !es.dead);
+    for (const o of enemies) if (!o.dead) o.charge = 0;
+    player.heat = 0; player.overheat = false; player.fireCd = Math.min(player.fireCd, 0);
+  }
+  fx.push({ x: c[0], y: c[1], zw: c[2], t: 0, dur: 0.8, size: 1.1, rays: 24, colors: ['#ffffff', col, reverse ? '#fff0b3' : '#9ff6ff'], seed: 3, big: true });
+  shardBurst(c, c[2], [col, '#ffffff', '#9ff6ff'], 24, 1.25);
+  Sound.playAt(reverse ? 'spiralreverse' : 'spiralwind', threatPan(e.lane + 0.5));
+  msg((reverse ? 'COUNTER-SPIRAL +' : 'SPIRAL UNWIND +') + b + (wave.spiralStreak > 1 ? '  x' + wave.spiralStreak : ''), 1.6, 0.4, col, 3.2);
+  msg(reverse ? 'MINES CLEARED · SPIKES HALVED' : 'ENEMY SHOTS CLEARED · BARREL COOLED', 2.2, 0.46, '#ffffff', 1.5);
+  window.MoodSticker && window.MoodSticker.event('big');
+}
+function drawSpirals() {
+  if (!SPIRAL_CHAIN_ON || !wave.spirals || state !== 'play') return;
+  ctx.save();
+  const calm = ZSIGHT_CALM, pulse = calm ? 1 : 0.5 + 0.5 * Math.sin(T * 6);
+  for (const P of wave.spirals) {
+    if (!P.active) continue;
+    const col = P.dir < 0 ? '#ffc65a' : WAVES.spiral.col;
+    const pts = [];
+    for (const e of P.members) {
+      if (e.dead || (e.type === 'phaser' && e.ph && e.ph !== 'in')) { pts.push(null); continue; }
+      const c = centerOf(e), p = proj(c[0], c[1], c[2]);
+      pts.push(p);
+      if (!p) continue;
+      const next = spiralNext(P, e.spiralIdx);
+      const R = Math.max(10 * DPR, Math.min(28 * DPR, laneWidthPx(wrapLane(e.lane), c[2]) * 0.42));
+      ctx.globalAlpha = Math.min(1, e.spawnT + 0.3) * (next ? 1 : 0.55);
+      ctx.strokeStyle = next && P.path.length ? '#ffffff' : col;
+      ctx.lineWidth = LW(next ? 1.35 : 0.8);
+      ctx.beginPath();
+      const rotA = calm ? 0 : T * (P.dir || 1) * 1.4;
+      for (let k = 0; k < 3; k++) { const a = rotA + k * Math.PI * 2 / 3; ctx.moveTo(p[0] + Math.cos(a) * R, p[1] + Math.sin(a) * R); ctx.arc(p[0], p[1], R, a, a + 1.35); }
+      ctx.stroke();
+      const dx = p[0] - view.cx, dy = p[1] - view.cy, d = Math.hypot(dx, dy) || 1;
+      const br = 9.5 * DPR, bx = p[0] + dx / d * (R + br + 2 * DPR), by = p[1] + dy / d * (R + br + 2 * DPR);
+      ctx.globalAlpha = Math.min(1, e.spawnT + 0.3);
+      ctx.fillStyle = next ? col : '#071a19';
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath(); ctx.arc(bx, by, br + (next && !calm ? pulse * DPR : 0), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = LW(0.9); ctx.stroke();
+      ctx.fillStyle = next ? '#03100e' : col;
+      ctx.font = 'bold ' + Math.round(13 * DPR) + 'px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(e.spiralIdx + 1), bx, by + 0.5 * DPR);
+    }
+    ctx.globalAlpha = 0.3; ctx.strokeStyle = col; ctx.lineWidth = LW(0.9);
+    ctx.setLineDash([3 * DPR, 6 * DPR]); ctx.lineDashOffset = calm ? 0 : -T * 16 * DPR * (P.dir || 1);
+    ctx.beginPath();
+    let started = false;
+    for (let k = 0; k < pts.length; k++) { const i = P.dir < 0 ? pts.length - 1 - k : k, p = pts[i]; if (!p) continue; if (!started) { ctx.moveTo(p[0], p[1]); started = true; } else ctx.lineTo(p[0], p[1]); }
+    ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.restore();
 }
@@ -3546,6 +3671,7 @@ function guideIcon(k, x, y, s) {
 }
 function drawShots() {
   drawPincers();
+  drawSpirals();
   drawShotCharge();
   // enemy shots
   ctx.lineWidth = LW(1);
@@ -4592,6 +4718,24 @@ window.VORTEX = {
     const e = enemies.find(x => x.id === id);
     if (e && o) Object.assign(e, o);
     return e ? { id: e.id, z: e.z, lane: e.lane, vent: e.vent, shield: e.shield, flipping: e.flipping, dead: e.dead } : null;
+  },
+  spiralTest: {
+    spawn(types) {
+      pool = (types || ['flipper', 'flipper', 'flipper']).map(type => type === 'tanker' ? { type, cargo: 'flipper' } : { type });
+      waveReset('spiral');
+      wave.sweep = wrapLane(player.lane - (web.n >= 14 ? 2 : 1)); wave.sdir = 1;
+      const before = new Set(enemies.map(e => e.id));
+      for (let i = 0; pool.length && i < 30; i++) { spawnTimer = 0; spawnEnemies(0); }
+      return enemies.filter(e => !before.has(e.id)).map(e => { e.spawnT = 1; e.z = 0.6; return e.id; });
+    },
+    info(id) { const e = enemies.find(x => x.id === id); return e ? { lane: e.lane, linked: !!e.spiral, idx: e.spiralIdx, active: !!(e.spiral && e.spiral.active), path: e.spiral ? e.spiral.path.slice() : [] } : null; },
+    get: () => ({ score, streak: wave.spiralStreak || 0, count: run.spirals || 0, heat: player.heat, eshots: eshots.filter(x => !x.dead).length, mines: mines.filter(x => !x.dead).length, spikes: spikes.slice() }),
+    hazards() { eshots.push({ lane: wrapLane(player.lane + 3), z: 0.8, pz: 0.8, spin: 0 }); mines.push({ lane: wrapLane(player.lane + 4), z: 0, armed: true, t: 0, life: 7, bump: 0 }); },
+    shot(how, id) { const e = enemies.find(x => x.id === id); if (e) killEnemy(e, how); enemies = enemies.filter(x => !x.dead); },
+    update() { spiralUpdate(); },
+    clearShots() { pshots = []; },
+    keepStreak(n) { wave.spiralStreak = n; },
+    holdHazards() { for (const es of eshots) { es.z = 0.8; es.pz = 0.8; } }
   },
   pincerTest: {
     spawn(types) {
