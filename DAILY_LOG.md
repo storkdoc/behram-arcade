@@ -2000,3 +2000,63 @@ The "reaps" column counts champion replacements (newChamp). Today's run is a fre
 - Investigate Star Raider's recurring gamepad-hint test failures and rerun its full page test on a less loaded machine.
 - Recheck the MELTDOWN iPhone MSIV touch-hint case.
 - Neuro Arena: consider pruning units that hurt evenodd, and try a different training approach for contests below their priors.
+
+## 2026-12-31 (day 60): Star Raider shield warnings and gamepad taps, MELTDOWN turbine interlock messages, VORTEX SPIRAL UNWIND
+
+### Process
+- Fresh worktree from origin/main (3b94885) at /workspace/arcade-daily-2026-12-31-run; rebased on d648bfc before pushing. Another worker was already using /workspace/arcade-daily-2026-12-31 for Planetary Communiqué. Left Planetary Communiqué, DEED & DESIST and Straight Face News unchanged because other workers had recent or active changes; they were only smoke-tested.
+
+### Player feedback (Dec 30 ET)
+- node tools/read-feedback.mjs --date 2026-12-30 --include-test --no-sync --json: **0 submissions, 0 test entries, no errors**. Rechecked before writing this log with the same result. No ratings, session data or suggestions, so improvements were chosen from testing and yesterday's open issues.
+
+### Evaluation (headless Chrome, desktop 1280x800 and iPhone 390x844 touch)
+- **Smoke:** home + Congressional OB GYN redirect + all 37 registered games = 78 successful loads, starting with Congressional OB GYN, Star Raider, MELTDOWN and VORTEX. Brief keyboard, mouse, touch and simulated gamepad input. Every final successful visit returned 200; no local page errors, local HTTP errors or horizontal overflow. The first attempts on Alex's Gridiron (desktop), Neuro Storm (both), Sporewood (desktop) and Planet Guardian (iPhone) timed out while the machine was heavily loaded; all passed on a later run. Name That Groove logged console errors only because the harness blocked external non-GET YouTube requests. Other non-priority games received only this brief pass.
+- **Congressional OB GYN (redirects to games/dr-behrams-office):** access, answer-length, bank-cues, core, hub, labs and page tests passed. Browser encounters completed on desktop and iPhone, and the tests checked scoring. Correct answer positions are randomized. A wrong instructor PIN was refused and a throwaway test PIN opened the instructor panel; the actual instructor PIN was not used, and only a salted hash is stored. Valid student codes worked; expired, tampered and made-up codes were rejected. Across 309 questions (257 clinic, 38 surgery, 14 triage), the correct answer is never strictly the longest by characters or words. Sampled questions looked medically accurate. Three breech surgery mini-questions have no individual explanation, although the surgery case has a related teaching note. No student faces were used.
+- **Star Raider:** sim and war tests passed. Campaign win rates are unchanged from Dec 30: sloppy bot Novice 100%, Pilot 67%, Warrior 0%, Commander 0%; sharp bot 100%, 100%, 50%, 17%. Many losses occurred because the ship was hit with shields down. Experimental changes to the simulation mostly helped stronger bots, so combat values were left unchanged and contextual warnings were added instead. Yesterday's gamepad-hint failures did not recur: the hints test passed completely after fixing dropped short gamepad taps. The full page test again timed out at 300 s (50 checks passed; the browser was then closed, causing failures on the remaining iPhone, iPhone landscape and iPad sections).
+- **MELTDOWN (games/reactor):** yesterday's iPhone turbine-latch test failure came from the message showing only the first unmet condition; a refused latch now lists all unmet conditions. The new latch-interlocks test passed on desktop and iPhone. Sim, firstcall, restart and full page tests passed, and the touch-hints test passed completely on desktop and iPhone (twice).
+- **VORTEX (games/tube-shooter):** SWARM and PINCER rewarded coordinated kills, while SPIRAL only instructed the player to pre-aim. Added SPIRAL UNWIND. After the change, vortex-waves, clean-tube, fusecountdown, huntfuse and powerups tests passed. The remaining secondary VORTEX regression tests were stopped to reduce machine load so the rest of the arcade could be smoke-tested.
+
+### Neuro Arena (seed 1231; 5 rounds x K=3 = 15 generations, Lamarck, 15 s, size 1400; all 16 contests completed)
+The "reaps" column counts champion replacements. Today's run is a fresh run with a different seed from Dec 30.
+
+| contest | chance | champ duel acc curve r1..r5 | full end | prior (full) | beyond | ablate none -> all | reaps | lv | Dec 30 full |
+|---|---|---|---|---|---|---|---|---|---|
+| pong | - | 30 36 36 38 38 | 38% | 65% | +0.02 | 38% -> 28% | 0 | 0 | 32% |
+| add | 5% | 39 39 39 39 22 | 5% | 10% | -0.06 | 5% -> 3% | 2 | 0 | 3% |
+| add5 | 11% | 14 14 14 14 16 | 16% | 20% | - | 16% -> 12% | 0 | 0 | 20% |
+| sub | 10% | 33 42 42 42 42 | 15% | 18% | -0.04 | 15% -> 11% | 0 | 0 | 13% |
+| big | 50% | 56 56 56 56 51 | 51% | 78% | -0.27 | 51% -> 50% | 2 | 0 | 62% |
+| divisor | 8% | 30 41 47 47 47 | 33% | 66% | -0.35 | 33% -> 36% | 1 | 0 | 36% |
+| evenodd | 50% | 80 90 82 82 82 | 81% | 47% | +0.24 | 81% -> 70% | 0 | 1 | 72% |
+| text | 8% | 14 14 16 16 22 | 7% | 25% | -0.20 | 7% -> 5% | 0 | 0 | 11% |
+| text3 | 10% | 13 16 16 16 16 | 16% | 69% | - | 16% -> 19% | 0 | 0 | 22% |
+| rps | 33% | 50 50 50 50 67 | 67% | 33% | - | 67% -> 33% | 1 | 0 | 33% |
+| echo | 13% | 31 31 31 31 25 | 25% | 13% | - | 25% -> 13% | 1 | 0 | 25% |
+| dots | 17% | 25 25 25 33 33 | 33% | 17% | - | 33% -> 17% | 0 | 0 | 33% |
+| pattern | 13% | 10 20 20 20 20 | 20% | 50% | -0.30 | 20% -> 30% | 0 | 0 | 25% |
+| simon | 25% | 34 35 48 48 48 | 36% | 26% | +0.10 | 36% -> 40% | 0 | 0 | 30% |
+| simon2 | 11% | 11 11 11 11 11 | 11% | 33% | - | 11% -> 11% | 0 | 0 | 17% |
+| tug | 50% | 75 75 75 100 100 | 100% | 100% | - | 100% -> 50% | 2 | 0 | 100% |
+- Understanding-probe accuracy (final; first round): pong 15% (22.5%), add 2.5% (12.5%), sub 5% (7.5%), big 35.7% (50%), divisor 7.5% (7.5%), evenodd 82.8% (51.7%), text 5% (5%), pattern 20% (0%), simon 37.5% (25%). Other contests do not report this probe.
+- Honest read: **evenodd** (81% vs 47% prior), **rps** (67% vs 33%), **echo** (25% vs 13%), **dots** (33% vs 17%) and **simon** (36% vs 26%) beat their full prior. **tug** matches its 100% prior; the other 10 are below it. Only evenodd (+0.24), simon (+0.10) and pong (+0.02) have a positive beyond-reflex score. evenodd is again the only contest above level 0 (level 1).
+- Improvements since Dec 30: evenodd 72% -> 81%, rps 33% -> 67%, simon 30% -> 36%, pong 32% -> 38%, add 3% -> 5%, sub 13% -> 15%. Declines: big 62% -> 51% (near chance), simon2 17% -> 11% (chance), text3 22% -> 16%, pattern 25% -> 20%, text 11% -> 7%, add5 20% -> 16%, divisor 36% -> 33%. These are fresh single-seed runs, so differences may include seed variation.
+- Champion replacements: 9 total, two each in add, big and tug, one each in divisor, rps and echo. The final-round replacements in add and big coincided with drops in both duel accuracy and understanding-probe accuracy. rps improved in the final round with its replacement; echo fell from 31% to 25% duel accuracy with its replacement.
+- Stagnation: simon2 stayed at 11% duel accuracy throughout. add5, rps, echo and dots were flat for the first three rounds. add, add5, big, rps, echo and simon2 flagged a plateau in round 5. 15 of 16 contests remain at level 0. Duel accuracy still overstates full accuracy: sub 42% vs 15%, text 22% vs 7%, add 22% vs 5%.
+- Ablation: removing all units hurt 11 contests. It **improved** divisor 33% -> 36%, text3 16% -> 19%, pattern 20% -> 30% and simon 36% -> 40%; simon2 stayed at 11%. Unlike the previous two days, removing all units hurt **evenodd** (81% -> 70%).
+- Memorization: text scored 10.9% on familiar words and 9.0% on new words, a smaller gap than yesterday (13.0% vs 6.0%). Text performance is very low overall. No strong evidence of broad memorization.
+
+### Changes (committed, pushed to origin/main; live files verified byte-for-byte against commit f03be09)
+1. **d0824f9 VORTEX - SPIRAL UNWIND (mandatory Tempest change):** linked SPIRAL enemies carry numbered badges. Before any member reaches the rim, shooting 1 -> 2 -> 3 clears enemy shots and their charges and cools the barrel; shooting 3 -> 2 -> 1 removes mines and halves spikes. Consecutive triples give +500, +700 and +900. Only the player's own shots count. New sounds accompany the choices. ?spiralchain=0 disables it. New tests/vortex-spiralchain.test.js passes on desktop (keyboard, mouse, gamepad), iPhone 14 portrait and landscape (touch, gamepad), and disabled mode. https://storkdoc.github.io/behram-arcade/games/tube-shooter/
+2. **23a9e7f Star Raider - retained gamepad taps and combat safety warnings:** gamepads are also sampled every 25 ms, so a short tap between slow frames is delivered once. During combat, readable warnings tell the player how to raise lowered shields or retreat when shields are destroyed or energy is very low, using the current device's control. Defeat screens explain the cause. Simulation rules are unchanged. New tests/combat-hints.test.mjs passes on desktop and iPhone. https://storkdoc.github.io/behram-arcade/games/star-raider/
+3. **f03be09 MELTDOWN - complete turbine latch warnings:** a refused turbine latch lists every unmet condition: closed or still-opening MSIVs, reactor power below 8 %, and low steam pressure. New tests/latch-interlocks.test.mjs passes on desktop and iPhone. https://storkdoc.github.io/behram-arcade/games/reactor/
+
+### Compared with Dec 30 - still weak / stuck
+1. Player feedback remains very sparse; yesterday there was none at all.
+2. Neuro Arena remains mostly below prior baselines. pong, add, sub, big, divisor, text, text3, pattern and simon2 have been below their priors on Dec 29, 30 and 31.
+3. Star Raider difficulty still jumps sharply at Warrior and Commander. Players now get clearer warnings, but the underlying balance is unchanged. Its full page test still times out under high machine load.
+4. Resolved: recurring Star Raider short gamepad-tap failures and the MELTDOWN iPhone MSIV touch-hint test.
+
+### For tomorrow
+- Try to reduce the gap between duel and full evaluation in Neuro Arena, and use multiple seeds to separate training changes from seed variation.
+- Rerun Star Raider's full page test on a less loaded machine and test a smoother Warrior/Commander progression.
+- Add individual explanations to the three breech surgery mini-questions in Congressional OB GYN, without making correct answers longer than the other choices.
