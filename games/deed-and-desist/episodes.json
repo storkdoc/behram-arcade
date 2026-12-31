@@ -5,6 +5,102 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2026-12-31-morning",
+      "date": "2026-12-31",
+      "edition": "morning",
+      "episodeNumber": 9,
+      "title": "The Gift That Came Home",
+      "tagline": "Her nephew barred her from the flower farm she gave him. The condition in his deed brought the whole farm back to her.",
+      "setting": "A cut-flower farm and stone packing barn in the fictional town of Corran Falls",
+      "format": "straight-through",
+      "narrator": "Sonia Merced",
+      "narratorVoice": {
+        "voice": "en-US-JennyNeural",
+        "rate": "-6%",
+        "pitch": "+0Hz",
+        "label": "Jenny, warm and wry (female narrator Sonia Merced)"
+      },
+      "cast": [
+        {
+          "name": "Sonia Merced",
+          "role": "Narrator. A woman in her late fifties who founded and tends a cut-flower farm."
+        },
+        {
+          "name": "Felix Merced",
+          "role": "Sonia's adult nephew, who received the farm as a gift and tried to turn it into a private club."
+        },
+        {
+          "name": "Opal Merced",
+          "role": "Sonia's younger sister and Felix's mother, who sides with her son until his plan fails."
+        },
+        {
+          "name": "Louise Chen",
+          "role": "Sonia's lawyer, who enforces the recorded repurchase right."
+        },
+        {
+          "name": "Benedict Shaw",
+          "role": "The owner of a private club, who walks away after checking who owns the farm."
+        }
+      ],
+      "poster": "media/2026-12-31-morning-poster.jpg",
+      "scenes": [
+        {
+          "chapter": "Act One: A Gift Between Family",
+          "video": "media/2026-12-31-morning-act1-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-morning-act1-shot1.mp4",
+            "media/2026-12-31-morning-act1-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-m-act1.mp3",
+          "narration": "My name is Sonia Merced. For thirty years, I grew flowers in the little town of Corran Falls. Five years ago, I gave my farm to my nephew, Felix, for nothing. My deed said Felix owned the farm only while it remained a working flower farm and I was welcome there. Otherwise, it would return to me. He laughed and signed without reading it."
+        },
+        {
+          "chapter": "Act Two: Too Old to Be Useful",
+          "video": "media/2026-12-31-morning-act2-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-morning-act2-shot1.mp4",
+            "media/2026-12-31-morning-act2-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-m-act2.mp3",
+          "narration": "This spring, a wealthy private club offered Felix a fortune to lease the farm. He dug up my beautiful dahlias without asking, and hung silk curtains all over my old stone packing barn. Then Felix called me too old to be useful and ordered me never to return. His mother, my sister Opal, said nothing. He had promised her a share of the rent."
+        },
+        {
+          "chapter": "Act Three: The Conditions He Ignored",
+          "video": "media/2026-12-31-morning-act3-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-morning-act3-shot1.mp4",
+            "media/2026-12-31-morning-act3-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-m-act3.mp3",
+          "narration": "That afternoon, I showed my lawyer, Louise Chen, the ruined flower beds. She reminded Felix in writing of the conditions in his deed. He ignored her warning and closed the farm that night. Closing it returned ownership to me automatically. Louise showed a judge the deed and her photographs. The judge confirmed the farm was mine, and Louise recorded that order on Thursday."
+        },
+        {
+          "chapter": "Act Four: The Preview Party",
+          "video": "media/2026-12-31-morning-act4-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-morning-act4-shot1.mp4",
+            "media/2026-12-31-morning-act4-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-m-act4.mp3",
+          "narration": "On Friday, Felix hosted a preview party in the packing barn. Wearing his finest suit, he raised a glass to the club's owner, Benedict Shaw, and promised him the entire farm by morning. I walked in with Louise, who gave Benedict the recorded court order. He read it and set down his glass. He would not lease a farm from someone who didn't own it. Then he left."
+        },
+        {
+          "chapter": "Act Five: Flowers for Everyone",
+          "video": "media/2026-12-31-morning-act5-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-morning-act5-shot1.mp4",
+            "media/2026-12-31-morning-act5-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-m-act5.mp3",
+          "narration": "Felix's own lawyer said the order was final. To settle my claim, Felix bought new bulbs and replanted every row himself, and Opal apologized before joining him in the field. The farm remains mine, and our neighbors come every Saturday for flowers. Last week, Felix asked for a free bouquet, but I smiled and showed him the customer line. This is Sonia Merced, from Corran Falls."
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: MERCED v. THE BROKEN GIFT",
+        "summary": "Felix closed the flower farm and barred Sonia, violating the conditions of his recorded deed. A court confirmed that the farm had returned to Sonia, the private club deal collapsed, and Felix replanted the flowers he had destroyed."
+      }
+    },
+    {
       "id": "2026-12-30-evening",
       "date": "2026-12-30",
       "edition": "evening",
