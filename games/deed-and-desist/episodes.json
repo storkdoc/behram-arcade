@@ -5,6 +5,102 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2026-12-31-evening",
+      "date": "2026-12-31",
+      "edition": "evening",
+      "episodeNumber": 10,
+      "title": "The Courtyard She Wouldn't Pay For",
+      "tagline": "His ex-wife thought a promise to stop sending invoices erased her debt. The lien he recorded stopped her million-dollar loan.",
+      "setting": "A brick dance hall and a stonemason's workshop in the fictional town of Trellin",
+      "format": "straight-through",
+      "narrator": "Andre Castell",
+      "narratorVoice": {
+        "voice": "en-US-AndrewNeural",
+        "rate": "-3%",
+        "pitch": "+0Hz",
+        "label": "Andrew, warm and dry (male narrator Andre Castell)"
+      },
+      "cast": [
+        {
+          "name": "Andre Castell",
+          "role": "Narrator. A man in his late fifties who works as a stonemason with his son."
+        },
+        {
+          "name": "Micah Castell",
+          "role": "Andre's adult son and fellow mason, who helps document their work."
+        },
+        {
+          "name": "Corinne Delacroix",
+          "role": "Andre's ex-wife and Micah's mother, who owns the dance hall and refuses to pay for the reconstruction."
+        },
+        {
+          "name": "Esme Laurent",
+          "role": "Andre and Micah's lawyer, who records and later releases the mechanic's lien."
+        },
+        {
+          "name": "Arthur Bellamy",
+          "role": "Corinne's banker, who withholds her new loan after discovering the lien."
+        }
+      ],
+      "poster": "media/2026-12-31-evening-poster.jpg",
+      "scenes": [
+        {
+          "chapter": "Act One: A Contract Between Exes",
+          "video": "media/2026-12-31-evening-act1-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-evening-act1-shot1.mp4",
+            "media/2026-12-31-evening-act1-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-e-act1.mp3",
+          "narration": "My name is Andre Castell. In the town of Trellin, my son Micah and I are masons. Micah's mother, Corinne, and I divorced eight years ago. She owns the town's grand old dance hall. This autumn, she hired us to rebuild its crumbling courtyard. Our written contract set a fixed price, due on completion. Corinne signed without reading. She said family would never make trouble over money."
+        },
+        {
+          "chapter": "Act Two: Someone Else's Credit",
+          "video": "media/2026-12-31-evening-act2-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-evening-act2-shot1.mp4",
+            "media/2026-12-31-evening-act2-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-e-act2.mp3",
+          "narration": "We worked through weeks of cold rain. Corinne never offered us coffee. Every stone was cut by hand, and Micah laid the final step himself. Then Corinne threw a preview supper. She thanked a fashionable contractor by name for our work. Backstage, she told us she would not pay. She accused us of damaging her hall and demanded money from us instead. Micah was furious. I asked him to save every photograph we had taken."
+        },
+        {
+          "chapter": "Act Three: A Very Quiet Deal",
+          "video": "media/2026-12-31-evening-act3-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-evening-act3-shot1.mp4",
+            "media/2026-12-31-evening-act3-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-e-act3.mp3",
+          "narration": "The next morning, I smiled at Corinne and offered her a reasonable deal. She could pay nothing that day, and we would send no more invoices. She accepted in writing, delighted. But promising not to send invoices did not forgive the debt. Our lawyer, Esme Laurent, recorded a mechanic's lien against the dance hall. Unpaid builders can secure what they are owed that way. We attached our construction records to Esme's file and notified Corinne."
+        },
+        {
+          "chapter": "Act Four: The Banker's Discovery",
+          "video": "media/2026-12-31-evening-act4-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-evening-act4-shot1.mp4",
+            "media/2026-12-31-evening-act4-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-e-act4.mp3",
+          "narration": "Corinne had just arranged to borrow against the dance hall. She wanted millions for a luxurious new wing, and she invited the whole family to watch her sign. Her banker, Arthur Bellamy, opened the title report and stopped. Arthur pointed to the recorded lien in the title report. Corinne waved my letter saying I would send no more invoices. Arthur compared the two documents. He said silence is not payment, and he closed his folder."
+        },
+        {
+          "chapter": "Act Five: Paid in Full",
+          "video": "media/2026-12-31-evening-act5-shot1.mp4",
+          "clips": [
+            "media/2026-12-31-evening-act5-shot1.mp4",
+            "media/2026-12-31-evening-act5-shot2.mp4"
+          ],
+          "audio": "audio/2026-12-31-e-act5.mp3",
+          "narration": "To save her financing, Corinne offered to pay half. We declined. Her own lawyer confirmed the lien was valid, so Corinne paid every dollar, with interest and legal fees. Esme released the lien after the money arrived. On opening night, Corinne introduced us as the builders of the courtyard. Then she leaned over and asked if we could mend a loose step. My son laughed. I handed her our new price list. This is Andre Castell, from Trellin."
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: CASTELL v. THE UNPAID COURTYARD",
+        "summary": "Andre and Micah recorded a mechanic's lien after Corinne refused to pay them. The lien blocked her new loan, and Corinne paid the full contract price, interest, and legal costs and publicly credited their work."
+      }
+    },
+    {
       "id": "2026-12-31-morning",
       "date": "2026-12-31",
       "edition": "morning",
