@@ -45,7 +45,8 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
   const js = fs.readFileSync(path.join(GAME, 'game.js'), 'utf8');
   const fmt = fs.readFileSync(path.join(GAME, 'COMMUNIQUE_FORMAT.md'), 'utf8');
   check(manifest.communiques.length >= 3, 'manifest has Communiqué 3 plus Dec 28 and Dec 27 archive communiqués');
-  check(manifest.communiques[0].id === '2026-12-30' && manifest.communiques[0].date === '2026-12-30' && manifest.communiques[0].communiqueNumber === 5, 'Communiqué 5 (2026-12-30) is featured first');
+  check(manifest.communiques[0].id === '2026-12-31' && manifest.communiques[0].date === '2026-12-31' && manifest.communiques[0].communiqueNumber === 6, 'Communiqué 6 (2026-12-31) is featured first');
+  check(manifest.communiques.some(e => e.id === '2026-12-30'), 'Dec 30 communiqué remains in the archive');
   check(manifest.communiques.some(e => e.id === '2026-12-29'), 'Dec 29 communiqué remains in the archive');
   check(manifest.communiques.some(e => e.id === '2026-12-28-c3'), 'Dec 28 c3 communiqué remains in the archive');
   check(manifest.communiques.some(e => e.id === '2026-12-28') && manifest.communiques.some(e => e.id === '2026-12-27'), 'Dec 28 c2 and Dec 27 communiqués remain in the archive');
@@ -123,7 +124,7 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
       watch: !!document.getElementById('btnWatch'),
       mode: !!document.getElementById('modePlay') || !!document.getElementById('modeWatch')
     }));
-    check(/Orbital Glass/.test(feat.title) && /DEC 30/.test(feat.badge), 'launch features Communiqué 5 (' + feat.badge + ' · ' + feat.title + ')');
+    check(/Royal Ribbons/.test(feat.title) && /DEC 31/.test(feat.badge), 'launch features Communiqué 6 (' + feat.badge + ' · ' + feat.title + ')');
     check(/COMMUNIQUÉ/.test(feat.h1), 'launch shows Planetary Communiqué');
     check(feat.logo > 0, 'SavagePlanets logo loaded');
     check(/PLAY/.test(feat.play) && !/MODE/.test(feat.play) && !feat.watch && !feat.mode, 'launch is a single Play, with no mode choice');
@@ -163,7 +164,7 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
       meters: !!document.getElementById('meters'),
       grade: !!document.getElementById('gradeLetter')
     }));
-    check(st.phase === 'scene' && st.ep === '2026-12-30', 'Play starts Communiqué 5 (2026-12-30) straight through');
+    check(st.phase === 'scene' && st.ep === '2026-12-31', 'Play starts Communiqué 6 (2026-12-31) straight through');
     check(st.who === 'grawth' && st.speaker === 'OVERLORD GRAWTH', 'opening badge is OVERLORD GRAWTH');
     check(st.rs >= 2 && st.loop === false, 'video loaded and is not looping');
     check(st.t > 0 && st.d > 5, 'narration audio playing (' + st.t.toFixed(1) + 's / ' + (st.d || 0).toFixed(1) + 's)');
@@ -249,7 +250,7 @@ const HOJACK_FORBIDDEN = [/\bI,?\s+Overlord Grawth\b/i, /\bI am Overlord Grawth\
     await page.click('#btnArchiveEnd');
     await page.waitForTimeout(300);
     const arch = await page.evaluate(() => ({ n: document.querySelectorAll('.ep-item').length, watch: document.querySelectorAll('.ep-item [data-act=watch]').length, text: document.getElementById('archiveList').innerText }));
-    check(arch.n >= 5 && /Orbital Glass/.test(arch.text) && /Balloon Boxing/.test(arch.text) && /Photosynthesis/.test(arch.text) && /Bomb Cyclone/.test(arch.text) && /Laughter Protocols/.test(arch.text), 'archive lists all five communiqués');
+    check(arch.n >= 6 && /Royal Ribbons/.test(arch.text) && /Balloon Boxing/.test(arch.text) && /Photosynthesis/.test(arch.text) && /Bomb Cyclone/.test(arch.text) && /Laughter Protocols/.test(arch.text), 'archive lists all six communiqués');
     check(arch.watch === 0 && !/BEST GRADE/.test(arch.text), 'archive has one Play per episode and no grades');
     await page.keyboard.press('Escape');
 

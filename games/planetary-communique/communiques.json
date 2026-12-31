@@ -21,6 +21,114 @@
   },
   "communiques": [
     {
+      "id": "2026-12-31",
+      "date": "2026-12-31",
+      "communiqueNumber": 6,
+      "title": "Royal Ribbons, Luxury Cattle and Undefeated Rubber",
+      "tagline": "Britain distributes titles for moving clay, a fashion executive compares customers to cows, a betting boss collects a fortune as profits fall, and three winning teams retire their winning basketballs.",
+      "dateline": "From the Velvet Divan of Overlord Grawth's Viewing Throne",
+      "byline": "Overlord Grawth, with reverent field reports from Hojack, Celestial Envoy to Earth",
+      "poster": "media/grawth-wide.jpg",
+      "newsSources": [
+        "Wallace & Gromit's Nick Park, Strictly's Shirley Ballas and F1 star Lando Norris lead New Year Honours list (BBC, Dec 30, 2026) https://www.bbc.co.uk/news/articles/cqx22g7npx1go",
+        "Boss of Gucci owner apologises after saying they 'milk' big spenders like cows (BBC, Dec 30, 2026) https://www.bbc.co.uk/news/articles/c68jj04n48meo",
+        "Bet365 boss gets £276m payout but profits fall (BBC, Dec 31, 2026) https://www.bbc.co.uk/news/articles/cw8rrgvepl5zo",
+        "'Tinder' for art: How a Montreal gallery is using swipes to connect collectors and artists (BBC, Dec 30, 2026) https://www.bbc.co.uk/news/videos/crpddqddle68o",
+        "Three teams in the AP Top 25 went 25-0 at home, so naturally they're ditching their Adidas basketballs (Fox News, Dec 30, 2026) https://www.foxnews.com/outkick-sports/three-teams-ap-top-25-went-25-0-home-ditching-adidas-basketballs",
+        "What to line your stomach with if you're drinking tonight - from a hangover scientist (BBC, Dec 30, 2026) https://www.bbc.co.uk/news/articles/cq23jm3lde5vo"
+      ],
+      "scenes": [
+        {
+          "chapter": "Act One: The Annual Distribution of Ribbons",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c6-a1-buckingham.mp4",
+            "media/c6-a1-medals.mp4",
+            "media/c6-a1-clay.mp4",
+            "media/c6-a1-ballroom.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "I am Overlord Grawth, Sovereign of the Six Stomachs. Initiate Laughter Protocol One, measured and faintly disappointed. The BBC reports that Britain has announced its New Year Honours list. Nick Park, creator of the clay animation characters Wallace and Gromit, receives a knighthood, while a dance judge, a racing driver, athletes, and comedians also receive recognition. Consider the physics these islanders have assigned to prestige. Soft modeling material is pressed between fingers, photographed, and moved a fraction of an inch for the next frame. Light bouncing off the resulting screen is then rewarded with a hereditary-sounding syllable attached to a carbon-based body. The body remains chemically identical. The human body will continue its ordinary decay, now officially titled. I once received the surrender of an entire star system without drafting a list. I am Overlord Grawth, and I fail to understand why humans need permission to feel important.",
+          "audio": "audio/c6-act1.mp3"
+        },
+        {
+          "chapter": "Act Two: The Pastoral Economics of Luxury",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-wide.mp4",
+            "media/c6-a2-gucci.mp4",
+            "media/c6-a2-handbag.mp4",
+            "media/c6-a2-cows.mp4",
+            "media/c6-a2-dairy.mp4"
+          ],
+          "video": "media/grawth-wide.mp4",
+          "narration": "Your Unfathomable Grandeur, Overlord Grawth, the mere arrangement of your magnificent folds teaches me more about cosmic order than every university on Earth. My field report concerns luxury commerce. The BBC reports that Luca de Meo, chief executive of Kering, the owner of Gucci, has apologized after footage surfaced in which he described high-spending clients as customers who could be milked like cows. He called some of them crazy for spending as much as one hundred thousand euros a year, and he is now truly sorry for his words. Observe the biological circle, Your Supremacy. Humans tan and stitch the outer layers of livestock into small portable containers. Other humans surrender months or years of their metabolic labor to carry these containers, thereby signaling abundance to neighboring primates. The executive merely extended the agricultural comparison to the buyer. That extension, rather than the underlying arrangement, required an apology. This is Hojack, Celestial Envoy to Earth, signing off with deepest reverence for Overlord Grawth.",
+          "audio": "audio/c6-act2.mp3"
+        },
+        {
+          "chapter": "Act Three: The House That Profits From Uncertainty",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-profile.mp4",
+            "media/c6-a3-bookmaker.mp4",
+            "media/c6-a3-casino.mp4",
+            "media/c6-a3-slot.mp4",
+            "media/c6-a3-money.mp4"
+          ],
+          "video": "media/grawth-profile.mp4",
+          "narration": "I am Overlord Grawth. The BBC reports that Denise Coates, who runs the betting company Bet365, received a pay and dividend package of two hundred seventy-six million pounds. Her company's recorded profits fell by roughly half, while its revenue reached a record. Humanity has inspected the universe and discovered a deeply inconvenient property: the future cannot be known in detail. Rather than accept this, these humans manufacture systems in which they transfer resources to one another according to predictions about inflated balls and spinning symbols. The firm organizing this exchange then extracts a fortune even as its profits decline, which apparently counts as a difficult year. Two hundred seventy-six million pounds purchases a considerable quantity of food. I have six stomachs and would still consider the amount excessive, though naturally I would accept it. I am Overlord Grawth, and human arithmetic remains a closed book to me, written by the people holding the pen.",
+          "audio": "audio/c6-act3.mp3"
+        },
+        {
+          "chapter": "Act Four: Courtship of the Pigmented Canvas",
+          "speaker": "hojack",
+          "clips": [
+            "media/grawth-bridge.mp4",
+            "media/c6-a4-montreal.mp4",
+            "media/c6-a4-gallery.mp4",
+            "media/c6-a4-painting.mp4",
+            "media/c6-a4-cave.mp4"
+          ],
+          "video": "media/grawth-bridge.mp4",
+          "narration": "Your Eternal Magnificence, Overlord Grawth, I speak now with renewed admiration for the benevolent silence with which you have declined to erase Canada. In Montreal, the BBC reports, an art dealer named Dorian Verdier has launched a platform modeled on the dating application Tinder. Collectors swipe to match with local artists and artworks, and one artist compares the experience to people walking quickly through a gallery. The anthropology is delicate, Your Majesty. For tens of thousands of years, humans ground minerals into paste and spread them across cave walls, presumably to record something they could not say. They now reduce those visual objects to a dense arrangement of electrically controlled crystals, and a thumb moves sideways across the surface to accept or reject the maker. The same gesture was designed to select a reproductive partner. Art, companionship, and inventory have thus converged into a single muscular twitch. This is Hojack, Celestial Envoy to Earth, forever devoted to Overlord Grawth.",
+          "audio": "audio/c6-act4.mp3"
+        },
+        {
+          "chapter": "Act Five: Abandoning the Victorious Sphere",
+          "speaker": "grawth",
+          "clips": [
+            "media/grawth-closeup.mp4",
+            "media/c6-a5-basketball.mp4",
+            "media/c6-a5-hoop.mp4",
+            "media/c6-a5-arena.mp4",
+            "media/c6-a5-sneakers.mp4"
+          ],
+          "video": "media/grawth-closeup.mp4",
+          "narration": "I am Overlord Grawth. Fox News reports that Texas Tech, Texas A and M, and Tennessee together won all twenty-five of their home basketball games this season using Adidas basketballs. All three universities are now switching to the Wilson ball used in the college tournament, despite having agreements with Adidas. Initiate Laughter Protocol Two, a low rumble of reluctant curiosity. A basketball is compressed gas enclosed in a flexible skin. Its molecules collide ceaselessly with the inner wall, and humans exploit this indiscriminate motion to throw the sphere through a metal ring. Among my scientists, an experiment that succeeds twenty-five times without failure is repeated under identical conditions. Among these primates, the successful object is dismissed in favor of another nearly identical sphere, so that the athletes may practice with the sphere they expect to encounter later. I suppose orbital mechanics is fortunate that nobody on Earth is responsible for replacing the Moon. I am Overlord Grawth, undefeated and unchanged.",
+          "audio": "audio/c6-act5.mp3"
+        },
+        {
+          "chapter": "Act Six: Fortifying the Digestive Frontier",
+          "speaker": "grawth",
+          "clips": [
+            "media/c6-a6-breakfast.mp4",
+            "media/c6-a6-champagne.mp4",
+            "media/c6-a6-yeast.mp4",
+            "media/grawth-laugh.mp4",
+            "media/c6-a6-fireworks.mp4"
+          ],
+          "video": "media/c6-a6-breakfast.mp4",
+          "narration": "I am Overlord Grawth, with the closing exhibit. The BBC has published advice from a hangover scientist on what humans should eat before drinking tonight. He belongs to an international group of roughly twenty scientists studying hangovers, and he notes that the only way to avoid one is not to drink alcohol. Humanity already possesses this information. Tonight, nevertheless, millions of them will consume ethanol, a waste product of yeast, to mark the completion of another revolution around their star. They will first fill their stomachs to slow its absorption, then consult further guidance about what to eat the following morning. A species with a single stomach has built an entire research discipline around regretting its own beverages. This is my Edict for December thirty-first: Earth shall retain its calendar for one more orbit, on the condition that no human mistakes midnight for personal transformation. Initiate Laughter Protocol Four, slow and reverberating. I am Overlord Grawth. Transmission ends.",
+          "audio": "audio/c6-act6.mp3"
+        }
+      ],
+      "endCard": {
+        "headline": "TRANSMISSION CONCLUDED · COMMUNIQUÉ 6",
+        "summary": "Overlord Grawth has issued the December 31 Edict. Earth remains under orbital observation while its primates await a midnight that changes nothing."
+      }
+    },
+    {
       "id": "2026-12-30",
       "date": "2026-12-30",
       "communiqueNumber": 5,
