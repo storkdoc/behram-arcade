@@ -148,3 +148,11 @@ Commander / WAR-pinned Pilot combat values unchanged.
   use it. Controls themselves are unchanged. Hooks: `SR.lastDev`, `SR.ctlName(k)`.
 - Test: tests/hints.test.mjs (Chromium desktop keyboard -> gamepad -> keyboard; iPhone portrait + landscape touch -> pad
   -> touch).
+
+## 2026-12-31: short gamepad taps and combat safety guidance
+- Gamepad state is sampled every 25 ms as well as on rendered frames. A short tap that starts and ends between slow
+  3D frames is delivered to the next frame once; held buttons do not repeat.
+- During combat outside Galactic War, the objective line tells the player how to raise lowered shields or retreat when
+  shields are destroyed or energy is very low, naming the control for the current device. Defeat screens explain the
+  cause-specific lesson. Simulation rules are unchanged.
+- Test: tests/combat-hints.test.mjs (desktop and iPhone).

@@ -73,6 +73,28 @@ export class Hud {
   /** a short-term goal line for the sector you are in */
   objective(st) {
     if (!st.obj || this.msgs.length) return;
+    if (/^(SHIELDS DESTROYED|SHIELDS DOWN|LOW ENERGY) · /.test(st.obj)) {
+      const col = st.obj.startsWith('SHIELDS DESTROYED') ? COL.bad : COL.warn;
+      const parts = st.obj.split(' · ');
+      const port = this.H > this.W;
+      const lines = port && parts.length > 1 ? [parts[0], ...parts.slice(1)] : [st.obj];
+      let size = port ? Math.max(11, this.u * 1.65) : this.u * 1.15;
+      const maxW = this.W - 24;
+      for (const line of lines) {
+        this.x.font = this.F(size, 700);
+        const w = this.x.measureText(line).width;
+        if (w > maxW) size *= maxW / w;
+      }
+      const y = this.I.t + (port ? Math.max(this.u * 20, 142) : this.u * 6.2);
+      this.x.save();
+      this.x.font = this.F(size, 700);
+      const boxW = Math.min(maxW + 12, Math.max(...lines.map(l => this.x.measureText(l).width)) + 16);
+      this.x.fillStyle = 'rgba(3, 8, 20, 0.62)';
+      this.x.fillRect(this.W / 2 - boxW / 2, y - size - 3, boxW, lines.length * (size + 5) + 5);
+      this.x.restore();
+      lines.forEach((line, i) => this.text(line, this.W / 2, y + i * (size + 5), size, col, 'center', 4));
+      return;
+    }
     this.text(st.obj, this.W / 2, this.I.t + this.u * 6.2, this.u * 1.0, st.objCol || COL.dim, 'center', 4);
   }
   /* ---------- crosshair (fore: open cross, aft: diagonal) ---------- */

@@ -214,13 +214,35 @@ const gpPrev = {};
 let lastDev = touchDev ? 'touch' : 'key';
 addEventListener('keydown', () => { lastDev = 'key'; }, true);
 addEventListener('touchstart', () => { if (touchDev) lastDev = 'touch'; }, { capture: true, passive: true });
-const CTL = { approach: { key: 'ENTER', touch: 'DOCK', pad: 'RB' }, chart: { key: 'G', touch: 'CHART', pad: 'Y' }, thr0: { key: 'KEY 0', touch: '', pad: 'LT' } };
-const ctlName = k => CTL[k][lastDev] || CTL[k].key;
+const CTL = { approach: { key: 'ENTER', touch: 'DOCK', pad: 'RB' }, chart: { key: 'G', touch: 'CHART', pad: 'Y' }, thr0: { key: 'KEY 0', touch: '', pad: 'LT' }, shields: { key: 'S', touch: 'SHLD', pad: 'B' } };
+const ctlName = k => k === 'shields' && lastDev === 'key' ? (app.keys === 'wasd' ? 'E' : 'S') : CTL[k][lastDev] || CTL[k].key;
+// 2026-12-31: sample between rendered frames so a short gamepad tap is not lost when 3D rendering is slow.
+// Only new presses are remembered; actions still run once, in the normal frame, in the same order.
+const gpSeen = {}, gpPending = new Map();
+let gpSticksPending = false;
+function readPad() { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) return p; return null; }
+function samplePad(fromFrame) {
+  const gp = readPad();
+  if (!gp || document.hidden) { gpPending.clear(); gpSticksPending = false; for (const k in gpSeen) delete gpSeen[k]; return gp; }
+  for (let i = 0; i < gp.buttons.length; i++) {
+    const down = !!(gp.buttons[i] && gp.buttons[i].pressed);
+    if (down && !gpSeen[i] && !fromFrame) gpPending.set(i, performance.now());
+    gpSeen[i] = down;
+  }
+  if (!fromFrame && gp.axes.some(a => Math.abs(a || 0) > 0.4)) gpSticksPending = true;
+  return gp;
+}
+setInterval(() => { if (window.SR && SR.booted && app.screen !== 'loading') samplePad(false); }, 25);
+document.addEventListener('visibilitychange', () => { gpPending.clear(); gpSticksPending = false; });
 function pollPad() {
-  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null; for (const p of pads) if (p && p.connected) { gp = p; break; }
+  const gp = samplePad(true);
   if (!gp) return null;
-  if (gp.buttons.some(b => b && b.pressed) || gp.axes.some(a => Math.abs(a || 0) > 0.4)) lastDev = 'pad';
-  const B = i => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = i => { const v = B(i), was = gpPrev[i]; gpPrev[i] = v; return v && !was; };
+  const now = performance.now(), latched = new Set();
+  for (const [i, t] of gpPending) if (now - t < 1000) latched.add(i);
+  gpPending.clear();
+  const stickTap = gpSticksPending; gpSticksPending = false;
+  if (latched.size || stickTap || gp.buttons.some(b => b && b.pressed) || gp.axes.some(a => Math.abs(a || 0) > 0.4)) lastDev = 'pad';
+  const B = i => !!(gp.buttons[i] && gp.buttons[i].pressed) || latched.has(i), edge = i => { const v = B(i), was = gpPrev[i]; gpPrev[i] = v; return v && !was; };
   const ax = i => { const v = gp.axes[i] || 0; return Math.abs(v) < 0.14 ? 0 : v; };
   if (app.screen === 'play') {
     const p = me(); if (!p) return null; const ch = p.view === 'chart';
@@ -701,6 +723,17 @@ function objective(p, hostile, v) {
     if (sess.base && p.energy < p.emax * 0.6) return 'YOUR STARBASE · ' + ctlName('approach') + ' TO AUTO-APPROACH AND REFUEL';
     return ctlName('chart') + ' FOR THE WAR CHART · ORDER SQUADRONS · WARP TO THE FIGHT';
   }
+  if (n && !p.dock) {
+    if (p.dmg.S >= 2) {
+      if (sess.base && sess.ownBase) return 'SHIELDS DESTROYED · ' + ctlName('approach') + ' TO DOCK AND REPAIR';
+      return 'SHIELDS DESTROYED · RETREAT TO A STARBASE · ' + (lastDev === 'touch' ? 'TAP CHART' : ctlName('chart') + ': GALACTIC CHART');
+    }
+    if (!p.shields) return 'SHIELDS DOWN · ' + ctlName('shields') + ' TO RAISE SHIELDS';
+    if (p.energy < 1500) {
+      if (sess.base && sess.ownBase) return 'LOW ENERGY · ' + ctlName('approach') + ' TO DOCK AND REFUEL';
+      return 'LOW ENERGY · ' + ctlName('chart') + ' TO FIND A STARBASE';
+    }
+  }
   if (n) return `CLEAR THE SECTOR · ${n} VRELL SHIP${n > 1 ? 'S' : ''}`;
   const gal = sess.gal, sieged = gal && gal.bases.find(b => b.alive && b.siege > 0);
   if (sieged) return `STARBASE ${sieged.x},${sieged.y} UNDER SIEGE · WARP TO IT`;
@@ -727,6 +760,15 @@ function finish(o) {
     $('estats').innerHTML = rows([['ENEMY FLAGSHIP KILLS', sc[a].flag | 0], ['ENEMY STARBASES DESTROYED', sc[a].bases | 0], ['ENEMY SQUADRONS DESTROYED', sc[a].squads | 0], ['YOUR FLAGSHIP LOST', sc[b].flag | 0], ['SHIPS DESTROYED', sc[a].kills | 0], ['MATCH TIME', fmtT(o.t)]]);
   } else {
     win = !!o.win; setText('etitle', win ? 'MISSION COMPLETE' : 'GAME OVER'); $('ewhy').innerHTML = o.why || '';
+    if (!win) {
+      const tips = {
+        'HIT WITH SHIELDS DOWN': 'Raise shields when you warp into a fight. If your shields are destroyed or flickering, dock at a starbase to repair them before the next engagement.',
+        'ENERGY EXHAUSTED': 'Watch your energy: high speed and shields both consume it. Dock before energy gets low, and lower your throttle between fights.',
+        'ALL STARBASES DESTROYED': 'Open the galactic chart after clearing a sector. A starbase under siege is lost if you leave its attackers alone, so break sieges before chasing distant fleets.',
+        'TIMEOUT': 'Use the galactic chart to choose the next fleet sooner. Destroy hives early: they launch more darters while you fight.'
+      };
+      if (tips[o.why]) $('ewhy').innerHTML += '<br><span class="debrief">' + tips[o.why] + '</span>';
+    }
     setText('erank', 'RANK: ' + (o.rank || '')); setText('ecls', 'CLASS ' + (o.cls || 5) + ' · RATING ' + (o.rating | 0));
     const st = sess.G && sess.G.stats;
     $('estats').innerHTML = st ? rows([['DIFFICULTY', S.DIFFS[sess.cfg.diff]], ['VRELL DESTROYED', st.kills.darter + st.kills.lancer + st.kills.hive], ['HIVE CARRIERS', st.kills.hive], ['STARBASES LOST', st.basesLost], ['HYPERWARPS', st.warps], ['DOCKINGS', st.docks], ['ENERGY USED', Math.round(st.energyUsed)], ['TIME', fmtT(o.t)]]) : '';
