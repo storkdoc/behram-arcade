@@ -77,3 +77,8 @@ xenon x120, decay heat x4, rods ~7x real speed, optional player warp x1/x4/x16.
 - Hiding the page or leaving it pauses an active game until the player resumes; a teaching card is restored on resume.
 - Closing gamepad CONTROLS returns to the title or pause menu. The delayed first-trip teaching card waits until resume.
 - Test: tests/background-pause.test.mjs.
+
+## 2026-12-31: complete turbine latch warnings
+- A refused turbine latch now lists every unsatisfied condition (MSIV closed or still opening, reactor power below 8 %,
+  steam pressure below 5), instead of hiding the later ones behind the first. MSIV instructions name the current
+  device's control. Simulation rules unchanged. Test: tests/latch-interlocks.test.mjs.

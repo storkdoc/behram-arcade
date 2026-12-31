@@ -428,7 +428,11 @@ function act(a, el) {
       else { AU.sfx('deny'); toast('SI cannot be reset below 13.5 MPa', '', 3000); } break;
     case 'hpi': s.hpiThrottle = s.hpiThrottle > 0.9 ? 0.5 : s.hpiThrottle > 0.4 ? 0.1 : 1; AU.sfx('relay'); break;
     case 'turb':
-      if (s.turb.tripped) { if (S.latchTurbine(s)) break; AU.sfx('deny'); toast(s.n < 0.08 ? 'Latch needs reactor power ≥ 8 %' : s.msiv < 0.9 ? inputHint('Open the MSIVs first (M)', 'Tap MSIVs to open them first', 'Open the MSIVs first') : 'Steam pressure too low to roll the turbine', '', 3500); }
+      if (s.turb.tripped) { if (S.latchTurbine(s)) break; AU.sfx('deny'); { const why = [];
+        if (s.msiv < 0.9) why.push(s.msivCmd > 0.5 ? 'MSIVs opening: wait for steam to flow' : inputHint('Open the MSIVs first (M)', 'Tap MSIVs to open them first', 'Open the MSIVs first'));
+        if (s.n < 0.08) why.push('Latch needs reactor power ≥ 8 %');
+        if (s.Ps < 5) why.push('Steam pressure too low to roll the turbine');
+        toast(why.join(' · ') || 'Turbine cannot latch yet', '', why.length > 1 ? 5500 : 3500); } }
       else if (turbArm > 0 && performance.now() - turbArm < 1500) { S.tripTurbine(s); turbArm = 0; }
       else { turbArm = performance.now(); toast(inputHint('Press TURBINE (T) again to trip it', 'Tap TURBINE again to trip it', 'Press TURBINE again to trip it'), '', 1500); AU.sfx('arm'); } break;
     case 'msiv': s.msivCmd = s.msivCmd > 0.5 ? 0 : 1; AU.sfx(s.msivCmd ? 'on' : 'off'); if (!s.msivCmd && !s.turb.tripped) S.tripTurbine(s); break;
