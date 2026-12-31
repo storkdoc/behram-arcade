@@ -1,8 +1,15 @@
 {
   "channel": "STRAIGHT FACE NEWS",
   "show": "The Straight Face",
-  "latest": "2026-12-30",
+  "latest": "2026-12-31",
   "episodes": [
+    {
+      "id": "2026-12-31",
+      "date": "Thursday, December 31, 2026",
+      "title": "Championship Lawns, Banned Bargains & a Very Long Snap",
+      "summary": "Trump's New Year's Eve golf vote, the Chinese car ban, Snapchat's teen limits, Google's retired camera coach, the Federal Reserve, Bet365's payout, the Knicks, and a royal knighthood for Nick Park.",
+      "file": "episodes/2026-12-31.json"
+    },
     {
       "id": "2026-12-30",
       "date": "Wednesday, December 30, 2026",
