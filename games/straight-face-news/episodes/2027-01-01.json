@@ -1,0 +1,681 @@
+{
+  "id": "2027-01-01",
+  "channel": "STRAIGHT FACE NEWS",
+  "show": "The Straight Face",
+  "title": "Parting Gifts, Double Duty & Fake Engine Noise",
+  "tagline": "Real headlines. Deadpan anchors. Zero mercy.",
+  "date": "Friday, January 1, 2027",
+  "sources": [
+    {
+      "topic": "Newsom opts California into Trump's federal school-choice program",
+      "source": "AP via WTOP (Dec 31, 2026)",
+      "url": "https://wtop.com/national/2026/12/newsom-opts-california-into-federal-school-choice-program-dividing-democrats/"
+    },
+    {
+      "topic": "Trump names EPA administrator Lee Zeldin acting U.N. ambassador while he remains EPA chief",
+      "source": "U.S. EPA (Dec 31, 2026)",
+      "url": "https://www.epa.gov/newsreleases/president-donald-j-trump-appoints-epa-administrator-lee-zeldin-acting-united-states"
+    },
+    {
+      "topic": "Trump announces 35% tariffs on Canadian vehicles and auto parts",
+      "source": "NPR (Dec 31, 2026)",
+      "url": "https://www.npr.org/2026/12/31/nx-s1-6069851/us-canada-auto-tariffs-35-percent"
+    },
+    {
+      "topic": "China proposes law to curb extreme AI risks",
+      "source": "AP via The Seattle Times (Jan 1, 2027)",
+      "url": "https://www.seattletimes.com/business/china-calls-for-strict-controls-on-ai-to-curb-extreme-risks-in-new-draft-law/"
+    },
+    {
+      "topic": "Mercedes-AMG electric coupe starts at $149,049 and simulates V8 sound",
+      "source": "The Verge (Dec 31, 2026)",
+      "url": "https://www.theverge.com/transportation/1062000/mercedes-amg-gt-55-sounds-like-a-v8-shifts-like-a-supercar-and-burns-zero-gas"
+    },
+    {
+      "topic": "Britain introduces new rules making subscriptions easier to cancel",
+      "source": "BBC News (Jan 1, 2027)",
+      "url": "https://www.bbc.co.uk/news/articles/cq62p151y2exo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "topic": "Bengals beat Ravens 37-30 in overtime to clinch AFC North; Ravens first team with three straight overtime games",
+      "source": "AP via Sportsnet (Dec 31, 2026)",
+      "url": "https://www.sportsnet.ca/nfl/article/bengals-clinch-afc-north-title-with-overtime-victory-over-ravens/"
+    },
+    {
+      "topic": "The Who to release first album since 2019 in 2027",
+      "source": "BBC News (Jan 1, 2027)",
+      "url": "https://www.bbc.co.uk/news/articles/cmqll2v049xvo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "topic": "Crowds around the world welcome 2027, including Times Square",
+      "source": "AP via The Philadelphia Inquirer (Jan 1, 2027)",
+      "url": "https://www.inquirer.com/wires/ap/kenya-south-korea-new-york-city-crowds-ring-2027-with-fireworks-hopes-peace-20270101.html"
+    }
+  ],
+  "cast": {
+    "grant": {
+      "name": "GRANT HOLLOWAY",
+      "role": "Anchor",
+      "gender": "male",
+      "voice": "en-US-ChristopherNeural",
+      "rate": "+2%",
+      "pitch": "-2Hz"
+    },
+    "vivian": {
+      "name": "VIVIAN CROSS",
+      "role": "Co-Anchor",
+      "gender": "female",
+      "voice": "en-US-AriaNeural",
+      "rate": "+3%",
+      "pitch": "+0Hz"
+    },
+    "dale": {
+      "name": "DALE BRACKETT",
+      "role": "Capitol & Crisis Correspondent",
+      "gender": "male",
+      "voice": "en-US-GuyNeural",
+      "rate": "+4%",
+      "pitch": "-3Hz"
+    },
+    "tessa": {
+      "name": "TESSA QUINN",
+      "role": "Tech & Consumer Correspondent",
+      "gender": "female",
+      "voice": "en-US-JennyNeural",
+      "rate": "+5%",
+      "pitch": "+0Hz"
+    },
+    "miles": {
+      "name": "MILES CHEN",
+      "role": "Sports & Culture Correspondent",
+      "gender": "male",
+      "voice": "en-US-EricNeural",
+      "rate": "+5%",
+      "pitch": "+0Hz"
+    }
+  },
+  "media": {
+    "anchor-female": {
+      "src": "media/anchor-female.mp4",
+      "dur": 8.04
+    },
+    "anchor-female-tight": {
+      "src": "media/anchor-female-tight.mp4",
+      "dur": 6.04
+    },
+    "anchor-male": {
+      "src": "media/anchor-male.mp4",
+      "dur": 8.04
+    },
+    "anchor-male-tight": {
+      "src": "media/anchor-male-tight.mp4",
+      "dur": 6.04
+    },
+    "broll-ai-2027-01-01": {
+      "src": "media/broll-ai-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-border-2027-01-01": {
+      "src": "media/broll-border-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-football-2027-01-01": {
+      "src": "media/broll-football-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-mercedes-2027-01-01": {
+      "src": "media/broll-mercedes-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-newyear-2027-01-01": {
+      "src": "media/broll-newyear-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-rock-2027-01-01": {
+      "src": "media/broll-rock-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-school-2027-01-01": {
+      "src": "media/broll-school-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-subscriptions-2027-01-01": {
+      "src": "media/broll-subscriptions-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "broll-un-2027-01-01": {
+      "src": "media/broll-un-2027-01-01.mp4",
+      "dur": 8.04
+    },
+    "reporter-capitol-dale": {
+      "src": "media/reporter-capitol-dale.mp4",
+      "dur": 6.04
+    },
+    "reporter-retail": {
+      "src": "media/reporter-retail.mp4",
+      "dur": 8.04
+    },
+    "reporter-sports": {
+      "src": "media/reporter-sports.mp4",
+      "dur": 8.04
+    },
+    "reporter-tech-tessa": {
+      "src": "media/reporter-tech-tessa.mp4",
+      "dur": 6.0
+    },
+    "studio-two": {
+      "src": "media/studio-two.mp4",
+      "dur": 8.04
+    },
+    "studio-wide-angle": {
+      "src": "media/studio-wide-angle.mp4",
+      "dur": 6.04
+    }
+  },
+  "tickerFallback": [
+    "Newsom opts California into federal school-choice program hours before Jan. 1 deadline",
+    "Trump names EPA chief Lee Zeldin acting U.N. ambassador; Zeldin to keep EPA role",
+    "Trump announces 35% tariffs on Canadian vehicles and auto parts",
+    "China releases draft AI law targeting extreme risks",
+    "Electric Mercedes-AMG GT 55 with simulated V8 sound starts at $149,049",
+    "New British rules make it easier to cancel subscriptions",
+    "Bengals beat Ravens 37-30 in overtime to clinch AFC North",
+    "The Who to release first new studio album in nearly eight years"
+  ],
+  "segments": [
+    {
+      "id": "open",
+      "label": "TOP STORIES",
+      "chip": "WASHINGTON",
+      "lines": [
+        {
+          "id": "open-0",
+          "sp": "grant",
+          "text": "Good morning. I'm Grant Holloway.",
+          "audio": "audio/2027-01-01/open-0.mp3",
+          "duration": 2.712,
+          "shots": [
+            {
+              "clip": "studio-two",
+              "dur": 2.712
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "FRIDAY, JANUARY 1, 2027",
+          "sting": "open"
+        },
+        {
+          "id": "open-1",
+          "sp": "vivian",
+          "text": "And I'm Vivian Cross. It's Friday, January first. Last night, Times Square heard John Lennon's Imagine. A song about having no possessions, under the priciest billboards in America.",
+          "audio": "audio/2027-01-01/open-1.mp3",
+          "duration": 13.776,
+          "shots": [
+            {
+              "clip": "broll-newyear-2027-01-01",
+              "dur": 6.888
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 6.888
+            }
+          ],
+          "chyron": "CROWDS AROUND THE WORLD WELCOME 2027",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "open-2",
+          "sp": "vivian",
+          "text": "In one of his final acts as governor, Gavin Newsom opted California into Trump's federal school-choice program. Newsom's final lesson to California schools: when someone offers you money, take it.",
+          "audio": "audio/2027-01-01/open-2.mp3",
+          "duration": 12.528,
+          "shots": [
+            {
+              "clip": "broll-school-2027-01-01",
+              "dur": 6.264
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 6.264
+            }
+          ],
+          "chyron": "NEWSOM OPTS CALIFORNIA INTO FEDERAL SCHOOL-CHOICE PROGRAM",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "open-3",
+          "sp": "grant",
+          "text": "Private school teaches leadership. I had a personal tutor and my own horse.",
+          "audio": "audio/2027-01-01/open-3.mp3",
+          "duration": 5.064,
+          "shots": [
+            {
+              "clip": "anchor-male",
+              "dur": 5.064
+            }
+          ],
+          "chyron": "NEWSOM OPTS CALIFORNIA INTO FEDERAL SCHOOL-CHOICE PROGRAM",
+          "sub": "GRANT HOLLOWAY"
+        },
+        {
+          "id": "open-4",
+          "sp": "vivian",
+          "text": "Grant, the horse had its own accountant. And he advised it to stop associating with you.",
+          "audio": "audio/2027-01-01/open-4.mp3",
+          "duration": 6.096,
+          "shots": [
+            {
+              "clip": "studio-wide-angle",
+              "dur": 3.048
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 3.048
+            }
+          ],
+          "chyron": "NEWSOM OPTS CALIFORNIA INTO FEDERAL SCHOOL-CHOICE PROGRAM",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "open-5",
+          "sp": "grant",
+          "text": "Dale Brackett is live in Washington. Dale?",
+          "audio": "audio/2027-01-01/open-5.mp3",
+          "duration": 3.408,
+          "shots": [
+            {
+              "clip": "anchor-male",
+              "dur": 3.408
+            }
+          ],
+          "chyron": "DALE BRACKETT · CAPITOL CORRESPONDENT",
+          "sub": "GRANT HOLLOWAY",
+          "sting": "whoosh"
+        }
+      ]
+    },
+    {
+      "id": "capitol",
+      "label": "CAPITOL LIVE",
+      "chip": "LIVE · D.C.",
+      "lines": [
+        {
+          "id": "capitol-0",
+          "sp": "dale",
+          "text": "Grant, five-alarm staffing emergency! Trump has named EPA chief Lee Zeldin acting U.N. ambassador, and Zeldin keeps both jobs! The president looked at the entire planet and decided it could fit into one man's lunch break!",
+          "audio": "audio/2027-01-01/capitol-0.mp3",
+          "duration": 13.824,
+          "shots": [
+            {
+              "clip": "reporter-capitol-dale",
+              "dur": 4.609
+            },
+            {
+              "clip": "broll-un-2027-01-01",
+              "dur": 4.608
+            },
+            {
+              "clip": "reporter-capitol-dale",
+              "dur": 4.608
+            }
+          ],
+          "chyron": "TRUMP NAMES EPA CHIEF LEE ZELDIN ACTING U.N. AMBASSADOR",
+          "sub": "DALE BRACKETT · LIVE IN WASHINGTON",
+          "sting": "alert",
+          "remote": "WASHINGTON, D.C.",
+          "punchline": true
+        },
+        {
+          "id": "capitol-1",
+          "sp": "grant",
+          "text": "Trump announced thirty-five percent tariffs on Canadian vehicles and auto parts on New Year's Eve. He'd previously threatened fifty. Only this president could raise your prices and wait for a thank-you card.",
+          "audio": "audio/2027-01-01/capitol-1.mp3",
+          "duration": 12.768,
+          "shots": [
+            {
+              "clip": "broll-border-2027-01-01",
+              "dur": 6.384
+            },
+            {
+              "clip": "anchor-male",
+              "dur": 6.384
+            }
+          ],
+          "chyron": "TRUMP ANNOUNCES 35% TARIFF ON CANADIAN VEHICLES AND AUTO PARTS",
+          "sub": "GRANT HOLLOWAY",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "label": "TECH & CONSUMERS",
+      "chip": "SILICON VALLEY",
+      "lines": [
+        {
+          "id": "tech-0",
+          "sp": "vivian",
+          "text": "China has proposed a law to stop artificial intelligence from escaping human control or manipulating people. Beijing is very firm about this: manipulating people is a government monopoly.",
+          "audio": "audio/2027-01-01/tech-0.mp3",
+          "duration": 11.88,
+          "shots": [
+            {
+              "clip": "broll-ai-2027-01-01",
+              "dur": 6.096
+            },
+            {
+              "clip": "anchor-female-tight",
+              "dur": 5.785
+            }
+          ],
+          "chyron": "CHINA PROPOSES LAW TO CURB EXTREME AI RISKS",
+          "sub": "VIVIAN CROSS",
+          "sting": "whoosh",
+          "punchline": true
+        },
+        {
+          "id": "tech-1",
+          "sp": "grant",
+          "text": "Tessa Quinn is live in Silicon Valley. Tessa?",
+          "audio": "audio/2027-01-01/tech-1.mp3",
+          "duration": 3.72,
+          "shots": [
+            {
+              "clip": "anchor-male-tight",
+              "dur": 3.72
+            }
+          ],
+          "chyron": "TESSA QUINN · TECH CORRESPONDENT",
+          "sub": "GRANT HOLLOWAY"
+        },
+        {
+          "id": "tech-2",
+          "sp": "tessa",
+          "text": "Grant, China wants its government to control critical AI! Lucky China! At three a.m., my chatbot sent my boss a resignation letter titled Authentic Tessa!",
+          "audio": "audio/2027-01-01/tech-2.mp3",
+          "duration": 10.68,
+          "shots": [
+            {
+              "clip": "reporter-retail",
+              "dur": 3.56
+            },
+            {
+              "clip": "broll-ai-2027-01-01",
+              "dur": 3.56
+            },
+            {
+              "clip": "reporter-tech-tessa",
+              "dur": 3.56
+            }
+          ],
+          "chyron": "CHINA PROPOSES LAW TO CURB EXTREME AI RISKS",
+          "sub": "TESSA QUINN · LIVE IN SILICON VALLEY",
+          "remote": "SILICON VALLEY",
+          "punchline": true
+        },
+        {
+          "id": "tech-3",
+          "sp": "tessa",
+          "text": "And Mercedes sells an electric car for nearly a hundred fifty thousand dollars with fake V8 sounds! Rich men can now pay a fortune just to sit in traffic and shout vroom!",
+          "audio": "audio/2027-01-01/tech-3.mp3",
+          "duration": 10.2,
+          "shots": [
+            {
+              "clip": "broll-mercedes-2027-01-01",
+              "dur": 5.1
+            },
+            {
+              "clip": "reporter-tech-tessa",
+              "dur": 5.1
+            }
+          ],
+          "chyron": "MERCEDES ELECTRIC COUPE SIMULATES V8 ENGINE SOUND",
+          "sub": "TESSA QUINN · LIVE IN SILICON VALLEY",
+          "remote": "SILICON VALLEY",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "biz",
+      "label": "BUSINESS",
+      "chip": "ECONOMY",
+      "lines": [
+        {
+          "id": "biz-0",
+          "sp": "vivian",
+          "text": "Britain has made canceling subscriptions easier. British households spend two point one billion pounds a year on subscriptions they don't want. Companies call that loyalty. Customers call it too much hassle to cancel.",
+          "audio": "audio/2027-01-01/biz-0.mp3",
+          "duration": 14.424,
+          "shots": [
+            {
+              "clip": "broll-subscriptions-2027-01-01",
+              "dur": 7.212
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 7.212
+            }
+          ],
+          "chyron": "BRITAIN MAKES IT EASIER TO CANCEL UNWANTED SUBSCRIPTIONS",
+          "sub": "VIVIAN CROSS",
+          "sting": "whoosh",
+          "punchline": true
+        },
+        {
+          "id": "biz-1",
+          "sp": "grant",
+          "text": "My butler handles my subscriptions. He knows my passwords better than my children do.",
+          "audio": "audio/2027-01-01/biz-1.mp3",
+          "duration": 6.192,
+          "shots": [
+            {
+              "clip": "anchor-male",
+              "dur": 6.192
+            }
+          ],
+          "chyron": "BRITAIN MAKES IT EASIER TO CANCEL UNWANTED SUBSCRIPTIONS",
+          "sub": "GRANT HOLLOWAY",
+          "punchline": true
+        },
+        {
+          "id": "biz-2",
+          "sp": "vivian",
+          "text": "Grant, your butler quit last year. He's still getting paid, which makes him your most successful subscription.",
+          "audio": "audio/2027-01-01/biz-2.mp3",
+          "duration": 7.296,
+          "shots": [
+            {
+              "clip": "anchor-female",
+              "dur": 7.296
+            }
+          ],
+          "chyron": "BRITAIN MAKES IT EASIER TO CANCEL UNWANTED SUBSCRIPTIONS",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "SPORTS & CULTURE",
+      "chip": "SPORTS",
+      "lines": [
+        {
+          "id": "sports-0",
+          "sp": "vivian",
+          "text": "The Bengals beat the Ravens thirty-seven to thirty in overtime last night to win the AFC North. Baltimore fumbled away a chance to win in regulation. Cincinnati got its division title hand-delivered by Baltimore.",
+          "audio": "audio/2027-01-01/sports-0.mp3",
+          "duration": 13.8,
+          "shots": [
+            {
+              "clip": "broll-football-2027-01-01",
+              "dur": 6.9
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 6.9
+            }
+          ],
+          "chyron": "BENGALS BEAT RAVENS 37-30 IN OVERTIME TO WIN AFC NORTH",
+          "sub": "VIVIAN CROSS",
+          "sting": "whoosh",
+          "punchline": true
+        },
+        {
+          "id": "sports-1",
+          "sp": "grant",
+          "text": "Miles Chen is live in New York. Miles?",
+          "audio": "audio/2027-01-01/sports-1.mp3",
+          "duration": 3.576,
+          "shots": [
+            {
+              "clip": "anchor-male-tight",
+              "dur": 3.576
+            }
+          ],
+          "chyron": "MILES CHEN · SPORTS & CULTURE",
+          "sub": "GRANT HOLLOWAY"
+        },
+        {
+          "id": "sports-2",
+          "sp": "miles",
+          "text": "Grant, Baltimore is the first NFL team ever to play three straight overtime games! Incredible endurance! The Ravens kept their fans up later than Times Square!",
+          "audio": "audio/2027-01-01/sports-2.mp3",
+          "duration": 11.4,
+          "shots": [
+            {
+              "clip": "broll-football-2027-01-01",
+              "dur": 5.7
+            },
+            {
+              "clip": "reporter-sports",
+              "dur": 5.7
+            }
+          ],
+          "chyron": "BENGALS BEAT RAVENS 37-30 IN OVERTIME TO WIN AFC NORTH",
+          "sub": "MILES CHEN · LIVE IN NEW YORK",
+          "remote": "NEW YORK",
+          "punchline": true
+        },
+        {
+          "id": "sports-3",
+          "sp": "vivian",
+          "text": "The Who will release their first album since 2019 this spring.",
+          "audio": "audio/2027-01-01/sports-3.mp3",
+          "duration": 3.72,
+          "shots": [
+            {
+              "clip": "anchor-female-tight",
+              "dur": 3.72
+            }
+          ],
+          "chyron": "THE WHO TO RELEASE FIRST ALBUM SINCE 2019",
+          "sub": "VIVIAN CROSS"
+        },
+        {
+          "id": "sports-4",
+          "sp": "miles",
+          "text": "Historic, Vivian! At eighty-one, Pete Townshend is writing demos he expects Roger Daltrey to turn down! Sixty years together, and they still agree only on disagreeing!",
+          "audio": "audio/2027-01-01/sports-4.mp3",
+          "duration": 12.168,
+          "shots": [
+            {
+              "clip": "broll-rock-2027-01-01",
+              "dur": 6.084
+            },
+            {
+              "clip": "reporter-sports",
+              "dur": 6.084
+            }
+          ],
+          "chyron": "THE WHO TO RELEASE FIRST ALBUM SINCE 2019",
+          "sub": "MILES CHEN · LIVE IN NEW YORK",
+          "remote": "NEW YORK",
+          "punchline": true
+        }
+      ]
+    },
+    {
+      "id": "kicker",
+      "label": "THE LAST WORD",
+      "chip": "NEW YEAR'S DAY",
+      "lines": [
+        {
+          "id": "kicker-0",
+          "sp": "grant",
+          "text": "Like Lee Zeldin, I'm taking a second job this year as our ambassador to the public. No training needed. Everyone knows my face.",
+          "audio": "audio/2027-01-01/kicker-0.mp3",
+          "duration": 9.456,
+          "shots": [
+            {
+              "clip": "anchor-male-tight",
+              "dur": 4.728
+            },
+            {
+              "clip": "anchor-male",
+              "dur": 4.728
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "GRANT HOLLOWAY",
+          "punchline": true
+        },
+        {
+          "id": "kicker-1",
+          "sp": "vivian",
+          "text": "They do, Grant. Your first wife painted it on a dartboard, and your second bought the bar.",
+          "audio": "audio/2027-01-01/kicker-1.mp3",
+          "duration": 6.408,
+          "shots": [
+            {
+              "clip": "anchor-female",
+              "dur": 6.408
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "VIVIAN CROSS",
+          "punchline": true
+        },
+        {
+          "id": "kicker-2",
+          "sp": "grant",
+          "text": "For Vivian Cross, Dale Brackett, Tessa Quinn, and Miles Chen, I'm Grant Holloway.",
+          "audio": "audio/2027-01-01/kicker-2.mp3",
+          "duration": 5.472,
+          "shots": [
+            {
+              "clip": "studio-two",
+              "dur": 5.472
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "FRIDAY, JANUARY 1, 2027"
+        },
+        {
+          "id": "kicker-3",
+          "sp": "vivian",
+          "text": "Have a great Friday. And if you hear an electric car roaring down the street, don't worry. It's just a rich man playing with his new toy.",
+          "audio": "audio/2027-01-01/kicker-3.mp3",
+          "duration": 9.432,
+          "shots": [
+            {
+              "clip": "anchor-female-tight",
+              "dur": 4.716
+            },
+            {
+              "clip": "anchor-female",
+              "dur": 4.716
+            }
+          ],
+          "chyron": "STRAIGHT FACE NEWS",
+          "sub": "VIVIAN CROSS · HAVE A GREAT FRIDAY",
+          "punchline": true
+        }
+      ]
+    }
+  ]
+}
