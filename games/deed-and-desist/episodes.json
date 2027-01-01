@@ -5,6 +5,102 @@
   "eveningStartsAt": "17:00",
   "episodes": [
     {
+      "id": "2027-01-01-morning",
+      "date": "2027-01-01",
+      "edition": "morning",
+      "episodeNumber": 11,
+      "title": "The Tart He Called His Own",
+      "tagline": "Her cousin stopped paying for her secret recipe and claimed it as his. She let him put that refusal in writing.",
+      "setting": "A waterfront pastry kitchen and an elegant caf\u00e9 in the fictional town of Dunmere",
+      "format": "straight-through",
+      "narrator": "Paloma Ibarra",
+      "narratorVoice": {
+        "voice": "en-US-AvaNeural",
+        "rate": "-3%",
+        "pitch": "+0Hz",
+        "label": "Ava, warm and assured (female narrator Paloma Ibarra)"
+      },
+      "cast": [
+        {
+          "name": "Paloma Ibarra",
+          "role": "Narrator. A woman in her forties who runs a pastry kitchen and created a popular pear tart."
+        },
+        {
+          "name": "Desmond Varela",
+          "role": "Paloma's older cousin, who runs a chain of caf\u00e9s and stops paying to use her recipe."
+        },
+        {
+          "name": "Carmen Varela",
+          "role": "Desmond's mother and Paloma's aunt, who initially sides with her son."
+        },
+        {
+          "name": "Beatrice Oyelaran",
+          "role": "Paloma's lawyer, who terminates Desmond's license."
+        },
+        {
+          "name": "Mei Arakawa",
+          "role": "A supermarket buyer who walks away from Desmond's launch."
+        }
+      ],
+      "poster": "media/2027-01-01-morning-poster.jpg",
+      "scenes": [
+        {
+          "chapter": "Act One: The Recipe He Dismissed",
+          "video": "media/2027-01-01-morning-act1-shot1.mp4",
+          "clips": [
+            "media/2027-01-01-morning-act1-shot1.mp4",
+            "media/2027-01-01-morning-act1-shot2.mp4"
+          ],
+          "audio": "audio/2027-01-01-m-act1.mp3",
+          "narration": "My name is Paloma Ibarra. In Dunmere, I run a little pastry kitchen. My older cousin, Desmond, owns a chain of caf\u00e9s and is our family's favorite. He always called my pastries childish. Then I invented a pear and cardamom tart that drew lines out the door. Desmond suddenly wanted the recipe. I gave him a written license to use my confidential recipe, and he signed without reading."
+        },
+        {
+          "chapter": "Act Two: Erased from the Kitchen",
+          "video": "media/2027-01-01-morning-act2-shot1.mp4",
+          "clips": [
+            "media/2027-01-01-morning-act2-shot1.mp4",
+            "media/2027-01-01-morning-act2-shot2.mp4"
+          ],
+          "audio": "audio/2027-01-01-m-act2.mp3",
+          "narration": "Desmond's caf\u00e9s sold thousands of my tarts. He paid a small royalty on each one, until he announced that I would get nothing more. He claimed his chef had changed the recipe entirely. At our family supper, he told everyone I was just jealous. His mother, my Aunt Carmen, said I should be grateful he noticed me. I tasted his tart. It was mine, to the last crumb."
+        },
+        {
+          "chapter": "Act Three: A Generous Offer",
+          "video": "media/2027-01-01-morning-act3-shot1.mp4",
+          "clips": [
+            "media/2027-01-01-morning-act3-shot1.mp4",
+            "media/2027-01-01-morning-act3-shot2.mp4"
+          ],
+          "audio": "audio/2027-01-01-m-act3.mp3",
+          "narration": "The next day, I offered Desmond a choice in writing. He could stop paying royalties only if he also stopped selling my tart. Business was booming, so Desmond wrote back that he would keep selling without paying. That refusal was all my lawyer needed. She terminated his license and ordered every caf\u00e9 to stop selling my tart. He still had to keep my recipe secret. He ignored her warning, too."
+        },
+        {
+          "chapter": "Act Four: The Grand Announcement",
+          "video": "media/2027-01-01-morning-act4-shot1.mp4",
+          "clips": [
+            "media/2027-01-01-morning-act4-shot1.mp4",
+            "media/2027-01-01-morning-act4-shot2.mp4"
+          ],
+          "audio": "audio/2027-01-01-m-act4.mp3",
+          "narration": "On New Year's Day, Desmond held a tasting for supermarket buyers. He announced a nationwide launch of what he now called his own signature tart. He even invited me, hoping I would watch him celebrate. I arrived with my lawyer, who explained our agreement to the lead buyer. The buyer asked Desmond to prove he still had permission. He offered me a check. I declined, and the buyers closed their notebooks."
+        },
+        {
+          "chapter": "Act Five: Every Last Crumb",
+          "video": "media/2027-01-01-morning-act5-shot1.mp4",
+          "clips": [
+            "media/2027-01-01-morning-act5-shot1.mp4",
+            "media/2027-01-01-morning-act5-shot2.mp4"
+          ],
+          "audio": "audio/2027-01-01-m-act5.mp3",
+          "narration": "To avoid a lawsuit, Desmond settled with me. He paid my overdue royalties, legal fees, and damages for using my recipe after his license ended. His caf\u00e9s removed all my tarts. My aunt apologized, and she helped me open another shop. Last week, Desmond bought a tart there and asked for a family discount. I said we had already tried that. This is Paloma Ibarra, from Dunmere."
+        }
+      ],
+      "verdict": {
+        "headline": "CASE CLOSED: IBARRA v. THE UNPAID RECIPE",
+        "summary": "Desmond admitted in writing that he would keep using Paloma's confidential recipe without paying. Paloma terminated his license, his supermarket deal collapsed, and he paid her overdue royalties, legal fees, and damages."
+      }
+    },
+    {
       "id": "2026-12-31-evening",
       "date": "2026-12-31",
       "edition": "evening",
